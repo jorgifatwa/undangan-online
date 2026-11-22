@@ -6,6 +6,8 @@
  * --open  klik tombol "Buka Undangan" dulu, lalu scroll pelan sampai bawah
  *         (agar animasi masuk terpicu) sebelum mengambil gambar.
  * --full  tangkap seluruh halaman.
+ * --reduced  emulasikan prefers-reduced-motion: reduce (keadaan akhir tanpa animasi).
+ * --selector=<css>  tangkap elemen itu saja (bukan viewport).
  */
 import { launchBrowser } from "./lib/browser";
 
@@ -24,6 +26,8 @@ async function main() {
     isMobile: true,
     hasTouch: true,
   });
+  if (flag("reduced"))
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   await page.goto(url, { waitUntil: "networkidle0", timeout: 60000 });
   await new Promise((r) => setTimeout(r, num("wait", 1500)));
 
@@ -60,7 +64,14 @@ async function main() {
     });
     await new Promise((r) => setTimeout(r, 2500));
   }
-  await page.screenshot({ path: out as `${string}.png` });
+  const selector = flag("selector")?.split("=").slice(1).join("=");
+  if (selector) {
+    const el = await page.$(selector);
+    if (!el) throw new Error(`Elemen ${selector} tidak ditemukan`);
+    await el.scrollIntoView();
+    await new Promise((r) => setTimeout(r, 300));
+    await el.screenshot({ path: out as `${string}.png` });
+  } else await page.screenshot({ path: out as `${string}.png` });
   await browser.close();
   console.log(`✓ ${out}`);
 }

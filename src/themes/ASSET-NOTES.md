@@ -82,3 +82,15 @@ gambar referensi, foto, atau data pasangan asli yang dipakai.
 | `EmbossOval`                                                                                       | `surat-marun/art/EmbossOval.tsx` | Bingkai oval timbul bermanik di kartu linen (cover).                                                                     |
 | `DateFrames`, `Envelope`, `Paperclip`, `House`, `Monogram`, `BevelFrame`, `quiltCard`, `paperCard` | `surat-marun/art/Ornaments.tsx`  | Bingkai tanggal emas, amplop marun acara, penjepit kertas, sketsa rumah, monogram bordir, pigura galeri, kartu berjahit. |
 | `linenBg`                                                                                          | `surat-marun/art/textures.ts`    | Tekstur linen halus. Renda oval nama memakai `LaceDoily` bersama (diputar 90°).                                          |
+
+### Kliping Merah
+
+Diadaptasi dari desain referensi Jsambac tema-13 (hak desain milik pemilik).
+Semua ornamen digambar ulang sebagai SVG/CSS di `kliping-merah/art/` — tidak
+ada file gambar referensi, foto, atau data pasangan asli yang dipakai. Komponen
+ditambahkan per section.
+
+| Komponen  | File                               | Catatan                                                  |
+| --------- | ---------------------------------- | -------------------------------------------------------- |
+| Cover     | `kliping-merah/sections/Cover.tsx` | Kartu merah & huruf cover menjadi CSS + teks hidup.      |
+| `paperBg` | `kliping-merah/art/textures.ts`    | Butir kertas (catatan, kartu), disalin dari Surat Marun. |

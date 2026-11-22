@@ -1,0 +1,123 @@
+/*
+ * Kliping Merah — gaya khusus tema. Selector dibatasi [data-theme="kliping-merah"];
+ * animasi hanya transform/opacity. Animasi masuk meniru animation-scroll.js
+ * referensi (semua 2,5 s): grow = scale 0→1, left/right = geser dari luar
+ * layar, swing/bounce = keyframe animate.css. Kelas `km-on` dipasang/dilepas
+ * oleh <Anim> (canvas.tsx) sehingga animasi berulang seperti referensi.
+ */
+@keyframes km-cover-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes km-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes km-swing {
+  20% {
+    transform: rotate(15deg);
+  }
+  40% {
+    transform: rotate(-10deg);
+  }
+  60% {
+    transform: rotate(5deg);
+  }
+  80% {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+@keyframes km-bounce {
+  0%,
+  20%,
+  53%,
+  to {
+    animation-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+    transform: translateZ(0);
+  }
+  40%,
+  43% {
+    animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
+    transform: translate3d(0, -30px, 0) scaleY(1.1);
+  }
+  70% {
+    animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
+    transform: translate3d(0, -15px, 0) scaleY(1.05);
+  }
+  80% {
+    transform: translateZ(0) scaleY(0.95);
+  }
+  90% {
+    transform: translate3d(0, -4px, 0) scaleY(1.02);
+  }
+}
+@keyframes km-fade {
+  from {
+    opacity: 0;
+  }
+}
+[data-theme="kliping-merah"] .km-cover-card {
+  animation: km-cover-in 1.3s ease both;
+}
+[data-theme="kliping-merah"] .km-a[data-k="grow"] {
+  transform: scale(0);
+  transition: transform 2.5s ease var(--d, 0s);
+}
+[data-theme="kliping-merah"] .km-a[data-k="left"] {
+  transform: translateX(-100vw);
+  transition: transform 2.5s ease var(--d, 0s);
+}
+[data-theme="kliping-merah"] .km-a[data-k="right"] {
+  transform: translateX(100vw);
+  transition: transform 2.5s ease var(--d, 0s);
+}
+[data-theme="kliping-merah"] .km-a.km-on[data-k="grow"],
+[data-theme="kliping-merah"] .km-a.km-on[data-k="left"],
+[data-theme="kliping-merah"] .km-a.km-on[data-k="right"] {
+  transform: none;
+}
+[data-theme="kliping-merah"] .km-a[data-k="swing"] {
+  transform-origin: top center;
+}
+[data-theme="kliping-merah"] .km-a.km-on[data-k="swing"] {
+  animation: km-swing 2.5s var(--d, 0s) both;
+}
+[data-theme="kliping-merah"] .km-a[data-k="bounce"] {
+  transform-origin: center bottom;
+}
+[data-theme="kliping-merah"] .km-a.km-on[data-k="bounce"] {
+  animation: km-bounce 2.5s var(--d, 0s) both;
+}
+[data-theme="kliping-merah"] .km-spin {
+  animation: km-spin 5s linear infinite;
+}
+[data-theme="kliping-merah"] .km-spin-read {
+  animation: km-spin 4s linear infinite;
+}
+/* Mode ringan: swing/bounce → fade singkat, tanpa ikon berputar. */
+[data-theme="kliping-merah"][data-lite] .km-a.km-on[data-k="swing"],
+[data-theme="kliping-merah"][data-lite] .km-a.km-on[data-k="bounce"] {
+  animation: km-fade 0.6s ease both;
+}
+[data-theme="kliping-merah"][data-lite] .km-spin,
+[data-theme="kliping-merah"][data-lite] .km-spin-read {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="kliping-merah"] .km-cover-card,
+  [data-theme="kliping-merah"] .km-spin,
+  [data-theme="kliping-merah"] .km-spin-read,
+  [data-theme="kliping-merah"] .km-a.km-on[data-k],
+  [data-theme="kliping-merah"][data-lite] .km-a.km-on[data-k] {
+    animation: none;
+  }
+  [data-theme="kliping-merah"] .km-a[data-k] {
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,27 @@
+"use client";
+import { ThemeRoot } from "../_shared/runtime/ThemeRoot";
+import type { ThemeDefinition, ThemeProps } from "../types";
+import { THEME_ASSETS } from "./assets/index.generated";
+import { fontClassName } from "./fonts";
+import { manifest } from "./manifest";
+import { KlipingMerahCover } from "./sections/Cover";
+import { KlipingMerahFixedUi } from "./sections/FixedUi";
+import "./theme.css";
+/**
+ * Kliping Merah. Section yang tidak di-override memakai section default _shared
+ * (diwarnai token varian). Override per section lewat `sections`, cover
+ * lewat `Cover`, kontrol musik/Top/Read lewat `MusicControl`.
+ */
+const definition: ThemeDefinition = {
+  manifest,
+  fontClassName,
+  assets: THEME_ASSETS,
+  Cover: KlipingMerahCover,
+  MusicControl: KlipingMerahFixedUi,
+  // isi disiapkan di balik cover → membuka cover hanya menjalankan animasi
+  prepareBehindCover: true,
+  sections: {},
+};
+export default function KlipingMerahTheme(props: ThemeProps) {
+  return <ThemeRoot theme={definition} {...props} />;
+}

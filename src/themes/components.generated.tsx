@@ -6,6 +6,7 @@ import type { ThemeProps } from "./types";
 
 /** Komponen tema dimuat lazy: JS, CSS, dan font tema lain tidak ikut terunduh. */
 export const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
+  "kliping-merah": dynamic(() => import("./kliping-merah")),
   "lili": dynamic(() => import("./lili")),
   "pita-krayon": dynamic(() => import("./pita-krayon")),
   "renda-rimba": dynamic(() => import("./renda-rimba")),

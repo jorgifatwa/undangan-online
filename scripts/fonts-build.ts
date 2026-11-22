@@ -286,6 +286,62 @@ const FAMILIES: Family[] = [
       },
     ],
   },
+  // ---- Kliping Merah ----
+  {
+    name: "Patrick Hand",
+    src: "ofl/patrickhand/PatrickHand-Regular.ttf",
+    license: "ofl/patrickhand/OFL.txt",
+    outputs: [{ file: "patrick-hand.woff2", chars: LATIN }],
+  },
+  {
+    name: "DM Mono",
+    src: "ofl/dmmono/DMMono-Regular.ttf",
+    license: "ofl/dmmono/OFL.txt",
+    outputs: [{ file: "dm-mono-400.woff2", chars: LATIN }],
+  },
+  {
+    name: "Courier Prime",
+    src: "ofl/courierprime/CourierPrime-Regular.ttf",
+    license: "ofl/courierprime/OFL.txt",
+    outputs: [{ file: "courier-prime-400.woff2", chars: LATIN }],
+  },
+  {
+    name: "Nothing You Could Do",
+    src: "ofl/nothingyoucoulddo/NothingYouCouldDo.ttf",
+    license: "ofl/nothingyoucoulddo/OFL.txt",
+    outputs: [{ file: "nothing-you-could-do.woff2", chars: LATIN }],
+  },
+  {
+    name: "Marcellus",
+    src: "ofl/marcellus/Marcellus-Regular.ttf",
+    license: "ofl/marcellus/OFL.txt",
+    outputs: [{ file: "marcellus-400.woff2", chars: LATIN }],
+  },
+  {
+    name: "Alata",
+    src: "ofl/alata/Alata-Regular.ttf",
+    license: "ofl/alata/OFL.txt",
+    outputs: [{ file: "alata-400.woff2", chars: LATIN }],
+  },
+  {
+    name: "Poppins",
+    src: "ofl/poppins/Poppins-Regular.ttf",
+    license: "ofl/poppins/OFL.txt",
+    outputs: [{ file: "poppins-400.woff2", chars: LATIN }],
+  },
+  {
+    name: "Poppins Bold",
+    src: "ofl/poppins/Poppins-Bold.ttf",
+    license: "ofl/poppins/OFL.txt",
+    outputs: [{ file: "poppins-700.woff2", chars: LATIN }],
+  },
+  {
+    // nama "Amiri" → fitur pembentukan Arab ikut disimpan
+    name: "Amiri",
+    src: "ofl/amiri/Amiri-Regular.ttf",
+    license: "ofl/amiri/OFL.txt",
+    outputs: [{ file: "amiri-bismillah.woff2", chars: " بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ" }],
+  },
   // ---- Website (landing, dashboard, galeri tema) — bukan font undangan ----
   {
     name: "Plus Jakarta Sans",
