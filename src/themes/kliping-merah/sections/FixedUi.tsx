@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAudio } from "../../_shared/runtime/audio";
 import { F } from "../canvas";
 /**
@@ -39,6 +39,7 @@ const Chevron = ({ up }: { up?: boolean }) => (
 export function KlipingMerahFixedUi() {
   const { playing, toggle, available, tracks } = useAudio();
   const [reading, setReading] = useState(false);
+  const readRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!reading) return;
     const stop = () => setReading(false);
@@ -47,16 +48,22 @@ export function KlipingMerahFixedUi() {
       if (scrollY >= end) return stop();
       window.scrollBy({ top: 333, behavior: "smooth" });
     };
+    // Tombol Read sendiri mengurus toggle lewat onClick; abaikan pointer di
+    // atasnya agar klik yang menyalakan tidak langsung mematikan lagi.
+    const onPointer = (e: Event) => {
+      if (e.target instanceof Node && readRef.current?.contains(e.target)) return;
+      stop();
+    };
     tick();
     const id = window.setInterval(tick, 2000);
     window.addEventListener("wheel", stop, { passive: true });
-    window.addEventListener("touchstart", stop, { passive: true });
-    window.addEventListener("click", stop);
+    window.addEventListener("touchstart", onPointer, { passive: true });
+    window.addEventListener("pointerdown", onPointer);
     return () => {
       window.clearInterval(id);
       window.removeEventListener("wheel", stop);
-      window.removeEventListener("touchstart", stop);
-      window.removeEventListener("click", stop);
+      window.removeEventListener("touchstart", onPointer);
+      window.removeEventListener("pointerdown", onPointer);
     };
   }, [reading]);
   return (
@@ -131,6 +138,7 @@ export function KlipingMerahFixedUi() {
         </button>
       )}
       <button
+        ref={readRef}
         type="button"
         aria-label={reading ? "Hentikan gulir otomatis" : "Gulir otomatis"}
         aria-pressed={reading}
