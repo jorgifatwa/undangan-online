@@ -6,8 +6,23 @@ export const siteConfig = {
   name: process.env.NEXT_PUBLIC_BRAND_NAME || "undanganonline.id",
   description:
     "Buat undangan digital pernikahan & ulang tahun yang cantik dalam hitungan menit. Bagikan lewat WhatsApp.",
-  appUrl: (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3001").replace(/\/+$/, ""),
+  appUrl: resolveAppUrl(),
 } as const;
+
+/**
+ * Alamat utama situs. Urutan: NEXT_PUBLIC_APP_URL → domain production Vercel
+ * (otomatis disediakan Vercel) → localhost. Tanpa fallback Vercel, link & gambar
+ * pratinjau (og:image) mengarah ke localhost saat env lupa diisi → WhatsApp tak
+ * menampilkan gambar.
+ */
+function resolveAppUrl(): string {
+  const explicit = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const vercel =
+    process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  const url = explicit || (vercel ? `https://${vercel}` : "http://localhost:3001");
+  return url.replace(/\/+$/, "");
+}
 
 /** URL publik undangan: {APP_URL}/{slug} (slug tidak pernah sama dengan rute website). */
 export function invitationUrl(slug: string): string {
