@@ -87,6 +87,12 @@ export interface ThemeManifest {
    * story). Tidak diisi = semuanya dipakai.
    */
   weddingPhotos?: readonly ("cover" | "strip" | "closing" | "couple" | "loveStory")[];
+  /**
+   * Penyesuaian kolom foto sampul/penutup di editor per tema: rasio potong
+   * (lebar/tinggi, samakan dengan bingkai tema agar foto tidak ter-zoom) &
+   * keterangan letak foto. Tidak diisi = bawaan (sampul 4:5, penutup 1:1).
+   */
+  photoSlots?: Partial<Record<"cover" | "closing", { aspect?: number; hint?: string }>>;
   /** Thumbnail galeri tema: path gambar, atau gradien CSS sementara. */
   thumbnail: { image?: string; background: string; foreground: string };
   /** Musik bawaan tema bila user belum memilih lagu. */

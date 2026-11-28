@@ -646,8 +646,8 @@ export function Editor(p: EditorProps) {
             name="photos.closing"
             slot="closing"
             label="Foto penutup"
-            aspect={1}
-            hint="Polaroid di bagian penutup."
+            aspect={manifest.photoSlots?.closing?.aspect ?? 1}
+            hint={manifest.photoSlots?.closing?.hint ?? "Polaroid di bagian penutup."}
           />
           {photoUnused("closing")}
         </div>
@@ -814,8 +814,8 @@ export function Editor(p: EditorProps) {
                 name="photos.cover"
                 slot="cover"
                 label="Foto sampul (cover)"
-                aspect={4 / 5}
-                hint="Tampil di cover."
+                aspect={manifest.photoSlots?.cover?.aspect ?? 4 / 5}
+                hint={manifest.photoSlots?.cover?.hint ?? "Tampil di cover."}
               />
               {photoUnused("cover")}
             </div>
