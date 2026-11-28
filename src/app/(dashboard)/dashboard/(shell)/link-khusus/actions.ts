@@ -13,6 +13,7 @@ import { createClaim, hashClaimToken } from "@/lib/claims/service";
 import { claimLinkMessage, claimUrl, loginMessage } from "@/lib/claims/messages";
 import { db } from "@/lib/db";
 import { emailConfigured, sendEmail } from "@/lib/email";
+import { plainMessageEmail } from "@/lib/email-templates";
 import { normalizeWaNumber } from "@/lib/invitations/share";
 import { invitationUrl } from "@/lib/site";
 import { getManifest } from "@/themes/registry";
@@ -258,8 +259,11 @@ export async function emailCustomerAction(
   if (!e.success) return { ok: false, error: "Email tidak valid." };
   const r = await sendEmail({
     to: e.data,
-    subject: kind === "link" ? "Link pengisian undangan Anda" : "Data login undangan Anda",
-    text: message.replace(/\*/g, ""),
+    ...plainMessageEmail({
+      subject: kind === "link" ? "Link pengisian undangan Anda" : "Data login undangan Anda",
+      heading: kind === "link" ? "Link pengisian undangan" : "Undangan Anda sudah tayang",
+      message,
+    }),
   });
   return r.ok ? { ok: true } : r;
 }

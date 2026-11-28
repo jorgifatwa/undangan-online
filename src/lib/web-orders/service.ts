@@ -5,10 +5,11 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 
 import { notifyPaidOrder } from "@/lib/admin/notify";
-import { claimLinkMessage, claimUrl } from "@/lib/claims/messages";
+import { claimUrl } from "@/lib/claims/messages";
 import { createClaim } from "@/lib/claims/service";
 import { db } from "@/lib/db";
 import { emailConfigured, sendEmail } from "@/lib/email";
+import { claimLinkEmail } from "@/lib/email-templates";
 import { normalizeWaNumber } from "@/lib/invitations/share";
 import {
   createSnapTransaction,
@@ -179,13 +180,14 @@ async function fulfil(orderId: string) {
     if (emailConfigured()) {
       const r = await sendEmail({
         to: order.buyerEmail,
-        subject: "Pembayaran diterima — link pengisian undangan Anda",
-        text: claimLinkMessage({
+        ...claimLinkEmail({
           customerName: order.buyerName,
+          themeId: order.themeId,
           themeName: getManifest(order.themeId)?.name ?? order.themeId,
           url: claimUrl(token),
           expiresAt: claim.expiresAt,
-        }).replace(/\*/g, ""),
+          paid: true,
+        }),
       });
       if (r.ok)
         await db.webOrder.update({ where: { id: order.id }, data: { emailSentAt: new Date() } });
@@ -302,13 +304,14 @@ export async function resendOrderEmail(
   if (!claim) return { ok: false, error: "Link khusus tidak ditemukan." };
   const r = await sendEmail({
     to: order.buyerEmail,
-    subject: "Link pengisian undangan Anda",
-    text: claimLinkMessage({
+    ...claimLinkEmail({
       customerName: order.buyerName,
+      themeId: order.themeId,
       themeName: getManifest(order.themeId)?.name ?? order.themeId,
       url,
       expiresAt: claim.expiresAt,
-    }).replace(/\*/g, ""),
+      paid: true,
+    }),
   });
   if (!r.ok) return r;
   await db.webOrder.update({ where: { id }, data: { emailSentAt: new Date() } });

@@ -18,6 +18,7 @@
     "db:seed": "prisma db seed",
     "postinstall": "prisma generate",
     "placeholders": "tsx scripts/gen-placeholders.ts",
+    "email:assets": "tsx scripts/email-assets.ts",
     "themes:sync": "tsx scripts/themes-sync.ts",
     "theme:new": "tsx scripts/theme-new.ts",
     "perf": "tsx scripts/perf.ts",
