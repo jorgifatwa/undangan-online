@@ -8,7 +8,7 @@
  * PNG 9000 px, MP3 (ffmpeg). Yang diuji: crop + kompres WebP + EXIF dibuang,
  * HEIC → JPEG di browser, ganti foto → file lama terhapus, galeri multi-pilih +
  * batas 12 foto (tanpa tawaran upgrade), urutan galeri (keyboard), potong ulang,
- * magic bytes, hanya foto & musik, batas dimensi, kuota, musik (1 lagu + ganti musik, persetujuan, proses asinkron →
+ * magic bytes, hanya foto & musik, gambar raksasa dikecilkan di browser, kuota, musik (1 lagu + ganti musik, persetujuan, proses asinkron →
  * AAC), akses undangan orang lain, pembersihan file mentah 24 jam.
  */
 import { execFileSync } from "node:child_process";
@@ -458,14 +458,16 @@ async function main() {
     await sleep(500);
     await clickText(page, "Simpan potongan");
   }
-  // gambar 9000 px dipotong browser lebih dulu → yang sampai ke server sudah < 2400 px;
-  // uji batas dimensi server lewat upload tanpa crop (QRIS) di bawah.
+  // gambar 9000 px (mis. hasil edit fotografer) dikecilkan otomatis di browser
+  // (≤ 3200 px) sebelum diunggah → DITERIMA, tidak lagi ditolak batas dimensi.
   await page.reload({ waitUntil: "networkidle0" });
   await openGroup(page, "Amplop digital");
   await (await fileInput(page, "Pilih QRIS (opsional)")).uploadFile(f("raksasa.png"));
+  await sleep(6000);
+  const qrisText = await text(page);
   check(
-    await waitText(page, "Maksimal 8000 px", 15000),
-    "gambar 9000 px ditolak server (batas dimensi)",
+    !qrisText.includes("Maksimal 8000 px") && !qrisText.includes("Unggahan gagal"),
+    "gambar 9000 px dikecilkan di browser lalu diterima (tanpa error)",
   );
 
   console.log("Galeri: multi-pilih, batas 12 foto, urutan, potong ulang");
