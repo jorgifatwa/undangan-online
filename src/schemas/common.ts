@@ -73,6 +73,12 @@ export const eventSchema = z.object({
   /** Kota (diisi di wizard); tema menampilkannya bila alamat masih kosong. */
   city: optionalText(80),
   mapsUrl: trustedUrl("maps").optional(),
+  /**
+   * Acara ke-2: tempat (nama tempat, alamat, kota, link maps) disamakan dengan
+   * acara pertama. Nilainya tetap disalin ke kolom di atas (form menjaganya
+   * tetap sinkron), jadi tema & kalender tidak perlu membaca penanda ini.
+   */
+  sameVenueAsFirst: z.boolean().optional(),
 });
 export type InvitationEvent = z.infer<typeof eventSchema>;
 
