@@ -12,10 +12,13 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   const n = (await req.json().catch(() => null)) as MidtransNotification | null;
-  if (!n?.order_id || !verifySignature(n))
-    return Response.json({ error: "signature tidak valid" }, { status: 401 });
-  // pesanan website saja (WEB-…); order_id lain diabaikan dengan 200
+  if (!n?.order_id) return Response.json({ error: "payload tidak valid" }, { status: 400 });
+  // Pesanan website saja (WEB-…). order_id lain — tombol "Test notification URL"
+  // Midtrans & transaksi usaha lain di merchant yang sama — dijawab 200 tanpa
+  // mengubah data apa pun (aman sebelum cek signature; mencegah retry Midtrans).
   if (!n.order_id.startsWith("WEB-")) return Response.json({ ok: true, ignored: true });
+  if (!verifySignature(n))
+    return Response.json({ error: "signature tidak valid" }, { status: 401 });
 
   const { db } = await import("@/lib/db");
   const order = await db.webOrder.findUnique({ where: { midtransOrderId: n.order_id } });
