@@ -107,6 +107,12 @@ export interface ThemeProps {
   features: Entitlements | null;
   /** Nama tamu dari ?to= (sudah dibersihkan di server). */
   guestName: string | null;
+  /**
+   * Nama yang diisikan otomatis di formulir ucapan/RSVP. Bawaan = guestName;
+   * null untuk link undangan grup (nama di sampul = nama grup, tiap tamu
+   * mengetik namanya sendiri).
+   */
+  wishName?: string | null;
   /** Paksa mode ringan (?lite=1). */
   forceLite?: boolean;
   /** Mode preview: tidak menyimpan RSVP/ucapan, toolbar di luar tema. */
@@ -116,7 +122,12 @@ export interface ThemeProps {
   /** Ucapan yang sudah ada (dari DB, atau dummy saat preview). */
   wishes?: WishItem[];
   /** Halaman publik: slug untuk API buku tamu + rekap awal. Tanpa ini = mode lokal. */
-  guestbook?: { slug: string; stats: GuestbookStats };
+  guestbook?: {
+    slug: string;
+    stats: GuestbookStats;
+    /** Kunci link tamu (?g=) — kehadiran tercatat di daftar tamu pemilik. */
+    guestKey?: string | null;
+  };
 }
 
 export interface CoverProps {

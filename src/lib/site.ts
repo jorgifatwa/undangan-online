@@ -29,8 +29,17 @@ export function invitationUrl(slug: string): string {
   return `${siteConfig.appUrl}/${slug}`;
 }
 
-/** Link personal untuk satu tamu: ?to=Nama (dibersihkan lagi di server). */
-export function guestLink(slug: string, guestName?: string | null): string {
+/** Link personal untuk satu tamu: ?to=Nama&g=kunci (nama dibersihkan lagi di server). */
+export function guestLink(
+  slug: string,
+  guestName?: string | null,
+  /** Kunci tamu (Guest.slug) → RSVP lewat link ini tercatat di daftar tamu. */
+  guestKey?: string | null,
+): string {
   const name = guestName?.trim();
-  return name ? `${invitationUrl(slug)}?to=${encodeURIComponent(name)}` : invitationUrl(slug);
+  const q = [
+    name ? `to=${encodeURIComponent(name)}` : null,
+    guestKey ? `g=${encodeURIComponent(guestKey)}` : null,
+  ].filter(Boolean);
+  return q.length ? `${invitationUrl(slug)}?${q.join("&")}` : invitationUrl(slug);
 }

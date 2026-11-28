@@ -14,7 +14,7 @@ import { getManifest } from "@/themes/registry";
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ to?: string | string[]; lite?: string }>;
+  searchParams: Promise<{ to?: string | string[]; g?: string | string[]; lite?: string }>;
 };
 
 /** Berisi data pribadi → jangan diindeks mesin pencari (juga header X-Robots-Tag di middleware). */
@@ -78,7 +78,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function InvitationPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { to, lite } = await searchParams;
+  const { to, g, lite } = await searchParams;
 
   const invitation = await getPublicInvitation(slug);
   if (!invitation) notFound();
@@ -100,20 +100,30 @@ export default async function InvitationPage({ params, searchParams }: Props) {
       : [],
     guestbookStats(invitation.id),
   ]);
+  // link tamu (?g=): RSVP tercatat di daftar tamu; link grup → nama tidak diisikan
+  const gKey = typeof g === "string" && /^[a-z0-9-]{1,60}$/.test(g) ? g : null;
+  const guest = gKey
+    ? await db.guest.findUnique({
+        where: { invitationId_slug: { invitationId: invitation.id, slug: gKey } },
+        select: { kind: true },
+      })
+    : null;
+  const guestName = sanitizeGuestName(to);
 
   return (
     <Theme
       invitation={parsed.value}
       variantId={invitation.colorVariant ?? undefined}
       features={features}
-      guestName={sanitizeGuestName(to)}
+      guestName={guestName}
+      wishName={guest?.kind === "GROUP" ? null : guestName}
       forceLite={lite === "1"}
       wishes={wishes.map((w) => ({
         ...w,
         attendance: w.attendance ?? undefined,
         createdAt: w.createdAt.toISOString(),
       }))}
-      guestbook={{ slug, stats }}
+      guestbook={{ slug, stats, guestKey: guest ? gKey : null }}
     />
   );
 }

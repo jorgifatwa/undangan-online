@@ -10,7 +10,9 @@ import {
   listGuests,
   markGuestsSent,
   parseBulk,
+  setGuestAttendance,
   updateGuest,
+  type GuestKindInput,
 } from "@/lib/guests/service";
 
 /** Aksi daftar tamu (pembeli & admin; kepemilikan dicek di service). */
@@ -36,13 +38,18 @@ export async function listGuestsAction(invitationId: string) {
 
 export async function addGuestAction(
   invitationId: string,
-  input: { name: string; phone?: string; group?: string },
+  input: { name: string; phone?: string; group?: string; kind?: GuestKindInput },
 ) {
   const user = await requireMember();
   return run(() => addGuests(user.id, invitationId, [input]));
 }
 
-export async function addGuestsBulkAction(invitationId: string, text: string, group?: string) {
+export async function addGuestsBulkAction(
+  invitationId: string,
+  text: string,
+  group?: string,
+  kind?: GuestKindInput,
+) {
   const user = await requireMember();
   return run(() =>
     addGuests(
@@ -51,9 +58,30 @@ export async function addGuestsBulkAction(invitationId: string, text: string, gr
       parseBulk(String(text ?? "").slice(0, 100_000)).map((g) => ({
         ...g,
         group: g.group ?? (group || null),
+        kind,
       })),
     ),
   );
+}
+
+/** Kehadiran diisi pemilik (null = kosongkan / belum konfirmasi). */
+export async function setAttendanceAction(
+  invitationId: string,
+  guestIds: string[],
+  attendance: "HADIR" | "TIDAK_HADIR" | null,
+  pax?: number,
+) {
+  const user = await requireMember();
+  const a = attendance === "HADIR" || attendance === "TIDAK_HADIR" ? attendance : null;
+  return run(async () => ({
+    updated: await setGuestAttendance(
+      user.id,
+      invitationId,
+      ids.parse(guestIds),
+      a,
+      Number.isFinite(pax) ? Number(pax) : undefined,
+    ),
+  }));
 }
 
 export async function updateGuestAction(

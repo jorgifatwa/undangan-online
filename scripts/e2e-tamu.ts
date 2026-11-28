@@ -1,0 +1,286 @@
+/**
+ * Uji daftar tamu pembeli (/akun/undangan/{id}) — fitur setara admin Subagja:
+ *
+ *   pnpm dev
+ *   pnpm e2e:tamu [base-url] [--shots=.reference/report/tamu]
+ *
+ *  - jenis tamu: pribadi / undangan grup WA / undangan cetak
+ *  - peringatan nomor ganda + "Tetap tambah"
+ *  - link personal ?to=Nama&g=kunci → RSVP tercatat sebagai kehadiran tamu itu
+ *  - link grup → nama tidak diisikan; yang mengisi RSVP tercatat sebagai anggota grup
+ *  - kehadiran diisi pemilik (undangan cetak), saringan kehadiran & jenis
+ *  - menu Lainnya (salin link, Discord, Instagram), baris per halaman
+ */
+import { PrismaClient, type Prisma } from "@prisma/client";
+import { encode } from "next-auth/jwt";
+import type { Page } from "puppeteer-core";
+
+import { buildInitialData } from "../src/lib/invitations/initial-data";
+import { launchBrowser } from "./lib/browser";
+import { assertSafeDatabase } from "./lib/guard";
+import { planFields } from "./lib/purchase";
+
+const args = process.argv.slice(2);
+const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3001";
+const shots = args.find((a) => a.startsWith("--shots="))?.split("=")[1];
+const db = new PrismaClient();
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const SLUG = "uji-tamu-grup";
+let failed = 0;
+const check = (ok: boolean, label: string) => {
+  console.log(`${ok ? "  ✓" : "  ✗"} ${label}`);
+  if (!ok) failed++;
+};
+const text = (p: Page) => p.evaluate("document.body.innerText") as Promise<string>;
+const clickText = (p: Page, sel: string, t: string) =>
+  p.evaluate(
+    `[...document.querySelectorAll(${JSON.stringify(sel)})].find((e) => e.textContent.includes(${JSON.stringify(t)}))?.click()`,
+  );
+async function pickSelect(p: Page, label: string, option: string) {
+  await p.click(`[aria-label="${label}"]`);
+  await p.waitForSelector("[role=option]", { timeout: 5000 });
+  await clickText(p, "[role=option]", option);
+  await sleep(300);
+}
+async function guestbook(body: Record<string, unknown>, ip: string) {
+  const r = await fetch(`${base}/api/u/${SLUG}/guestbook`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Forwarded-For": ip },
+    body: JSON.stringify({ startedAt: Date.now() - 10_000, ...body }),
+  });
+  return r.status;
+}
+
+async function main() {
+  assertSafeDatabase("e2e-tamu");
+  const user = await db.user.upsert({
+    where: { email: "e2e-tamu@test.local" },
+    update: { role: "CUSTOMER" },
+    create: { email: "e2e-tamu@test.local", name: "Uji Tamu", role: "CUSTOMER" },
+  });
+  await db.invitation.deleteMany({ where: { slug: SLUG } });
+  const date = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10);
+  const data = buildInitialData({
+    eventType: "WEDDING",
+    brideName: "Nadia Putri",
+    brideNickname: "Nadia",
+    groomName: "Fajar Ramadhan",
+    groomNickname: "Fajar",
+    date,
+    timezone: "WIB",
+    city: "Bogor",
+    greeting: "islami",
+    quoteId: "ar-rum-21",
+    themeId: "lili",
+  }).data;
+  const inv = await db.invitation.create({
+    data: {
+      userId: user.id,
+      slug: SLUG,
+      eventType: "WEDDING",
+      themeId: "lili",
+      ...planFields("paid", "lili"),
+      status: "PUBLISHED",
+      publishedAt: new Date(),
+      data: data as Prisma.InputJsonValue,
+    },
+  });
+  await db.guest.create({
+    data: {
+      invitationId: inv.id,
+      name: "Budi Lama",
+      slug: "budi-lama-000001",
+      phone: "6281211112222",
+    },
+  });
+  const token = await encode({
+    token: { sub: user.id, id: user.id, name: user.name, email: user.email, role: "CUSTOMER" },
+    secret: process.env.AUTH_SECRET!,
+    salt: "authjs.session-token",
+  });
+
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1366, height: 900 });
+    await page.setCookie({ name: "authjs.session-token", value: token, url: base });
+    await page.goto(`${base}/akun/undangan/${inv.id}`, {
+      waitUntil: "networkidle0",
+      timeout: 180000,
+    });
+    await page.waitForSelector("[data-testid=guest-row]", { timeout: 20000 });
+
+    console.log("1. Nomor ganda");
+    await page.type('[aria-label="Nama tamu"]', "Budi Baru");
+    await page.type('[aria-label="Nomor WhatsApp"]', "0812-1111-2222");
+    await sleep(300);
+    check((await text(page)).includes("sudah tercatat atas nama"), "peringatan nomor ganda tampil");
+    await clickText(page, "button", "Tetap tambah");
+    await sleep(600);
+    check(
+      (await db.guest.count({ where: { invitationId: inv.id, name: "Budi Baru" } })) === 0,
+      "klik pertama belum menambah (minta konfirmasi)",
+    );
+    await clickText(page, "button", "Tetap tambah");
+    await page.waitForFunction(
+      () => document.querySelectorAll("[data-testid=guest-row]").length >= 2,
+      { timeout: 15000 },
+    );
+    check(
+      (await db.guest.count({ where: { invitationId: inv.id, name: "Budi Baru" } })) === 1,
+      "Tetap tambah → tamu masuk",
+    );
+
+    console.log("2. Undangan grup & cetak");
+    await pickSelect(page, "Jenis undangan", "Undangan grup WhatsApp");
+    check(!(await page.$('[aria-label="Nomor WhatsApp"]')), "grup: tanpa kolom nomor");
+    await page.type('[aria-label="Nama grup"]', "Grup Alumni SMA");
+    await clickText(page, "button", "Tambah grup wa");
+    await sleep(1500);
+    await pickSelect(page, "Jenis undangan", "Undangan cetak");
+    await page.type('[aria-label="Nama tamu"]', "Pak Harun");
+    await clickText(page, "button", "Tambah undangan cetak");
+    await sleep(1500);
+    const grp = await db.guest.findFirst({ where: { invitationId: inv.id, kind: "GROUP" } });
+    const paper = await db.guest.findFirst({ where: { invitationId: inv.id, kind: "PAPER" } });
+    check(grp?.name === "Grup Alumni SMA" && grp.phone === null, "undangan grup tersimpan");
+    check(paper?.name === "Pak Harun", "undangan cetak tersimpan");
+    const rowsText = await text(page);
+    check(
+      rowsText.includes("Grup WA") && rowsText.includes("Undangan cetak"),
+      "label jenis di daftar",
+    );
+    check(rowsText.includes("Kirim ke grup"), "tombol kirim ke grup");
+
+    console.log("3. Link personal → kehadiran tercatat");
+    const budi = await db.guest.findFirstOrThrow({
+      where: { invitationId: inv.id, name: "Budi Lama" },
+    });
+    const pub = await browser.newPage();
+    await pub.goto(`${base}/${SLUG}?to=Budi%20Lama&g=${budi.slug}`, { waitUntil: "networkidle0" });
+    await pub.click('[aria-label="Buka undangan"]').catch(() => undefined);
+    await sleep(1500);
+    const prefilled = await pub
+      .$eval("#li-name", (e) => (e as HTMLInputElement).value)
+      .catch(() => "");
+    check(prefilled === "Budi Lama", `form RSVP berisi nama tamu (${prefilled})`);
+    check(
+      (await guestbook(
+        { name: "Budi Lama", attendance: "HADIR", pax: 2, guest: budi.slug },
+        "203.0.113.71",
+      )) === 200,
+      "RSVP lewat link personal diterima",
+    );
+    const b2 = await db.guest.findUniqueOrThrow({ where: { id: budi.id } });
+    check(b2.attendance === "HADIR" && b2.pax === 2, "kehadiran Budi tercatat: hadir 2 orang");
+    const rsvp = await db.rsvp.findFirst({ where: { invitationId: inv.id, name: "Budi Lama" } });
+    check(rsvp?.guestId === budi.id, "RSVP terhubung ke tamu");
+
+    console.log("4. Link grup → anggota tercatat");
+    await pub.goto(`${base}/${SLUG}?to=Grup%20Alumni%20SMA&g=${grp!.slug}`, {
+      waitUntil: "networkidle0",
+    });
+    await pub.click('[aria-label="Buka undangan"]').catch(() => undefined);
+    await sleep(1500);
+    const groupPrefill = await pub
+      .$eval("#li-name", (e) => (e as HTMLInputElement).value)
+      .catch(() => "x");
+    check(groupPrefill === "", `link grup: nama tidak diisikan otomatis ("${groupPrefill}")`);
+    await guestbook(
+      { name: "Rina", attendance: "HADIR", pax: 1, guest: grp!.slug },
+      "203.0.113.72",
+    );
+    await guestbook({ name: "Doni", attendance: "TIDAK_HADIR", guest: grp!.slug }, "203.0.113.73");
+    await guestbook(
+      { name: "rina", attendance: "HADIR", pax: 3, guest: grp!.slug },
+      "203.0.113.74",
+    );
+    const members = await db.guest.findMany({
+      where: { parentId: grp!.id },
+      orderBy: { name: "asc" },
+    });
+    check(members.length === 2, `2 anggota grup (Rina ganda digabung) (${members.length})`);
+    check(
+      members.find((m) => m.name === "Rina")?.pax === 3 && members.every((m) => m.selfAdded),
+      "anggota diperbarui & ditandai lewat grup",
+    );
+    check(
+      (await db.guest.findUniqueOrThrow({ where: { id: grp!.id } })).attendance === null,
+      "undangan grup sendiri tidak berubah",
+    );
+    await guestbook(
+      { name: "Tanpa Link", message: "Selamat ya", guest: "kunci-palsu" },
+      "203.0.113.75",
+    );
+    check(
+      (await db.guest.count({ where: { invitationId: inv.id, name: "Tanpa Link" } })) === 0,
+      "kunci tidak dikenal → tidak membuat tamu",
+    );
+
+    console.log("5. Kehadiran manual, saringan, menu");
+    await pub.close();
+    await page.bringToFront();
+    await page.reload({ waitUntil: "networkidle0" });
+    await page.waitForSelector("[data-testid=guest-row]");
+    const t5 = await text(page);
+    check(t5.includes("Mengisi lewat Grup Alumni SMA"), "anggota tampil lewat grup");
+    check(t5.includes("2 anggota mengisi · 1 hadir (3 orang)"), "rekap anggota di baris grup");
+    await page.click(`[aria-label="Lainnya untuk Pak Harun"]`);
+    await page.waitForSelector("[role=menuitem]");
+    await clickText(page, "[role=menuitem]", "Tandai hadir");
+    await sleep(1500);
+    check(
+      (await db.guest.findUniqueOrThrow({ where: { id: paper!.id } })).attendance === "HADIR",
+      "undangan cetak ditandai hadir manual",
+    );
+    await pickSelect(page, "Kehadiran", "Belum konfirmasi");
+    const names = await page.$$eval("[data-testid=guest-row]", (rs) =>
+      rs.map((r) => r.querySelector("span.truncate")?.textContent ?? ""),
+    );
+    check(
+      names.length === 1 && names[0] === "Budi Baru",
+      `saringan 'Belum konfirmasi' → hanya Budi Baru (${names.join(", ")})`,
+    );
+    await pickSelect(page, "Kehadiran", "Semua kehadiran");
+    // menu: salin link personal berisi &g=
+    await page.click(`[aria-label="Lainnya untuk Budi Lama"]`);
+    await page.waitForSelector("[role=menuitem]");
+    const items = await page.$$eval("[role=menuitem]", (els) =>
+      els.map((e) => e.textContent ?? ""),
+    );
+    check(
+      items.some((i) => i.includes("Discord")) && items.some((i) => i.includes("Instagram")),
+      "menu Lainnya: Discord & Instagram",
+    );
+    await page.keyboard.press("Escape");
+    const csvLink = await page.evaluate(() => {
+      const wa = [...document.querySelectorAll("[data-testid=guest-row] a")].find((a) =>
+        (a as HTMLAnchorElement).href.includes("6281211112222"),
+      ) as HTMLAnchorElement | undefined;
+      return wa ? decodeURIComponent(new URL(wa.href).searchParams.get("text") ?? "") : "";
+    });
+    check(csvLink.includes(`?to=Budi`) && csvLink.includes(`&g=`), "pesan WA berisi link ?to=…&g=");
+    check(!!(await page.$('[aria-label="Baris per halaman"]')), "pilihan baris per halaman");
+
+    // HP: tanpa gulir menyamping
+    await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    await sleep(600);
+    check(
+      !(await page.evaluate("document.documentElement.scrollWidth > innerWidth")),
+      "HP: tanpa gulir horizontal",
+    );
+    if (shots)
+      await page.screenshot({ path: `${shots}/tamu-hp.png` as `${string}.png`, fullPage: true });
+  } finally {
+    await browser.close();
+    await db.invitation.deleteMany({ where: { slug: SLUG } });
+    await db.$disconnect();
+  }
+  console.log(failed ? `\n✗ ${failed} cek gagal` : "\n✓ semua cek lolos");
+  process.exit(failed ? 1 : 0);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

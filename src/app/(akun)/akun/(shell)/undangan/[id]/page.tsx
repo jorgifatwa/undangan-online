@@ -63,7 +63,7 @@ export default async function AkunInvitationPage({
   const thumb = themeThumb(inv.themeId);
   const [many, guestTotal, guestSent, stats] = await Promise.all([
     db.invitation.count({ where: { userId: user.id } }).then((n) => n > 1),
-    db.guest.count({ where: { invitationId: inv.id } }),
+    db.guest.count({ where: { invitationId: inv.id, kind: { not: "GROUP" } } }),
     db.guest.count({ where: { invitationId: inv.id, NOT: { sentAt: null } } }),
     guestbookStats(inv.id),
   ]);

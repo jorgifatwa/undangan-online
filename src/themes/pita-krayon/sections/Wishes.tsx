@@ -173,15 +173,15 @@ function ThankYou({
 }
 
 export function WishCard() {
-  const { inv, guestName } = useInvitation();
+  const { inv, wishName } = useInvitation();
   const nick = useNick();
   const { wishes, stats, live, submit } = useGuestbook();
   const draftKey = `pk-draft:${inv.data.events[0]?.id ?? "x"}:${nick}`;
   const mineKey = `pk-mine:${nick}`;
 
   const [att, setAtt] = useState<Att | null>(null);
-  const [name, setName] = useState(guestName ?? "");
-  const [editName, setEditName] = useState(!guestName);
+  const [name, setName] = useState(wishName ?? "");
+  const [editName, setEditName] = useState(!wishName);
   const [pax, setPax] = useState(1);
   const [message, setMessage] = useState("");
   const [hp, setHp] = useState("");

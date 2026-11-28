@@ -9,7 +9,7 @@ import { business } from "@/config/business";
  */
 export function TrustStrip() {
   const items = [
-    { icon: ShieldCheck, t: "Pembayaran aman", d: "QRIS, transfer bank & e-wallet lewat Midtrans" },
+    { icon: ShieldCheck, t: "Pembayaran aman", d: "QRIS — semua e-wallet & m-banking, lewat Midtrans" },
     { icon: RotateCcw, t: "Uang kembali 3 hari", d: "Selama undangan belum ditayangkan" },
     { icon: EyeOff, t: "Privat untuk tamu", d: "Undangan tidak muncul di Google" },
     ...(business.whatsapp

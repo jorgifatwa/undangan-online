@@ -48,6 +48,7 @@ function ThemeRootInner({
   variantId,
   features,
   guestName,
+  wishName,
   forceLite = false,
   preview = false,
   startOpened = false,
@@ -168,6 +169,7 @@ function ThemeRootInner({
       manifest,
       variant,
       guestName,
+      wishName: wishName === undefined ? guestName : wishName,
       preview,
       lite,
       opened,
@@ -175,7 +177,19 @@ function ThemeRootInner({
       showToast,
       sections,
     }),
-    [invitation, manifest, variant, guestName, preview, lite, opened, wishes, showToast, sections],
+    [
+      invitation,
+      manifest,
+      variant,
+      guestName,
+      wishName,
+      preview,
+      lite,
+      opened,
+      wishes,
+      showToast,
+      sections,
+    ],
   );
 
   const Cover = theme.Cover ?? DefaultCover;
@@ -190,6 +204,7 @@ function ThemeRootInner({
           live={!!guestbook && !preview}
           initialWishes={wishes}
           initialStats={guestbook?.stats}
+          guestKey={guestbook?.guestKey ?? null}
         >
           <MotionConfig reducedMotion="user">
             <div

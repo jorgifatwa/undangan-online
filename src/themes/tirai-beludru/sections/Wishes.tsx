@@ -53,11 +53,11 @@ function relative(iso: string) {
 }
 
 export function TiraiWishes() {
-  const { inv, guestName, showToast } = useInvitation();
+  const { inv, wishName, showToast } = useInvitation();
   const guestbook = useGuestbook();
   const [hp, setHp] = useState("");
   const [busy, setBusy] = useState(false);
-  const [name, setName] = useState(guestName ?? "");
+  const [name, setName] = useState(wishName ?? "");
   const [attendance, setAttendance] = useState<Attendance | "">("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);

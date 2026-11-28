@@ -251,7 +251,7 @@ model PreviewLink {
 }
 
 model Guest {
-  id              String    @id @default(cuid())
+  id              String      @id @default(cuid())
   invitationId    String
   name            String
   /// Slug tamu untuk link personal: {slug}.domain.id/?to={guestSlug}
@@ -262,20 +262,40 @@ model Guest {
   phone           String?
   /// Id acara (dari Invitation.data.events[].id) yang boleh dihadiri.
   /// Array kosong = boleh menghadiri semua acara.
-  allowedEventIds String[]  @default([])
+  allowedEventIds String[]    @default([])
   /// Waktu terakhir undangan dikirim lewat WA.
   sentAt          DateTime?
   /// Diisi saat QR check-in dipindai di lokasi acara.
   checkedInAt     DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  /// PERSONAL = link per tamu; GROUP = satu link untuk grup WA (yang mengisi
+  /// RSVP tercatat sebagai anggota); PAPER = tamu undangan cetak (tanpa kirim WA).
+  kind            GuestKind   @default(PERSONAL)
+  /// Anggota yang tercatat lewat link undangan grup → id undangan grupnya.
+  parentId        String?
+  /// true = ditambahkan otomatis saat mengisi RSVP lewat link grup.
+  selfAdded       Boolean     @default(false)
+  /// Kehadiran terakhir (dari RSVP lewat link tamu ini, atau diisi pemilik).
+  attendance      RsvpStatus?
+  pax             Int?
+  respondedAt     DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 
   invitation Invitation       @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  parent     Guest?           @relation("GroupMembers", fields: [parentId], references: [id], onDelete: SetNull)
+  members    Guest[]          @relation("GroupMembers")
   rsvps      Rsvp[]
   views      InvitationView[]
 
   @@unique([invitationId, slug])
   @@index([invitationId, group])
+  @@index([parentId])
+}
+
+enum GuestKind {
+  PERSONAL
+  GROUP
+  PAPER
 }
 
 model Rsvp {

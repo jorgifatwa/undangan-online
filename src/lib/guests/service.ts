@@ -44,10 +44,13 @@ const groupSchema = z
   )
   .optional();
 
+export type GuestKindInput = "PERSONAL" | "GROUP" | "PAPER";
 export interface GuestInput {
   name: string;
   phone?: string | null;
   group?: string | null;
+  /** Bawaan PERSONAL. GROUP = satu link untuk grup WA; PAPER = undangan cetak. */
+  kind?: GuestKindInput;
 }
 
 function slugBase(name: string) {
@@ -68,7 +71,10 @@ function clean(input: GuestInput) {
   const phone = phoneRaw ? normalizeWaNumber(phoneRaw) : null;
   if (phoneRaw && !phone) throw new GuestError(`Nomor WA "${phoneRaw}" tidak valid.`);
   const group = groupSchema.parse(input.group ?? undefined) || null;
-  return { name, phone, group };
+  const kind: GuestKindInput =
+    input.kind === "GROUP" || input.kind === "PAPER" ? input.kind : "PERSONAL";
+  // undangan grup dikirim ke grup WA → tidak punya nomor pribadi
+  return { name, phone: kind === "GROUP" ? null : phone, group, kind };
 }
 
 export function guestView(g: {
@@ -79,6 +85,12 @@ export function guestView(g: {
   phone: string | null;
   sentAt: Date | null;
   createdAt: Date;
+  kind: GuestKindInput;
+  parentId: string | null;
+  selfAdded: boolean;
+  attendance: "HADIR" | "TIDAK_HADIR" | "RAGU" | null;
+  pax: number | null;
+  respondedAt: Date | null;
 }) {
   return {
     id: g.id,
@@ -88,6 +100,12 @@ export function guestView(g: {
     phone: g.phone,
     sentAt: g.sentAt?.toISOString() ?? null,
     createdAt: g.createdAt.toISOString(),
+    kind: g.kind,
+    parentId: g.parentId,
+    selfAdded: g.selfAdded,
+    attendance: g.attendance,
+    pax: g.pax,
+    respondedAt: g.respondedAt?.toISOString() ?? null,
   };
 }
 export type GuestView = ReturnType<typeof guestView>;
@@ -112,7 +130,13 @@ export async function addGuests(userId: string, invitationId: string, inputs: Gu
     throw new GuestError(`Maksimal ${MAX_GUESTS} tamu per undangan.`);
 
   const errors: string[] = [];
-  const rows: { name: string; phone: string | null; group: string | null; slug: string }[] = [];
+  const rows: {
+    name: string;
+    phone: string | null;
+    group: string | null;
+    kind: GuestKindInput;
+    slug: string;
+  }[] = [];
   for (const [i, input] of inputs.entries()) {
     try {
       const c = clean(input);
@@ -142,8 +166,10 @@ export async function updateGuest(
   input: GuestInput,
 ) {
   await owned(userId, invitationId);
-  const c = clean(input);
-  const r = await db.guest.updateMany({ where: { id: guestId, invitationId }, data: c });
+  const { kind, ...rest } = clean(input);
+  // jenis tamu hanya berubah bila diminta (ubah nama/nomor tidak mengubahnya)
+  const data = input.kind ? { ...rest, kind } : rest;
+  const r = await db.guest.updateMany({ where: { id: guestId, invitationId }, data });
   if (r.count === 0) throw new GuestError("Tamu tidak ditemukan.");
 }
 
@@ -168,6 +194,84 @@ export async function markGuestsSent(
     data: { sentAt: sent ? new Date() : null },
   });
   return r.count;
+}
+
+/** Pemilik mengisi kehadiran sendiri (mis. tamu undangan cetak yang konfirmasi lewat telepon). */
+export async function setGuestAttendance(
+  userId: string,
+  invitationId: string,
+  ids: string[],
+  attendance: "HADIR" | "TIDAK_HADIR" | null,
+  pax?: number,
+) {
+  await owned(userId, invitationId);
+  const r = await db.guest.updateMany({
+    where: { id: { in: ids.slice(0, MAX_GUESTS) }, invitationId, kind: { not: "GROUP" } },
+    data: {
+      attendance,
+      pax: attendance === "HADIR" ? Math.min(10, Math.max(1, pax ?? 1)) : null,
+      respondedAt: attendance ? new Date() : null,
+    },
+  });
+  return r.count;
+}
+
+/**
+ * RSVP/ucapan lewat link tamu (?g={slug}) → kehadiran tercatat di daftar tamu.
+ *  - PERSONAL / PAPER: kehadiran tamu itu diperbarui.
+ *  - GROUP: yang mengisi dicatat sebagai anggota grup (dicari dari nama yang
+ *    sama di grup itu, atau dibuat baru) — undangan grupnya sendiri tidak berubah.
+ * Mengembalikan id tamu untuk Rsvp.guestId, atau null bila link tidak dikenal.
+ */
+export async function recordGuestResponse(
+  invitationId: string,
+  guestKey: string,
+  input: { name: string; attendance?: "HADIR" | "TIDAK_HADIR" | "RAGU"; pax?: number },
+): Promise<string | null> {
+  const key = String(guestKey).slice(0, 60);
+  const g = await db.guest.findUnique({
+    where: { invitationId_slug: { invitationId, slug: key } },
+    select: { id: true, kind: true, name: true, group: true },
+  });
+  if (!g) return null;
+  const att = input.attendance
+    ? {
+        attendance: input.attendance,
+        pax: input.attendance === "HADIR" ? (input.pax ?? 1) : null,
+        respondedAt: new Date(),
+      }
+    : {};
+  if (g.kind !== "GROUP") {
+    if (input.attendance) await db.guest.update({ where: { id: g.id }, data: att });
+    return g.id;
+  }
+  // anggota grup: hanya dicatat saat mengisi kehadiran (ucapan saja tidak menambah tamu)
+  if (!input.attendance) return null;
+  const name = nameSchema.safeParse(input.name);
+  if (!name.success) return null;
+  const existing = await db.guest.findFirst({
+    where: { invitationId, parentId: g.id, name: { equals: name.data, mode: "insensitive" } },
+    select: { id: true },
+  });
+  if (existing) {
+    await db.guest.update({ where: { id: existing.id }, data: att });
+    return existing.id;
+  }
+  if ((await db.guest.count({ where: { invitationId } })) >= MAX_GUESTS) return null;
+  const member = await db.guest.create({
+    data: {
+      invitationId,
+      name: name.data,
+      slug: `${slugBase(name.data)}-${randomBytes(3).toString("hex")}`,
+      group: g.group ?? g.name,
+      kind: "PERSONAL",
+      parentId: g.id,
+      selfAdded: true,
+      ...att,
+    },
+    select: { id: true },
+  });
+  return member.id;
 }
 
 /**

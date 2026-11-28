@@ -64,6 +64,7 @@
     "licenses:build": "tsx scripts/licenses-build.ts",
     "e2e:editor-grup": "tsx --env-file=.env scripts/e2e-editor-grup.ts",
     "e2e:same-venue": "tsx --env-file=.env scripts/e2e-same-venue.ts",
+    "e2e:tamu": "tsx --env-file=.env scripts/e2e-tamu.ts",
     "e2e:akses": "tsx --env-file=.env scripts/e2e-akses.ts"
   },
   "dependencies": {

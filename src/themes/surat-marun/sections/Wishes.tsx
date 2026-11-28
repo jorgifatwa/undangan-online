@@ -45,11 +45,11 @@ const label: React.CSSProperties = {
 };
 
 export function SuratMarunWishes() {
-  const { inv, guestName, showToast } = useInvitation();
+  const { inv, wishName, showToast } = useInvitation();
   const gb = useGuestbook();
   const [hp, setHp] = useState("");
   const [busy, setBusy] = useState(false);
-  const [name, setName] = useState(guestName ?? "");
+  const [name, setName] = useState(wishName ?? "");
   const [att, setAtt] = useState<Att>("HADIR");
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState<string | null>(null);

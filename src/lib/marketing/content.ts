@@ -37,8 +37,8 @@ export const COMING_SOON: string[] = [
 
 /** Kalimat cara bayar (tergantung ada/tidaknya nomor WhatsApp). */
 export const PAYMENT_TEXT = business.whatsapp
-  ? "Bayar online saat memesan (QRIS, transfer bank, e-wallet). Membeli di marketplace? Kami kirim link khusus lewat WhatsApp."
-  : "Bayar online saat memesan (QRIS, transfer bank, e-wallet).";
+  ? "Bayar online saat memesan dengan QRIS — bisa dari semua e-wallet & m-banking. Membeli di marketplace? Kami kirim link khusus lewat WhatsApp."
+  : "Bayar online saat memesan dengan QRIS — bisa dari semua e-wallet & m-banking.";
 
 export const REFUND_TEXT =
   "Dana dikembalikan penuh bila diminta dalam 3 hari sejak pembayaran dan undangan belum pernah diterbitkan. Setelah undangan diterbitkan, dana tidak dapat dikembalikan, kecuali undangan tidak dapat diakses karena kesalahan layanan kami.";
