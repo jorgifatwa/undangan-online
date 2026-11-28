@@ -173,8 +173,10 @@ async function fulfil(orderId: string) {
         where: { id: claim.invitationId },
         data: { data: order.data as Prisma.InputJsonValue, colorVariant: order.colorVariant },
       }),
-      // isian sudah lengkap → link dibuka langsung di langkah Konfirmasi
-      db.claimLink.update({ where: { id: claim.id }, data: { step: 99 } }),
+      // isian sudah terisi saat memesan, foto & musik belum (unggah baru bisa
+      // setelah bayar) → link dibuka di langkah ke-2 "Mempelai / Yang berulang
+      // tahun" (urutan Editor: tema, profil, …) dengan daftar "tinggal sedikit lagi"
+      db.claimLink.update({ where: { id: claim.id }, data: { step: 1 } }),
       db.webOrder.update({
         where: { id: order.id },
         // isian sudah pindah ke undangan → salinan di pesanan dikosongkan

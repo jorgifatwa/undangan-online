@@ -135,5 +135,12 @@ export default async function ClaimPage({ params }: { params: Promise<{ token: s
   // ganti tema hanya ke tema berharga SAMA (dicek ulang di server)
   props.themes = props.themes.filter((t) => themePrice(t.id) === claim.price);
   props.title = `${props.title} · ${formatRupiah(claim.price)}`;
-  return <ClaimEditor props={props} step={claim.step} expiresAt={claim.expiresAt.toISOString()} />;
+  return (
+    <ClaimEditor
+      props={props}
+      step={claim.step}
+      expiresAt={claim.expiresAt.toISOString()}
+      fromWebsite={claim.source === "WEBSITE"}
+    />
+  );
 }

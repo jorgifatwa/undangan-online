@@ -256,11 +256,24 @@ async function main() {
       page.waitForNavigation({ waitUntil: "networkidle0" }),
       clickText(page, "button", "Mulai isi undangan"),
     ]);
-    await page.waitForSelector("#claim-slug", { timeout: 20000 });
+    await page.waitForSelector('[data-testid="claim-welcome"]', { timeout: 20000 });
     const label = await bodyText(page);
-    check(/Langkah (\d+)\/\1/.test(label), "dibuka langsung di langkah Konfirmasi");
-    check(label.includes("Anin & Dimas"), "judul memakai isian pemesan");
+    check(/Langkah 2\/\d+/.test(label), "dibuka di langkah ke-2 (Mempelai), bukan Konfirmasi");
+    check(label.includes("Pembayaran diterima"), "kotak 'tinggal sedikit lagi' tampil");
+    check(label.includes("Unggah foto mempelai"), "daftar menyebut unggah foto mempelai");
     await shot(page, "05-link-khusus");
+    // butir "Periksa & konfirmasi" → langkah terakhir + pengingat foto contoh
+    await clickText(page, "button", "Periksa & konfirmasi");
+    await page.waitForSelector("#claim-slug", { timeout: 20000 });
+    const fin = await bodyText(page);
+    check(fin.includes("Anin & Dimas"), "judul memakai isian pemesan");
+    check(
+      !!(await page.$('[data-testid="claim-photo-reminder"]')),
+      "Konfirmasi mengingatkan foto belum diunggah",
+    );
+    await clickText(page, "button", "Unggah foto");
+    await page.waitForSelector('[data-testid="claim-welcome"]', { timeout: 20000 });
+    check(true, "tombol 'Unggah foto' kembali ke langkah Mempelai");
     await ctx.close();
   } finally {
     await browser.close();

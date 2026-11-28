@@ -135,6 +135,11 @@ export interface EditorProps {
   finalStep?: (api: { flushSave: () => Promise<boolean> }) => React.ReactNode;
   /** Label langkah terakhir (bawaan "Konfirmasi"). */
   finalStepTitle?: string;
+  /**
+   * Mode bertahap: konten tambahan di atas isian langkah (mis. daftar "tinggal
+   * sedikit lagi" / pengingat foto). stepKey "final" = langkah terakhir.
+   */
+  stepNotice?: (api: { stepKey: string; goTo: (stepKey: string) => void }) => React.ReactNode;
 }
 
 type SaveState =
@@ -1275,6 +1280,15 @@ export function Editor(p: EditorProps) {
                         <p className="text-muted-foreground mt-1 text-sm">{current.hint}</p>
                       )}
                       <div className="mt-6 space-y-8">
+                        {p.stepNotice?.({
+                          stepKey: isFinal ? "final" : (current?.key ?? ""),
+                          goTo: (key) =>
+                            void goStep(
+                              key === "final"
+                                ? stepDefs.length
+                                : stepDefs.findIndex((d) => d.key === key),
+                            ),
+                        })}
                         {isFinal && p.finalStep?.({ flushSave })}
                         {current?.items.map((g, idx) => {
                           const vis = visibilityOf(g);
