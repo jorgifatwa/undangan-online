@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import { ClientUploadError, uploadMusic } from "@/lib/upload/client";
+import { uploadErrorMessage, uploadMusic } from "@/lib/upload/client";
 import { cn } from "@/lib/utils";
 
 import { mediaStatusAction } from "../media-actions";
@@ -119,11 +119,7 @@ export function MusicPicker({
       const id = await uploadMusic(media.invitationId, file, consent, setProgress, replace);
       setUploaded((l) => [{ id, status: "PROCESSING", url: null, error: null, title }, ...l]);
     } catch (e) {
-      setError(
-        e instanceof ClientUploadError
-          ? { message: e.message, code: e.code }
-          : { message: "Unggahan gagal." },
-      );
+      setError(uploadErrorMessage(e));
     } finally {
       setProgress(null);
     }

@@ -5,7 +5,13 @@ import { cn } from "@/lib/utils";
 import { useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import { ClientUploadError, cropToBlob, preparePhoto, uploadPhoto } from "@/lib/upload/client";
+import {
+  ClientUploadError,
+  cropToBlob,
+  preparePhoto,
+  uploadErrorMessage,
+  uploadPhoto,
+} from "@/lib/upload/client";
 import type { Photo } from "@/schemas";
 
 import { CropDialog } from "./CropDialog";
@@ -63,11 +69,7 @@ export function PhotoField({
       if (old && old !== res.url) media.releaseUrl(old);
       media.saveSoon();
     } catch (e) {
-      setError(
-        e instanceof ClientUploadError
-          ? { message: e.message, code: e.code }
-          : { message: "Unggahan gagal." },
-      );
+      setError(uploadErrorMessage(e));
     } finally {
       setProgress(null);
     }

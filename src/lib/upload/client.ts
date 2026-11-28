@@ -21,6 +21,26 @@ export class ClientUploadError extends Error {
   }
 }
 
+/**
+ * Pesan untuk error unggah yang BUKAN ClientUploadError. Paling sering: situs
+ * baru di-deploy ulang saat halaman masih terbuka → ID server action lama tidak
+ * ada lagi ("Server Action … was not found" / "unexpected response").
+ */
+export function uploadErrorMessage(e: unknown): { message: string; code?: string } {
+  if (e instanceof ClientUploadError) return { message: e.message, code: e.code };
+  console.error("[unggah]", e);
+  const msg = e instanceof Error ? e.message : String(e);
+  if (/server action|unexpected response|failed to find/i.test(msg))
+    return {
+      message:
+        "Situs baru saja diperbarui. Muat ulang halaman (isian sudah tersimpan), lalu unggah lagi.",
+      code: "STALE_PAGE",
+    };
+  if (e instanceof TypeError)
+    return { message: "Koneksi terputus. Periksa internet lalu coba lagi." };
+  return { message: "Unggahan gagal. Coba lagi." };
+}
+
 /** HEIC/HEIF dari isi file (iPhone), bukan dari nama/tipe yang sering kosong. */
 export async function isHeic(file: Blob): Promise<boolean> {
   const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
