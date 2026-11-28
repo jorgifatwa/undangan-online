@@ -51,19 +51,4 @@ export const GENERATED_FILES = [
 ];
 
 /** Slot berstatus "dev" (belum dicek pemilik) — build production menolaknya. */
-export const DEV_SLOTS = [
-  "cake",
-  "disco-ball",
-  "party-hat",
-  "party-hat-glitter",
-  "ribbon-a",
-  "ribbon-b",
-  "ribbon-c",
-  "scallop-frame",
-  "scribble-circle",
-  "sparkle-a",
-  "sparkle-b",
-  "sparkle-c",
-  "sparkle-pair",
-  "wavy-frame",
-];
+export const DEV_SLOTS = [];
