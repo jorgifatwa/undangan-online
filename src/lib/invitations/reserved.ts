@@ -20,6 +20,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "dashboard",
   "api",
   "media",
+  "r2", // foto & musik dari R2 lewat domain situs (r2.dev diblokir ISP)
   "preview",
   "u", // tautan lama /u/{slug} → dialihkan 301
   "p", // link pratinjau rahasia /p/{token}

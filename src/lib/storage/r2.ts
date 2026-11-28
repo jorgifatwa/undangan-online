@@ -10,6 +10,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
+import { r2Bases } from "./r2-public";
 import type { StorageDriver, StoredObject } from "./types";
 
 /**
@@ -40,7 +41,7 @@ function s3() {
     endpoint: `https://${c.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
     credentials: { accessKeyId: c.R2_ACCESS_KEY_ID, secretAccessKey: c.R2_SECRET_ACCESS_KEY },
   });
-  return { client, bucket: c.R2_BUCKET, publicBase: c.R2_PUBLIC_URL };
+  return { client, bucket: c.R2_BUCKET, publicBase: r2Bases().publicBase };
 }
 
 export const r2Driver: StorageDriver = {
@@ -96,8 +97,11 @@ export const r2Driver: StorageDriver = {
     return `${s3().publicBase}/${key}`;
   },
   keyFromUrl(url) {
-    const base = `${s3().publicBase}/`;
-    return url.startsWith(base) ? url.slice(base.length) : null;
+    // kenali alamat lewat situs (/r2/…) maupun alamat asli bucket (data lama)
+    const { origin, publicBase } = r2Bases();
+    for (const b of new Set([publicBase, origin]))
+      if (b && url.startsWith(`${b}/`)) return url.slice(b.length + 1);
+    return null;
   },
   async list(prefix) {
     const { client, bucket } = s3();
