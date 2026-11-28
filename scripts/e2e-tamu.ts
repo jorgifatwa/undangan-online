@@ -262,6 +262,26 @@ async function main() {
     check(csvLink.includes(`?to=Budi`) && csvLink.includes(`&g=`), "pesan WA berisi link ?to=…&g=");
     check(!!(await page.$('[aria-label="Baris per halaman"]')), "pilihan baris per halaman");
 
+    console.log("6. Pindah tab tidak melompat ke atas");
+    await page.evaluate("window.scrollTo(0, 700)");
+    await sleep(400);
+    const y0 = (await page.evaluate("window.scrollY")) as number;
+    for (const t of await page.$$("[role=tab]"))
+      if ((await t.evaluate((e) => e.textContent ?? "")).includes("Ucapan")) await t.click();
+    await sleep(2500);
+    const y1 = (await page.evaluate("window.scrollY")) as number;
+    check(Math.abs(y1 - y0) < 40, `posisi layar tetap saat pindah ke Ucapan (${y0} → ${y1})`);
+    check(!!(await page.$('[aria-label="Rekap kehadiran"]')), "isi Ucapan & RSVP tampil");
+    for (const t of await page.$$("[role=tab]"))
+      if ((await t.evaluate((e) => e.textContent ?? "")).includes("Tamu")) await t.click();
+    await sleep(1500);
+    const y2 = (await page.evaluate("window.scrollY")) as number;
+    check(Math.abs(y2 - y0) < 40, `kembali ke Tamu: posisi tetap (${y2})`);
+    check(
+      (await page.$$("[data-testid=guest-row]")).length > 0,
+      "daftar tamu langsung tampil (tidak dimuat ulang dari nol)",
+    );
+
     // HP: tanpa gulir menyamping
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     await sleep(600);

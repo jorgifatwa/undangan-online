@@ -212,7 +212,9 @@ export default async function AkunInvitationPage({
             </Link>
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="tamu">
+        {/* Kedua tab tetap terpasang (yang tidak aktif disembunyikan): pindah tab tidak
+            memuat ulang data & tinggi halaman tidak menyusut → layar tidak melompat ke atas */}
+        <TabsContent value="tamu" forceMount className="min-h-[70vh] data-[state=inactive]:hidden">
           <GuestManager
             invitationId={inv.id}
             slug={inv.slug}
@@ -221,7 +223,11 @@ export default async function AkunInvitationPage({
             active={live}
           />
         </TabsContent>
-        <TabsContent value="ucapan">
+        <TabsContent
+          value="ucapan"
+          forceMount
+          className="min-h-[70vh] data-[state=inactive]:hidden"
+        >
           <GuestbookTab invitationId={inv.id} slug={inv.slug} />
         </TabsContent>
       </Tabs>

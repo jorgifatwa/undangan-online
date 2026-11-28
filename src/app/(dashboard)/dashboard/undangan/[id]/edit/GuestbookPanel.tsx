@@ -24,6 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { GuestbookStats } from "@/lib/guestbook/schema";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 import {
@@ -74,7 +75,28 @@ export function GuestbookPanel({ invitationId }: { invitationId: string }) {
     });
 
   if (error) return <p className="text-destructive text-sm">{error}</p>;
-  if (!data) return <p className="text-muted-foreground text-sm">Memuat…</p>;
+  // kerangka seukuran isi asli → halaman tidak memendek / melompat saat memuat
+  if (!data)
+    return (
+      <div className="space-y-4" aria-busy="true" aria-label="Memuat ucapan & RSVP">
+        <div className="grid grid-cols-4 gap-2">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-[72px] rounded-xl" />
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-7 w-28 rounded-full" />
+          <Skeleton className="h-7 w-32 rounded-full" />
+        </div>
+        <Skeleton className="h-9 w-full" />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="space-y-2 rounded-xl border p-3">
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="h-3 w-5/6" />
+          </div>
+        ))}
+      </div>
+    );
   const s: GuestbookStats = data.stats;
   const needle = q.trim().toLowerCase();
   const wishes = data.wishes.filter(
