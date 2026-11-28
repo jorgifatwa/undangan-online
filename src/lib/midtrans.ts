@@ -81,14 +81,21 @@ export interface MidtransNotification {
 export function verifySignature(
   n: Pick<MidtransNotification, "order_id" | "status_code" | "gross_amount" | "signature_key">,
 ) {
-  const key = process.env.MIDTRANS_SERVER_KEY;
-  if (!key || typeof n.signature_key !== "string") return false;
-  const expected = createHash("sha512")
-    .update(`${n.order_id}${n.status_code}${n.gross_amount}${key}`)
-    .digest("hex");
-  const a = Buffer.from(expected);
+  if (typeof n.signature_key !== "string") return false;
   const b = Buffer.from(n.signature_key);
-  return a.length === b.length && timingSafeEqual(a, b);
+  // Akun lama menandatangani dengan Server Key; dasbor Midtrans baru juga punya
+  // "Signature Secret Key" terpisah (MIDTRANS_SIGNATURE_KEY) — terima salah satunya.
+  const keys = [process.env.MIDTRANS_SERVER_KEY, process.env.MIDTRANS_SIGNATURE_KEY].filter(
+    (k): k is string => Boolean(k?.trim()),
+  );
+  return keys.some((key) => {
+    const a = Buffer.from(
+      createHash("sha512")
+        .update(`${n.order_id}${n.status_code}${n.gross_amount}${key.trim()}`)
+        .digest("hex"),
+    );
+    return a.length === b.length && timingSafeEqual(a, b);
+  });
 }
 
 /** Cek status transaksi langsung ke Midtrans (halaman hasil / cadangan webhook). */
