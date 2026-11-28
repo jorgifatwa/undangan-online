@@ -83,9 +83,10 @@ export interface ThemeManifest {
   /**
    * Foto pernikahan yang benar-benar ditampilkan tema; editor hanya menampilkan
    * isian ini (cover = foto sampul, strip = photo strip, closing = foto penutup,
-   * couple = foto mempelai wanita & pria). Tidak diisi = semuanya dipakai.
+   * couple = foto mempelai wanita & pria, loveStory = foto tiap cerita love
+   * story). Tidak diisi = semuanya dipakai.
    */
-  weddingPhotos?: readonly ("cover" | "strip" | "closing" | "couple")[];
+  weddingPhotos?: readonly ("cover" | "strip" | "closing" | "couple" | "loveStory")[];
   /** Thumbnail galeri tema: path gambar, atau gradien CSS sementara. */
   thumbnail: { image?: string; background: string; foreground: string };
   /** Musik bawaan tema bila user belum memilih lagu. */

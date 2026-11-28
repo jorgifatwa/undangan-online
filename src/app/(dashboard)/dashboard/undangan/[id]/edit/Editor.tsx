@@ -590,8 +590,8 @@ export function Editor(p: EditorProps) {
         closing?: { url?: string };
       }
     | undefined;
-  const usedPhotos: readonly ("cover" | "strip" | "closing" | "couple")[] =
-    manifest.weddingPhotos ?? ["cover", "strip", "closing", "couple"];
+  const usedPhotos: readonly ("cover" | "strip" | "closing" | "couple" | "loveStory")[] =
+    manifest.weddingPhotos ?? ["cover", "strip", "closing", "couple", "loveStory"];
   const photoShown = {
     cover: usedPhotos.includes("cover") || !!photosVal?.cover?.url,
     strip: usedPhotos.includes("strip") || !!photosVal?.strip?.some((x) => x?.url),
@@ -919,7 +919,7 @@ export function Editor(p: EditorProps) {
             key: "loveStory",
             section: "loveStory" as const,
             title: "Love story",
-            body: <LoveStoryForm />,
+            body: <LoveStoryForm photos={usedPhotos.includes("loveStory")} />,
           },
         ]
       : []),
@@ -1263,11 +1263,13 @@ export function Editor(p: EditorProps) {
                     </Sheet>
                   </div>
 
+                  {/* relative: input file "sr-only" (absolute) di dalam isian tidak boleh
+                      memanjangkan HALAMAN (bisa digulir ke area kosong di bawah kartu) */}
                   <form
                     ref={formRef}
                     onSubmit={(e) => e.preventDefault()}
                     noValidate
-                    className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8 sm:py-8"
+                    className="relative min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8 sm:py-8"
                   >
                     <div className="mx-auto max-w-2xl">
                       <p className="text-muted-foreground text-xs tracking-wide">
@@ -1581,7 +1583,7 @@ export function Editor(p: EditorProps) {
               onSubmit={(e) => e.preventDefault()}
               noValidate
               className={cn(
-                "min-h-0 w-full overflow-y-auto px-3 py-4 sm:px-5 lg:w-[540px] lg:shrink-0 lg:border-r",
+                "relative min-h-0 w-full overflow-y-auto px-3 py-4 sm:px-5 lg:w-[540px] lg:shrink-0 lg:border-r",
                 tab !== "edit" && "hidden lg:block",
               )}
             >

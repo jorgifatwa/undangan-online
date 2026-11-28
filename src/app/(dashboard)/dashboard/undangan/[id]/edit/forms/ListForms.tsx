@@ -1,11 +1,35 @@
 "use client";
 
-import { useFieldArray, useFormContext } from "react-hook-form";
+import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import { PhotoField } from "../media/PhotoField";
 import { AddButton, ItemCard, TextField, grid2 } from "./fields";
 
-export function LoveStoryForm() {
+/**
+ * Foto cerita: tampil bila tema memakainya (manifest.weddingPhotos "loveStory").
+ * Tema lain → disembunyikan, kecuali sudah terlanjur diunggah (bisa dihapus).
+ */
+function LoveStoryPhoto({ index, used }: { index: number; used: boolean }) {
+  const { control } = useFormContext();
+  const url = useWatch({ control, name: `loveStory.${index}.photo.url` }) as string | undefined;
+  if (!used && !url) return null;
+  return (
+    <PhotoField
+      name={`loveStory.${index}.photo`}
+      slot="loveStory"
+      label="Foto (opsional)"
+      aspect={4 / 5}
+      hint={
+        used
+          ? undefined
+          : "Tidak tampil di tema ini. Foto tetap tersimpan bila pindah tema — atau hapus bila tidak dipakai."
+      }
+    />
+  );
+}
+
+/** photos = tema menampilkan foto di tiap cerita. */
+export function LoveStoryForm({ photos = true }: { photos?: boolean }) {
   const { control } = useFormContext();
   const { fields, append, remove, move } = useFieldArray({ control, name: "loveStory" });
   return (
@@ -33,12 +57,7 @@ export function LoveStoryForm() {
             />
           </div>
           <TextField name={`loveStory.${i}.text`} label="Cerita" rows={3} maxLength={800} />
-          <PhotoField
-            name={`loveStory.${i}.photo`}
-            slot="loveStory"
-            label="Foto (opsional)"
-            aspect={4 / 5}
-          />
+          <LoveStoryPhoto index={i} used={photos} />
         </ItemCard>
       ))}
       {fields.length < 12 && (
