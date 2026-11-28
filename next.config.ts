@@ -7,17 +7,10 @@ const nextConfig: NextConfig = {
   // Biner ffmpeg dibaca dari node_modules apa adanya (bukan dibundel).
   serverExternalPackages: ["ffmpeg-static"],
   // Font TTF gambar pratinjau link dibaca lewat fs → sertakan di bundel fungsi.
-  // Biner sharp Linux (@img/sharp-linux-x64 + libvips) dimuat lewat require dinamis
-  // sehingga tidak terlacak otomatis di struktur pnpm → di Vercel "Could not load
-  // the sharp module". Sertakan eksplisit untuk semua fungsi server.
-  outputFileTracingIncludes: {
-    "/[slug]/og": ["./src/lib/og/fonts/*.ttf"],
-    "/**": [
-      "./node_modules/.pnpm/@img+sharp-linux-x64@*/**",
-      "./node_modules/.pnpm/@img+sharp-libvips-linux-x64@*/**",
-      "./node_modules/.pnpm/sharp@*/node_modules/@img/**",
-    ],
-  },
+  // sharp DIKUNCI di 0.34.x: 0.35 (susunan dist/ baru) tidak terlacak dengan benar
+  // di Vercel → "Could not load the sharp module". Jangan menyertakan folder
+  // node_modules/.pnpm lewat glob: Vercel menolak file di direktori symlink.
+  outputFileTracingIncludes: { "/[slug]/og": ["./src/lib/og/fonts/*.ttf"] },
   // Undangan pindah dari /u/{slug} ke /{slug}: tautan lama yang sudah terlanjur
   // dibagikan dialihkan PERMANEN (301); query (?to=Nama) ikut otomatis.
   async redirects() {
