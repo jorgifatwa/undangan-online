@@ -12,7 +12,8 @@ import { emailConfigured, sendEmail } from "@/lib/email";
 import { claimLinkEmail } from "@/lib/email-templates";
 import { normalizeWaNumber } from "@/lib/invitations/share";
 import {
-  createSnapTransaction,
+  createQrisCharge,
+  midtransProduction,
   fetchTransactionStatus,
   midtransConfigured,
   outcomeOf,
@@ -98,18 +99,21 @@ export async function createWebOrder(input: CreateWebOrderInput) {
   const finishUrl = `${siteConfig.appUrl}/pesan/selesai?order_id=${order.midtransOrderId}`;
   if (!midtransConfigured()) return { order, viewKey, redirectUrl: finishUrl };
 
-  const snap = await createSnapTransaction({
+  // QRIS (Core API): halaman bayar milik sendiri = halaman status pesanan
+  const qr = await createQrisCharge({
     orderId: order.midtransOrderId,
     amount: price,
     items: [{ id: manifest.id, name: `Undangan tema ${manifest.name}`, price, quantity: 1 }],
     customer: { name: input.buyerName, email: input.buyerEmail, phone },
-    finishUrl,
+  }).catch(async (e) => {
+    await db.webOrder.delete({ where: { id: order.id } }).catch(() => null);
+    throw e;
   });
   await db.webOrder.update({
     where: { id: order.id },
-    data: { snapToken: snap.token, redirectUrl: snap.redirectUrl },
+    data: { qrString: qr.qrString, qrExpiresAt: qr.expiresAt, redirectUrl: qr.qrImageUrl },
   });
-  return { order, viewKey, redirectUrl: snap.redirectUrl };
+  return { order, viewKey, redirectUrl: finishUrl };
 }
 
 /**
@@ -216,6 +220,13 @@ export interface WebOrderView {
   claimUrl: string | null;
   emailSent: boolean;
   canSimulate: boolean;
+  /** QRIS yang harus dibayar (hanya saat PENDING). */
+  qr: {
+    string: string;
+    expiresAt: string;
+    /** Sandbox saja: URL gambar QR untuk ditempel di simulator Midtrans. */
+    sandboxImageUrl: string | null;
+  } | null;
 }
 
 /**
@@ -252,6 +263,14 @@ export async function getWebOrderView(
     claimUrl: token ? claimUrl(token) : null,
     emailSent: !!order.emailSentAt,
     canSimulate: order.status === "PENDING" && simulationAllowed(),
+    qr:
+      order.status === "PENDING" && order.qrString && order.qrExpiresAt
+        ? {
+            string: order.qrString,
+            expiresAt: order.qrExpiresAt.toISOString(),
+            sandboxImageUrl: midtransProduction() ? null : order.redirectUrl,
+          }
+        : null,
   };
 }
 

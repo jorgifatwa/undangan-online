@@ -3,10 +3,10 @@ import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 
 /**
- * MIDTRANS SNAP (pembayaran pesanan website). Kunci diisi pemilik di env:
- *   MIDTRANS_SERVER_KEY, MIDTRANS_IS_PRODUCTION ("true" = production, selain itu sandbox).
- * Pembeli diarahkan ke halaman pembayaran Snap (redirect_url) — tanpa skrip
- * klien, jadi client key tidak diperlukan.
+ * MIDTRANS — pembayaran pesanan website lewat QRIS (Core API), tampilan bayar
+ * buatan sendiri di /pesan/selesai. Kunci diisi pemilik di env:
+ *   MIDTRANS_SERVER_KEY (izin Core API: Write), MIDTRANS_IS_PRODUCTION
+ *   ("true" = production, selain itu sandbox), MIDTRANS_SIGNATURE_KEY (opsional).
  * Notifikasi (webhook) diverifikasi dengan signature_key SHA-512.
  * Set URL notifikasi di dashboard Midtrans: {APP_URL}/api/midtrans/notification
  */
@@ -14,28 +14,31 @@ export function midtransConfigured(): boolean {
   return Boolean(process.env.MIDTRANS_SERVER_KEY);
 }
 
-const production = () => process.env.MIDTRANS_IS_PRODUCTION === "true";
-const snapBase = () =>
-  production() ? "https://app.midtrans.com" : "https://app.sandbox.midtrans.com";
+export const midtransProduction = () => process.env.MIDTRANS_IS_PRODUCTION === "true";
 const apiBase = () =>
-  production() ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
+  midtransProduction() ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
 const authHeader = () =>
   `Basic ${Buffer.from(`${process.env.MIDTRANS_SERVER_KEY ?? ""}:`).toString("base64")}`;
 
 export class MidtransError extends Error {}
 
-export interface SnapRequest {
+/** Lama QR berlaku (menit). */
+export const QRIS_EXPIRY_MINUTES = 30;
+
+export interface QrisRequest {
   orderId: string;
   amount: number;
   items: { id: string; name: string; price: number; quantity: number }[];
   customer: { name: string; email: string; phone?: string | null };
-  finishUrl: string;
 }
 
-/** Buat transaksi Snap → { token, redirectUrl }. */
-export async function createSnapTransaction(req: SnapRequest) {
+/**
+ * Buat transaksi QRIS → isi QR (qrString, digambar sendiri di halaman bayar),
+ * URL gambar QR dari Midtrans (dipakai simulator sandbox) & batas waktu bayar.
+ */
+export async function createQrisCharge(req: QrisRequest) {
   if (!midtransConfigured()) throw new MidtransError("Midtrans belum dikonfigurasi.");
-  const res = await fetch(`${snapBase()}/snap/v1/transactions`, {
+  const res = await fetch(`${apiBase()}/v2/charge`, {
     method: "POST",
     headers: {
       Accept: "application/json",
@@ -43,6 +46,7 @@ export async function createSnapTransaction(req: SnapRequest) {
       Authorization: authHeader(),
     },
     body: JSON.stringify({
+      payment_type: "qris",
       transaction_details: { order_id: req.orderId, gross_amount: req.amount },
       item_details: req.items.map((i) => ({ ...i, name: i.name.slice(0, 50) })),
       customer_details: {
@@ -50,21 +54,38 @@ export async function createSnapTransaction(req: SnapRequest) {
         email: req.customer.email,
         ...(req.customer.phone ? { phone: req.customer.phone } : {}),
       },
-      callbacks: { finish: req.finishUrl },
-      expiry: { unit: "hours", duration: 24 },
+      qris: { acquirer: "gopay" },
+      custom_expiry: { expiry_duration: QRIS_EXPIRY_MINUTES, unit: "minute" },
     }),
     signal: AbortSignal.timeout(15000),
   });
   const body = (await res.json().catch(() => null)) as {
-    token?: string;
-    redirect_url?: string;
-    error_messages?: string[];
+    status_code?: string;
+    status_message?: string;
+    qr_string?: string;
+    expiry_time?: string;
+    actions?: { name: string; url: string }[];
   } | null;
-  if (!res.ok || !body?.token || !body.redirect_url) {
-    console.error("[midtrans] snap gagal", res.status, body?.error_messages);
-    throw new MidtransError("Gagal membuat pembayaran. Coba lagi sebentar lagi.");
+  if (!res.ok || !body?.qr_string || !String(body.status_code).startsWith("2")) {
+    console.error(
+      "[midtrans] charge QRIS gagal",
+      res.status,
+      body?.status_code,
+      body?.status_message,
+    );
+    throw new MidtransError("Gagal membuat QRIS. Coba lagi sebentar lagi.");
   }
-  return { token: body.token, redirectUrl: body.redirect_url };
+  // expiry_time Midtrans: "YYYY-MM-DD HH:mm:ss" waktu Jakarta (UTC+7)
+  const exp = body.expiry_time
+    ? new Date(`${body.expiry_time.replace(" ", "T")}+07:00`)
+    : new Date(Date.now() + QRIS_EXPIRY_MINUTES * 60_000);
+  return {
+    qrString: body.qr_string,
+    qrImageUrl: body.actions?.find((a) => a.name === "generate-qr-code")?.url ?? null,
+    expiresAt: Number.isNaN(exp.getTime())
+      ? new Date(Date.now() + QRIS_EXPIRY_MINUTES * 60_000)
+      : exp,
+  };
 }
 
 export interface MidtransNotification {

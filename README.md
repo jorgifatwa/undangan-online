@@ -134,42 +134,45 @@ Agar email tidak masuk spam saat memakai domain sendiri: tambahkan record **SPF*
 **Uji:** buka `/dashboard/link-khusus` → buat link → di dialog pesan, isi email Anda →
 **Kirim email**.
 
-### 5. Pembayaran (Midtrans)
+### 5. Pembayaran (Midtrans · QRIS)
 
-Pesanan website dibayar lewat halaman Snap Midtrans (QRIS, transfer bank/VA, e-wallet).
+Pesanan website dibayar dengan **QRIS** di halaman bayar milik situs sendiri (`/pesan/selesai`):
+QR digambar di situs, ada hitung mundur 30 menit, tombol unduh QR, dan status berubah
+otomatis setelah dibayar. Satu QRIS bisa dibayar dari semua e-wallet & m-banking.
 Kosong = tombol bayar menampilkan "pembayaran online belum aktif" (di development muncul
 tombol **Simulasi bayar**).
 
-1. Daftar di [dashboard.midtrans.com](https://dashboard.midtrans.com) dan mulai di mode
-   **Sandbox** (pojok kiri atas).
-2. **Settings → Access Keys** → salin **Server Key**.
+1. Daftar di [dashboard.midtrans.com](https://dashboard.midtrans.com), mulai di mode
+   **Sandbox** (pilihan *Environment* kiri atas).
+2. **Settings → Access Keys → General Credentials → Generate server key**:
+   - Permission **Core API → Write** (wajib — dipakai untuk membuat QRIS & cek status).
+   - Lainnya (Snap, Payment Link, Invoicing, Subscriptions, Expire/Cancel/Refund/Balance): *None*.
+   - Nilai kunci hanya tampil **sekali** → langsung salin.
+3. Salin juga **Signature Secret Key** (ikon mata) di halaman yang sama.
 
    ```env
    MIDTRANS_SERVER_KEY="SB-Mid-server-xxxxxxxx"   # sandbox diawali SB-
+   MIDTRANS_SIGNATURE_KEY="..."
    MIDTRANS_IS_PRODUCTION=false
    ```
 
-3. **Settings → Configuration → Payment Notification URL**:
+4. **Settings → Payment → Notification URL → Payment notification URL**:
 
    ```
-   https://undanganonline.id/api/midtrans/notification
+   https://domain-anda/api/midtrans/notification
    ```
 
-   Tanpa ini pesanan tetap ditandai lunas saat pembeli kembali ke halaman hasil, tetapi
-   pesanan yang pembelinya menutup browser baru diproses lewat tombol *Cek status
-   Midtrans* di `/dashboard/pesanan`. Jadi URL notifikasi **wajib** diisi di production.
-4. *Finish Redirect URL* tidak perlu diisi — aplikasi mengirimnya sendiri
-   (`/pesan/selesai`).
-5. **Uji di sandbox:** pesan tema di `/tema` → bayar → pilih QRIS/VA → selesaikan
-   pembayaran di [simulator.sandbox.midtrans.com](https://simulator.sandbox.midtrans.com)
-   → kembali ke situs → link khusus muncul + email terkirim.
-6. **Go live:** setelah akun Midtrans disetujui untuk production, ganti ke Server Key
-   production (tanpa `SB-`) dan `MIDTRANS_IS_PRODUCTION=true`, lalu isi ulang
-   *Payment Notification URL* di dashboard **production**.
-
-> Webhook tidak bisa menjangkau `localhost`. Untuk menguji notifikasi dari komputer
-> sendiri, buka tunnel (mis. `cloudflared tunnel --url http://localhost:3001`) dan
-> pakai URL tunnel tersebut sebagai Notification URL sandbox.
+   *Recurring* & *Account linking notification URL* dibiarkan kosong.
+5. **Uji di sandbox:** pesan tema → halaman QRIS muncul → di kotak "Mode uji (sandbox)"
+   salin URL gambar QR → buka [simulator QRIS](https://simulator.sandbox.midtrans.com/v2/qris/index)
+   → tempel → **Pay** → halaman berubah menjadi "Pembayaran berhasil" + link khusus,
+   email terkirim, status di `/dashboard/pesanan` **Lunas**.
+6. **Selama akun production belum disetujui**, hapus `MIDTRANS_SERVER_KEY` setelah uji
+   coba — dengan kunci sandbox siapa pun bisa "membayar" lewat simulator.
+7. **Go live:** pilih Environment **Production** → buat Server Key (Core API: Write) &
+   salin Signature Secret Key → ganti env, `MIDTRANS_IS_PRODUCTION=true` → isi lagi
+   Notification URL di dasbor **production** → redeploy → coba satu transaksi kecil.
+   Pastikan metode **QRIS** aktif di akun production Anda.
 
 ### 6. Penyimpanan foto & musik (Cloudflare R2)
 

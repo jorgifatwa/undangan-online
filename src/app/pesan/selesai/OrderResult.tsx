@@ -12,6 +12,7 @@ import type { WebOrderView } from "@/lib/web-orders/service";
 
 import { simulatePayAction, webOrderViewAction } from "../actions";
 import { clearOrderDraft, orderKey } from "../[themeId]/order-storage";
+import { QrisPanel } from "./QrisPanel";
 
 type State =
   | { kind: "loading" }
@@ -19,7 +20,7 @@ type State =
   | { kind: "ok"; order: WebOrderView; eventType: string; key: string };
 
 /**
- * Status pesanan setelah kembali dari Midtrans. Masih menunggu → dicek ulang
+ * Halaman bayar QRIS & status pesanan. Masih menunggu → dicek ulang
  * berkala. Lunas → link khusus tampil (juga dikirim ke email) & isian di
  * browser dihapus (sudah tersimpan di undangan).
  */
@@ -104,6 +105,17 @@ export function OrderResult() {
           </>
         ) : (
           <p className="text-muted-foreground mt-4 text-sm">Menyiapkan link khusus Anda…</p>
+        )}
+      </>
+    );
+  if (o.status === "PENDING" && o.qr)
+    return (
+      <>
+        <QrisPanel orderId={o.orderId} amount={o.amount} themeName={o.themeName} qr={o.qr} />
+        {new Date(o.qr.expiresAt).getTime() < Date.now() && (
+          <Button asChild variant="outline" className="mt-4 w-full rounded-full">
+            <Link href="/tema">Pesan ulang</Link>
+          </Button>
         )}
       </>
     );

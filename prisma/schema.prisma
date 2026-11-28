@@ -625,7 +625,11 @@ model WebOrder {
   status          WebOrderStatus @default(PENDING)
   paymentType     String?
   snapToken       String?
+  /// URL pembayaran Midtrans — kini URL gambar QRIS (dipakai simulator sandbox).
   redirectUrl     String?
+  /// Isi QRIS (digambar sendiri di halaman bayar) & batas waktu bayarnya.
+  qrString        String?
+  qrExpiresAt     DateTime?
   /// Notifikasi Midtrans terakhir (audit).
   rawNotification Json?
   paidAt          DateTime?
