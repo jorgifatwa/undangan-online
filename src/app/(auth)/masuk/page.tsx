@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { business } from "@/config/business";
 import { NOT_ADMIN_ERROR, canUseDashboard, isAdminEmail } from "@/lib/admin-access";
 import { safeCallback } from "@/lib/auth/callback";
+import { googleAuthEnabled } from "@/lib/auth/google";
 import { db } from "@/lib/db";
 import { siteConfig } from "@/lib/site";
 
@@ -165,24 +166,28 @@ export default async function MasukPage({
                     Pilih tema
                   </Link>
                 </p>
-                <div className="text-muted-foreground my-6 flex items-center gap-3 text-xs">
-                  <span className="bg-border h-px flex-1" />
-                  atau, untuk admin
-                  <span className="bg-border h-px flex-1" />
-                </div>
-                {/* Form POST biasa ke route handler (bukan server action) — lihat masuk/google/route.ts */}
-                <form method="post" action="/masuk/google">
-                  <input type="hidden" name="callbackUrl" value={redirectTo} />
-                  <Button
-                    type="submit"
-                    variant="outline"
-                    size="lg"
-                    className="h-12 w-full gap-3 rounded-xl text-[15px]"
-                  >
-                    <GoogleIcon className="size-5" />
-                    Masuk dengan Google
-                  </Button>
-                </form>
+                {googleAuthEnabled() && (
+                  <>
+                    <div className="text-muted-foreground my-6 flex items-center gap-3 text-xs">
+                      <span className="bg-border h-px flex-1" />
+                      atau, untuk admin
+                      <span className="bg-border h-px flex-1" />
+                    </div>
+                    {/* Form POST biasa ke route handler (bukan server action) — lihat masuk/google/route.ts */}
+                    <form method="post" action="/masuk/google">
+                      <input type="hidden" name="callbackUrl" value={redirectTo} />
+                      <Button
+                        type="submit"
+                        variant="outline"
+                        size="lg"
+                        className="h-12 w-full gap-3 rounded-xl text-[15px]"
+                      >
+                        <GoogleIcon className="size-5" />
+                        Masuk dengan Google
+                      </Button>
+                    </form>
+                  </>
+                )}
               </>
             )}
 

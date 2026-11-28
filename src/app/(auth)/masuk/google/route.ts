@@ -1,5 +1,6 @@
 import { signIn } from "@/auth";
 import { safeCallback } from "@/lib/auth/callback";
+import { googleAuthEnabled } from "@/lib/auth/google";
 
 /**
  * Mulai login Google dari form HTML biasa (POST), BUKAN server action.
@@ -15,6 +16,9 @@ export async function POST(req: Request) {
   const origin = req.headers.get("origin");
   if (origin && new URL(origin).host !== req.headers.get("host"))
     return new Response("Asal permintaan tidak diizinkan.", { status: 403 });
+
+  if (!googleAuthEnabled())
+    return new Response(null, { status: 303, headers: { Location: "/masuk" } });
 
   const form = await req.formData().catch(() => null);
   const redirectTo = safeCallback(form?.get("callbackUrl")?.toString());

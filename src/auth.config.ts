@@ -2,6 +2,7 @@ import type { NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
 
 import { NOT_ADMIN_ERROR, canUseDashboard, isAdminEmail } from "@/lib/admin-access";
+import { googleAuthEnabled } from "@/lib/auth/google";
 
 /**
  * Konfigurasi Auth.js yang AMAN untuk Edge runtime (dipakai middleware).
@@ -15,13 +16,15 @@ export const authConfig = {
   // JWT wajib agar provider Credentials (email/password) bisa dipakai nanti,
   // dan agar middleware bisa membaca session tanpa query database.
   session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
-  providers: [
-    Google({
-      // Email Google sudah terverifikasi, jadi aman menautkan ke akun
-      // email/password yang memakai alamat sama.
-      allowDangerousEmailAccountLinking: true,
-    }),
-  ],
+  providers: googleAuthEnabled()
+    ? [
+        Google({
+          // Email Google sudah terverifikasi, jadi aman menautkan ke akun
+          // email/password yang memakai alamat sama.
+          allowDangerousEmailAccountLinking: true,
+        }),
+      ]
+    : [],
   callbacks: {
     /**
      * Model jasa: hanya email admin (ADMIN_EMAILS) yang boleh masuk. Ditolak
