@@ -2,7 +2,6 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import { ImageResponse } from "next/og";
-import sharp from "sharp";
 
 import { business } from "@/config/business";
 
@@ -21,6 +20,9 @@ const TERRA = "#9a4a30";
 const GOLD = "#b8924a";
 
 export default async function Image() {
+  // Dimuat saat gambar dibuat saja: modul ini ikut diimpor metadata SEMUA halaman,
+  // jadi impor statis membuat setiap halaman memuat biner sharp.
+  const { default: sharp } = await import("sharp");
   const root = process.cwd();
   const [fraunces, jakarta, cover] = await Promise.all([
     fs.readFile(path.join(root, "src/lib/og/fonts/fraunces-500.ttf")),
