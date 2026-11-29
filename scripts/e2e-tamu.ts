@@ -228,10 +228,17 @@ async function main() {
     await page.click(`[aria-label="Lainnya untuk Pak Harun"]`);
     await page.waitForSelector("[role=menuitem]");
     await clickText(page, "[role=menuitem]", "Tandai hadir");
-    await sleep(1500);
-    check(
-      (await db.guest.findUniqueOrThrow({ where: { id: paper!.id } })).attendance === "HADIR",
-      "undangan cetak ditandai hadir manual",
+    // tunggu tersimpan (server dev kadang lambat) — bukan jeda tetap
+    let paperAtt: string | null = null;
+    for (let i = 0; i < 30 && paperAtt !== "HADIR"; i++) {
+      await sleep(500);
+      paperAtt = (await db.guest.findUniqueOrThrow({ where: { id: paper!.id } })).attendance;
+    }
+    check(paperAtt === "HADIR", "undangan cetak ditandai hadir manual");
+    // daftar dimuat ulang setelah tersimpan
+    await page.waitForFunction(
+      `[...document.querySelectorAll("[data-testid=guest-row]")].some((r) => r.textContent.includes("Pak Harun") && r.textContent.includes("Hadir"))`,
+      { timeout: 15000 },
     );
     await pickSelect(page, "Kehadiran", "Belum konfirmasi");
     const names = await page.$$eval("[data-testid=guest-row]", (rs) =>
@@ -261,6 +268,51 @@ async function main() {
     });
     check(csvLink.includes(`?to=Budi`) && csvLink.includes(`&g=`), "pesan WA berisi link ?to=…&g=");
     check(!!(await page.$('[aria-label="Baris per halaman"]')), "pilihan baris per halaman");
+    const searchW = await page.$eval('input[placeholder^="Cari nama"]', (e) => e.clientWidth);
+    check(searchW > 400, `kolom cari tidak terhimpit (${searchW}px)`);
+
+    console.log("7. Atur pesan");
+    check(
+      !(await text(page)).includes("Ubah template"),
+      "kartu 'Pesan undangan' lama sudah tidak ada",
+    );
+    await page.click('[data-testid="atur-pesan"]');
+    await page.waitForSelector('[data-testid="wa-bubble"]', { timeout: 10000 });
+    const bubble = await page.$eval('[data-testid="wa-bubble"]', (e) => e.textContent ?? "");
+    check(
+      /Pak Harun|Budi (Baru|Lama)/.test(bubble),
+      `pratinjau memakai nama tamu sungguhan (${bubble.slice(0, 60)}…)`,
+    );
+    check(!!(await page.$('[data-testid="wa-bubble"] strong')), "pratinjau: *tebal* tampil tebal");
+    // sisip di posisi kursor (awal teks)
+    await page.click('[aria-label="Isi pesan undangan"]');
+    await page.evaluate(() => {
+      const t = document.querySelector('[aria-label="Isi pesan undangan"]') as HTMLTextAreaElement;
+      t.setSelectionRange(0, 0);
+    });
+    await clickText(page, "[role=dialog] button", "Tanggal acara");
+    await sleep(300);
+    const val = await page.$eval(
+      '[aria-label="Isi pesan undangan"]',
+      (e) => (e as HTMLTextAreaElement).value,
+    );
+    check(val.startsWith("{tanggal}"), "tombol sisip menyisipkan di posisi kursor");
+    await page.waitForFunction(
+      `document.querySelector('[data-testid="template-status"]')?.textContent.includes("Tersimpan")`,
+      { timeout: 8000 },
+    );
+    const saved = await db.invitation.findUniqueOrThrow({ where: { id: inv.id } });
+    check(!!saved.shareTemplate?.startsWith("{tanggal}"), "template tersimpan otomatis");
+    const dlg = await page.$eval("[role=dialog]", (e) => e.textContent ?? "");
+    check(
+      dlg.includes("Link umum") && dlg.includes("Kirim lewat WhatsApp"),
+      "link umum ada di panel",
+    );
+    if (shots) await page.screenshot({ path: `${shots}/atur-pesan.png` as `${string}.png` });
+    await clickText(page, "[role=dialog] button", "Kembalikan pesan bawaan");
+    await sleep(1500);
+    await page.keyboard.press("Escape");
+    await sleep(500);
 
     console.log("6. Pindah tab tidak melompat ke atas");
     await page.evaluate("window.scrollTo(0, 700)");

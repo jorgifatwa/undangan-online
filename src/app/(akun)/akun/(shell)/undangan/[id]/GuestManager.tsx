@@ -7,9 +7,7 @@ import { ClientPagination } from "@/components/data/ClientPagination";
 import { saveShareTemplateAction } from "@/app/(dashboard)/dashboard/undangan/[id]/edit/share-actions";
 import {
   defaultTemplate,
-  MAX_TEMPLATE,
   normalizeWaNumber,
-  PLACEHOLDERS,
   renderShareMessage,
   waLink,
   type ShareInfo,
@@ -22,7 +20,6 @@ import {
   Link2,
   MessageCircle,
   MoreHorizontal,
-  PenLine,
   Search,
   Share2,
   Trash2,
@@ -32,14 +29,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -68,6 +58,7 @@ import {
   markSentAction,
   setAttendanceAction,
 } from "../../../guest-actions";
+import { MessageSheet, type SaveState } from "./MessageSheet";
 
 type Kind = "PERSONAL" | "GROUP" | "PAPER";
 type Attendance = "HADIR" | "TIDAK_HADIR" | "RAGU" | null;
@@ -196,8 +187,8 @@ export function GuestManager({
 
   const fallback = useMemo(() => defaultTemplate(info), [info]);
   const [template, setTemplate] = useState(initialTemplate ?? fallback);
-  const [showTemplate, setShowTemplate] = useState(false);
   const savedTemplate = useRef(initialTemplate ?? fallback);
+  const [saveState, setSaveState] = useState<SaveState>("saved");
 
   const reload = useCallback(async () => {
     const r = await listGuestsAction(invitationId);
@@ -211,17 +202,33 @@ export function GuestManager({
   // template tersimpan otomatis (null = bawaan)
   useEffect(() => {
     if (template === savedTemplate.current) return;
+    setSaveState("dirty");
     const t = window.setTimeout(async () => {
+      setSaveState("saving");
       const value = template.trim() === fallback.trim() ? null : template;
       const r = await saveShareTemplateAction(invitationId, value);
-      if (r.ok) savedTemplate.current = template;
-      else toast.error(r.error);
+      if (r.ok) {
+        savedTemplate.current = template;
+        setSaveState("saved");
+      } else {
+        setSaveState("error");
+        toast.error(r.error);
+      }
     }, 800);
     return () => window.clearTimeout(t);
   }, [template, fallback, invitationId]);
 
   const linkOf = (g: Pick<Guest, "name" | "slug"> | null) =>
     g ? guestLink(slug, g.name, g.slug) : guestLink(slug);
+  /** Tamu contoh untuk pratinjau pesan: tamu pribadi pertama di daftar, atau "Budi". */
+  const sample = useMemo(
+    () =>
+      (guests ?? []).find((g) => g.kind !== "GROUP" && !g.parentId) ?? {
+        name: "Budi",
+        slug: "budi-contoh",
+      },
+    [guests],
+  );
   const message = (g: Pick<Guest, "name" | "slug"> | null) =>
     renderShareMessage(template, { guestName: g?.name ?? null, link: linkOf(g), info });
 
@@ -535,62 +542,6 @@ export function GuestManager({
             </datalist>
           </CardContent>
         </Card>
-
-        {/* Template pesan + link umum */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-heading text-xl font-normal">Pesan undangan</CardTitle>
-            <CardDescription>
-              Link umum memakai sapaan tanpa nama dan tidak mencatat kehadiran per tamu — untuk
-              grup, lebih baik buat <b>Undangan grup WhatsApp</b>.
-              {!active && " Link baru bisa dibuka tamu setelah undangan tayang."}
-            </CardDescription>
-            <div className="flex flex-wrap gap-2 pt-2">
-              <Button variant="outline" size="sm" onClick={() => setShowTemplate((v) => !v)}>
-                <PenLine /> {showTemplate ? "Tutup template" : "Ubah template"}
-              </Button>
-              <Button asChild size="sm" variant="outline">
-                <a href={waLink(message(null))} target="_blank" rel="noreferrer">
-                  <MessageCircle /> Kirim link umum
-                </a>
-              </Button>
-            </div>
-          </CardHeader>
-          {showTemplate && (
-            <CardContent className="space-y-3">
-              <div className="flex flex-wrap gap-1.5">
-                {PLACEHOLDERS.map((p) => (
-                  <Badge
-                    key={p.key}
-                    asChild
-                    variant="outline"
-                    className="cursor-pointer font-mono"
-                    title={p.label}
-                  >
-                    <button type="button" onClick={() => setTemplate((t) => `${t}${p.key}`)}>
-                      {p.key}
-                    </button>
-                  </Badge>
-                ))}
-                <Button variant="link" size="xs" onClick={() => setTemplate(fallback)}>
-                  Kembalikan bawaan
-                </Button>
-              </div>
-              <Textarea
-                rows={8}
-                maxLength={MAX_TEMPLATE}
-                value={template}
-                onChange={(e) => setTemplate(e.target.value)}
-              />
-              <p className="text-muted-foreground text-xs">
-                Tersimpan otomatis. Pratinjau (tamu contoh “Budi”):
-              </p>
-              <pre className="bg-muted/60 rounded-lg p-3 text-xs whitespace-pre-wrap">
-                {message({ name: "Budi", slug: "budi-contoh" })}
-              </pre>
-            </CardContent>
-          )}
-        </Card>
       </div>
 
       {/* Daftar tamu */}
@@ -600,8 +551,21 @@ export function GuestManager({
           <CardDescription>
             {people.length} tamu · {all.length - people.length} grup WA · {sentCount} terkirim ·{" "}
             {hadirCount} hadir · {belumCount} belum konfirmasi
+            {!active && " · link bisa dibuka tamu setelah undangan tayang"}
           </CardDescription>
-          <CardAction>
+          <div className="flex flex-wrap gap-2 pt-2">
+            <MessageSheet
+              template={template}
+              onChange={setTemplate}
+              fallback={fallback}
+              preview={message(sample)}
+              sampleName={sample.name}
+              generalMessage={message(null)}
+              generalLink={linkOf(null)}
+              saveState={saveState}
+              canShare={canShare}
+              onCopy={(t, l) => void copy(t, l)}
+            />
             <Button
               variant="outline"
               size="sm"
@@ -641,11 +605,11 @@ export function GuestManager({
             >
               <Download /> Unduh CSV
             </Button>
-          </CardAction>
+          </div>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex flex-wrap gap-2">
-            <div className="relative min-w-0 flex-[1_1_100%] sm:flex-1">
+            <div className="relative min-w-0 basis-full">
               <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
               <Input
                 className="pl-8"

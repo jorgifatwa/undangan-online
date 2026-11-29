@@ -34,6 +34,10 @@ import { getManifest, themeThumb } from "@/themes/registry";
 import { GuestManager } from "./GuestManager";
 import { GuestbookTab } from "./GuestbookTab";
 
+/** Tab ditumpuk: tab tidak aktif tetap memakai tempat tetapi tak terlihat & tak bisa difokus. */
+const STACKED =
+  "col-start-1 row-start-1 min-w-0 data-[state=inactive]:pointer-events-none data-[state=inactive]:invisible data-[state=inactive]:block!";
+
 export const metadata: Metadata = { title: "Kelola undangan", robots: { index: false } };
 
 /** Kelola satu undangan pembeli: ringkasan, ubah data, tamu & kirim, ucapan & RSVP. */
@@ -212,24 +216,23 @@ export default async function AkunInvitationPage({
             </Link>
           </TabsTrigger>
         </TabsList>
-        {/* Kedua tab tetap terpasang (yang tidak aktif disembunyikan): pindah tab tidak
-            memuat ulang data & tinggi halaman tidak menyusut → layar tidak melompat ke atas */}
-        <TabsContent value="tamu" forceMount className="min-h-[70vh] data-[state=inactive]:hidden">
-          <GuestManager
-            invitationId={inv.id}
-            slug={inv.slug}
-            info={shareInfo(parsed.value)}
-            initialTemplate={inv.shareTemplate}
-            active={live}
-          />
-        </TabsContent>
-        <TabsContent
-          value="ucapan"
-          forceMount
-          className="min-h-[70vh] data-[state=inactive]:hidden"
-        >
-          <GuestbookTab invitationId={inv.id} slug={inv.slug} />
-        </TabsContent>
+        {/* Kedua tab tetap terpasang & ditumpuk di sel grid yang sama: yang tidak aktif
+            tak terlihat (visibility) tapi tetap memakai tempat → tinggi area = tab
+            tertinggi, jadi pindah tab tidak memuat ulang data & layar tidak melompat. */}
+        <div className="grid min-h-[70vh]">
+          <TabsContent value="tamu" forceMount className={STACKED}>
+            <GuestManager
+              invitationId={inv.id}
+              slug={inv.slug}
+              info={shareInfo(parsed.value)}
+              initialTemplate={inv.shareTemplate}
+              active={live}
+            />
+          </TabsContent>
+          <TabsContent value="ucapan" forceMount className={STACKED}>
+            <GuestbookTab invitationId={inv.id} slug={inv.slug} />
+          </TabsContent>
+        </div>
       </Tabs>
     </>
   );
