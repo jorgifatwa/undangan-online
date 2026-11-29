@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import { toast } from "sonner";
 
 import { ClientPagination } from "@/components/data/ClientPagination";
+import { useConfirm } from "@/components/data/useConfirm";
 import { saveShareTemplateAction } from "@/app/(dashboard)/dashboard/undangan/[id]/edit/share-actions";
 import {
   defaultTemplate,
@@ -253,6 +254,7 @@ export function GuestManager({
     return n ? (phoneOwner.get(n)?.name ?? null) : null;
   };
   const [editing, setEditing] = useState<Guest | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
   const singleDup = kind === "GROUP" ? null : dupOf(phone);
   useEffect(() => setDupConfirm(false), [phone, kind]);
 
@@ -374,18 +376,47 @@ export function GuestManager({
       await reload();
     });
 
-  const submitBulk = () => {
+  const submitBulk = async () => {
     const lines = bulk.split(/\r?\n/).filter((l) => l.trim());
     const dups =
       kind === "GROUP" ? [] : lines.map((l) => l.split(/[,;\t]/)[1] ?? "").filter((p) => dupOf(p));
     if (
       dups.length &&
-      !confirm(
-        `${dups.length} nomor sudah tercatat di daftar tamu. Tetap tambahkan semuanya? (Pilih Batal untuk memeriksa dulu.)`,
-      )
+      !(await confirm({
+        title: "Ada nomor yang sudah tercatat",
+        description: `${dups.length} nomor sudah ada di daftar tamu. Tetap tambahkan semuanya, atau periksa dulu?`,
+        confirmText: "Tetap tambahkan",
+        cancelText: "Periksa dulu",
+      }))
     )
       return;
     addBulk(bulk, kind);
+  };
+
+  /** Hapus satu tamu / grup (dari menu ⋯) atau banyak (dari pilihan). */
+  const removeGuests = async (ids: string[], label: string, hasGroup: boolean) => {
+    const ok = await confirm({
+      title: `Hapus ${label}?`,
+      description: (
+        <>
+          Link yang sudah dikirim tidak lagi mencatat kehadiran. Tindakan ini tidak bisa dibatalkan.
+          {hasGroup && " Anggota yang sudah tercatat lewat link grup tetap ada di daftar."}
+        </>
+      ),
+      destructive: true,
+    });
+    if (!ok) return;
+    start(async () => {
+      const r = await deleteGuestsAction(invitationId, ids);
+      if (!r.ok) return void toast.error(r.error);
+      toast.success(`${r.deleted} tamu dihapus`);
+      setSelected((s) => {
+        const n = new Set(s);
+        ids.forEach((id) => n.delete(id));
+        return n;
+      });
+      await reload();
+    });
   };
 
   const pickContacts = async () => {
@@ -404,7 +435,11 @@ export function GuestManager({
       const dups = lines.filter((l) => dupOf(l.split(",")[1] ?? "")).length;
       if (
         dups &&
-        !confirm(`${dups} dari ${lines.length} kontak sudah ada di daftar tamu. Tetap tambahkan?`)
+        !(await confirm({
+          title: "Ada kontak yang sudah tercatat",
+          description: `${dups} dari ${lines.length} kontak sudah ada di daftar tamu. Tetap tambahkan?`,
+          confirmText: "Tetap tambahkan",
+        }))
       )
         return;
       addBulk(lines.join("\n"), "PERSONAL");
@@ -520,7 +555,7 @@ export function GuestManager({
                   className="space-y-2"
                   onSubmit={(e) => {
                     e.preventDefault();
-                    submitBulk();
+                    void submitBulk();
                   }}
                 >
                   <Textarea
@@ -719,13 +754,11 @@ export function GuestManager({
                 size="sm"
                 className="text-destructive"
                 onClick={() =>
-                  confirm(`Hapus ${selected.size} tamu?`) &&
-                  start(async () => {
-                    const r = await deleteGuestsAction(invitationId, [...selected]);
-                    if (!r.ok) return void toast.error(r.error);
-                    setSelected(new Set());
-                    await reload();
-                  })
+                  void removeGuests(
+                    [...selected],
+                    `${selected.size} tamu terpilih`,
+                    [...selected].some((id) => byId.get(id)?.kind === "GROUP"),
+                  )
                 }
               >
                 <Trash2 /> Hapus
@@ -884,6 +917,13 @@ export function GuestManager({
                           }
                           onAttendance={(a) => setAttendance([g.id], a)}
                           onMarkSent={(s) => markSent([g.id], s)}
+                          onDelete={() =>
+                            void removeGuests(
+                              [g.id],
+                              isGroup ? `undangan grup "${g.name}"` : `tamu "${g.name}"`,
+                              isGroup,
+                            )
+                          }
                         />
                       </div>
                     )}
@@ -894,6 +934,7 @@ export function GuestManager({
                           onEdit={() => setEditing(g)}
                           canShare={false}
                           onAttendance={(a) => setAttendance([g.id], a)}
+                          onDelete={() => void removeGuests([g.id], `tamu "${g.name}"`, false)}
                         />
                       </div>
                     )}
@@ -935,6 +976,7 @@ export function GuestManager({
         onClose={() => setEditing(null)}
         onSaved={reload}
       />
+      {confirmDialog}
     </div>
   );
 }
@@ -950,9 +992,11 @@ function RowMenu({
   onInstagram,
   onAttendance,
   onMarkSent,
+  onDelete,
 }: {
   guest: Guest;
   onEdit: () => void;
+  onDelete: () => void;
   canShare: boolean;
   onShare?: () => void;
   onCopyLink?: () => void;
@@ -1020,6 +1064,10 @@ function RowMenu({
             </DropdownMenuItem>
           </>
         )}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+          <Trash2 /> {isGroup ? "Hapus grup" : "Hapus tamu"}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

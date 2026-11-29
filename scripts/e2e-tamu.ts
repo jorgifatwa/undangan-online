@@ -589,6 +589,60 @@ async function main() {
       "daftar tamu langsung tampil (tidak dimuat ulang dari nol)",
     );
 
+    console.log("11. Hapus tamu (modal konfirmasi)");
+    const harun = await db.guest.findFirstOrThrow({
+      where: { invitationId: inv.id, name: "Pak Harun" },
+    });
+    const openDelete = async () => {
+      await page.waitForFunction('!document.querySelector("[role=menu]")', { timeout: 8000 });
+      const sel = '[aria-label="Lainnya untuk Pak Harun"]';
+      for (let i = 0; i < 4; i++) {
+        const btn = await page.$(sel);
+        await btn?.scrollIntoView();
+        await btn?.click();
+        const ok = await page
+          .waitForFunction(
+            `document.querySelector(${JSON.stringify(sel)})?.getAttribute("aria-expanded") === "true"`,
+            { timeout: 3000 },
+          )
+          .then(() => true)
+          .catch(() => false);
+        if (ok) break;
+        await page.keyboard.press("Escape");
+        await sleep(500);
+      }
+      await clickText(page, "[role=menuitem]", "Hapus tamu");
+      await page.waitForSelector('[data-testid="confirm-dialog"]', { timeout: 8000 });
+    };
+    await openDelete();
+    const cdText = await page.$eval('[data-testid="confirm-dialog"]', (e) => e.textContent ?? "");
+    check(
+      cdText.includes('Hapus tamu "Pak Harun"?'),
+      "modal konfirmasi hapus muncul (bukan confirm browser)",
+    );
+    await clickText(page, '[data-testid="confirm-dialog"] button', "Batal");
+    await page.waitForFunction("!document.querySelector('[data-testid=\"confirm-dialog\"]')", {
+      timeout: 8000,
+    });
+    await sleep(800);
+    check(
+      !!(await db.guest.findUnique({ where: { id: harun.id } })),
+      "Batal → tamu tidak terhapus",
+    );
+    await openDelete();
+    await clickText(page, '[data-testid="confirm-dialog"] button', "Hapus");
+    let gone = false;
+    for (let i = 0; i < 30 && !gone; i++) {
+      await sleep(500);
+      gone = !(await db.guest.findUnique({ where: { id: harun.id } }));
+    }
+    check(gone, "Hapus → tamu terhapus");
+    await page.waitForFunction(
+      `![...document.querySelectorAll("[data-testid=guest-row]")].some((r) => r.textContent.includes("Pak Harun"))`,
+      { timeout: 10000 },
+    );
+    check(true, "baris tamu hilang dari daftar");
+
     // HP: tanpa gulir menyamping
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     await sleep(600);

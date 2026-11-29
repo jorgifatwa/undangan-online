@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { PaymentSoon } from "@/components/billing/PaymentSoon";
+import { useConfirm } from "@/components/data/useConfirm";
 import { PAID_ACTIVE } from "@/lib/pricing";
 import type { ChecklistItem } from "@/lib/invitations/publish";
 import { invitationUrl } from "@/lib/site";
@@ -41,6 +42,7 @@ export function PublishDialog({
   const [items, setItems] = useState<ChecklistItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [confirm, confirmDialog] = useConfirm();
   const [justPublished, setJustPublished] = useState(false);
   const [buying, setBuying] = useState(false);
   const published = state.status === "PUBLISHED" && !state.suspended;
@@ -70,7 +72,9 @@ export function PublishDialog({
   }, [id]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    // Escape di modal konfirmasi hanya menutup modal itu, bukan panel ini
+    const onKey = (e: KeyboardEvent) =>
+      e.key === "Escape" && !document.querySelector('[data-testid="confirm-dialog"]') && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
@@ -144,13 +148,16 @@ export function PublishDialog({
               <button
                 type="button"
                 disabled={pending}
-                onClick={() => {
-                  if (
-                    !window.confirm(
-                      "Batalkan terbit? Tamu tidak bisa membuka undangan sampai diterbitkan lagi.",
-                    )
-                  )
-                    return;
+                onClick={async () => {
+                  const ok = await confirm({
+                    title: "Batalkan terbit?",
+                    description:
+                      "Tamu tidak bisa membuka undangan sampai diterbitkan lagi. Data undangan tetap tersimpan.",
+                    confirmText: "Batalkan terbit",
+                    cancelText: "Tidak jadi",
+                    destructive: true,
+                  });
+                  if (!ok) return;
                   start(async () => {
                     const r = await unpublishAction(id);
                     if (!r.ok) return setError(r.error);
@@ -252,6 +259,7 @@ export function PublishDialog({
           </div>
         )}
       </div>
+      {confirmDialog}
     </div>
   );
 }

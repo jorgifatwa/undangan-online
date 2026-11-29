@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
+import { useConfirm } from "@/components/data/useConfirm";
 import { uploadErrorMessage, uploadMusic } from "@/lib/upload/client";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +63,7 @@ export function MusicPicker({
   uploaded: UploadedAudio[];
 }) {
   const media = useMedia();
+  const [confirm, confirmDialog] = useConfirm();
   const { control, setValue } = useFormContext();
   const tracks = (useWatch({ control, name: "music.tracks" }) as Track[] | undefined) ?? [];
   const selected = tracks[0]?.url ?? null;
@@ -131,9 +133,14 @@ export function MusicPicker({
   const overLimit = ready.length > media.musicLimit;
 
   /** Hapus lagu unggahan: file dihapus dari penyimpanan setelah data tersimpan. */
-  const removeUploaded = (u: UploadedAudio) => {
+  const removeUploaded = async (u: UploadedAudio) => {
     if (!u.url) return;
-    if (!window.confirm(`Hapus lagu "${u.title}"?`)) return;
+    const ok = await confirm({
+      title: `Hapus lagu "${u.title}"?`,
+      description: "File lagu dihapus dari penyimpanan setelah perubahan tersimpan.",
+      destructive: true,
+    });
+    if (!ok) return;
     if (selected === u.url) choose(null);
     media.releaseUrl(u.url);
     media.saveSoon();
@@ -189,6 +196,7 @@ export function MusicPicker({
 
   return (
     <div className="space-y-4">
+      {confirmDialog}
       <ul className="space-y-2" aria-label="Pilihan musik">
         {row(
           "theme",

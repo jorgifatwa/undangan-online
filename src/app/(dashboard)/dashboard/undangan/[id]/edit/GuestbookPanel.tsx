@@ -24,6 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { GuestbookStats } from "@/lib/guestbook/schema";
+import { useConfirm } from "@/components/data/useConfirm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +50,7 @@ const fmt = (iso: string) =>
 export function GuestbookPanel({ invitationId }: { invitationId: string }) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
   const [tab, setTab] = useState<"ucapan" | "rsvp">("ucapan");
   const [q, setQ] = useState("");
   const [wishFilter, setWishFilter] = useState<"semua" | "tampil" | "sembunyi">("semua");
@@ -245,10 +247,15 @@ export function GuestbookPanel({ invitationId }: { invitationId: string }) {
                     size="xs"
                     className="text-muted-foreground hover:text-destructive"
                     disabled={pending}
-                    onClick={() =>
-                      window.confirm(`Hapus ucapan dari ${w.name}?`) &&
-                      act(() => deleteWishAction(invitationId, w.id))
-                    }
+                    onClick={async () => {
+                      const ok = await confirm({
+                        title: `Hapus ucapan dari ${w.name}?`,
+                        description:
+                          "Ucapan hilang dari undangan & rekap. Untuk menyembunyikan saja, pakai tombol Sembunyikan.",
+                        destructive: true,
+                      });
+                      if (ok) act(() => deleteWishAction(invitationId, w.id));
+                    }}
                   >
                     <Trash2 /> Hapus
                   </Button>
@@ -293,10 +300,14 @@ export function GuestbookPanel({ invitationId }: { invitationId: string }) {
                       size="icon-xs"
                       aria-label={`Hapus konfirmasi ${r.name}`}
                       className="text-muted-foreground hover:text-destructive"
-                      onClick={() =>
-                        window.confirm(`Hapus konfirmasi ${r.name}?`) &&
-                        act(() => deleteRsvpAction(invitationId, r.id))
-                      }
+                      onClick={async () => {
+                        const ok = await confirm({
+                          title: `Hapus konfirmasi ${r.name}?`,
+                          description: "Konfirmasi kehadiran ini hilang dari rekap.",
+                          destructive: true,
+                        });
+                        if (ok) act(() => deleteRsvpAction(invitationId, r.id));
+                      }}
                     >
                       <Trash2 />
                     </Button>
@@ -314,6 +325,7 @@ export function GuestbookPanel({ invitationId }: { invitationId: string }) {
         onPage={setPage}
         unit={tab === "ucapan" ? "ucapan" : "konfirmasi"}
       />
+      {confirmDialog}
     </div>
   );
 }

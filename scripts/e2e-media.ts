@@ -646,6 +646,9 @@ async function main() {
   await page.evaluate(
     `[...document.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") ?? "").startsWith("Hapus "))?.click()`,
   );
+  // konfirmasi berbentuk modal (bukan confirm() browser)
+  await page.waitForSelector('[data-testid="confirm-dialog"]', { timeout: 8000 });
+  await clickText(page, "Hapus", '[data-testid="confirm-dialog"] button');
   await waitStatus(page, "Tersimpan", 20000);
   check(
     await waitDb(async () => !(await db.media.findUnique({ where: { id: aud2!.id } })), 15000),
