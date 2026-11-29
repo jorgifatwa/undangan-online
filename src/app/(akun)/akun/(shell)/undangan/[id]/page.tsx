@@ -25,7 +25,7 @@ import { db } from "@/lib/db";
 import { formatTanggal } from "@/lib/format";
 import { guestbookStats } from "@/lib/guestbook/service";
 import { isActive } from "@/lib/invitations/publish";
-import { shareInfo } from "@/lib/invitations/share";
+import { metaTitle, shareInfo } from "@/lib/invitations/share";
 import { summarize } from "@/lib/invitations/summary";
 import { invitationUrl } from "@/lib/site";
 import { parseInvitationData } from "@/schemas";
@@ -33,6 +33,7 @@ import { getManifest, themeThumb } from "@/themes/registry";
 
 import { GuestManager } from "./GuestManager";
 import { GuestbookTab } from "./GuestbookTab";
+import { SharePreview } from "./SharePreview";
 
 /** Tab ditumpuk: tab tidak aktif tetap memakai tempat tetapi tak terlihat & tak bisa difokus. */
 const STACKED =
@@ -63,6 +64,7 @@ export default async function AkunInvitationPage({
   const phase = claimPhase(inv.claim, inv);
   const live = isActive(inv);
   const s = summarize(inv.eventType, inv.data);
+  const info = shareInfo(parsed.value);
   const manifest = getManifest(inv.themeId);
   const thumb = themeThumb(inv.themeId);
   const [many, guestTotal, guestSent, stats] = await Promise.all([
@@ -166,6 +168,13 @@ export default async function AkunInvitationPage({
                   </a>
                 </Button>
               )}
+              <SharePreview
+                slug={inv.slug}
+                ogImage={`${invitationUrl(inv.slug)}/og?v=${inv.updatedAt.getTime().toString(36)}`}
+                title={metaTitle(info)}
+                info={info}
+                live={live}
+              />
               {phase === "live" && inv.activeUntil && (
                 <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs">
                   <CalendarClock className="size-3.5" /> Bisa diubah sampai{" "}
@@ -224,7 +233,7 @@ export default async function AkunInvitationPage({
             <GuestManager
               invitationId={inv.id}
               slug={inv.slug}
-              info={shareInfo(parsed.value)}
+              info={info}
               initialTemplate={inv.shareTemplate}
               active={live}
             />

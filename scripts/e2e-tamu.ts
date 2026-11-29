@@ -399,6 +399,38 @@ async function main() {
     await page.keyboard.press("Escape");
     await sleep(500);
 
+    console.log("9. Pratinjau saat dibagikan");
+    await page.evaluate("window.scrollTo(0, 0)");
+    await page.click('[data-testid="share-preview"]');
+    await page.waitForSelector("[role=dialog] img", { timeout: 10000 });
+    await page.waitForFunction(
+      `[...document.querySelectorAll("[role=dialog] img")].some((i) => i.complete && i.naturalWidth >= 1200)`,
+      { timeout: 30000 },
+    );
+    check(true, "gambar pratinjau asli (1200 px) termuat");
+    const tabNames = await page.$$eval("[role=dialog] [role=tab]", (t) =>
+      t.map((x) => x.textContent),
+    );
+    check(
+      ["WhatsApp", "WhatsApp (kecil)", "Telegram", "Facebook", "Instagram"].every((n) =>
+        tabNames.includes(n),
+      ),
+      `5 platform (${tabNames.join(", ")})`,
+    );
+    const dlgText = await page.$eval("[role=dialog]", (e) => e.textContent ?? "");
+    check(
+      dlgText.includes("Kepada Budi") || dlgText.includes("Budi"),
+      "deskripsi memakai contoh nama tamu",
+    );
+    if (shots) await page.screenshot({ path: `${shots}/pratinjau-wa.png` as `${string}.png` });
+    for (const t of await page.$$("[role=dialog] [role=tab]"))
+      if ((await t.evaluate((e) => e.textContent)) === "WhatsApp (kecil)") await t.click();
+    await sleep(600);
+    if (shots)
+      await page.screenshot({ path: `${shots}/pratinjau-wa-kecil.png` as `${string}.png` });
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(`!document.querySelector("[role=dialog]")`, { timeout: 8000 });
+
     console.log("6. Pindah tab tidak melompat ke atas");
     await page.evaluate("window.scrollTo(0, 700)");
     await sleep(400);
