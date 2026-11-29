@@ -93,7 +93,10 @@ export function LiliLoveStory() {
             borderColor: "transparent",
             borderWidth: `${u(DOILY.t * DK)} ${u(DOILY.r * DK)} ${u(DOILY.b * DK)} ${u(DOILY.l * DK)}`,
             borderImage: `url(${doily.src}) ${DOILY.t} ${DOILY.r} ${DOILY.b} ${DOILY.l} fill / ${u(DOILY.t * DK)} ${u(DOILY.r * DK)} ${u(DOILY.b * DK)} ${u(DOILY.l * DK)} stretch round`,
-            padding: `${u(4)} 0 ${u(40 + PANEL_EXT)}`,
+            // jarak kiri-kanan: motif titik renda masuk ±12 px ke dalam irisan 9-slice →
+            // teks cerita panjang tidak boleh menimpa renda
+            padding: `${u(4)} ${u(18)} ${u(40 + PANEL_EXT)}`,
+            overflowWrap: "anywhere",
             ["--d" as string]: "0.05s",
             filter: `drop-shadow(0 ${u(3)} ${u(6)} rgb(0 0 0 / 0.3))`,
           }}
