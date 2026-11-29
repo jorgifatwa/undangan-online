@@ -166,11 +166,18 @@ export async function updateGuest(
   input: GuestInput,
 ) {
   await owned(userId, invitationId);
-  const { kind, ...rest } = clean(input);
-  // jenis tamu hanya berubah bila diminta (ubah nama/nomor tidak mengubahnya)
-  const data = input.kind ? { ...rest, kind } : rest;
-  const r = await db.guest.updateMany({ where: { id: guestId, invitationId }, data });
-  if (r.count === 0) throw new GuestError("Tamu tidak ditemukan.");
+  const cur = await db.guest.findFirst({
+    where: { id: guestId, invitationId },
+    select: { kind: true },
+  });
+  if (!cur) throw new GuestError("Tamu tidak ditemukan.");
+  // undangan grup tetap grup (anggotanya terhubung ke link-nya); tamu biasa
+  // hanya bisa pindah antara pribadi ↔ cetak
+  const wantKind = cur.kind === "GROUP" ? "GROUP" : input.kind === "PAPER" ? "PAPER" : input.kind;
+  const { kind, ...rest } = clean({ ...input, kind: wantKind ?? cur.kind });
+  const data = wantKind && wantKind !== "GROUP" ? { ...rest, kind } : rest;
+  if (cur.kind === "GROUP") data.phone = null;
+  await db.guest.update({ where: { id: guestId }, data });
 }
 
 export async function deleteGuests(userId: string, invitationId: string, ids: string[]) {

@@ -271,6 +271,91 @@ async function main() {
     const searchW = await page.$eval('input[placeholder^="Cari nama"]', (e) => e.clientWidth);
     check(searchW > 400, `kolom cari tidak terhimpit (${searchW}px)`);
 
+    console.log("8. Ubah tamu & grup");
+    const openEdit = async (who: string) => {
+      // menu Radix kadang belum terbuka bila daftar baru saja dimuat ulang → ulangi
+      // menu tamu sebelumnya harus benar-benar tertutup dulu (animasi tutup)
+      await page.waitForFunction(`!document.querySelector("[role=menu]")`, { timeout: 8000 });
+      for (let i = 0; i < 4; i++) {
+        const sel = `[aria-label="Lainnya untuk ${who}"]`;
+        const btn = await page.$(sel);
+        await btn?.scrollIntoView();
+        await btn?.click();
+        // pastikan yang terbuka menu milik tamu ini
+        const ok = await page
+          .waitForFunction(
+            `document.querySelector(${JSON.stringify(sel)})?.getAttribute("aria-expanded") === "true" && !!document.querySelector("[role=menuitem]")`,
+            { timeout: 3000 },
+          )
+          .then(() => true)
+          .catch(() => false);
+        if (ok) break;
+        await page.keyboard.press("Escape");
+        await sleep(500);
+      }
+      await clickText(page, "[role=menuitem]", "Ubah");
+      await sleep(800);
+      await page.waitForSelector("#eg-name", { timeout: 8000 });
+    };
+    const budiBaru = await db.guest.findFirstOrThrow({
+      where: { invitationId: inv.id, name: "Budi Baru" },
+    });
+    await openEdit("Budi Baru");
+    await page.click("#eg-name", { count: 3 });
+    await page.type("#eg-name", "Bapak Budi & Keluarga");
+    await page.click("#eg-phone", { count: 3 });
+    await page.type("#eg-phone", "0857 9999 1111");
+    // di dalam dialog: klik mouse sungguhan (bukan element.click sintetis)
+    await page.click('[aria-label="Jenis tamu"]');
+    await page.waitForSelector("[role=option]", { timeout: 5000 });
+    for (const o of await page.$$("[role=option]"))
+      if ((await o.evaluate((e) => e.textContent ?? "")).includes("Undangan cetak")) {
+        await o.click();
+        break;
+      }
+    await page.waitForFunction(
+      `document.querySelector('[aria-label="Jenis tamu"]')?.textContent.includes("Undangan cetak") && !document.querySelector("[role=listbox]")`,
+      { timeout: 8000 },
+    );
+    await clickText(page, "[role=dialog] button", "Simpan");
+    await page.waitForFunction(`!document.querySelector("[role=dialog]")`, { timeout: 15000 });
+    let edited = budiBaru;
+    for (let i = 0; i < 30 && edited.name !== "Bapak Budi & Keluarga"; i++) {
+      await sleep(500);
+      edited = await db.guest.findUniqueOrThrow({ where: { id: budiBaru.id } });
+    }
+    check(
+      edited.name === "Bapak Budi & Keluarga" &&
+        edited.phone === "6285799991111" &&
+        edited.kind === "PAPER",
+      "ubah nama, nomor & jenis tamu tersimpan",
+    );
+    check(edited.slug === budiBaru.slug, "kunci link tidak berubah (link lama tetap berlaku)");
+    // nomor ganda saat mengubah
+    await sleep(800);
+    await openEdit("Budi Lama");
+    await page.click("#eg-phone", { count: 3 });
+    await page.type("#eg-phone", "0857 9999 1111");
+    await sleep(300);
+    check(!!(await page.$('[data-testid="edit-dup-warning"]')), "ubah: peringatan nomor ganda");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(`!document.querySelector("[role=dialog]")`, { timeout: 8000 });
+    await sleep(500);
+    // ubah grup: tanpa kolom nomor & jenis
+    await openEdit("Grup Alumni SMA");
+    check(!(await page.$("#eg-phone")), "ubah grup: tanpa kolom nomor");
+    check(!(await page.$('[aria-label="Jenis tamu"]')), "ubah grup: jenis tidak bisa diganti");
+    await page.click("#eg-name", { count: 3 });
+    await page.type("#eg-name", "Alumni SMA 1 Bogor");
+    await clickText(page, "[role=dialog] button", "Simpan");
+    let g2 = grp!;
+    for (let i = 0; i < 30 && g2.name !== "Alumni SMA 1 Bogor"; i++) {
+      await sleep(500);
+      g2 = await db.guest.findUniqueOrThrow({ where: { id: grp!.id } });
+    }
+    check(g2.name === "Alumni SMA 1 Bogor" && g2.kind === "GROUP", "nama grup diubah, tetap grup");
+    await sleep(800);
+
     console.log("7. Atur pesan");
     check(
       !(await text(page)).includes("Ubah template"),

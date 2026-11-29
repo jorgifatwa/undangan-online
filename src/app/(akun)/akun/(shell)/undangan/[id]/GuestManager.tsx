@@ -19,6 +19,7 @@ import {
   Download,
   Link2,
   MessageCircle,
+  PenLine,
   MoreHorizontal,
   Search,
   Share2,
@@ -58,6 +59,7 @@ import {
   markSentAction,
   setAttendanceAction,
 } from "../../../guest-actions";
+import { EditGuestDialog } from "./EditGuestDialog";
 import { MessageSheet, type SaveState } from "./MessageSheet";
 
 type Kind = "PERSONAL" | "GROUP" | "PAPER";
@@ -234,14 +236,15 @@ export function GuestManager({
 
   const byId = useMemo(() => new Map((guests ?? []).map((g) => [g.id, g])), [guests]);
   const phoneOwner = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const g of guests ?? []) if (g.phone) m.set(g.phone, g.name);
+    const m = new Map<string, { id: string; name: string }>();
+    for (const g of guests ?? []) if (g.phone) m.set(g.phone, { id: g.id, name: g.name });
     return m;
   }, [guests]);
   const dupOf = (raw: string) => {
     const n = raw.trim() ? normalizeWaNumber(raw) : null;
-    return n ? (phoneOwner.get(n) ?? null) : null;
+    return n ? (phoneOwner.get(n)?.name ?? null) : null;
   };
+  const [editing, setEditing] = useState<Guest | null>(null);
   const singleDup = kind === "GROUP" ? null : dupOf(phone);
   useEffect(() => setDupConfirm(false), [phone, kind]);
 
@@ -840,6 +843,7 @@ export function GuestManager({
                         </Button>
                         <RowMenu
                           guest={g}
+                          onEdit={() => setEditing(g)}
                           canShare={canShare}
                           onShare={() => void shareNative(g)}
                           onCopyLink={() => void copy(linkOf(g), "Link disalin")}
@@ -868,6 +872,7 @@ export function GuestManager({
                       <div className="flex w-full justify-end gap-2 pl-6 sm:w-auto sm:pl-0">
                         <RowMenu
                           guest={g}
+                          onEdit={() => setEditing(g)}
                           canShare={false}
                           onAttendance={(a) => setAttendance([g.id], a)}
                         />
@@ -903,6 +908,14 @@ export function GuestManager({
           )}
         </CardContent>
       </Card>
+      <EditGuestDialog
+        invitationId={invitationId}
+        guest={editing}
+        groups={groups}
+        phoneOwner={phoneOwner}
+        onClose={() => setEditing(null)}
+        onSaved={reload}
+      />
     </div>
   );
 }
@@ -910,6 +923,7 @@ export function GuestManager({
 /** Menu "Lainnya" per tamu: bagikan, salin link, Discord, Instagram, kehadiran, status kirim. */
 function RowMenu({
   guest,
+  onEdit,
   canShare,
   onShare,
   onCopyLink,
@@ -919,6 +933,7 @@ function RowMenu({
   onMarkSent,
 }: {
   guest: Guest;
+  onEdit: () => void;
   canShare: boolean;
   onShare?: () => void;
   onCopyLink?: () => void;
@@ -936,6 +951,10 @@ function RowMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuItem onSelect={onEdit}>
+          <PenLine /> {isGroup ? "Ubah grup" : "Ubah tamu"}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         {onCopyLink && (
           <>
             <DropdownMenuLabel>Bagikan</DropdownMenuLabel>

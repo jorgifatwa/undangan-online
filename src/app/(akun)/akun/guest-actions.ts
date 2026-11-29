@@ -87,7 +87,7 @@ export async function setAttendanceAction(
 export async function updateGuestAction(
   invitationId: string,
   guestId: string,
-  input: { name: string; phone?: string; group?: string },
+  input: { name: string; phone?: string; group?: string; kind?: GuestKindInput },
 ) {
   const user = await requireMember();
   return run(async () => {
