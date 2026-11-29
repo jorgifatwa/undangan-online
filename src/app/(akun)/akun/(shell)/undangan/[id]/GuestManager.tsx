@@ -39,6 +39,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -165,6 +172,7 @@ export function GuestManager({
 }) {
   const [guests, setGuests] = useState<Guest[] | null>(null);
   const [pending, start] = useTransition();
+  const [addOpen, setAddOpen] = useState(false);
   const [mode, setMode] = useState<"satu" | "massal">("satu");
   const [kind, setKind] = useState<Kind>("PERSONAL");
   const [name, setName] = useState("");
@@ -359,7 +367,10 @@ export function GuestManager({
       toast.success(`${r.added} tamu ditambahkan`, {
         description: r.errors.slice(0, 3).join("\n") || undefined,
       });
-      if (!r.errors.length) setBulk("");
+      if (!r.errors.length) {
+        setBulk("");
+        setAddOpen(false);
+      }
       await reload();
     });
 
@@ -411,19 +422,19 @@ export function GuestManager({
     });
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-      <div className="space-y-6 lg:sticky lg:top-24">
-        {/* Tambah tamu */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-heading text-xl font-normal">Tambah tamu</CardTitle>
-            <CardDescription>
+    <div className="space-y-6">
+      {/* Tambah tamu (modal) */}
+      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-heading text-2xl font-normal">Tambah tamu</DialogTitle>
+            <DialogDescription>
               Satu per satu, tempel daftar, atau ambil dari kontak HP.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
             <Select value={kind} onValueChange={(v) => setKind(v as Kind)}>
-              <SelectTrigger className="w-full" aria-label="Jenis undangan">
+              <SelectTrigger className="w-full" aria-label="Jenis tamu baru">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -543,9 +554,9 @@ export function GuestManager({
                 <option key={g} value={g} />
               ))}
             </datalist>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Daftar tamu */}
       <Card className="min-h-80">
@@ -557,6 +568,9 @@ export function GuestManager({
             {!active && " · link bisa dibuka tamu setelah undangan tayang"}
           </CardDescription>
           <div className="flex flex-wrap gap-2 pt-2">
+            <Button size="sm" onClick={() => setAddOpen(true)} data-testid="add-guest">
+              <UserPlus /> Tambah tamu
+            </Button>
             <MessageSheet
               template={template}
               onChange={setTemplate}
@@ -745,6 +759,11 @@ export function GuestManager({
                   ? "Tambahkan tamu satu per satu atau tempel daftar sekaligus, lalu kirim undangan personal lewat WhatsApp."
                   : "Coba kata kunci atau saringan lain."}
               </p>
+              {guests.length === 0 && (
+                <Button onClick={() => setAddOpen(true)}>
+                  <UserPlus /> Tambah tamu
+                </Button>
+              )}
             </div>
           ) : (
             <ul className="divide-y">

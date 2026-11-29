@@ -27,6 +27,8 @@ export const PHOTO_SLOTS = [
   /** Foto kartu pemutar musik (Pita Krayon). */
   "musicCover",
   "qris",
+  /** Foto khusus pratinjau link (og:image) — pengaturan "Pratinjau saat dibagikan". */
+  "share",
 ] as const;
 export type PhotoSlot = (typeof PHOTO_SLOTS)[number];
 
@@ -43,6 +45,7 @@ export const PHOTO_MAX_SIDE: Record<PhotoSlot, number> = {
   strip: 1000,
   closing: 1200,
   loveStory: 1000,
+  share: 1200,
   qris: 1000,
 };
 

@@ -331,8 +331,11 @@ async function main() {
       "/akun → langsung ke undangannya",
     );
     check((await bodyText(buyer)).includes("Tayang"), "status tayang tampil");
+    // Tambah tamu sekarang di modal
+    await buyer.click('[data-testid="add-guest"]');
+    await buyer.waitForSelector("[role=dialog] [role=tab]", { timeout: 10000 });
     // Tabs shadcn aktif lewat mousedown → klik mouse sungguhan
-    const tabs = await buyer.$$("[role=tab]");
+    const tabs = await buyer.$$("[role=dialog] [role=tab]");
     for (const t of tabs)
       if ((await t.evaluate((e) => e.textContent ?? "")).includes("Tempel banyak")) await t.click();
     await buyer.waitForSelector("textarea");
@@ -366,7 +369,11 @@ async function main() {
       `tombol WA per tamu: nomor + link personal ?to= (${budiText.slice(-120)})`,
     );
     await shot(buyer, "07-akun-tamu");
-    // tandai terkirim saat tombol WA diklik
+    // tandai terkirim saat tombol WA diklik. Ada baris rusak → modal Tambah tamu
+    // sengaja tetap terbuka (agar bisa diperbaiki) → tutup dulu.
+    if (await buyer.$("[role=dialog]")) await buyer.keyboard.press("Escape");
+    await buyer.waitForFunction('!document.querySelector("[role=dialog]")', { timeout: 10000 });
+    await sleep(400);
     await buyer.evaluate(() => {
       window.open = () => null;
     });
@@ -374,13 +381,14 @@ async function main() {
       as.forEach((a) => a.addEventListener("click", (e) => e.preventDefault())),
     );
     await (await buyer.$("[data-testid=guest-row] a"))!.click();
-    await sleep(1000);
-    check(
-      (await db.guest.count({
+    let sentN = 0;
+    for (let i = 0; i < 20 && sentN === 0; i++) {
+      await sleep(500);
+      sentN = await db.guest.count({
         where: { invitationId: claim.invitationId, NOT: { sentAt: null } },
-      })) === 1,
-      "klik WhatsApp → tamu ditandai terkirim",
-    );
+      });
+    }
+    check(sentN === 1, "klik WhatsApp → tamu ditandai terkirim");
     await buyer.goto(`${base}/akun/undangan/${claim.invitationId}?tab=ucapan`, {
       waitUntil: "networkidle0",
     });

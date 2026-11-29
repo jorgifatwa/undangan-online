@@ -25,7 +25,7 @@ import { db } from "@/lib/db";
 import { formatTanggal } from "@/lib/format";
 import { guestbookStats } from "@/lib/guestbook/service";
 import { isActive } from "@/lib/invitations/publish";
-import { metaTitle, shareInfo } from "@/lib/invitations/share";
+import { shareInfo } from "@/lib/invitations/share";
 import { summarize } from "@/lib/invitations/summary";
 import { invitationUrl } from "@/lib/site";
 import { parseInvitationData } from "@/schemas";
@@ -169,11 +169,14 @@ export default async function AkunInvitationPage({
                 </Button>
               )}
               <SharePreview
+                invitationId={inv.id}
                 slug={inv.slug}
-                ogImage={`${invitationUrl(inv.slug)}/og?v=${inv.updatedAt.getTime().toString(36)}`}
-                title={metaTitle(info)}
+                ogBase={`${invitationUrl(inv.slug)}/og`}
+                initialVersion={inv.updatedAt.getTime().toString(36)}
+                initial={parsed.value.data.sharePreview ?? null}
                 info={info}
                 live={live}
+                canEdit={phase !== "locked"}
               />
               {phase === "live" && inv.activeUntil && (
                 <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs">

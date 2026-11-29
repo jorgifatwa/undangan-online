@@ -42,6 +42,18 @@ async function pickSelect(p: Page, label: string, option: string) {
   await clickText(p, "[role=option]", option);
   await sleep(300);
 }
+/** Pilih opsi Select dengan klik mouse sungguhan (aman di dalam dialog). */
+async function pickSelectReal(p: Page, label: string, option: string) {
+  await p.click(`[aria-label="${label}"]`);
+  await p.waitForSelector("[role=option]", { timeout: 5000 });
+  for (const o of await p.$$("[role=option]"))
+    if ((await o.evaluate((e) => e.textContent ?? "")).includes(option)) {
+      await o.click();
+      break;
+    }
+  await p.waitForFunction('!document.querySelector("[role=listbox]")', { timeout: 5000 });
+  await sleep(200);
+}
 async function guestbook(body: Record<string, unknown>, ip: string) {
   const r = await fetch(`${base}/api/u/${SLUG}/guestbook`, {
     method: "POST",
@@ -82,7 +94,22 @@ async function main() {
       ...planFields("paid", "lili"),
       status: "PUBLISHED",
       publishedAt: new Date(),
+      // masih dalam masa ubah data (pembeli boleh mengatur pratinjau dll.)
+      activeUntil: new Date(Date.now() + 90 * 864e5),
       data: data as Prisma.InputJsonValue,
+    },
+  });
+  await db.claimLink.create({
+    data: {
+      code: `UJI-${inv.id.slice(-6)}`,
+      tokenHash: `uji-tamu-${inv.id}`,
+      source: "WEBSITE",
+      customerName: "Uji Tamu",
+      price: 99000,
+      invitationId: inv.id,
+      status: "CONFIRMED",
+      confirmedAt: new Date(),
+      expiresAt: new Date(Date.now() + 864e5),
     },
   });
   await db.guest.create({
@@ -111,6 +138,13 @@ async function main() {
     await page.waitForSelector("[data-testid=guest-row]", { timeout: 20000 });
 
     console.log("1. Nomor ganda");
+    check(
+      !(await page.$('[aria-label="Nama tamu"]')),
+      "form tambah tamu tidak tampil sebelum tombol diklik",
+    );
+    await page.click('[data-testid="add-guest"]');
+    await page.waitForSelector('[role=dialog] [aria-label="Nama tamu"]', { timeout: 8000 });
+    check(true, "klik Tambah tamu → modal muncul");
     await page.type('[aria-label="Nama tamu"]', "Budi Baru");
     await page.type('[aria-label="Nomor WhatsApp"]', "0812-1111-2222");
     await sleep(300);
@@ -132,15 +166,18 @@ async function main() {
     );
 
     console.log("2. Undangan grup & cetak");
-    await pickSelect(page, "Jenis undangan", "Undangan grup WhatsApp");
+    await pickSelectReal(page, "Jenis tamu baru", "Undangan grup WhatsApp");
     check(!(await page.$('[aria-label="Nomor WhatsApp"]')), "grup: tanpa kolom nomor");
     await page.type('[aria-label="Nama grup"]', "Grup Alumni SMA");
     await clickText(page, "button", "Tambah grup wa");
     await sleep(1500);
-    await pickSelect(page, "Jenis undangan", "Undangan cetak");
+    await pickSelectReal(page, "Jenis tamu baru", "Undangan cetak");
     await page.type('[aria-label="Nama tamu"]', "Pak Harun");
     await clickText(page, "button", "Tambah undangan cetak");
     await sleep(1500);
+    check(!!(await page.$("[role=dialog]")), "modal tetap terbuka untuk menambah lagi");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction('!document.querySelector("[role=dialog]")', { timeout: 8000 });
     const grp = await db.guest.findFirst({ where: { invitationId: inv.id, kind: "GROUP" } });
     const paper = await db.guest.findFirst({ where: { invitationId: inv.id, kind: "PAPER" } });
     check(grp?.name === "Grup Alumni SMA" && grp.phone === null, "undangan grup tersimpan");
@@ -428,6 +465,107 @@ async function main() {
     await sleep(600);
     if (shots)
       await page.screenshot({ path: `${shots}/pratinjau-wa-kecil.png` as `${string}.png` });
+
+    console.log("10. Atur pratinjau");
+    check(!!(await page.$('[data-testid="share-settings"]')), "panel Atur pratinjau ada");
+    const v0 = await page.$eval("[role=dialog] img", (i) => (i as HTMLImageElement).src);
+    await page.type("#sp-title", "Pernikahan Nadia & Fajar — Bogor");
+    await page.type("#sp-desc", "Hai ");
+    await clickText(page, "[role=dialog] button", "Nama tamu");
+    await page.type("#sp-desc", ", kami menunggu kehadiranmu!");
+    await page.waitForFunction(
+      `document.querySelector('[data-testid="share-status"]')?.textContent.includes("Tersimpan")`,
+      { timeout: 15000 },
+    );
+    await sleep(1200);
+    const spSaved = (
+      (await db.invitation.findUniqueOrThrow({ where: { id: inv.id } })).data as {
+        sharePreview?: { title?: string; description?: string; image?: string };
+      }
+    ).sharePreview;
+    check(spSaved?.title === "Pernikahan Nadia & Fajar — Bogor", "judul pratinjau tersimpan");
+    check(
+      spSaved?.description === "Hai {nama_tamu}, kami menunggu kehadiranmu!",
+      `deskripsi + sisipan nama tamu tersimpan (${spSaved?.description})`,
+    );
+    const dlg2 = await page.$eval("[role=dialog]", (e) => e.textContent ?? "");
+    check(
+      dlg2.includes("Hai Budi, kami menunggu kehadiranmu!"),
+      "pratinjau memakai deskripsi baru dengan nama tamu contoh",
+    );
+    const v1 = await page.$eval("[role=dialog] img", (i) => (i as HTMLImageElement).src);
+    check(v1 !== v0, "versi gambar pratinjau berganti setelah disimpan");
+    // halaman publik memakai judul & deskripsi baru (og meta)
+    const html = await (await fetch(`${base}/${SLUG}?to=Siti`)).text();
+    check(
+      html.includes('og:title" content="Pernikahan Nadia &amp; Fajar — Bogor"') &&
+        html.includes("Hai Siti, kami menunggu kehadiranmu!"),
+      "meta og halaman undangan memakai pengaturan baru",
+    );
+    // foto khusus: unggah → potong → tersimpan
+    for (const l of await page.$$('[role=dialog] input[type=radio][value="custom"]'))
+      await l.click();
+    await page.waitForSelector('[data-testid="share-settings"] input[type=file]', {
+      timeout: 8000,
+    });
+    const fileIn = await page.$('[data-testid="share-settings"] input[type=file]');
+    await fileIn!.uploadFile("public/placeholders/photos/wedding-cover.webp");
+    await page.waitForFunction(
+      `[...document.querySelectorAll("button")].some((b) => b.textContent.includes("Simpan potongan"))`,
+      { timeout: 20000 },
+    );
+    await clickText(page, "button", "Simpan potongan");
+    let spPhoto: { image?: string; photo?: { url?: string } } | undefined;
+    for (let i = 0; i < 60 && !spPhoto?.photo?.url; i++) {
+      await sleep(500);
+      spPhoto = (
+        (await db.invitation.findUniqueOrThrow({ where: { id: inv.id } })).data as {
+          sharePreview?: typeof spPhoto;
+        }
+      ).sharePreview;
+    }
+    check(
+      spPhoto?.image === "custom" && !!spPhoto.photo?.url?.includes("/m/"),
+      "foto khusus terunggah & tersimpan",
+    );
+    const ogCustom = await fetch(`${base}/${SLUG}/og?v=foto`);
+    const ogBytes = ogCustom.ok ? (await ogCustom.arrayBuffer()).byteLength : 0;
+    // versi teks ±23 KB; versi foto (latar foto buram + oval) jauh lebih besar
+    check(ogBytes > 28_000, `gambar pratinjau memakai foto khusus (${ogBytes} byte)`);
+
+    // tanpa foto → gambar tetap tersedia
+    for (const l of await page.$$('[role=dialog] input[type=radio][value="none"]')) await l.click();
+    await page.waitForFunction(
+      `document.querySelector('[data-testid="share-status"]')?.textContent.includes("Tersimpan")`,
+      { timeout: 15000 },
+    );
+    await sleep(1000);
+    const spNone = (
+      (await db.invitation.findUniqueOrThrow({ where: { id: inv.id } })).data as {
+        sharePreview?: { image?: string };
+      }
+    ).sharePreview;
+    check(spNone?.image === "none", "pilihan 'Tanpa foto' tersimpan");
+    const ogRes = await fetch(`${base}/${SLUG}/og?v=uji`);
+    check(
+      ogRes.ok && (ogRes.headers.get("content-type") ?? "").includes("image/jpeg"),
+      "gambar pratinjau tetap tersedia",
+    );
+    await clickText(page, "[role=dialog] button", "Kembalikan bawaan");
+    await page.waitForFunction(
+      `document.querySelector('[data-testid="share-status"]')?.textContent.includes("Tersimpan")`,
+      { timeout: 15000 },
+    );
+    await sleep(1000);
+    check(
+      !(
+        (await db.invitation.findUniqueOrThrow({ where: { id: inv.id } })).data as {
+          sharePreview?: unknown;
+        }
+      ).sharePreview,
+      "Kembalikan bawaan → pengaturan dihapus (otomatis lagi)",
+    );
+    if (shots) await page.screenshot({ path: `${shots}/atur-pratinjau.png` as `${string}.png` });
     await page.keyboard.press("Escape");
     await page.waitForFunction(`!document.querySelector("[role=dialog]")`, { timeout: 8000 });
 

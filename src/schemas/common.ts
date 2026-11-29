@@ -160,6 +160,20 @@ export const sectionConfigSchema = z.object({
 export type SectionConfig = z.infer<typeof sectionConfigSchema>;
 
 /** Field yang ada di semua jenis acara. */
+export const MAX_SHARE_TITLE = 70;
+export const MAX_SHARE_DESC = 160;
+/** Pengaturan pratinjau link (gambar, judul, deskripsi) — pemilik bisa mengubah. */
+export const sharePreviewSchema = z.object({
+  /** cover = foto sampul (bawaan); custom = foto khusus; none = desain teks. */
+  image: z.enum(["cover", "custom", "none"]).default("cover"),
+  photo: photoSchema.optional(),
+  /** Boleh memakai {nama_acara} / {tanggal}. */
+  title: optionalText(MAX_SHARE_TITLE),
+  /** Boleh memakai {nama_tamu} / {nama_acara} / {tanggal}. */
+  description: optionalText(MAX_SHARE_DESC),
+});
+export type SharePreview = z.infer<typeof sharePreviewSchema>;
+
 export const baseInvitationShape = {
   /** Minimal satu acara (tanggal wajib). */
   // Batas MAX_EVENTS ditegakkan saat MENYIMPAN (editor & server), bukan di sini,
@@ -174,4 +188,6 @@ export const baseInvitationShape = {
   liveStream: liveStreamSchema.optional(),
   /** Urutan & visibilitas section; kosong = urutan default tema. */
   sections: z.array(sectionConfigSchema).default([]),
+  /** Pratinjau link saat dibagikan (og:title/description/image) — kosong = otomatis. */
+  sharePreview: sharePreviewSchema.optional(),
 };
