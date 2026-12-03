@@ -8,9 +8,8 @@ import { safeHref } from "@/lib/links";
 import { useCountdown } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
 import { Envelope } from "../art/Ornaments";
-import crestBottom from "../art/crest-bottom.webp";
 import crestOval from "../art/crest-oval.webp";
-import crestTop from "../art/crest-top.webp";
+import crestPersegi from "../art/crest-persegi.webp";
 import { EnterGroup, F, Section, txt, u } from "../canvas";
 
 /**
@@ -21,44 +20,20 @@ import { EnterGroup, F, Section, txt, u } from "../canvas";
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const pad = (n: number) => String(n).padStart(2, "0");
 const num = txt(F.serif, 30, 1, { color: "#f4f0e6" });
-/** sisi potongan ornamen dipudarkan agar tidak terlihat terpotong */
-const fadeSides = "linear-gradient(to right, transparent, #000 22%, #000 78%, transparent)";
-
-/** Kotak tanggal bergaris ganda putih + ornamen crest di atas & bawah. */
+/** Kotak tanggal: crest yang dibentuk ulang menjadi persegi panjang (ornamen sama). */
 function DateBox({ children }: { children: React.ReactNode }) {
-  const orn = (src: typeof crestTop, pos: React.CSSProperties) => (
-    <div
-      aria-hidden
-      style={{
-        position: "absolute",
-        left: "50%",
-        width: u(62),
-        aspectRatio: `${src.width} / ${src.height}`,
-        transform: "translateX(-50%)",
-        maskImage: fadeSides,
-        WebkitMaskImage: fadeSides,
-        ...pos,
-      }}
-    >
-      <Image src={src} alt="" fill sizes="70px" />
-    </div>
-  );
   return (
     <div
       style={{
         position: "relative",
-        width: u(64),
-        height: u(84),
-        border: "1.4px solid #f4f0e6",
-        outline: "0.7px solid rgb(244 240 230 / 0.8)",
-        outlineOffset: u(-5),
+        width: u(92),
+        aspectRatio: `${crestPersegi.width} / ${crestPersegi.height}`,
         display: "grid",
         placeItems: "center",
       }}
     >
-      {orn(crestTop, { top: u(-30) })}
-      {orn(crestBottom, { bottom: u(-31) })}
-      <span style={num}>{children}</span>
+      <Image src={crestPersegi} alt="" fill sizes="110px" />
+      <span style={{ position: "relative", ...num }}>{children}</span>
     </div>
   );
 }
@@ -124,15 +99,15 @@ export function SuratMarunEvent() {
         <p data-a style={txt(F.serif, 17, 1.2, { color: "#ece6d6", weight: 400 })}>
           {weekday}
         </p>
-        {/* tiga bingkai bergaya crest (aset pemilik, diwarnai putih): kotak berornamen |
-            crest oval | kotak berornamen */}
+        {/* tiga bingkai bergaya crest (aset pemilik, diwarnai putih): crest persegi |
+            crest oval | crest persegi */}
         <div
           data-a
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            gap: u(20),
+            gap: u(12),
             marginTop: u(26),
             ["--d" as string]: "0.15s",
           }}
