@@ -3,92 +3,115 @@
 import Image from "next/image";
 
 import { useInvitation } from "../../_shared/runtime/context";
-import { Heading } from "../art/Heading";
-import { CornerCarve } from "../art/Ornaments";
-import { MELATI_VINE } from "../art/textures";
-import { Anim, F, Section, txt, u } from "../canvas";
+import { IMG } from "../art/img";
+import { Bird, Deco, Diamond } from "../art/Ornaments";
+import { Anim, F, Fade, Heading, IVORY2, Section, txt, u } from "../canvas";
 
 /**
- * Kisah Kami (Kayon Jawi): kepala "LAKU TRESNA", lalu garis waktu tegak
- * berupa untaian melati di kiri dengan titik marun bercincin emas per
- * peristiwa; tiap peristiwa = kartu putih membulat (foto bila ada, tahun
- * emas Playfair, judul marun, cerita) dengan sudut ukiran di kanan bawah.
- * Animasi: untaian melati tumbuh dari atas, titik muncul memantul, kartu
- * masuk dari kanan.
+ * Kisah Kami (Kayon Jawi, sama dengan referensi): kepala "Laku Tresna",
+ * burung melintas di atas, lalu garis waktu berupa untaian melati panjang di
+ * kiri; tiap peristiwa = titik marun berbelah ketupat + kartu putih membulat
+ * (foto 16:10 bila ada, tahun emas, judul marun, cerita, ukiran sudut).
+ * Kartu bergantian masuk dari kanan / terangkat dari bawah.
  */
+export const BIRDS_STORY = [
+  { top: 8, dur: 23.8, delay: -5.4, s: 0.82 },
+  { top: 8.6, dur: 34, delay: -18.7, s: 0.79 },
+  { top: 16, dur: 35.6, delay: -15.9, s: 1.3 },
+];
+
+export function Birds({ list, bottom }: { list: typeof BIRDS_STORY; bottom: string }) {
+  return (
+    <div
+      style={{ position: "absolute", inset: 0, bottom, overflow: "hidden", pointerEvents: "none" }}
+    >
+      {list.map((b, i) => (
+        <div
+          key={i}
+          className="kj-bird"
+          style={{
+            top: `${b.top}%`,
+            ["--dur" as string]: `${b.dur}s`,
+            ["--delay" as string]: `${b.delay}s`,
+            ["--s" as string]: b.s,
+          }}
+        >
+          <Bird style={{ width: 24, height: 12 }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function KayonJawiLoveStory() {
   const { inv } = useInvitation();
   if (inv.eventType !== "WEDDING" || inv.data.loveStory.length === 0) return null;
   const items = inv.data.loveStory;
   return (
-    <Section id="loveStory" style={{ padding: `${u(110)} 0 ${u(110)}` }}>
-      <Anim>
+    <Section id="loveStory" style={{ padding: `${u(112)} ${u(24)}`, overflow: "hidden" }}>
+      <Fade edge="top" h={96} color={IVORY2} />
+      <Birds list={BIRDS_STORY} bottom="72%" />
+      <Anim style={{ position: "relative" }}>
         <Heading label="Laku Tresna" title="Kisah Kami" divider={false} />
       </Anim>
-      <Anim style={{ position: "relative", marginTop: u(50) }}>
+      <div style={{ position: "relative", marginTop: u(56), paddingLeft: u(48) }}>
         <div
           aria-hidden
-          className="kj-grow-y"
           style={{
             position: "absolute",
-            left: u(34),
+            left: u(12),
             top: 0,
             bottom: 0,
-            width: u(26),
-            backgroundImage: MELATI_VINE,
-            backgroundSize: `${u(26)} ${u(36)}`,
+            width: u(20),
+            backgroundImage: `url(${IMG.roncenPanjang.src})`,
+            backgroundSize: "100% auto",
             backgroundRepeat: "repeat-y",
-            ["--dur" as string]: `${Math.min(2.4, 0.8 + items.length * 0.35)}s`,
+            pointerEvents: "none",
           }}
         />
-        <ol style={{ display: "grid", gap: u(42), listStyle: "none", margin: 0, padding: 0 }}>
-          {items.map((it, i) => (
-            <li key={i} style={{ position: "relative", paddingLeft: u(72), paddingRight: u(24) }}>
+        {items.map((it, i) => (
+          <Anim
+            key={i}
+            style={{ position: "relative", marginBottom: i < items.length - 1 ? u(48) : 0 }}
+            innerStyle={{ perspective: u(900) }}
+          >
+            <div className={i % 2 ? "kj-lift" : "kj-from-r"} style={{ position: "relative" }}>
               <span
                 aria-hidden
-                className="kj-dot"
                 style={{
                   position: "absolute",
-                  left: u(36),
-                  top: u(18),
-                  width: u(22),
-                  height: u(22),
-                  borderRadius: "50%",
+                  left: u(-42),
+                  top: u(12),
+                  width: u(24),
+                  height: u(24),
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: 9999,
+                  border: `${u(2)} solid var(--inv-paper)`,
                   background: "var(--inv-accent)",
-                  border: `${u(2)} solid var(--inv-gold-2)`,
-                  display: "grid",
-                  placeItems: "center",
-                  ["--d" as string]: `${0.3 + i * 0.3}s`,
+                  boxShadow: "0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
                 }}
               >
-                <span
-                  style={{
-                    width: u(7),
-                    height: u(7),
-                    background: "#fbf3e2",
-                    transform: "rotate(45deg)",
-                  }}
-                />
+                <Diamond color="var(--inv-gold-3)" size={8} />
               </span>
               <div
-                className="kj-from-r"
                 style={{
                   position: "relative",
-                  borderRadius: u(14),
                   overflow: "hidden",
-                  background: "#fffdf8",
-                  border: "1px solid rgb(168 132 58 / 0.3)",
-                  boxShadow: `0 ${u(10)} ${u(24)} rgb(80 50 20 / 0.1)`,
-                  ["--d" as string]: `${0.4 + i * 0.3}s`,
+                  borderRadius: u(16),
+                  border: "1px solid rgb(184 145 47 / 0.35)",
+                  background: "rgb(255 255 255 / 0.75)",
+                  boxShadow: "0 16px 30px -20px rgb(61 26 29 / 0.55)",
                 }}
               >
                 {it.photo && (
-                  <div style={{ position: "relative", aspectRatio: "334 / 208" }}>
+                  <div style={{ position: "relative", aspectRatio: "16 / 10" }}>
                     <Image
                       src={it.photo.url}
                       alt={it.photo.alt ?? it.title}
                       fill
-                      sizes="(max-width: 440px) 78vw, 340px"
+                      sizes="(max-width: 440px) 80vw, 340px"
                       style={{
                         objectFit: "cover",
                         objectPosition: `${it.photo.focusX ?? 50}% ${it.photo.focusY ?? 50}%`,
@@ -96,10 +119,22 @@ export function KayonJawiLoveStory() {
                     />
                   </div>
                 )}
-                <div style={{ padding: `${u(22)} ${u(22)} ${u(26)}` }}>
+                <div style={{ position: "relative", padding: u(20) }}>
+                  <Deco
+                    src={IMG.ukiranCorner}
+                    sizes="40px"
+                    style={{
+                      position: "absolute",
+                      right: u(8),
+                      bottom: u(8),
+                      width: u(40),
+                      transform: "rotate(180deg)",
+                      opacity: 0.7,
+                    }}
+                  />
                   {it.date && (
                     <p
-                      style={txt(F.serif, 26, 1.1, {
+                      style={txt(F.serif, 30, 1.2, {
                         color: "var(--inv-gold)",
                         weight: 600,
                         align: "left",
@@ -109,25 +144,20 @@ export function KayonJawiLoveStory() {
                     </p>
                   )}
                   <h3
-                    style={{
-                      ...txt(F.serif, 19, 1.3, {
-                        color: "var(--inv-accent)",
-                        weight: 600,
-                        align: "left",
-                      }),
-                      marginTop: u(it.date ? 6 : 0),
-                    }}
+                    style={txt(F.serif, 20, 1.4, {
+                      color: "var(--inv-accent)",
+                      weight: 600,
+                      align: "left",
+                    })}
                   >
                     {it.title}
                   </h3>
                   {it.text && (
                     <p
                       style={{
-                        ...txt(F.sans, 12.5, 1.65, {
-                          color: "var(--inv-text-muted)",
-                          align: "left",
-                        }),
+                        ...txt(F.sans, 13, 1.625, { color: "var(--inv-ink-2)", align: "left" }),
                         marginTop: u(8),
+                        paddingRight: u(20),
                         whiteSpace: "pre-line",
                       }}
                     >
@@ -135,22 +165,11 @@ export function KayonJawiLoveStory() {
                     </p>
                   )}
                 </div>
-                <CornerCarve
-                  style={{
-                    position: "absolute",
-                    right: u(6),
-                    bottom: u(6),
-                    width: u(32),
-                    height: u(32),
-                    transform: "rotate(180deg)",
-                    opacity: 0.9,
-                  }}
-                />
               </div>
-            </li>
-          ))}
-        </ol>
-      </Anim>
+            </div>
+          </Anim>
+        ))}
+      </div>
     </Section>
   );
 }

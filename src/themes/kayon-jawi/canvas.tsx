@@ -3,7 +3,10 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { useInvitation } from "../_shared/runtime/context";
 import { SectionShell } from "../_shared/runtime/SectionShell";
 import type { SectionId } from "@/schemas/sections";
-import { paperBg } from "./art/textures";
+import type { StaticImageData } from "next/image";
+
+import { IMG } from "./art/img";
+import { Deco, Divider } from "./art/Ornaments";
 /**
  * Kanvas Kayon Jawi: desain referensi selebar 430 px. `u(px)` → cqw (section
  * memakai container-type: inline-size), jadi angka di file tema = px kanvas 430
@@ -60,7 +63,7 @@ export function Section({
   id,
   height,
   minHeight,
-  bg = paperBg(),
+  bg = PAPER,
   z = 1,
   className,
   style,
@@ -69,7 +72,7 @@ export function Section({
   id: SectionId;
   height?: number;
   minHeight?: number;
-  /** Warna latar, atau objek gaya latar (mis. `paperBg()`). */
+  /** Warna latar, atau objek gaya latar (mis. `PAPER`). */
   bg?: string | React.CSSProperties;
   z?: number;
   className?: string;
@@ -191,32 +194,169 @@ export function useFit<T extends HTMLElement>(key: string, limit = 1) {
   return ref;
 }
 
-/**
- * Judul "tirai editorial": teks naik dari balik garis bawahnya (wadah
- * overflow: clip, isi translateY 110% → 0). Dipakai untuk judul serif besar.
- */
-export function Curtain({
-  children,
-  d = 0,
-  style,
+/** Kertas gading bergaris serat halus (kelas .jr-paper referensi). */
+export const PAPER: React.CSSProperties = {
+  backgroundColor: "var(--inv-paper)",
+  backgroundImage:
+    "repeating-linear-gradient(93deg, rgb(122 98 72 / 0.02) 0 1px, transparent 0 4px)",
+};
+
+/** Lapisan motif batik transparan memenuhi section. */
+export function Batik({
+  src = IMG.batikSogan,
+  size,
+  opacity,
 }: {
-  children: React.ReactNode;
-  d?: number;
-  style?: React.CSSProperties;
+  src?: StaticImageData;
+  /** Lebar ubin (px kanvas). */
+  size: number;
+  opacity: number;
 }) {
   return (
-    <span
+    <div
+      aria-hidden
       style={{
-        display: "block",
-        overflow: "clip",
-        paddingBottom: "0.1em",
-        marginBottom: "-0.1em",
-        ...style,
+        position: "absolute",
+        inset: 0,
+        pointerEvents: "none",
+        backgroundImage: `url(${src.src})`,
+        backgroundSize: `${u(size)} auto`,
+        opacity,
       }}
-    >
-      <span className="kj-curtain" style={{ display: "block", ["--d" as string]: `${d}s` }}>
-        {children}
-      </span>
-    </span>
+    />
+  );
+}
+
+/** Gradasi penyambung antarsection (warna → transparan) di tepi atas/bawah. */
+export function Fade({
+  edge,
+  h,
+  color,
+}: {
+  edge: "top" | "bottom";
+  h: number;
+  /** "r g b" */
+  color: string;
+}) {
+  return (
+    <div
+      aria-hidden
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        [edge]: 0,
+        height: u(h),
+        zIndex: 5,
+        pointerEvents: "none",
+        background: `linear-gradient(${edge === "top" ? "180deg" : "0deg"}, rgb(${color}) 0%, rgb(${color} / 0.8) 25%, rgb(${color} / 0.4) 55%, transparent 100%)`,
+      }}
+    />
+  );
+}
+export const IVORY = "253 248 238";
+export const IVORY2 = "245 236 219";
+
+/**
+ * Teks yang muncul per kata: tiap kata naik dari balik garisnya sambil
+ * memiring sedikit (kelas kj-word, jeda bertahap).
+ */
+export function Words({ text, d = 0, step = 0.08 }: { text: string; d?: number; step?: number }) {
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <>
+      {words.map((w, i) => (
+        <span
+          key={i}
+          aria-hidden
+          style={{
+            display: "inline-block",
+            overflow: "hidden",
+            paddingBottom: "0.12em",
+            verticalAlign: "bottom",
+          }}
+        >
+          <span
+            className="kj-word"
+            style={{ display: "inline-block", ["--d" as string]: `${(d + i * step).toFixed(2)}s` }}
+          >
+            {w}
+          </span>
+          {i < words.length - 1 ? "\u00a0" : null}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Kepala section: gunungan kecil berputar masuk (rotateY), label berjarak
+ * huruf yang melebar, judul Playfair per kata, lalu pembatas (opsional).
+ * Dipakai di dalam <Anim>.
+ */
+export function Heading({
+  label,
+  title,
+  light,
+  divider = true,
+  dividerGap = 20,
+}: {
+  label: string;
+  title: string;
+  light?: boolean;
+  divider?: boolean;
+  dividerGap?: number;
+}) {
+  return (
+    <div style={{ textAlign: "center" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          marginBottom: u(12),
+          perspective: u(500),
+        }}
+      >
+        <div className="kj-flipin">
+          <Deco
+            src={light ? IMG.gununganPrada : IMG.gununganKulit}
+            sizes="64px"
+            style={{
+              width: "auto",
+              height: u(48),
+              filter: "drop-shadow(0 6px 10px rgb(61 26 29 / 0.25))",
+            }}
+          />
+        </div>
+      </div>
+      <p
+        className="kj-track"
+        style={{
+          ...txt(F.sans, 10, 1, { color: light ? "var(--inv-gold-3)" : "var(--inv-gold)" }),
+          textTransform: "uppercase",
+          letterSpacing: "0.4em",
+          ["--d" as string]: "0.2s",
+        }}
+      >
+        {label}
+      </p>
+      <h2
+        aria-label={title}
+        style={{
+          ...txt(F.serif, 38.4, 1.05, {
+            color: light ? "var(--inv-paper)" : "var(--inv-accent)",
+            weight: 500,
+          }),
+          marginTop: u(8),
+        }}
+      >
+        <Words text={title} d={0.3} />
+      </h2>
+      {divider && (
+        <div className="kj-grow" style={{ marginTop: u(dividerGap), ["--d" as string]: "0.6s" }}>
+          <Divider light={light} style={{ fontSize: u(16) }} />
+        </div>
+      )}
+    </div>
   );
 }

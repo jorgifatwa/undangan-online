@@ -5,9 +5,9 @@ import { VARIANTS } from "./tokens";
  * Kayon Jawi — kraton Jawa: panggung wayang berbingkai gebyok berukir,
  * gunungan, tebu, untaian melati & kembar mayang, label berbahasa Jawa
  * krama, nama dalam aksara Jawa, warna gading-marun-emas.
- * Terinspirasi suasana desain referensi (janiva.id/javanese); tata letak,
- * ornamen, dan teks disusun ulang — semua ornamen digambar sendiri
- * (src/themes/kayon-jawi/art/), tanpa file dari referensi.
+ * Mengikuti desain referensi janiva.id/javanese (aset ilustrasi asli
+ * dipakai atas hak milik pemilik — lihat ASSET-AUDIT.md); data pasangan
+ * demo referensi (nama, foto, rekening, ucapan) TIDAK dipakai.
  */
 export const manifest = {
   id: "kayon-jawi",
@@ -46,11 +46,11 @@ export const manifest = {
   ],
   weddingPhotos: ["couple", "loveStory", "closing"],
   photoSlots: {
-    closing: { aspect: 0.8, hint: "Foto berdua di bingkai gebyok penutup (potret)." },
+    closing: { aspect: 0.77, hint: "Foto berdua di layar kelir penutup (potret)." },
   },
   thumbnail: {
-    background: "linear-gradient(160deg, #5a2e1c 0%, #241211 100%)",
-    foreground: "#f7f0e3",
+    background: "linear-gradient(160deg, #5a222a 0%, #1a0b0d 100%)",
+    foreground: "#fdf8ee",
   },
   defaultMusic: {
     url: "/placeholders/music/tirai-beludru.m4a",

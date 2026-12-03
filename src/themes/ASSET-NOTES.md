@@ -52,20 +52,22 @@ dan komposisi bingkai hero/penutup .
 
 ## Font (semua OFL dari Google Fonts)
 
-| Font asli referensi      | Padanan yang dipakai                 |
-| ------------------------ | ------------------------------------ |
-| Sloop Script             | Pinyon Script (cadangan Great Vibes) |
-| SaveTheDate              | Italianno                            |
-| Cormorant (ekspor Canva) | Cormorant Garamond                   |
-| VerseSerif               | Noto Serif                           |
-| Lemon Tuesday            | Caveat Brush                         |
-| Amoresa                  | Allura                               |
-| Nickainley               | Yellowtail                           |
-| FC Palette               | Caveat                               |
-| Adlery Swash             | Playball                             |
-| Afrah                    | Parisienne                           |
-| Nourd                    | Jost                                 |
-| 29LT Zarid Serif (Arab)  | Amiri (teks, bukan gambar)           |
+| Font asli referensi             | Padanan yang dipakai                 |
+| ------------------------------- | ------------------------------------ |
+| Sloop Script                    | Pinyon Script (cadangan Great Vibes) |
+| SaveTheDate                     | Italianno                            |
+| Cormorant (ekspor Canva)        | Cormorant Garamond                   |
+| VerseSerif                      | Noto Serif                           |
+| Lemon Tuesday                   | Caveat Brush                         |
+| Amoresa                         | Allura                               |
+| Nickainley                      | Yellowtail                           |
+| FC Palette                      | Caveat                               |
+| Adlery Swash                    | Playball                             |
+| Afrah                           | Parisienne                           |
+| Nourd                           | Jost                                 |
+| 29LT Zarid Serif (Arab)         | Amiri (teks, bukan gambar)           |
+| (janiva javanese) aksara Jawa   | Noto Sans Javanese (teks hidup)      |
+| (janiva javanese) huruf sambung | Tangerine                            |
 
 ## Foto & musik placeholder
 

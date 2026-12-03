@@ -15,6 +15,7 @@ export type ThemeId = "kayon-jawi" | "kliping-merah" | "klise-hitam" | "lili" | 
 
 /** Thumbnail screenshot cover (pnpm themes:thumbs); tema tanpa file memakai gradien manifest. */
 export const THEME_THUMBS: Record<string, string> = {
+  "kayon-jawi": "/theme-thumbs/kayon-jawi.webp?v=mx7mcfj6",
   "kliping-merah": "/theme-thumbs/kliping-merah.webp?v=mx771yhc",
   "klise-hitam": "/theme-thumbs/klise-hitam.webp?v=mx7bamtq",
   "lili": "/theme-thumbs/lili.webp?v=mwxx9kbb",

@@ -1,70 +1,73 @@
 "use client";
 
 import { useInvitation } from "../../_shared/runtime/context";
-import { CornerCarve } from "../art/Ornaments";
-import { paperBg } from "../art/textures";
-import { Anim, F, Section, txt, u } from "../canvas";
+import { IMG } from "../art/img";
+import { Deco } from "../art/Ornaments";
+import { Anim, Batik, F, Section, txt, u } from "../canvas";
 
 /**
- * Ayat / kutipan (Kayon Jawi): kartu gading berbingkai garis emas dengan
- * empat sudut ukiran, teks Arab (Amiri), terjemahan, dan sumber berjarak
- * lebar. Animasi: kartu naik, sudut ukiran muncul, teks memudar berurutan.
+ * Ayat / kutipan (Kayon Jawi; tidak ada di referensi, digaya serupa kartu
+ * acara): kartu putih transparan bergaris emas dengan ukiran sudut di kaki,
+ * teks Arab Amiri, terjemahan Playfair miring, sumber berjarak lebar.
  */
 export function KayonJawiAyat() {
   const { inv } = useInvitation();
   const q = inv.data.quote;
   if (!q) return null;
-  const corner = (r: number, at: React.CSSProperties) => (
-    <CornerCarve
-      className="kj-pop"
-      style={{
-        position: "absolute",
-        width: u(40),
-        height: u(40),
-        transform: `rotate(${r}deg)`,
-        ["--d" as string]: "0.4s",
-        ...at,
-      }}
-    />
-  );
   return (
-    <Section id="ayat" bg={paperBg("var(--inv-paper-2)")} style={{ padding: `${u(70)} ${u(26)}` }}>
-      <Anim>
+    <Section
+      id="ayat"
+      bg="var(--inv-paper-2)"
+      style={{ padding: `${u(80)} ${u(24)}`, overflow: "hidden" }}
+    >
+      <Batik size={180} opacity={0.04} />
+      <Anim style={{ position: "relative" }} innerStyle={{ perspective: u(900) }}>
         <div
-          className="kj-arch"
+          className="kj-lift"
           style={{
             position: "relative",
-            padding: `${u(44)} ${u(30)} ${u(40)}`,
-            background: "rgb(255 252 244 / 0.85)",
-            border: "1px solid rgb(168 132 58 / 0.45)",
-            borderRadius: u(6),
-            boxShadow: `0 ${u(10)} ${u(26)} rgb(80 50 20 / 0.12)`,
+            overflow: "hidden",
+            borderRadius: u(24),
+            border: "1px solid rgb(184 145 47 / 0.45)",
+            background: "rgb(255 255 255 / 0.8)",
+            padding: `${u(40)} ${u(24)} ${u(44)}`,
+            boxShadow: "0 24px 40px -26px rgb(61 26 29 / 0.65)",
           }}
         >
-          {corner(0, { left: u(-6), top: u(-6) })}
-          {corner(90, { right: u(-6), top: u(-6) })}
-          {corner(180, { right: u(-6), bottom: u(-6) })}
-          {corner(270, { left: u(-6), bottom: u(-6) })}
+          <Deco
+            src={IMG.ukiranCorner}
+            sizes="48px"
+            style={{
+              position: "absolute",
+              left: u(4),
+              bottom: u(4),
+              width: u(48),
+              transform: "rotate(-90deg)",
+              opacity: 0.8,
+            }}
+          />
+          <Deco
+            src={IMG.ukiranCorner}
+            sizes="48px"
+            style={{
+              position: "absolute",
+              right: u(4),
+              bottom: u(4),
+              width: u(48),
+              transform: "rotate(180deg)",
+              opacity: 0.8,
+            }}
+          />
           {q.arabic && (
-            <p
-              className="kj-fade"
-              dir="rtl"
-              lang="ar"
-              style={{
-                ...txt(F.arabic, 21, 2, { color: "var(--inv-accent)" }),
-                ["--d" as string]: "0.5s",
-              }}
-            >
+            <p dir="rtl" lang="ar" style={txt(F.arabic, 22, 2, { color: "var(--inv-accent)" })}>
               {q.arabic}
             </p>
           )}
           {q.translation && (
             <p
-              className="kj-rise"
               style={{
-                ...txt(F.serif, 13.5, 1.75, { italic: true }),
-                marginTop: u(18),
-                ["--d" as string]: "0.75s",
+                ...txt(F.serif, 14, 1.7, { italic: true, color: "var(--inv-ink-2)" }),
+                marginTop: u(16),
               }}
             >
               “{q.translation}”
@@ -72,14 +75,14 @@ export function KayonJawiAyat() {
           )}
           {q.source && (
             <p
-              className="kj-fade"
               style={{
-                ...txt(F.sans, 10.5, 1, { ls: 3, weight: 600, color: "var(--inv-gold)" }),
-                marginTop: u(20),
-                ["--d" as string]: "1s",
+                ...txt(F.sans, 10, 1, { color: "var(--inv-gold)" }),
+                letterSpacing: "0.4em",
+                textTransform: "uppercase",
+                marginTop: u(18),
               }}
             >
-              {q.source.toUpperCase()}
+              {q.source}
             </p>
           )}
         </div>
