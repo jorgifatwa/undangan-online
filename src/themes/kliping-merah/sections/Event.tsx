@@ -29,7 +29,7 @@ const MONTHS = [
 ];
 
 /** "08.00 - 10.00 WIB" / "11.00 - Selesai WIB" seperti referensi. */
-function timeLabel(e: InvitationEvent): string | null {
+export function timeLabel(e: InvitationEvent): string | null {
   if (!e.startTime) return null;
   const s = e.startTime.replace(":", ".");
   if (e.untilFinished) return `${s} - Selesai ${e.timezone}`;
