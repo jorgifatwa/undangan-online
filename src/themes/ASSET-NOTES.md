@@ -95,3 +95,18 @@ ditambahkan per section.
 | --------- | ---------------------------------- | -------------------------------------------------------- |
 | Cover     | `kliping-merah/sections/Cover.tsx` | Kartu merah & huruf cover menjadi CSS + teks hidup.      |
 | `paperBg` | `kliping-merah/art/textures.ts`    | Butir kertas (catatan, kartu), disalin dari Surat Marun. |
+
+### Klise Hitam
+
+Diadaptasi dari desain referensi Jsambac tema-20 (hak desain milik pemilik).
+Semua ornamen digambar ulang sebagai SVG/CSS di `klise-hitam/art/` — tidak ada
+file gambar referensi, foto, atau data pasangan asli yang dipakai.
+
+| Komponen                         | File                            | Catatan                                                    |
+| -------------------------------- | ------------------------------- | ---------------------------------------------------------- |
+| `PaperClip`                      | `klise-hitam/art/Ornaments.tsx` | Penjepit kertas logam (cover, label love story, kartu).    |
+| `OvalPlate`                      | `klise-hitam/art/Ornaments.tsx` | Piring oval perunggu di bawah kartu acara.                 |
+| `ThinOval`                       | `klise-hitam/art/Ornaments.tsx` | Oval garis tipis tanggal (bisa digambar, `kh-draw`).       |
+| `EnvelopeBack` / `EnvelopeFront` | `klise-hitam/art/Ornaments.tsx` | Amplop krem; foto galeri diletakkan di antara dua lapisan. |
+| `TagString`                      | `klise-hitam/art/Ornaments.tsx` | Tali gantungan label love story.                           |
+| `paperBg`                        | `klise-hitam/art/textures.ts`   | Butir kertas halus (dari Kliping Merah, butir diperhalus). |
