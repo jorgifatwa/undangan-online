@@ -3,46 +3,120 @@
 import { useCopy } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
 import { HeadingNote } from "../art/HeadingNote";
+import { paperBg } from "../art/textures";
 import { Anim, F, Section, txt, u } from "../canvas";
 
 /**
  * Wedding Gift (Kliping Merah): catatan "WEDDING GIFT", garis merah, kotak
- * pesan bertepi merah membulat (mesin ketik), lalu tiap rekening: nama bank,
- * pil putih bertekstur sikat (ikon kartu, nomor, tombol salin), "A.N : …",
- * dipisah garis tipis. Kado fisik → kotak bertepi merah berisi alamat.
+ * pesan bertepi merah membulat (mesin ketik), lalu tiap rekening sebagai
+ * struk kertas bergerigi (bank, nomor, pemilik, tombol SALIN). Kado fisik →
+ * struk yang sama berisi penerima & alamat.
  */
 const FALLBACK =
   "your presence at our wedding is the greatest gift of all. However, if you wish to honor us with a gift, a monetary gift would be greatly appreciated.";
-const ink = "#0c0c0c";
 
-/** Pil putih "sikat": lapisan radial-gradient putih/abu muda. */
-const brushedPill: React.CSSProperties = {
-  background: [
-    "radial-gradient(120% 60% at 70% 30%, #fff 0%, rgb(255 255 255 / 0) 60%)",
-    "radial-gradient(80% 90% at 40% 80%, #f2f2f2 0%, rgb(242 242 242 / 0) 70%)",
-    "radial-gradient(60% 120% at 85% 60%, #ececec 0%, rgb(236 236 236 / 0) 70%)",
-    "#fff",
-  ].join(", "),
-  boxShadow: "0 2px 6px rgb(0 0 0 / 0.12)",
-};
+/** Tepi atas & bawah bergerigi seperti struk yang disobek (gigi tinggi 6 px kanvas). */
+const RECEIPT_CLIP = (() => {
+  const n = 22;
+  const h = u(6);
+  const top: string[] = [];
+  const bot: string[] = [];
+  for (let i = 0; i <= n * 2; i++) {
+    const x = `${((i / (n * 2)) * 100).toFixed(3)}%`;
+    const up = i % 2 === 0;
+    top.push(`${x} ${up ? "0" : h}`);
+    bot.unshift(`${x} ${up ? "100%" : `calc(100% - ${h})`}`);
+  }
+  return `polygon(${[...top, ...bot].join(",")})`;
+})();
 
-function CardIcon() {
+const dashed = `${u(1)} dashed rgb(0 0 0 / 0.35)`;
+const mono = (size: number, o: Parameters<typeof txt>[3] = {}) =>
+  txt(F.type, size, 1.35, { color: "#2a2a2a", ...o });
+
+/**
+ * Struk kertas: kertas krem bergerigi atas-bawah, sedikit miring bergantian,
+ * isi bergaya mesin ketik (judul, garis putus-putus, baris label : nilai),
+ * tombol salin merah di bawah.
+ */
+function Receipt({
+  title,
+  rows,
+  action,
+  onAction,
+  tilt,
+}: {
+  title: string;
+  rows: [string, string][];
+  action: string;
+  onAction: () => void;
+  tilt: number;
+}) {
   return (
-    <svg aria-hidden viewBox="0 0 26 20" style={{ width: u(26), height: u(20), flexShrink: 0 }}>
-      <rect x={1} y={1} width={20} height={13} rx={2} fill="#f2b94a" transform="rotate(-8 11 7)" />
-      <rect x={4} y={5} width={21} height={14} rx={2} fill="#4f9be8" />
-      <rect x={4} y={8} width={21} height={2.6} fill="#2f6fb5" />
-      <rect x={7} y={13} width={7} height={2} rx={1} fill="#e8f2fd" />
-    </svg>
-  );
-}
-
-function CopyIcon() {
-  return (
-    <svg aria-hidden viewBox="0 0 20 22" style={{ width: u(18), height: u(20) }}>
-      <path d="M2 2h9l3 3v11H2z" fill="#fde9a8" stroke="#e8b800" strokeWidth={1.2} />
-      <path d="M6 6h9l3 3v11H6z" fill="#fff6d1" stroke="#e8b800" strokeWidth={1.2} />
-    </svg>
+    <div
+      style={{
+        width: u(262),
+        margin: "0 auto",
+        transform: `rotate(${tilt}deg)`,
+        filter: `drop-shadow(0 ${u(3)} ${u(5)} rgb(0 0 0 / 0.16))`,
+      }}
+    >
+      <div
+        style={{
+          ...paperBg("#f3f0e8"),
+          clipPath: RECEIPT_CLIP,
+          padding: `${u(26)} ${u(22)} ${u(28)}`,
+        }}
+      >
+        <p style={{ ...mono(13, { weight: 700, ls: 2 }), textTransform: "uppercase" }}>
+          * {title} *
+        </p>
+        <div style={{ borderTop: dashed, margin: `${u(12)} 0` }} />
+        {rows.map(([k, v]) => (
+          <div
+            key={k}
+            style={{
+              display: "grid",
+              gridTemplateColumns: `${u(62)} 1fr`,
+              alignItems: "baseline",
+              gap: u(8),
+              marginTop: u(6),
+            }}
+          >
+            <span style={mono(9.5, { align: "left", color: "#777", ls: 0.6 })}>{k}</span>
+            <span
+              style={{
+                ...mono(k === "NO. REK" ? 14 : 11, {
+                  align: "right",
+                  ls: k === "NO. REK" ? 1 : 0.4,
+                }),
+                overflowWrap: "anywhere",
+                whiteSpace: "pre-line",
+              }}
+            >
+              {v}
+            </span>
+          </div>
+        ))}
+        <div style={{ borderTop: dashed, margin: `${u(14)} 0 ${u(14)}` }} />
+        <p style={{ textAlign: "center" }}>
+          <button
+            type="button"
+            onClick={onAction}
+            style={{
+              padding: `${u(6)} ${u(20)}`,
+              background: "var(--inv-red)",
+              borderRadius: u(3),
+              ...mono(10.5, { color: "#fff", weight: 700, ls: 2 }),
+              pointerEvents: "auto",
+              cursor: "pointer",
+            }}
+          >
+            {action}
+          </button>
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -84,96 +158,39 @@ export function KlipingMerahGift() {
       </p>
 
       {g.accounts.length > 0 && (
-        <Anim kind="grow" style={{ marginTop: u(100) }}>
+        <Anim kind="grow" style={{ marginTop: u(80) }}>
           {g.accounts.map((a, i) => (
-            <div key={`${a.bank}-${a.number}`}>
-              {i > 0 && (
-                <span
-                  aria-hidden
-                  style={{
-                    display: "block",
-                    width: u(234),
-                    height: 1,
-                    margin: `${u(14)} auto ${u(24)}`,
-                    background: "#bbb",
-                  }}
-                />
-              )}
-              <p style={txt(F.alata, 14, 1.2, { color: ink })}>{a.bank}</p>
-              <div
-                style={{
-                  ...brushedPill,
-                  width: u(234),
-                  height: u(42),
-                  margin: `${u(12)} auto 0`,
-                  borderRadius: 999,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: u(18),
-                  padding: `0 ${u(10)}`,
-                }}
-              >
-                <CardIcon />
-                <span
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                    ...txt(F.alata, 13, 1.2, { color: "#333", ls: 1, align: "left" }),
-                    overflowWrap: "anywhere",
-                  }}
-                >
-                  {a.number}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => copy(a.number.replace(/\s/g, ""), "Berhasil disalin")}
-                  aria-label={`Salin nomor rekening ${a.bank}`}
-                  style={{ display: "grid", pointerEvents: "auto", cursor: "pointer" }}
-                >
-                  <CopyIcon />
-                </button>
-              </div>
-              <p
-                style={{
-                  ...txt(F.sans, 11, 1.3, { color: ink }),
-                  marginTop: u(8),
-                  textTransform: "uppercase",
-                }}
-              >
-                A.N : {a.holder}
-              </p>
+            <div key={`${a.bank}-${a.number}`} style={{ marginTop: i ? u(30) : 0 }}>
+              <Receipt
+                title={a.bank}
+                rows={[
+                  ["NO. REK", a.number],
+                  ["A.N", a.holder.toUpperCase()],
+                ]}
+                action="SALIN"
+                onAction={() => copy(a.number.replace(/\s/g, ""), "Berhasil disalin")}
+                tilt={i % 2 ? 1.2 : -1.2}
+              />
             </div>
           ))}
         </Anim>
       )}
 
       {g.physical && (
-        <Anim kind="grow" style={{ marginTop: u(48) }}>
-          <div style={{ ...msgBox, borderRadius: u(24), textAlign: "center" }}>
-            <p style={txt(F.alata, 14, 1.2, { color: ink })}>Kirim Kado</p>
-            {g.physical.recipient && (
-              <p style={{ ...txt(F.type, 11.5, 17), marginTop: u(10) }}>{g.physical.recipient}</p>
-            )}
-            {g.physical.phone && <p style={txt(F.type, 11.5, 17)}>{g.physical.phone}</p>}
-            <p style={{ ...txt(F.type, 11.5, 17), marginTop: u(6), whiteSpace: "pre-line" }}>
-              {g.physical.address}
-            </p>
-            <button
-              type="button"
-              onClick={() => copy(g.physical!.address, "Berhasil disalin")}
-              style={{
-                marginTop: u(14),
-                padding: `${u(6)} ${u(16)}`,
-                border: "1px solid var(--inv-red)",
-                borderRadius: 999,
-                ...txt(F.sans, 10, 1, { color: "var(--inv-red)" }),
-                pointerEvents: "auto",
-                cursor: "pointer",
-              }}
-            >
-              Salin alamat
-            </button>
-          </div>
+        <Anim kind="grow" style={{ marginTop: u(g.accounts.length ? 30 : 80) }}>
+          <Receipt
+            title="Kirim Kado"
+            rows={[
+              ...(g.physical.recipient
+                ? ([["PENERIMA", g.physical.recipient]] as [string, string][])
+                : []),
+              ...(g.physical.phone ? ([["TELP", g.physical.phone]] as [string, string][]) : []),
+              ["ALAMAT", g.physical.address],
+            ]}
+            action="SALIN ALAMAT"
+            onAction={() => copy(g.physical!.address, "Berhasil disalin")}
+            tilt={g.accounts.length % 2 ? 1.2 : -1.2}
+          />
         </Anim>
       )}
     </Section>
