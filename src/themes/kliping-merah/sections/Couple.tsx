@@ -63,16 +63,18 @@ function Info({
   const full = displayFullName({ ...p, title: undefined }).toUpperCase();
   const name = p.title ? `${full}, ${p.title}` : full;
   const names = parentNames(p.father, p.mother);
+  // Short Stack lebar: kata > 7 huruf tidak muat di kolom 121 px → kecilkan agar
+  // kata utuh (tidak dipotong di tengah); pemotongan kata hanya cadangan terakhir.
+  const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
+  const size = longest > 7 ? Math.max(14, (22 * 7.5) / longest) : 22;
   const lead = p.childOrder ? `${p.childOrder} dari` : isBride ? "Putri dari" : "Putra dari";
   return (
     // blok kiri: nama & orang tua rata kanan, berakhir ±30 px sebelum polaroid (referensi x 188)
     <div style={{ width: u(role === "a" ? 150 : 160), paddingRight: role === "a" ? u(29) : 0 }}>
       <h3
         style={{
-          ...txt(F.hand, 22, 40, { color: red, ls: 2, align }),
-          overflowWrap: "anywhere",
-          // huruf tangan referensi lebih tebal dari Patrick Hand
-          WebkitTextStroke: `${u(0.5)} ${red}`,
+          ...txt(F.hand, size, (40 * size) / 22, { color: red, ls: (2 * size) / 22, align }),
+          overflowWrap: "break-word",
         }}
       >
         {name}

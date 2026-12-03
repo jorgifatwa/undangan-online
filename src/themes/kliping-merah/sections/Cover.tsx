@@ -116,8 +116,6 @@ export function KlipingMerahCover({ onOpen, startMusic }: CoverProps) {
           marginRight: `calc(var(--cu) * -4.5 * var(--fit, 1))`,
           lineHeight: 1.1,
           color: cream,
-          // huruf tangan referensi lebih tebal dari Patrick Hand
-          WebkitTextStroke: `calc(var(--cu) * 0.9) ${cream}`,
         }}
       >
         {text}
@@ -224,7 +222,6 @@ export function KlipingMerahCover({ onOpen, startMusic }: CoverProps) {
                   fontSize: c(38),
                   lineHeight: 1.1,
                   color: cream,
-                  WebkitTextStroke: `${c(0.9)} ${cream}`,
                 }}
               >
                 &amp;

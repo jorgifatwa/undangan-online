@@ -97,3 +97,19 @@ export function HandOval({ style, width = 2 }: { style?: React.CSSProperties; wi
     </svg>
   );
 }
+
+/** Hati garis merah tipis (tanggal acara). viewBox 72 × 64, mengisi kotak induk. */
+export function HeartOutline({ style }: { style?: React.CSSProperties }) {
+  return (
+    <svg aria-hidden viewBox="0 0 72 64" preserveAspectRatio="none" style={style}>
+      <path
+        d="M36 61 C26 52 3 37 2 20 C1 9 9 2 19 2 C27 2 33 7 36 13 C39 7 45 2 53 2 C63 2 71 9 70 20 C69 37 46 52 36 61 Z"
+        fill="none"
+        stroke="var(--inv-red)"
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}

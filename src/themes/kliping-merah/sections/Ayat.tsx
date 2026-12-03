@@ -28,7 +28,10 @@ export function KlipingMerahAyat() {
               style={{ objectFit: "cover" }}
             />
           </div>
-          <MaskingTape tone="yellow" style={{ ...box(193, 359, 40, 65), transform: "rotate(8deg)" }} />
+          <MaskingTape
+            tone="yellow"
+            style={{ ...box(193, 359, 40, 65), transform: "rotate(8deg)" }}
+          />
         </div>
       )}
       {q?.translation && (

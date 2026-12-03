@@ -11,7 +11,7 @@ import type { SectionId } from "@/schemas/sections";
 export const CANVAS_W = 430;
 export const u = (px: number) => `${((px / CANVAS_W) * 100).toFixed(4)}cqw`;
 export const F = {
-  hand: "var(--km-hand), 'Patrick Hand', cursive",
+  hand: "var(--km-hand), 'Short Stack', cursive",
   mono: "var(--km-mono), 'DM Mono', ui-monospace, monospace",
   type: "var(--km-type), 'Courier Prime', 'Courier New', monospace",
   script: "var(--km-script), 'Nothing You Could Do', cursive",

@@ -5,8 +5,10 @@ import { THEME_ASSETS } from "./assets/index.generated";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { KlipingMerahAyat } from "./sections/Ayat";
+import { KlipingMerahCountdown } from "./sections/Countdown";
 import { KlipingMerahCouple } from "./sections/Couple";
 import { KlipingMerahCover } from "./sections/Cover";
+import { KlipingMerahEvent } from "./sections/Event";
 import { KlipingMerahFixedUi } from "./sections/FixedUi";
 import { KlipingMerahSalam } from "./sections/Salam";
 import "./theme.css";
@@ -27,6 +29,8 @@ const definition: ThemeDefinition = {
     ayat: KlipingMerahAyat,
     salam: KlipingMerahSalam,
     profil: KlipingMerahCouple,
+    acara: KlipingMerahEvent,
+    hitungMundur: KlipingMerahCountdown,
   },
 };
 export default function KlipingMerahTheme(props: ThemeProps) {

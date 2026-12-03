@@ -288,10 +288,10 @@ const FAMILIES: Family[] = [
   },
   // ---- Kliping Merah ----
   {
-    name: "Patrick Hand",
-    src: "ofl/patrickhand/PatrickHand-Regular.ttf",
-    license: "ofl/patrickhand/OFL.txt",
-    outputs: [{ file: "patrick-hand.woff2", chars: LATIN }],
+    name: "Short Stack",
+    src: "ofl/shortstack/ShortStack-Regular.ttf",
+    license: "ofl/shortstack/OFL.txt",
+    outputs: [{ file: "short-stack.woff2", chars: LATIN }],
   },
   {
     name: "DM Mono",

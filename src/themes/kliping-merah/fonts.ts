@@ -2,16 +2,16 @@ import localFont from "next/font/local";
 /**
  * Font Kliping Merah — padanan OFL font desain referensi (di-subset oleh
  * `pnpm fonts:build`, lisensi di _fonts/licenses/):
- *   huruf tangan bulat (nama, judul)        → Patrick Hand
+ *   huruf tangan bulat (nama, judul)        → Short Stack
  *   label kecil mono (cover, orang tua, jam) → DM Mono
  *   mesin ketik (kutipan, pesan)             → Courier Prime
  *   tulisan tangan (kolase, "&")             → Nothing You Could Do
  *   Marcellus, Alata, Poppins, DM Sans       → font asli (OFL)
  *   bismillah                                → Amiri (subset teks bismillah saja)
- * Cover: Patrick Hand + DM Mono + DM Sans. Nama konstanta berawalan `km`.
+ * Cover: Short Stack + DM Mono + DM Sans. Nama konstanta berawalan `km`.
  */
 const kmHand = localFont({
-  src: "../_fonts/patrick-hand.woff2",
+  src: "../_fonts/short-stack.woff2",
   weight: "400",
   variable: "--km-hand",
   display: "swap",
