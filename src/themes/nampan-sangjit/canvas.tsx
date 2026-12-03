@@ -175,8 +175,7 @@ const prog = (top: number, vh: number, from: number, to: number) =>
 /* ───────────── nampan ───────────── */
 
 /** Jumbai + judul nampan "ditabuh" + pembatas (judul tiap nampan). */
-export function TrayHeading({ title, tone }: { title: string; tone: Tone }) {
-  const dark = tone === "giok" || tone === "merah" || tone === "pernis";
+export function TrayHeading({ title }: { title: string; tone?: Tone }) {
   return (
     <div style={{ position: "relative", padding: "0 36px", textAlign: "center" }}>
       <Tassel
@@ -209,7 +208,7 @@ export function TrayHeading({ title, tone }: { title: string; tone: Tone }) {
         {title}
       </h2>
       <Divider
-        color={dark ? "#ecd09a" : "#c99a4b"}
+        color="#c99a4b"
         style={{ display: "block", height: 24, width: 220, maxWidth: "100%", margin: "8px auto 0" }}
       />
     </div>

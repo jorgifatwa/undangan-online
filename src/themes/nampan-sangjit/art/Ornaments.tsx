@@ -361,3 +361,47 @@ export const IconPause = (p: P) => (
 );
 export const IconPlay = (p: P) => <Ico {...p} ic={<polygon points="6 3 20 12 6 21 6 3" />} />;
 export const IconX = (p: P) => <Ico {...p} ic={<path d="M18 6 6 18M6 6l12 12" />} />;
+export const IconCopy = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      </>
+    }
+  />
+);
+export const IconSend = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+        <path d="m21.854 2.147-10.94 10.939" />
+      </>
+    }
+  />
+);
+export const IconCircleCheck = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </>
+    }
+  />
+);
+export const IconCircleX = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <circle cx="12" cy="12" r="10" />
+        <path d="m15 9-6 6M9 9l6 6" />
+      </>
+    }
+  />
+);

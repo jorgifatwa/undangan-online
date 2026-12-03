@@ -20,6 +20,7 @@ export const THEME_THUMBS: Record<string, string> = {
   "kliping-merah": "/theme-thumbs/kliping-merah.webp?v=mx771yhc",
   "klise-hitam": "/theme-thumbs/klise-hitam.webp?v=mx7bamtq",
   "lili": "/theme-thumbs/lili.webp?v=mwxx9kbb",
+  "nampan-sangjit": "/theme-thumbs/nampan-sangjit.webp?v=mx7ppupz",
   "pita-krayon": "/theme-thumbs/pita-krayon.webp?v=mx6zbs1q",
   "renda-rimba": "/theme-thumbs/renda-rimba.webp?v=mwxx9ax3",
   "surat-marun": "/theme-thumbs/surat-marun.webp?v=mwxx8ovx",

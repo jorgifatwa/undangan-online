@@ -68,6 +68,9 @@ dan komposisi bingkai hero/penutup .
 | 29LT Zarid Serif (Arab)         | Amiri (teks, bukan gambar)           |
 | (janiva javanese) aksara Jawa   | Noto Sans Javanese (teks hidup)      |
 | (janiva javanese) huruf sambung | Tangerine                            |
+| (janiva barongsai) judul        | Marcellus                            |
+| (janiva barongsai) nama miring  | Cormorant Garamond (italic 600)      |
+| (janiva barongsai) teks         | Mulish                               |
 
 ## Foto & musik placeholder
 

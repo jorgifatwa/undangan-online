@@ -499,6 +499,7 @@
 /* ───── kolom & latar ───── */
 /* alias token varian (--inv-ns-*) → --ns-* */
 [data-theme="nampan-sangjit"] {
+  --jumbai: #a5152a;
   --ns-gold: var(--inv-ns-gold);
   --ns-gold-soft: var(--inv-ns-gold-soft);
   --ns-ivory: var(--inv-ns-ivory);
@@ -526,4 +527,40 @@
 }
 [data-theme="nampan-sangjit"] .ns-menu-link:not([aria-current]):hover {
   background: #f3dfd0;
+}
+/* tombol salin di amplop merah: garis emas pucat, saat disentuh teks marun */
+[data-theme="nampan-sangjit"] .ns-copy-light {
+  --card-acc: #f3d9a0;
+}
+[data-theme="nampan-sangjit"] .ns-copy-light:hover,
+[data-theme="nampan-sangjit"] .ns-copy-light[data-on="true"] {
+  color: #7d0d1e;
+}
+
+/* ───── formulir ───── */
+[data-theme="nampan-sangjit"] .ns-input {
+  transition: border-color 0.2s;
+}
+[data-theme="nampan-sangjit"] .ns-input::placeholder {
+  color: #8b6a64;
+}
+[data-theme="nampan-sangjit"] .ns-input:focus {
+  border-color: var(--ns-red) !important;
+}
+[data-theme="nampan-sangjit"] .ns-choice[aria-pressed="false"]:hover {
+  border-color: var(--ns-jade-deep) !important;
+}
+/* ucapan yang baru dikirim masuk dari atas */
+@keyframes ns-new {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+[data-theme="nampan-sangjit"] .ns-new {
+  animation: ns-new 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }

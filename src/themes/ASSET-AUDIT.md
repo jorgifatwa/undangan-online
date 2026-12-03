@@ -208,3 +208,22 @@ Referensi https://janiva.id/undangan/javanese/demo (capture di `.reference/janiv
 | `kayon-jawi/assets/ukiran-crest.webp`      | Mahkota ukiran (kartu acara)                               | milik  |
 | `kayon-jawi/assets/wayang-rama.webp`       | Siluet wayang pria (cover)                                 | milik  |
 | `kayon-jawi/assets/wayang-sinta.webp`      | Siluet wayang wanita (cover)                               | milik  |
+
+## Nampan Sangjit (referensi janiva barongsai-merah)
+
+Referensi https://janiva.id/undangan/barongsai-merah/demo (capture di `.reference/janiva-barongsai/`, gitignored). Pemilik menyatakan **memiliki hak** atas aset ilustrasi desain ini (2026-12-03) → status `milik`, file asli dipakai (WebP di `src/themes/nampan-sangjit/assets/`, diimpor lewat `nampan-sangjit/art/img.ts`). Ornamen vektor referensi (kertas gunting, kipas, piring giok, kotak hadiah, angpau, mangkuk teh, cincin foto, 囍, jumbai, kuas) diporting sebagai SVG di `nampan-sangjit/art/`. **Data pasangan demo referensi (foto potret & foto berdua, nama, alamat, nomor rekening, ucapan) TIDAK dipakai**; foto contoh = foto milik pemilik di `public/placeholders/photos/`. Bagian ini ditulis manual — **jangan jalankan `pnpm ref:assets`**.
+
+| File                                                 | Peran                                                              | Status |
+| ---------------------------------------------------- | ------------------------------------------------------------------ | ------ |
+| `nampan-sangjit/assets/barongsai-jumbai-kanan.webp`  | Jumbai kanan kepala barongsai (cover, salam)                       | milik  |
+| `nampan-sangjit/assets/barongsai-jumbai-kiri.webp`   | Jumbai kiri kepala barongsai (cover, salam)                        | milik  |
+| `nampan-sangjit/assets/barongsai-kepala.webp`        | Kepala barongsai (cover, salam)                                    | milik  |
+| `nampan-sangjit/assets/barongsai-rahang.webp`        | Rahang & janggut barongsai (cover, salam)                          | milik  |
+| `nampan-sangjit/assets/barongsai-telinga-kanan.webp` | Telinga kanan barongsai (cover, salam)                             | milik  |
+| `nampan-sangjit/assets/barongsai-telinga-kiri.webp`  | Telinga kiri barongsai (cover, salam)                              | milik  |
+| `nampan-sangjit/assets/jeruk-lilin.webp`             | Jeruk & lilin hantaran (hari baik, acara, angpau, desktop)         | milik  |
+| `nampan-sangjit/assets/meja.webp`                    | Meja kayu pernis (latar halaman)                                   | milik  |
+| `nampan-sangjit/assets/peoni.webp`                   | Rangkaian peoni (gulungan cover, mempelai, acara, ucapan, desktop) | milik  |
+| `nampan-sangjit/assets/rumah-senja.webp`             | Rumah lampion senja (penutup)                                      | milik  |
+| `nampan-sangjit/assets/teko.webp`                    | Set teko teh (acara, kehadiran, desktop)                           | milik  |
+| `nampan-sangjit/assets/tutup-nampan.webp`            | Tutup nampan bergambar phoenix (tiap nampan)                       | milik  |
