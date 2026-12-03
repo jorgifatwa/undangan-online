@@ -46,3 +46,18 @@
     transition: none;
   }
 }
+
+/* Surat keluar dari amplop (EnvelopeLetter): kartu mulai terselip dalam, naik saat grup masuk. */
+[data-theme="surat-marun"] .sm-sec .sm-letter {
+  transform: translateY(var(--from, 0));
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.45s;
+}
+[data-theme="surat-marun"] .sm-sec.sm-in .sm-letter {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="surat-marun"] .sm-sec .sm-letter {
+    transform: none;
+    transition: none;
+  }
+}

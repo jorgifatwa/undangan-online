@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { u } from "../canvas";
 import { linenBg } from "./textures";
 
 /**
@@ -19,42 +20,67 @@ export const quiltCard = (inset = 10): React.CSSProperties => ({
 });
 
 /**
- * Amplop marun terbuka berisi kartu krem (judul acara di kartu). viewBox
- * 300 × 260; isi kartu diletakkan pemanggil (anak) di area kartu.
+ * Amplop marun terbuka berisi SURAT (kartu krem) yang tertarik keluar ke atas.
+ * Lapisan: badan + tutup belakang (SVG) → kartu (anak, tinggi mengikuti isi,
+ * bagian bawahnya terselip) → kantong depan (SVG) → segel di ujung V.
+ * Kartu naik dari dalam amplop saat grup masuk layar (.sm-letter, theme.css);
+ * area kartu dipotong di dasar amplop agar tidak terlihat di bawahnya.
+ * Lebar 300 (satuan kanvas); amplop viewBox 300 × 260.
  */
-export function Envelope({
+export function EnvelopeLetter({
   children,
-  style,
+  seal,
+  width = 300,
 }: {
-  children?: React.ReactNode;
-  style?: React.CSSProperties;
+  children: React.ReactNode;
+  seal?: React.ReactNode;
+  width?: number;
 }) {
   const id = useId().replace(/:/g, "");
   const m = "var(--inv-maroon-light, #6e2a30)";
   const md = "var(--inv-maroon, #45171a)";
+  const k = (v: number) => u((v * width) / 300);
+  const svg: React.CSSProperties = {
+    position: "absolute",
+    left: 0,
+    bottom: 0,
+    width: "100%",
+    height: k(260),
+  };
+  const tex = (
+    <pattern id={`${id}-t`} width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 0L4 4M4 0L0 4" stroke="#fff" strokeOpacity="0.05" strokeWidth="0.6" />
+    </pattern>
+  );
   return (
-    <div style={{ position: "relative", aspectRatio: "300 / 260", ...style }}>
-      <svg
-        viewBox="0 0 300 260"
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
-        aria-hidden
-      >
+    <div style={{ position: "relative", width: k(300), margin: "0 auto", paddingBottom: k(10) }}>
+      <svg viewBox="0 0 300 260" style={svg} aria-hidden>
         <defs>
           <linearGradient id={`${id}-b`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={m} />
             <stop offset="1" stopColor={md} />
           </linearGradient>
-          <pattern id={`${id}-t`} width="4" height="4" patternUnits="userSpaceOnUse">
-            <path d="M0 0L4 4M4 0L0 4" stroke="#fff" strokeOpacity="0.05" strokeWidth="0.6" />
-          </pattern>
+          {tex}
         </defs>
-        {/* badan belakang + tutup terbuka ke atas */}
         <path d="M14 110 L150 6 L286 110 V250 H14Z" fill={`url(#${id}-b)`} />
         <path d="M14 110 L150 6 L286 110 V250 H14Z" fill={`url(#${id}-t)`} />
-        {/* kartu */}
-        <rect x={42} y={46} width={216} height={160} rx={3} fill="#f1ede5" />
-        <path d="M110 46 C120 34 180 34 190 46" fill="#e4dccd" />
-        {/* kantong depan: dua sisi & bawah */}
+        <path d="M14 110 L150 6 L286 110" fill="none" stroke="rgb(0 0 0 / 0.18)" />
+      </svg>
+      {/* kartu: dasar area ini = dasar kantong (y 250) → kartu tidak tembus ke bawah */}
+      <div
+        style={{
+          position: "relative",
+          clipPath: `inset(-200% -20% 0 -20%)`,
+          paddingTop: k(10),
+        }}
+      >
+        <div className="sm-letter" style={{ ["--from" as string]: k(150) }}>
+          {children}
+        </div>
+        <div style={{ height: k(44) }} />
+      </div>
+      <svg viewBox="0 0 300 260" style={svg} aria-hidden>
+        <defs>{tex}</defs>
         <path d="M14 110 L150 196 L286 110 V250 H14Z" fill={md} />
         <path
           d="M14 110 L150 196 L286 110"
@@ -65,22 +91,21 @@ export function Envelope({
         <path d="M14 250 L150 160 L286 250Z" fill={m} opacity={0.92} />
         <path d="M14 110 L150 196 L286 110 V250 H14Z" fill={`url(#${id}-t)`} />
       </svg>
-      {/* isi kartu (di atas kartu, di bawah kantong: kantong digambar ulang di atasnya) */}
-      <div
-        style={{
-          position: "absolute",
-          left: "14%",
-          right: "14%",
-          top: "20%",
-          height: "34%",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "flex-end",
-        }}
-      >
-        {children}
-      </div>
+      {seal && (
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            bottom: k(64 - 30),
+            width: k(60),
+            height: k(60),
+            transform: "translate(-50%, 0)",
+            filter: `drop-shadow(0 ${k(3)} ${k(5)} rgb(0 0 0 / 0.45))`,
+          }}
+        >
+          {seal}
+        </div>
+      )}
     </div>
   );
 }
