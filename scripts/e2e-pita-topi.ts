@@ -42,7 +42,7 @@ const PHOTOS = {
   tegak: { url: `${P}/ultah-g3.webp`, width: 1200, height: 675 },
   miring: { url: `${P}/ultah-celebrant.webp`, width: 801, height: 1200 },
   dua: { url: `${P}/wedding-g6.webp`, width: 0, height: 0 },
-  tanpa: { url: `${P}/wedding-closing.webp`, width: 0, height: 0 },
+  tanpa: { url: `${P}/wedding-penutup.webp`, width: 0, height: 0 },
 };
 type Data = Record<string, unknown> & {
   celebrant: Record<string, unknown>;

@@ -105,7 +105,7 @@ const PHOTOS: PhotoSource[] = [
     usage: "Photo strip",
   },
   {
-    file: "wedding-closing",
+    file: "wedding-penutup",
     local: "gallery/web/0K0A0797-Edit.webp",
     usage: "Foto penutup / polaroid",
   },

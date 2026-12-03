@@ -156,7 +156,7 @@ const ITEMS: { group: string; items: Item[] }[] = [
       {
         name: "<Polaroid />",
         render: () => (
-          <Polaroid className="w-28">{photo("/placeholders/photos/wedding-closing.webp")}</Polaroid>
+          <Polaroid className="w-28">{photo("/placeholders/photos/wedding-penutup.webp")}</Polaroid>
         ),
       },
     ],
