@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useImperativeHandle, useMemo, useState } from "react";
+import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react";
 
 import { rng } from "../ornaments/geom";
 import { Petal } from "../ornaments/Objects";
@@ -97,18 +97,30 @@ export const PetalBurst = forwardRef<PetalBurstHandle, { count?: number }>(funct
   ref,
 ) {
   const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>([]);
+  const layer = useRef<HTMLDivElement | null>(null);
 
   useImperativeHandle(ref, () => ({
     burst(x, y) {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const id = Date.now();
-      setBursts((b) => [...b, { id, x, y }]);
+      // Titik masuk = koordinat VIEWPORT, tapi lapisan `fixed` bisa terkunci ke
+      // kolom undangan (leluhur ber-container-type/transform menjadi containing
+      // block) — di desktop semburan jadi bergeser ke kanan. Ubah ke koordinat
+      // lapisan.
+      const r = layer.current?.getBoundingClientRect();
+      const bx = x - (r?.left ?? 0);
+      const by = y - (r?.top ?? 0);
+      setBursts((b) => [...b, { id, x: bx, y: by }]);
       window.setTimeout(() => setBursts((b) => b.filter((it) => it.id !== id)), 3200);
     },
   }));
 
   return (
-    <div aria-hidden style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 60 }}>
+    <div
+      ref={layer}
+      aria-hidden
+      style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 60 }}
+    >
       {bursts.map((b) => (
         <BurstGroup key={b.id} x={b.x} y={b.y} count={count} seed={b.id} />
       ))}
