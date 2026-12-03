@@ -13,7 +13,7 @@ export type ThemeId = "kliping-merah" | "lili" | "pita-krayon" | "renda-rimba" |
 
 /** Thumbnail screenshot cover (pnpm themes:thumbs); tema tanpa file memakai gradien manifest. */
 export const THEME_THUMBS: Record<string, string> = {
-  "kliping-merah": "/theme-thumbs/kliping-merah.webp?v=mwsddpl2",
+  "kliping-merah": "/theme-thumbs/kliping-merah.webp?v=mx76ul0p",
   "lili": "/theme-thumbs/lili.webp?v=mwxx9kbb",
   "pita-krayon": "/theme-thumbs/pita-krayon.webp?v=mx6zbs1q",
   "renda-rimba": "/theme-thumbs/renda-rimba.webp?v=mwxx9ax3",
