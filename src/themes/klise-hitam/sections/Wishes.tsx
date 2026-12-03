@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Photo } from "@/schemas/common";
 
 import { useInvitation } from "../../_shared/runtime/context";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
+import { StickyPhoto } from "../art/StickyPhoto";
 import { Anim, F, Section, txt, u } from "../canvas";
 
 /**
@@ -110,31 +110,12 @@ export function KliseHitamWishes() {
   };
 
   return (
-    <Section id="ucapan" style={{ padding: `${u(90)} ${u(24)} ${u(70)}`, overflow: "hidden" }}>
-      <div
-        aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          borderRadius: `0 0 ${u(14)} ${u(14)}`,
-          overflow: "hidden",
-          background: "#1a1a1a",
-        }}
-      >
-        {bg && (
-          <Image
-            src={bg.url}
-            alt=""
-            fill
-            sizes="(max-width: 440px) 100vw, 440px"
-            style={{
-              objectFit: "cover",
-              objectPosition: `${bg.focusX ?? 50}% ${bg.focusY ?? 30}%`,
-              filter: "grayscale(1) brightness(0.55)",
-            }}
-          />
-        )}
-      </div>
+    <Section id="ucapan" style={{ padding: `${u(90)} ${u(24)} ${u(70)}`, overflow: "clip" }}>
+      <StickyPhoto
+        photo={bg}
+        radius={`0 0 ${u(14)} ${u(14)}`}
+        filter="grayscale(1) brightness(0.55)"
+      />
       <div style={{ position: "relative" }}>
         <Anim>
           <h2

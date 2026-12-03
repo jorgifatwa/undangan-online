@@ -207,24 +207,24 @@ export function KliseHitamGallery() {
     <Section id="galeri" style={{ padding: `${u(40)} 0 ${u(80)}` }}>
       {/* 1. foto keluar dari amplop */}
       <Anim style={{ position: "relative", height: u(440) }}>
-        <EnvelopeBack style={box(55, 185, 320, 235)} />
+        <EnvelopeBack style={box(55, 150, 320, 270)} />
         <Pic
           p={pick(0)}
           sizes="(max-width: 440px) 56vw, 240px"
           className="kh-out"
           d={0.2}
           style={{
-            ...box(93, 10, 237, 290),
+            ...box(93, 10, 237, 320),
             border: `${u(6)} solid #f2f1ec`,
             transform: "rotate(-3deg)",
             boxShadow: `0 ${u(3)} ${u(10)} rgb(0 0 0 / 0.3)`,
             position: "absolute",
           }}
         />
-        <EnvelopeFront style={box(55, 185, 320, 235)}>
+        <EnvelopeFront style={box(55, 150, 320, 270)}>
           <p
             style={{
-              ...box(0, 168, 320),
+              ...box(0, 205, 320),
               ...txt(F.script, 27, 1.2, { color: "#ffffff" }),
               textShadow: "0 1px 2px rgb(0 0 0 / 0.35)",
             }}

@@ -1,18 +1,18 @@
 "use client";
 
-import Image from "next/image";
-
 import type { Photo } from "@/schemas/common";
 
 import { useCopy } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
 import { PaperClip } from "../art/Ornaments";
 import { paperBg } from "../art/textures";
+import { StickyPhoto } from "../art/StickyPhoto";
 import { Anim, F, Section, txt, u } from "../canvas";
 
 /**
- * Wedding Gift (Klise Hitam): blok berlatar foto (sudut atas membulat),
- * judul serif "Wedding Gift" di atas foto, pesan di pita gelap transparan,
+ * Wedding Gift (Klise Hitam): blok berlatar foto mengambang (sticky, sudut
+ * atas membulat), label "— TANDA KASIH —", judul "WEDDING" serif tinggi
+ * dengan "Gift" huruf sambung menimpa, garis tegak, pesan,
  * lalu tiap rekening = kartu krem miring bergantian dengan penjepit kertas
  * (nama bank kapital, nomor besar, atas nama, tombol hitam "Salin"). Kado
  * fisik → kartu yang sama berisi penerima & alamat.
@@ -136,56 +136,80 @@ export function KliseHitamGift() {
     : inv.data.gallery[0];
   let n = 0;
   return (
-    <Section id="amplop" style={{ padding: `${u(250)} 0 ${u(90)}`, overflow: "hidden" }}>
-      <div
-        aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          borderRadius: `${u(14)} ${u(14)} 0 0`,
-          overflow: "hidden",
-          background: "#1a1a1a",
-        }}
-      >
-        {bg && (
-          <Image
-            src={bg.url}
-            alt=""
-            fill
-            sizes="(max-width: 440px) 100vw, 440px"
-            style={{
-              objectFit: "cover",
-              objectPosition: `${bg.focusX ?? 50}% ${bg.focusY ?? 20}%`,
-              filter: "brightness(0.75)",
-            }}
-          />
-        )}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            background:
-              "linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.15) 22%, rgb(0 0 0 / 0.55) 40%, rgb(0 0 0 / 0.6) 100%)",
-          }}
-        />
-      </div>
+    <Section id="amplop" style={{ padding: `${u(110)} 0 ${u(90)}`, overflow: "clip" }}>
+      <StickyPhoto
+        photo={bg}
+        radius={`${u(14)} ${u(14)} 0 0`}
+        focusY={20}
+        filter="brightness(0.75)"
+        overlay="linear-gradient(180deg, rgb(0 0 0 / 0.55) 0%, rgb(0 0 0 / 0.35) 40%, rgb(0 0 0 / 0.55) 100%)"
+      />
       <div style={{ position: "relative" }}>
         <Anim>
-          <h2
+          <p
             className="kh-rise"
-            style={{ ...txt(F.serif, 40, 1), textShadow: "0 2px 14px rgb(0 0 0 / 0.5)" }}
+            style={txt(F.sans, 10, 1, { ls: 3, color: "rgb(244 242 236 / 0.75)" })}
           >
-            Wedding Gift
+            — TANDA KASIH —
+          </p>
+          {/* "WEDDING" serif tinggi, "Gift" huruf sambung menimpa (motif GETTING Married) */}
+          <h2
+            aria-label="Wedding Gift"
+            style={{ position: "relative", height: u(118), marginTop: u(18) }}
+          >
+            <span
+              aria-hidden
+              className="kh-rise"
+              style={{
+                display: "block",
+                ...txt(F.serif, 58, 1, { ls: -0.5 }),
+                transform: "scaleY(1.18)",
+                transformOrigin: "50% 0",
+                textShadow: "0 2px 16px rgb(0 0 0 / 0.55)",
+                ["--d" as string]: "0.1s",
+              }}
+            >
+              WEDDING
+            </span>
+            <span
+              aria-hidden
+              className="kh-write"
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                top: u(40),
+                ...txt(F.script, 58, 1.4),
+                transform: "rotate(-7deg)",
+                textShadow: "0 2px 10px rgb(0 0 0 / 0.6)",
+                ["--d" as string]: "0.55s",
+                ["--dur" as string]: "0.9s",
+              }}
+            >
+              Gift
+            </span>
           </h2>
+          <span
+            aria-hidden
+            className="kh-grow-y"
+            style={{
+              display: "block",
+              width: 1,
+              height: u(34),
+              margin: `${u(20)} auto 0`,
+              background: "rgb(244 242 236 / 0.6)",
+              ["--d" as string]: "0.9s",
+            }}
+          />
           <p
             className="kh-rise"
             style={{
-              ...txt(F.sans, 12.5, 1.55),
-              background: "rgb(0 0 0 / 0.45)",
-              padding: `${u(20)} ${u(28)}`,
-              marginTop: u(22),
+              ...txt(F.sans, 12.5, 1.65, { color: "rgb(244 242 236 / 0.92)" }),
+              padding: `0 ${u(46)}`,
+              marginTop: u(18),
               whiteSpace: "pre-line",
-              ["--d" as string]: "0.2s",
+              textShadow: "0 1px 8px rgb(0 0 0 / 0.6)",
+              ["--d" as string]: "1s",
             }}
           >
             {g.intro ?? FALLBACK}

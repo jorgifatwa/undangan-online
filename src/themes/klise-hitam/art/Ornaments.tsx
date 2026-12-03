@@ -1,5 +1,3 @@
-import { paperBg } from "./textures";
-
 /**
  * Ornamen Klise Hitam, digambar ulang (SVG/CSS) dari desain referensi:
  * penjepit kertas logam, piring oval berkilap, amplop krem, label gantung
@@ -122,33 +120,35 @@ export function ThinOval({
 }
 
 /**
- * Amplop krem terbuka: lapisan belakang + tutup segitiga terbuka ke atas
- * (`Back`) dan kantong depan dengan lipatan V (`Front`). Foto diletakkan di
- * antara keduanya sehingga tampak keluar dari amplop.
+ * Amplop kertas kalkir terbuka (viewBox 320 × 250, direntang ke kotaknya):
+ *  - `EnvelopeBack`: dinding belakang dengan bahu atas membulat (tutup
+ *    terbuka di belakang foto), abu krem bergradasi;
+ *  - `EnvelopeFront`: kantong depan tembus pandang — dua sayap samping
+ *    melengkung bertemu di tengah dan lipatan bawah berpuncak bulat — jadi
+ *    bagian foto di dalam amplop masih samar terlihat, dengan garis lipatan
+ *    putih tipis & bayangan lembut. Foto diletakkan di antara keduanya.
  */
 export function EnvelopeBack({ style }: { style?: React.CSSProperties }) {
   return (
-    <div aria-hidden style={style}>
-      {/* tutup terbuka (segitiga ke atas) */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: "-22%",
-          height: "40%",
-          clipPath: "polygon(0 100%, 50% 0, 100% 100%)",
-          background: "linear-gradient(180deg, #d6d3cb, #c9c5bc)",
-        }}
+    <svg aria-hidden viewBox="0 0 320 250" preserveAspectRatio="none" style={style}>
+      <defs>
+        <linearGradient id="kh-env-back" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#dcd9d1" />
+          <stop offset="1" stopColor="#c9c5bc" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M0 250 V86 C0 60 18 42 40 30 L92 4 H228 L280 30 C302 42 320 60 320 86 V250 Z"
+        fill="url(#kh-env-back)"
       />
-      <div
-        style={{
-          position: "absolute",
-          inset: "18% 0 0",
-          background: "linear-gradient(180deg, #c4c0b6, #d9d6ce)",
-        }}
+      {/* bayangan tepi atas dinding belakang */}
+      <path
+        d="M40 30 L92 4 H228 L280 30"
+        fill="none"
+        stroke="rgb(255 255 255 / 0.5)"
+        strokeWidth="1.2"
       />
-    </div>
+    </svg>
   );
 }
 
@@ -160,27 +160,48 @@ export function EnvelopeFront({
   children?: React.ReactNode;
 }) {
   return (
-    <div style={{ ...style, filter: "drop-shadow(0 -0.5cqw 0.9cqw rgb(0 0 0 / 0.18))" }}>
-      {/* sisi kiri & kanan */}
-      <div
+    <div style={{ ...style, filter: "drop-shadow(0 -0.4cqw 0.8cqw rgb(0 0 0 / 0.16))" }}>
+      <svg
         aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          clipPath: "polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%)",
-          ...paperBg("#e6e4de"),
-        }}
-      />
-      {/* lipatan bawah (sedikit lebih terang) */}
-      <div
-        aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          clipPath: "polygon(0 100%, 50% 40%, 100% 100%)",
-          background: "linear-gradient(180deg, #f1efea, #e9e7e1)",
-        }}
-      />
+        viewBox="0 0 320 250"
+        preserveAspectRatio="none"
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+      >
+        <defs>
+          <linearGradient id="kh-env-side" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f3f2ee" stopOpacity="0.78" />
+            <stop offset="1" stopColor="#e4e2dc" stopOpacity="0.9" />
+          </linearGradient>
+          <linearGradient id="kh-env-bottom" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#f6f5f1" stopOpacity="0.82" />
+            <stop offset="1" stopColor="#e9e7e1" stopOpacity="0.97" />
+          </linearGradient>
+        </defs>
+        {/* sayap kiri & kanan, melengkung ke tengah */}
+        <path
+          d="M0 52 C40 60 110 112 150 152 C156 158 164 158 170 152 C210 112 280 60 320 52 V250 H0 Z"
+          fill="url(#kh-env-side)"
+        />
+        {/* lipatan bawah berpuncak bulat */}
+        <path
+          d="M0 250 C60 210 120 158 150 136 C156 131 164 131 170 136 C200 158 260 210 320 250 Z"
+          fill="url(#kh-env-bottom)"
+        />
+        <path
+          d="M0 250 C60 210 120 158 150 136 C156 131 164 131 170 136 C200 158 260 210 320 250"
+          fill="none"
+          stroke="rgb(255 255 255 / 0.85)"
+          strokeWidth="1.2"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d="M0 52 C40 60 110 112 150 152 C156 158 164 158 170 152 C210 112 280 60 320 52"
+          fill="none"
+          stroke="rgb(255 255 255 / 0.7)"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
       {children}
     </div>
   );
