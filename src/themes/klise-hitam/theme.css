@@ -1,0 +1,310 @@
+/*
+ * Klise Hitam — gaya khusus tema. Selector dibatasi [data-theme="klise-hitam"];
+ * animasi hanya transform/opacity (+ clip-path untuk tulisan sambung dan
+ * stroke-dashoffset untuk garis SVG kecil). Kelas `kh-on` dipasang/dilepas oleh
+ * <Anim> (canvas.tsx); elemen berkelas efek di dalamnya beranimasi dengan jeda
+ * `--d`. Semua keyframe (bukan transition) agar elemen yang baru dirender —
+ * mis. ucapan baru — ikut beranimasi. Durasi pendek (≤ 1,4 s), kurva halus.
+ */
+@keyframes kh-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes kh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+[data-theme="klise-hitam"] .kh-spin {
+  animation: kh-spin 5s linear infinite;
+}
+
+/* sebelum grup aktif: sembunyikan */
+[data-theme="klise-hitam"]
+  .kh-a:not(.kh-on)
+  :is(
+    .kh-rise,
+    .kh-fade,
+    .kh-fan,
+    .kh-zoom,
+    .kh-out,
+    .kh-swing,
+    .kh-drop,
+    .kh-pop,
+    .kh-from-l,
+    .kh-from-r
+  ) {
+  opacity: 0;
+}
+[data-theme="klise-hitam"] .kh-a:not(.kh-on) .kh-write {
+  clip-path: inset(0 100% 0 0);
+}
+[data-theme="klise-hitam"] .kh-a:not(.kh-on) .kh-grow-y {
+  transform: scaleY(0);
+}
+[data-theme="klise-hitam"] .kh-a:not(.kh-on) .kh-draw path {
+  stroke-dashoffset: 1;
+}
+[data-theme="klise-hitam"] .kh-draw path {
+  stroke-dasharray: 1;
+}
+
+/* naik pelan */
+@keyframes kh-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+[data-theme="klise-hitam"] .kh-on .kh-rise {
+  animation: kh-rise 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) var(--d, 0s) both;
+}
+[data-theme="klise-hitam"] .kh-on .kh-fade {
+  animation: kh-fade 0.9s ease var(--d, 0s) both;
+}
+/* strip photobox dibuka seperti kipas: dari tumpukan lurus ke sudut masing-masing */
+@keyframes kh-fan {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+[data-theme="klise-hitam"] .kh-on .kh-fan {
+  transform-origin: 30% 100%;
+  animation: kh-fan 1.1s cubic-bezier(0.25, 0.75, 0.3, 1) var(--d, 0s) both;
+}
+/* foto muncul dari sedikit membesar (seperti fokus lensa) */
+@keyframes kh-zoom {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+[data-theme="klise-hitam"] .kh-on .kh-zoom {
+  animation: kh-zoom 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) var(--d, 0s) both;
+}
+/* foto ditarik keluar dari amplop (naik dari kantong) */
+@keyframes kh-out {
+  from {
+    opacity: 0;
+    transform: translateY(42%);
+  }
+  25% {
+    opacity: 1;
+  }
+}
+[data-theme="klise-hitam"] .kh-on .kh-out {
+  animation: kh-out 1.3s cubic-bezier(0.25, 0.7, 0.25, 1) var(--d, 0s) both;
+}
+/* label gantung berayun dari talinya lalu diam */
+@keyframes kh-swing {
+  from {
+    opacity: 0;
+    transform: rotate(9deg);
+  }
+  30% {
+    opacity: 1;
+  }
+  55% {
+    transform: rotate(-4deg);
+  }
+  78% {
+    transform: rotate(1.5deg);
+  }
+}
+[data-theme="klise-hitam"] .kh-on .kh-swing {
+  transform-origin: 50% 0;
+  animation: kh-swing 1.4s cubic-bezier(0.35, 0.6, 0.4, 1) var(--d, 0s) both;
+}
+/* kartu diletakkan: turun sedikit dari sudut miring --r0 */
+@keyframes kh-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) rotate(var(--r0, -5deg));
+  }
+  40% {
+    opacity: 1;
+  }
+}
+[data-theme="klise-hitam"] .kh-on .kh-drop {
+  animation: kh-drop 1s cubic-bezier(0.25, 0.7, 0.3, 1) var(--d, 0s) both;
+}
+@keyframes kh-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+[data-theme="klise-hitam"] .kh-on .kh-pop {
+  animation: kh-pop 0.7s cubic-bezier(0.25, 0.8, 0.35, 1) var(--d, 0s) both;
+}
+@keyframes kh-from-l {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+}
+@keyframes kh-from-r {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+[data-theme="klise-hitam"] .kh-on .kh-from-l {
+  animation: kh-from-l 1s cubic-bezier(0.2, 0.75, 0.3, 1) var(--d, 0s) both;
+}
+[data-theme="klise-hitam"] .kh-on .kh-from-r {
+  animation: kh-from-r 1s cubic-bezier(0.2, 0.75, 0.3, 1) var(--d, 0s) both;
+}
+/* tulisan sambung terbuka kiri → kanan */
+@keyframes kh-write {
+  from {
+    clip-path: inset(-30% 100% -30% -8%);
+  }
+  to {
+    clip-path: inset(-30% -8% -30% -8%);
+  }
+}
+[data-theme="klise-hitam"] .kh-on .kh-write {
+  animation: kh-write var(--dur, 1.2s) cubic-bezier(0.5, 0.1, 0.4, 1) var(--d, 0s) both;
+}
+/* garis tegak tumbuh dari atas */
+@keyframes kh-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+[data-theme="klise-hitam"] .kh-on .kh-grow-y {
+  transform-origin: 50% 0;
+  animation: kh-grow-y 0.8s cubic-bezier(0.4, 0.1, 0.3, 1) var(--d, 0s) both;
+}
+/* garis SVG digambar (path pathLength=1) */
+@keyframes kh-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+[data-theme="klise-hitam"] .kh-on .kh-draw path {
+  stroke-dashoffset: 1;
+  animation: kh-draw var(--dur, 1.1s) cubic-bezier(0.45, 0.1, 0.3, 1) var(--d, 0s) forwards;
+}
+/* angka hitung mundur berganti (key berubah → mount ulang) */
+@keyframes kh-tick {
+  from {
+    opacity: 0;
+    transform: translateY(-40%);
+  }
+}
+[data-theme="klise-hitam"] .kh-tick {
+  display: inline-block;
+  animation: kh-tick 0.4s cubic-bezier(0.25, 0.8, 0.35, 1) both;
+}
+/* slider galeri: foto berganti memudar */
+[data-theme="klise-hitam"] .kh-slide {
+  animation: kh-fade 0.6s ease both;
+}
+
+/* cover: kartu & bingkai tersusun saat cover tampil (tanpa pemicu scroll) */
+@keyframes kh-cover-frame {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(2deg);
+  }
+}
+@keyframes kh-cover-card {
+  from {
+    opacity: 0;
+    transform: translate(-22px, -18px) rotate(-9deg);
+  }
+}
+@keyframes kh-cover-clip {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+[data-theme="klise-hitam"] .kh-cover-bg {
+  animation: kh-fade 1.2s ease both;
+}
+[data-theme="klise-hitam"] .kh-cover-frame {
+  animation: kh-cover-frame 1s cubic-bezier(0.2, 0.7, 0.3, 1) 0.25s both;
+}
+[data-theme="klise-hitam"] .kh-cover-card {
+  animation: kh-cover-card 1s cubic-bezier(0.2, 0.7, 0.3, 1) 0.65s both;
+}
+[data-theme="klise-hitam"] .kh-cover-clip {
+  animation: kh-cover-clip 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) 1.35s both;
+}
+[data-theme="klise-hitam"] .kh-cover-guest {
+  animation: kh-rise 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) 1.1s both;
+}
+
+/* Mode ringan: semua efek → muncul sederhana; tanpa ikon berputar. */
+[data-theme="klise-hitam"][data-lite]
+  .kh-on
+  :is(
+    .kh-rise,
+    .kh-fan,
+    .kh-zoom,
+    .kh-out,
+    .kh-swing,
+    .kh-drop,
+    .kh-pop,
+    .kh-from-l,
+    .kh-from-r,
+    .kh-grow-y
+  ) {
+  animation: kh-fade 0.5s ease both;
+}
+[data-theme="klise-hitam"][data-lite] .kh-on .kh-write,
+[data-theme="klise-hitam"][data-lite] .kh-a:not(.kh-on) .kh-write {
+  clip-path: none;
+  animation: kh-fade 0.5s ease both;
+}
+[data-theme="klise-hitam"][data-lite] :is(.kh-cover-frame, .kh-cover-card, .kh-cover-clip) {
+  animation: kh-fade 0.5s ease both;
+}
+[data-theme="klise-hitam"][data-lite] .kh-spin {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="klise-hitam"]
+    :is(
+      .kh-rise,
+      .kh-fade,
+      .kh-fan,
+      .kh-zoom,
+      .kh-out,
+      .kh-swing,
+      .kh-drop,
+      .kh-pop,
+      .kh-from-l,
+      .kh-from-r,
+      .kh-write,
+      .kh-grow-y,
+      .kh-tick,
+      .kh-slide,
+      .kh-spin,
+      .kh-cover-bg,
+      .kh-cover-frame,
+      .kh-cover-card,
+      .kh-cover-clip,
+      .kh-cover-guest
+    ) {
+    opacity: 1 !important;
+    clip-path: none !important;
+    animation: none !important;
+  }
+  [data-theme="klise-hitam"] .kh-grow-y {
+    transform: none !important;
+  }
+  [data-theme="klise-hitam"] .kh-draw path {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+}

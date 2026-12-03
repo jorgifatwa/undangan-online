@@ -1,19 +1,20 @@
 // FILE DIBUAT OTOMATIS oleh scripts/themes-sync.ts — jangan diedit manual.
 import type { ThemeManifest } from "./types";
 import { manifest as klipingMerah } from "./kliping-merah/manifest";
+import { manifest as kliseHitam } from "./klise-hitam/manifest";
 import { manifest as lili } from "./lili/manifest";
 import { manifest as pitaKrayon } from "./pita-krayon/manifest";
 import { manifest as rendaRimba } from "./renda-rimba/manifest";
 import { manifest as suratMarun } from "./surat-marun/manifest";
 import { manifest as tiraiBeludru } from "./tirai-beludru/manifest";
 
-export const THEME_MANIFESTS: readonly ThemeManifest[] = [klipingMerah, lili, pitaKrayon, rendaRimba, suratMarun, tiraiBeludru];
+export const THEME_MANIFESTS: readonly ThemeManifest[] = [klipingMerah, kliseHitam, lili, pitaKrayon, rendaRimba, suratMarun, tiraiBeludru];
 
-export type ThemeId = "kliping-merah" | "lili" | "pita-krayon" | "renda-rimba" | "surat-marun" | "tirai-beludru";
+export type ThemeId = "kliping-merah" | "klise-hitam" | "lili" | "pita-krayon" | "renda-rimba" | "surat-marun" | "tirai-beludru";
 
 /** Thumbnail screenshot cover (pnpm themes:thumbs); tema tanpa file memakai gradien manifest. */
 export const THEME_THUMBS: Record<string, string> = {
-  "kliping-merah": "/theme-thumbs/kliping-merah.webp?v=mx76ul0p",
+  "kliping-merah": "/theme-thumbs/kliping-merah.webp?v=mx771yhc",
   "lili": "/theme-thumbs/lili.webp?v=mwxx9kbb",
   "pita-krayon": "/theme-thumbs/pita-krayon.webp?v=mx6zbs1q",
   "renda-rimba": "/theme-thumbs/renda-rimba.webp?v=mwxx9ax3",
