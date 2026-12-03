@@ -1,0 +1,363 @@
+import Image, { type StaticImageData } from "next/image";
+import type { SVGProps } from "react";
+
+import { PAPERCUT_D, PAPERCUT_M } from "./Svg.generated";
+
+/*
+ * Ornamen kecil Nampan Sangjit — diporting dari markup SVG referensi
+ * (.reference/janiva-barongsai/svg/), warna & ukuran sama.
+ */
+type P = SVGProps<SVGSVGElement>;
+
+/** Gambar dekoratif (next/image, alt kosong, tidak bisa diseret). */
+export function Deco({
+  src,
+  className,
+  style,
+  sizes = "200px",
+  priority,
+}: {
+  src: StaticImageData;
+  className?: string;
+  style?: React.CSSProperties;
+  sizes?: string;
+  priority?: boolean;
+}) {
+  return (
+    <Image
+      src={src}
+      alt=""
+      aria-hidden
+      draggable={false}
+      sizes={sizes}
+      priority={priority}
+      className={className}
+      style={{
+        display: "block",
+        height: "auto",
+        pointerEvents: "none",
+        userSelect: "none",
+        ...style,
+      }}
+    />
+  );
+}
+
+/** 囍 (shuangxi) garis tegas; warna lewat `color`. */
+export function Shuangxi({ color = "#ecd09a", ...p }: P & { color?: string }) {
+  const half = (
+    <g>
+      <path d="M8 13 H44 M26 4 V24 M12 24 H40" />
+      <rect x="13" y="31.5" width="26" height="12" />
+      <path d="M19 47 V56 M33 47 V56" />
+      <rect x="10" y="68" width="32" height="23" />
+    </g>
+  );
+  return (
+    <svg
+      viewBox="0 0 100 96"
+      fill="none"
+      stroke={color}
+      strokeWidth="5"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden
+      {...p}
+    >
+      {half}
+      <g transform="translate(100 0) scale(-1 1)">{half}</g>
+      <path d="M4 58 H96 M39 37.5 H61 M42 80 H58" />
+    </svg>
+  );
+}
+
+/** Pembatas: garis — awan ruyi — belah ketupat — garis (220×24). */
+export function Divider({ color = "#ecd09a", ...p }: P & { color?: string }) {
+  return (
+    <svg
+      viewBox="0 0 220 24"
+      fill="none"
+      stroke={color}
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      aria-hidden
+      {...p}
+    >
+      <path d="M4 12 H78 M142 12 H216" />
+      <path d="M110 19 C98 19 92 13 96 8 C99 4 105 6 104 10 C103.5 12 101 12 100.5 10.5 M110 19 C122 19 128 13 124 8 C121 4 115 6 116 10 C116.5 12 119 12 119.5 10.5" />
+      <path d="M110 4 l3 3 l-3 3 l-3 -3 Z" fill={color} />
+      <circle cx="84" cy="12" r="1.6" fill={color} stroke="none" />
+      <circle cx="136" cy="12" r="1.6" fill={color} stroke="none" />
+    </svg>
+  );
+}
+
+/** Jumbai: tali emas, simpul belah ketupat, manik giok, rumbai (warna `fill`). */
+export function Tassel({ fill = "#2f8f83", ...p }: P & { fill?: string }) {
+  return (
+    <svg viewBox="0 0 24 92" aria-hidden overflow="visible" {...p}>
+      <path d="M12 0 V18" stroke="#c99a4b" strokeWidth="1.6" />
+      <path d="M12 12 l7 7 l-7 7 l-7 -7 Z" fill="none" stroke="#c99a4b" strokeWidth="2" />
+      <circle cx="12" cy="31" r="4.6" fill="#2f8f83" stroke="#f6ebdd" strokeWidth="0.8" />
+      <path d="M7 37 H17 L18 45 H6 Z" fill="#c99a4b" />
+      <path d="M6 45 H18 L20.5 88 Q12 92 3.5 88 Z" fill={fill} />
+      <path
+        d="M8.5 46 L7 89 M12 46 V90 M15.5 46 L17 89"
+        stroke="#2a0f12"
+        strokeOpacity="0.35"
+        strokeWidth="0.9"
+      />
+    </svg>
+  );
+}
+
+/** Kuas kaligrafi bambu berujung merah (24×154). */
+export function Brush(p: P) {
+  return (
+    <svg viewBox="0 0 24 154" aria-hidden overflow="visible" {...p}>
+      <defs>
+        <linearGradient id="ns-bambu" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#8a5a2c" />
+          <stop offset="0.4" stopColor="#e0b777" />
+          <stop offset="1" stopColor="#7a4a20" />
+        </linearGradient>
+      </defs>
+      <path d="M12 0 V-8" stroke="#a5152a" strokeWidth="2" />
+      <rect x="7.5" y="0" width="9" height="104" rx="2.5" fill="url(#ns-bambu)" />
+      <path d="M7.5 34 H16.5 M7.5 70 H16.5" stroke="#7a4a20" strokeWidth="1.4" />
+      <rect
+        x="6"
+        y="100"
+        width="12"
+        height="13"
+        rx="2"
+        fill="#2a0f12"
+        stroke="#c99a4b"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M6.5 113 H17.5 C20 126 16 140 12 151 C8 140 4 126 6.5 113 Z"
+        fill="#f3e6d2"
+        stroke="#c9b291"
+        strokeWidth="0.7"
+      />
+      <path
+        d="M4.9 127 C8 131 10 125 12 130 C14 125 17 131 19.1 126 C18.5 136 15 144 12 151 C9 144 5.5 136 4.9 127 Z"
+        fill="#b3142b"
+      />
+    </svg>
+  );
+}
+
+/** Pita awan ruyi giok di tepi atas alas nampan (tinggi 26, berulang 40 px). */
+export function Ruyi({ id }: { id: string }) {
+  return (
+    <svg
+      aria-hidden
+      width="100%"
+      height="26"
+      style={{ position: "absolute", left: 0, right: 0, top: 0, display: "block" }}
+    >
+      <defs>
+        <pattern id={id} width="40" height="26" patternUnits="userSpaceOnUse">
+          <path
+            d="M0 0 H40 V4 C39 11 33 14 28 11.5 C30 18 25 23 20 20.5 C15 23 10 18 12 11.5 C7 14 1 11 0 4 Z"
+            fill="#2f8f83"
+            stroke="#c99a4b"
+            strokeWidth="1.1"
+          />
+          <path
+            d="M20 5 C15.5 5 14.5 10.5 18 11.6 M20 5 C24.5 5 25.5 10.5 22 11.6"
+            fill="none"
+            stroke="#f6ebdd"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+          <circle cx="20" cy="15.4" r="1.7" fill="#e9a6a6" />
+          <circle cx="4" cy="4.5" r="1.4" fill="#f6ebdd" />
+          <circle cx="36" cy="4.5" r="1.4" fill="#f6ebdd" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="26" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
+/** Pita brokat belah ketupat (pengisi kepala kartu kisah). */
+export function Brokat({ id, style }: { id: string; style?: React.CSSProperties }) {
+  return (
+    <svg aria-hidden height="14" style={{ flex: 1, ...style }}>
+      <pattern id={id} width="22" height="14" patternUnits="userSpaceOnUse">
+        <path d="M0 7 L11 1 L22 7 L11 13 Z" fill="none" stroke="#c99a4b" strokeOpacity="0.75" />
+        <circle cx="11" cy="7" r="1.8" fill="#e9a6a6" />
+      </pattern>
+      <rect width="100%" height="14" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
+/** Uap teh mengepul (tiga garis putus-putus bergerak). */
+export function Steam(p: P) {
+  return (
+    <svg
+      viewBox="0 0 60 70"
+      fill="none"
+      stroke="#fff8ee"
+      strokeWidth="3"
+      strokeLinecap="round"
+      aria-hidden
+      overflow="visible"
+      {...p}
+    >
+      <path className="ns-steam" d="M18 66 C8 52 28 44 18 28 C12 18 20 10 18 4" />
+      <path
+        className="ns-steam"
+        d="M34 66 C26 54 44 44 34 30 C28 20 36 12 33 4"
+        style={{ animationDelay: "-1.4s" }}
+      />
+      <path
+        className="ns-steam"
+        d="M48 66 C42 56 56 48 48 36"
+        style={{ animationDelay: "-2.6s" }}
+      />
+    </svg>
+  );
+}
+
+/**
+ * Kertas gunting merah (jianzhi) bundar di antara nampan. `gRef` = grup yang
+ * diputar/diskalakan saat digulir; `cRef` = lingkaran isi bernada nampan
+ * berikutnya (jari-jari ikut membesar).
+ */
+export function Papercut({
+  tone,
+  gRef,
+  cRef,
+}: {
+  tone: string;
+  gRef?: React.Ref<SVGGElement>;
+  cRef?: React.Ref<SVGCircleElement>;
+}) {
+  return (
+    <svg
+      viewBox="-215 -215 430 430"
+      className={`ns-tone-${tone}`}
+      aria-hidden
+      style={{
+        display: "block",
+        height: "100%",
+        width: "auto",
+        maxWidth: "100%",
+        margin: "0 auto",
+        overflow: "visible",
+      }}
+    >
+      <g ref={gRef} transform="rotate(-17.5) scale(0.82)">
+        {/* di atas nampan merah, isi lingkaran emas agar kertas guntingnya terbaca */}
+        <circle ref={cRef} r="0" fill={tone === "merah" ? "#ecd09a" : "var(--f)"} />
+        {PAPERCUT_M.map((m, i) => (
+          <path
+            key={m}
+            d={PAPERCUT_D}
+            fillRule="evenodd"
+            fill={i % 2 ? "#b81a30" : "#a5152a"}
+            transform={m}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+/* ───── ikon garis (24 × 24, stroke 2, gaya lucide) ───── */
+function Ico({ ic, ...p }: P & { ic: React.ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      {...p}
+    >
+      {ic}
+    </svg>
+  );
+}
+export const IconInstagram = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+      </>
+    }
+  />
+);
+export const IconCalendarPlus = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <path d="M8 2v4M16 2v4M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8M3 10h18M16 19h6M19 16v6" />
+    }
+  />
+);
+export const IconCalendarDays = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <path d="M8 2v4M16 2v4" />
+        <rect width="18" height="18" x="3" y="4" rx="2" />
+        <path d="M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01" />
+      </>
+    }
+  />
+);
+export const IconClock = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </>
+    }
+  />
+);
+export const IconMapPin = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+        <circle cx="12" cy="10" r="3" />
+      </>
+    }
+  />
+);
+export const IconShirt = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
+    }
+  />
+);
+export const IconPause = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <rect x="14" y="3" width="5" height="18" rx="1" />
+        <rect x="5" y="3" width="5" height="18" rx="1" />
+      </>
+    }
+  />
+);
+export const IconPlay = (p: P) => <Ico {...p} ic={<polygon points="6 3 20 12 6 21 6 3" />} />;
+export const IconX = (p: P) => <Ico {...p} ic={<path d="M18 6 6 18M6 6l12 12" />} />;

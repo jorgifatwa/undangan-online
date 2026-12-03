@@ -4,14 +4,15 @@ import { manifest as kayonJawi } from "./kayon-jawi/manifest";
 import { manifest as klipingMerah } from "./kliping-merah/manifest";
 import { manifest as kliseHitam } from "./klise-hitam/manifest";
 import { manifest as lili } from "./lili/manifest";
+import { manifest as nampanSangjit } from "./nampan-sangjit/manifest";
 import { manifest as pitaKrayon } from "./pita-krayon/manifest";
 import { manifest as rendaRimba } from "./renda-rimba/manifest";
 import { manifest as suratMarun } from "./surat-marun/manifest";
 import { manifest as tiraiBeludru } from "./tirai-beludru/manifest";
 
-export const THEME_MANIFESTS: readonly ThemeManifest[] = [kayonJawi, klipingMerah, kliseHitam, lili, pitaKrayon, rendaRimba, suratMarun, tiraiBeludru];
+export const THEME_MANIFESTS: readonly ThemeManifest[] = [kayonJawi, klipingMerah, kliseHitam, lili, nampanSangjit, pitaKrayon, rendaRimba, suratMarun, tiraiBeludru];
 
-export type ThemeId = "kayon-jawi" | "kliping-merah" | "klise-hitam" | "lili" | "pita-krayon" | "renda-rimba" | "surat-marun" | "tirai-beludru";
+export type ThemeId = "kayon-jawi" | "kliping-merah" | "klise-hitam" | "lili" | "nampan-sangjit" | "pita-krayon" | "renda-rimba" | "surat-marun" | "tirai-beludru";
 
 /** Thumbnail screenshot cover (pnpm themes:thumbs); tema tanpa file memakai gradien manifest. */
 export const THEME_THUMBS: Record<string, string> = {

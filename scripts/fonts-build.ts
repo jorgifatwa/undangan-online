@@ -195,7 +195,11 @@ const FAMILIES: Family[] = [
     src: "ofl/cormorantgaramond/CormorantGaramond-Italic[wght].ttf",
     license: "ofl/cormorantgaramond/OFL.txt",
     // hanya kata miring di judul ("SAVE THE DATE!", "DRESS CODE") + "&" mempelai Tirai Beludru
-    outputs: [{ file: "cormorant-italic-titles.woff2", chars: "THE CODE&", axes: { wght: 500 } }],
+    outputs: [
+      { file: "cormorant-italic-titles.woff2", chars: "THE CODE&", axes: { wght: 500 } },
+      // nama pasangan miring semibold (Nampan Sangjit)
+      { file: "cormorant-italic-600.woff2", chars: LATIN, axes: { wght: 600 } },
+    ],
   },
   {
     name: "Amiri",
@@ -250,6 +254,13 @@ const FAMILIES: Family[] = [
         axes: { wght: { min: 400, max: 700 } },
       },
     ],
+  },
+  {
+    name: "Mulish",
+    src: "ofl/mulish/Mulish[wght].ttf",
+    license: "ofl/mulish/OFL.txt",
+    // teks isi, label, tombol (Nampan Sangjit)
+    outputs: [{ file: "mulish-400-800.woff2", chars: LATIN, axes: { wght: { min: 400, max: 800 } } }],
   },
   {
     name: "Tangerine",
