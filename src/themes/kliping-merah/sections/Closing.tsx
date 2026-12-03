@@ -12,7 +12,7 @@ import { Anim, F, Section, Typed, txt, u } from "../canvas";
  * Penutup (Kliping Merah): kartu merah setinggi section berisi strip tiga
  * foto hitam-putih, baris kecil "Dear · our beloved · Family & friends",
  * "THANK" + "YOU" (dilingkari coretan tangan krem), pesan mesin ketik, dan
- * "See you!". Animasi: foto keluar satu per satu seperti dari mesin photobox,
+ * "See you!". Animasi: foto meluncur keluar satu per satu seperti dari mesin photobox,
  * THANK/YOU muncul, oval digoreskan spidol, pesan diketik mesin ketik.
  */
 const FALLBACK =
@@ -22,32 +22,39 @@ const PER = 0.02;
 
 function StripPhoto({ p, d }: { p?: Photo; d: number }) {
   return (
+    // celah photobox: foto meluncur turun keluar dari tepi atas (km-slot,
+    // hanya transform → mulus di GPU), bergiliran
     <div
-      // keluar dari mesin photobox: terbuka atas → bawah, bergiliran
-      className="km-print"
       style={{
-        ["--d" as string]: `${d}s`,
-        ["--dur" as string]: "1s",
         position: "relative",
         width: u(180),
         height: u(180),
         overflow: "hidden",
-        background: "#2a2a2a",
       }}
     >
-      {p && (
-        <Image
-          src={p.url}
-          alt={p.alt ?? ""}
-          fill
-          sizes="(max-width: 440px) 42vw, 190px"
-          style={{
-            objectFit: "cover",
-            objectPosition: `${p.focusX ?? 50}% ${p.focusY ?? 40}%`,
-            filter: "grayscale(1)",
-          }}
-        />
-      )}
+      <div
+        className="km-slot"
+        style={{
+          ["--d" as string]: `${d}s`,
+          position: "absolute",
+          inset: 0,
+          background: "#2a2a2a",
+        }}
+      >
+        {p && (
+          <Image
+            src={p.url}
+            alt={p.alt ?? ""}
+            fill
+            sizes="(max-width: 440px) 42vw, 190px"
+            style={{
+              objectFit: "cover",
+              objectPosition: `${p.focusX ?? 50}% ${p.focusY ?? 40}%`,
+              filter: "grayscale(1)",
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -99,7 +106,7 @@ export function KlipingMerahClosing() {
               }}
             >
               {shots.map((p, i) => (
-                <StripPhoto key={i} p={p} d={0.2 + i * 0.85} />
+                <StripPhoto key={i} p={p} d={0.15 + i * 0.55} />
               ))}
             </div>
           )}

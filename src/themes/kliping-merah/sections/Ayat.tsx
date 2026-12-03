@@ -2,23 +2,23 @@
 import Image from "next/image";
 import { useInvitation } from "../../_shared/runtime/context";
 import { HandOval, MaskingTape, TornPolaroid } from "../art/Ornaments";
-import { Anim, box, F, Section, Typed, txt, u } from "../canvas";
+import { Anim, box, F, Section, txt, u } from "../canvas";
 /**
  * Ayat (Kliping Merah): polaroid kertas sobek berisi foto hitam-putih dengan
  * selotip kuning, lalu terjemahan ayat bergaya mesin ketik dan sumbernya
  * dilingkari oval coretan merah. Animasi (bukan dari referensi — di sana
- * statis): polaroid jatuh & mendarat, selotip ditekan, ayat diketik mesin
- * ketik, oval digambar seperti coretan spidol.
+ * statis): polaroid jatuh & mendarat, selotip ditekan, ayat naik pelan,
+ * oval digambar seperti coretan spidol — total ±1,5 dtk.
  */
-const PER = 0.016;
 export function KlipingMerahAyat() {
   const { inv } = useInvitation();
   if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
   const photo = d.photos.cover;
   const q = d.quote;
-  const typeStart = photo ? 1.1 : 0.2;
-  const ovalAt = typeStart + (q?.translation?.length ?? 0) * PER + 0.2;
+  // singkat: teks naik setelah polaroid mendarat, oval digoreskan sesudahnya
+  const textAt = photo ? 0.7 : 0.1;
+  const ovalAt = textAt + 0.6;
   return (
     <Section id="ayat" minHeight={644} style={{ paddingBottom: u(22) }}>
       <Anim kind="group">
@@ -49,13 +49,15 @@ export function KlipingMerahAyat() {
         )}
         {q?.translation && (
           <p
+            className="km-rise"
             style={{
+              ["--d" as string]: `${textAt}s`,
               ...txt(F.type, 11.5, 18, { ls: 2, align: "left" }),
               padding: `${photo ? 0 : u(60)} ${u(55)} 0 ${u(58)}`,
               overflowWrap: "break-word",
             }}
           >
-            <Typed text={`“${q.translation}”`} per={PER} start={typeStart} />
+            &ldquo;{q.translation}&rdquo;
           </p>
         )}
         {q?.source && (

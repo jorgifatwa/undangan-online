@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useInvitation } from "../../_shared/runtime/context";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
@@ -84,6 +84,26 @@ export function KlipingMerahWishes() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [shown, setShown] = useState(5);
+  // kotak daftar ucapan bergulir sendiri: `more` = masih ada ucapan di bawah
+  // (bagian bawah memudar + petunjuk geser); sampai dasar → muat 5 berikutnya
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const [more, setMore] = useState(false);
+  const total = gb.wishes.length;
+  const measure = useCallback(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const left = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setMore(left > 8);
+    if (left < 40) setShown((n) => (n < total ? n + 5 : n));
+  }, [total]);
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure, shown]);
   if (inv.eventType !== "WEDDING") return null;
   const { wishes } = gb;
 
@@ -270,11 +290,17 @@ export function KlipingMerahWishes() {
       </p>
       <Anim kind="group">
         <div
+          ref={listRef}
+          onScroll={measure}
           style={{
             width: u(380),
             margin: `${u(18)} auto 0`,
-            maxHeight: u(620),
+            maxHeight: u(500),
             overflowY: "auto",
+            ...(more && {
+              maskImage: `linear-gradient(#000 calc(100% - ${u(70)}), transparent)`,
+              WebkitMaskImage: `linear-gradient(#000 calc(100% - ${u(70)}), transparent)`,
+            }),
             padding: `${u(18)} ${u(20)} ${u(10)}`,
             pointerEvents: "auto",
           }}
@@ -368,6 +394,17 @@ export function KlipingMerahWishes() {
           )}
         </div>
       </Anim>
+      {more && (
+        <p
+          aria-hidden
+          style={{
+            ...type(9.5, { color: "#8a8580", ls: 1.4, align: "center" }),
+            marginTop: u(8),
+          }}
+        >
+          geser untuk ucapan lainnya ↓
+        </p>
+      )}
       {wishes.length > shown && (
         <p style={{ textAlign: "center", marginTop: u(20) }}>
           <button

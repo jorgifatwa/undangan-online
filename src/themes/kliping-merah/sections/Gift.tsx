@@ -12,8 +12,8 @@ import { Anim, F, Section, txt, u } from "../canvas";
  * Wedding Gift (Kliping Merah): catatan "WEDDING GIFT", garis merah, kotak
  * pesan bertepi merah membulat (mesin ketik), lalu tiap rekening sebagai
  * struk kertas bergerigi (bank, nomor, pemilik, tombol SALIN). Kado fisik →
- * struk yang sama berisi penerima & alamat. Animasi: struk dicetak (terbuka
- * atas → bawah tersendat seperti mesin kasir); menekan SALIN menstempel cap
+ * struk yang sama berisi penerima & alamat. Animasi: struk keluar dari mesin
+ * kasir (meluncur turun); menekan SALIN menstempel cap
  * merah "TERSALIN" miring di atas struk.
  */
 const FALLBACK =
@@ -197,10 +197,10 @@ export function KlipingMerahGift() {
       {g.accounts.length > 0 && (
         <Anim kind="group" style={{ marginTop: u(80) }}>
           {g.accounts.map((a, i) => (
-            // struk "dicetak" mesin kasir: terbuka atas → bawah, bergiliran
+            // struk keluar dari mesin kasir: meluncur turun, bergiliran
             <div
               key={`${a.bank}-${a.number}`}
-              className="km-print"
+              className="km-feed"
               style={{ marginTop: i ? u(30) : 0, ["--d" as string]: `${i * 0.45}s` }}
             >
               <Receipt
@@ -220,7 +220,7 @@ export function KlipingMerahGift() {
 
       {g.physical && (
         <Anim kind="group" style={{ marginTop: u(g.accounts.length ? 30 : 80) }}>
-          <div className="km-print">
+          <div className="km-feed">
             <Receipt
               title="Kirim Kado"
               rows={[
