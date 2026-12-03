@@ -8,7 +8,7 @@
  * PNG 9000 px, MP3 (ffmpeg). Yang diuji: crop + kompres WebP + EXIF dibuang,
  * HEIC → JPEG di browser, ganti foto → file lama terhapus, galeri multi-pilih +
  * batas 12 foto (tanpa tawaran upgrade), urutan galeri (keyboard), potong ulang,
- * magic bytes, hanya foto & musik, batas dimensi, kuota, musik (1 lagu + ganti musik, persetujuan, proses asinkron →
+ * magic bytes, hanya foto & musik, gambar raksasa dikecilkan di browser, kuota, musik (1 lagu + ganti musik, persetujuan, proses asinkron →
  * AAC), akses undangan orang lain, pembersihan file mentah 24 jam.
  */
 import { execFileSync } from "node:child_process";
@@ -27,7 +27,7 @@ import { assertSafeDatabase } from "./lib/guard";
 import { planFields } from "./lib/purchase";
 
 const args = process.argv.slice(2);
-const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3000";
+const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3001";
 const shots = args.find((a) => a.startsWith("--shots="))?.split("=")[1];
 const db = new PrismaClient();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -120,6 +120,17 @@ async function makeFiles() {
     ])
     .png()
     .toFile(f("stiker.png"));
+  // GIF bergerak berwarna 3 frame (foto penutup → WebP animasi hitam-putih)
+  const frames = await Promise.all(
+    ["#c0392b", "#27ae60", "#2980b9"].map((c) =>
+      sharp({ create: { width: 1000, height: 600, channels: 3, background: c } })
+        .png()
+        .toBuffer(),
+    ),
+  );
+  await sharp(frames, { join: { animated: true } })
+    .gif({ delay: [300, 300, 300], loop: 0 })
+    .toFile(f("bergerak.gif"));
   await sharp({ create: { width: 9000, height: 20, channels: 3, background: "#888" } })
     .png()
     .toFile(f("raksasa.png"));
@@ -390,6 +401,61 @@ async function main() {
       size: 1000,
     });
     check(svg instanceof UploadError, "SVG ditolak (bisa berisi skrip)");
+
+    // GIF bergerak: hanya foto penutup; hasil WebP animasi hitam-putih
+    const gifGaleri = await reject({
+      kind: "PHOTO",
+      slot: "gallery",
+      contentType: "image/gif",
+      size: 1000,
+    });
+    check(
+      gifGaleri instanceof UploadError && /foto penutup/.test(gifGaleri.message),
+      "GIF untuk galeri ditolak (hanya foto penutup)",
+    );
+    const gifBesar = await reject({
+      kind: "PHOTO",
+      slot: "closing",
+      contentType: "image/gif",
+      size: 9 * 1024 * 1024,
+    });
+    check(gifBesar instanceof UploadError, "GIF penutup > 8 MB ditolak");
+    {
+      const g = await requestUpload(a.u.id, free.id, {
+        kind: "PHOTO",
+        slot: "closing",
+        contentType: "image/gif",
+        size: fs.statSync(f("bergerak.gif")).size,
+      });
+      const rawG = path.join(UPLOADS, `raw/${a.u.id}/${g.mediaId}`);
+      fs.mkdirSync(path.dirname(rawG), { recursive: true });
+      fs.copyFileSync(f("bergerak.gif"), rawG);
+      const out = await finalizePhoto(a.u.id, g.mediaId);
+      const file = path.join(
+        UPLOADS,
+        new URL(out.url, "http://x").pathname.replace(/^\/media\//, ""),
+      );
+      const buf = fs.existsSync(file) ? fs.readFileSync(file) : null;
+      const meta = buf ? await sharp(buf, { animated: true }).metadata() : null;
+      check(
+        out.url.endsWith(".webp") && (meta?.pages ?? 0) === 3,
+        `GIF penutup → WebP animasi 3 frame (${out.url}, ${meta?.pages ?? "?"} frame)`,
+      );
+      check(
+        out.width === 800 && out.height === 480,
+        `GIF dikecilkan ke 800 px (${out.width}×${out.height})`,
+      );
+      if (buf) {
+        const { data } = await sharp(buf, { animated: true })
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        let gray = true;
+        for (let i = 0; i < data.length; i += 3 * 997)
+          if (Math.abs(data[i] - data[i + 1]) > 2 || Math.abs(data[i + 1] - data[i + 2]) > 2)
+            gray = false;
+        check(gray, "GIF penutup dijadikan hitam-putih");
+      }
+    }
     const pdf = await reject({
       kind: "AUDIO",
       slot: "music",
@@ -458,14 +524,16 @@ async function main() {
     await sleep(500);
     await clickText(page, "Simpan potongan");
   }
-  // gambar 9000 px dipotong browser lebih dulu → yang sampai ke server sudah < 2400 px;
-  // uji batas dimensi server lewat upload tanpa crop (QRIS) di bawah.
+  // gambar 9000 px (mis. hasil edit fotografer) dikecilkan otomatis di browser
+  // (≤ 3200 px) sebelum diunggah → DITERIMA, tidak lagi ditolak batas dimensi.
   await page.reload({ waitUntil: "networkidle0" });
   await openGroup(page, "Amplop digital");
   await (await fileInput(page, "Pilih QRIS (opsional)")).uploadFile(f("raksasa.png"));
+  await sleep(6000);
+  const qrisText = await text(page);
   check(
-    await waitText(page, "Maksimal 8000 px", 15000),
-    "gambar 9000 px ditolak server (batas dimensi)",
+    !qrisText.includes("Maksimal 8000 px") && !qrisText.includes("Unggahan gagal"),
+    "gambar 9000 px dikecilkan di browser lalu diterima (tanpa error)",
   );
 
   console.log("Galeri: multi-pilih, batas 12 foto, urutan, potong ulang");
@@ -644,6 +712,9 @@ async function main() {
   await page.evaluate(
     `[...document.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") ?? "").startsWith("Hapus "))?.click()`,
   );
+  // konfirmasi berbentuk modal (bukan confirm() browser)
+  await page.waitForSelector('[data-testid="confirm-dialog"]', { timeout: 8000 });
+  await clickText(page, "Hapus", '[data-testid="confirm-dialog"] button');
   await waitStatus(page, "Tersimpan", 20000);
   check(
     await waitDb(async () => !(await db.media.findUnique({ where: { id: aud2!.id } })), 15000),

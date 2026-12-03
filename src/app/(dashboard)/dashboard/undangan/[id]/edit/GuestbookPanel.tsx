@@ -2,7 +2,30 @@
 
 import { useCallback, useEffect, useState, useTransition } from "react";
 
+import { Eye, EyeOff, Search, Trash2 } from "lucide-react";
+
+import { ClientPagination } from "@/components/data/ClientPagination";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { GuestbookStats } from "@/lib/guestbook/schema";
+import { useConfirm } from "@/components/data/useConfirm";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 import {
@@ -14,6 +37,7 @@ import {
 
 type Data = Extract<Awaited<ReturnType<typeof guestbookAction>>, { ok: true }>;
 const STATUS = { HADIR: "Hadir", TIDAK_HADIR: "Tidak hadir", RAGU: "Ragu" } as const;
+const PAGE = 10;
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString("id-ID", {
     day: "numeric",
@@ -26,7 +50,14 @@ const fmt = (iso: string) =>
 export function GuestbookPanel({ invitationId }: { invitationId: string }) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
   const [tab, setTab] = useState<"ucapan" | "rsvp">("ucapan");
+  const [q, setQ] = useState("");
+  const [wishFilter, setWishFilter] = useState<"semua" | "tampil" | "sembunyi">("semua");
+  const [rsvpFilter, setRsvpFilter] = useState<"semua" | "HADIR" | "RAGU" | "TIDAK_HADIR">("semua");
+  const [page, setPage] = useState(1);
+  // halaman kembali ke 1 bila tab/pencarian/filter berubah
+  useEffect(() => setPage(1), [tab, q, wishFilter, rsvpFilter]);
   const [pending, start] = useTransition();
 
   const load = useCallback(() => {
@@ -46,8 +77,46 @@ export function GuestbookPanel({ invitationId }: { invitationId: string }) {
     });
 
   if (error) return <p className="text-destructive text-sm">{error}</p>;
-  if (!data) return <p className="text-muted-foreground text-sm">Memuat…</p>;
+  // kerangka seukuran isi asli → halaman tidak memendek / melompat saat memuat
+  if (!data)
+    return (
+      <div className="space-y-4" aria-busy="true" aria-label="Memuat ucapan & RSVP">
+        <div className="grid grid-cols-4 gap-2">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-[72px] rounded-xl" />
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-7 w-28 rounded-full" />
+          <Skeleton className="h-7 w-32 rounded-full" />
+        </div>
+        <Skeleton className="h-9 w-full" />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="space-y-2 rounded-xl border p-3">
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="h-3 w-5/6" />
+          </div>
+        ))}
+      </div>
+    );
   const s: GuestbookStats = data.stats;
+  const needle = q.trim().toLowerCase();
+  const wishes = data.wishes.filter(
+    (w) =>
+      (!needle ||
+        w.name.toLowerCase().includes(needle) ||
+        w.message.toLowerCase().includes(needle)) &&
+      (wishFilter === "semua" || (wishFilter === "sembunyi" ? w.isHidden : !w.isHidden)),
+  );
+  const rsvps = data.rsvps.filter(
+    (r) =>
+      (!needle || r.name.toLowerCase().includes(needle)) &&
+      (rsvpFilter === "semua" || r.status === rsvpFilter),
+  );
+  const total = tab === "ucapan" ? wishes.length : rsvps.length;
+  const curPage = Math.min(page, Math.max(1, Math.ceil(total / PAGE)));
+  const wishPage = wishes.slice((curPage - 1) * PAGE, curPage * PAGE);
+  const rsvpPage = rsvps.slice((curPage - 1) * PAGE, curPage * PAGE);
 
   return (
     <div className="space-y-4">
@@ -94,16 +163,56 @@ export function GuestbookPanel({ invitationId }: { invitationId: string }) {
         </button>
       </div>
 
-      {tab === "ucapan" ? (
-        data.wishes.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Belum ada ucapan.</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-40 flex-1">
+          <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+          <Input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={tab === "ucapan" ? "Cari nama atau isi ucapan" : "Cari nama"}
+            aria-label="Cari"
+            className="pl-8"
+          />
+        </div>
+        {tab === "ucapan" ? (
+          <Select value={wishFilter} onValueChange={(v) => setWishFilter(v as typeof wishFilter)}>
+            <SelectTrigger className="w-40" aria-label="Filter ucapan">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="semua">Semua ucapan</SelectItem>
+              <SelectItem value="tampil">Tampil</SelectItem>
+              <SelectItem value="sembunyi">Disembunyikan</SelectItem>
+            </SelectContent>
+          </Select>
         ) : (
-          <ul className="max-h-[28rem] space-y-2 overflow-y-auto">
-            {data.wishes.map((w) => (
+          <Select value={rsvpFilter} onValueChange={(v) => setRsvpFilter(v as typeof rsvpFilter)}>
+            <SelectTrigger className="w-40" aria-label="Filter kehadiran">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="semua">Semua status</SelectItem>
+              <SelectItem value="HADIR">Hadir</SelectItem>
+              <SelectItem value="RAGU">Ragu</SelectItem>
+              <SelectItem value="TIDAK_HADIR">Tidak hadir</SelectItem>
+            </SelectContent>
+          </Select>
+        )}
+      </div>
+
+      {tab === "ucapan" ? (
+        wishes.length === 0 ? (
+          <p className="text-muted-foreground py-6 text-center text-sm">
+            {data.wishes.length === 0 ? "Belum ada ucapan." : "Tidak ada ucapan yang cocok."}
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {wishPage.map((w) => (
               <li
                 key={w.id}
                 data-wish-id={w.id}
-                className={cn("rounded-xl border bg-white p-3 text-sm", w.isHidden && "opacity-60")}
+                className={cn("bg-card rounded-xl border p-3 text-sm", w.isHidden && "opacity-60")}
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="font-semibold">
@@ -114,9 +223,9 @@ export function GuestbookPanel({ invitationId }: { invitationId: string }) {
                       </span>
                     )}
                     {w.isHidden && (
-                      <span className="ml-1.5 rounded bg-neutral-200 px-1.5 text-[11px] font-normal">
+                      <Badge variant="secondary" className="ml-1.5 font-normal">
                         disembunyikan
-                      </span>
+                      </Badge>
                     )}
                   </p>
                   <span className="text-muted-foreground shrink-0 text-[11px]">
@@ -124,73 +233,99 @@ export function GuestbookPanel({ invitationId }: { invitationId: string }) {
                   </span>
                 </div>
                 <p className="mt-1 whitespace-pre-line">{w.message}</p>
-                <div className="mt-2 flex gap-3 text-xs">
-                  <button
-                    type="button"
-                    className="text-primary"
+                <div className="mt-2 flex gap-1">
+                  <Button
+                    variant="ghost"
+                    size="xs"
                     disabled={pending}
                     onClick={() => act(() => hideWishAction(invitationId, w.id, !w.isHidden))}
                   >
-                    {w.isHidden ? "Tampilkan" : "Sembunyikan"}
-                  </button>
-                  <button
-                    type="button"
+                    {w.isHidden ? <Eye /> : <EyeOff />} {w.isHidden ? "Tampilkan" : "Sembunyikan"}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="xs"
                     className="text-muted-foreground hover:text-destructive"
                     disabled={pending}
-                    onClick={() =>
-                      window.confirm(`Hapus ucapan dari ${w.name}?`) &&
-                      act(() => deleteWishAction(invitationId, w.id))
-                    }
+                    onClick={async () => {
+                      const ok = await confirm({
+                        title: `Hapus ucapan dari ${w.name}?`,
+                        description:
+                          "Ucapan hilang dari undangan & rekap. Untuk menyembunyikan saja, pakai tombol Sembunyikan.",
+                        destructive: true,
+                      });
+                      if (ok) act(() => deleteWishAction(invitationId, w.id));
+                    }}
                   >
-                    Hapus
-                  </button>
+                    <Trash2 /> Hapus
+                  </Button>
                 </div>
               </li>
             ))}
           </ul>
         )
-      ) : data.rsvps.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Belum ada konfirmasi kehadiran.</p>
+      ) : rsvps.length === 0 ? (
+        <p className="text-muted-foreground py-6 text-center text-sm">
+          {data.rsvps.length === 0
+            ? "Belum ada konfirmasi kehadiran."
+            : "Tidak ada konfirmasi yang cocok."}
+        </p>
       ) : (
-        <div className="max-h-[28rem] overflow-y-auto rounded-xl border bg-white">
-          <table className="w-full text-sm">
-            <thead className="bg-neutral-50 text-left text-xs">
-              <tr>
-                <th className="px-3 py-2">Nama</th>
-                <th className="px-2 py-2">Status</th>
-                <th className="px-2 py-2 text-right">Orang</th>
-                <th className="px-2 py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {data.rsvps.map((r) => (
-                <tr key={r.id} className="border-t">
-                  <td className="px-3 py-2">
+        <div className="bg-card rounded-xl border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nama</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Orang</TableHead>
+                <TableHead className="w-10" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rsvpPage.map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell>
                     {r.name}
                     <span className="text-muted-foreground block text-[11px]">
                       {fmt(r.createdAt)}
                     </span>
-                  </td>
-                  <td className="px-2 py-2">{STATUS[r.status]}</td>
-                  <td className="px-2 py-2 text-right">{r.status === "HADIR" ? r.pax : "—"}</td>
-                  <td className="px-2 py-2 text-right">
-                    <button
-                      type="button"
-                      className="text-muted-foreground hover:text-destructive text-xs"
-                      onClick={() =>
-                        window.confirm(`Hapus konfirmasi ${r.name}?`) &&
-                        act(() => deleteRsvpAction(invitationId, r.id))
-                      }
+                  </TableCell>
+                  <TableCell>{STATUS[r.status]}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {r.status === "HADIR" ? r.pax : "—"}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label={`Hapus konfirmasi ${r.name}`}
+                      className="text-muted-foreground hover:text-destructive"
+                      onClick={async () => {
+                        const ok = await confirm({
+                          title: `Hapus konfirmasi ${r.name}?`,
+                          description: "Konfirmasi kehadiran ini hilang dari rekap.",
+                          destructive: true,
+                        });
+                        if (ok) act(() => deleteRsvpAction(invitationId, r.id));
+                      }}
                     >
-                      Hapus
-                    </button>
-                  </td>
-                </tr>
+                      <Trash2 />
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
+      <ClientPagination
+        page={curPage}
+        total={tab === "ucapan" ? wishes.length : rsvps.length}
+        pageSize={PAGE}
+        onPage={setPage}
+        unit={tab === "ucapan" ? "ucapan" : "konfirmasi"}
+      />
+      {confirmDialog}
     </div>
   );
 }

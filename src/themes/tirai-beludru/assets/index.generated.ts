@@ -89,4 +89,4 @@ export const GENERATED_FILES = [
 ];
 
 /** Slot berstatus "dev" (belum dicek pemilik) — build production menolaknya. */
-export const DEV_SLOTS = ["venue-mansion"];
+export const DEV_SLOTS = [];

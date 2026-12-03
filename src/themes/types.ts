@@ -83,9 +83,16 @@ export interface ThemeManifest {
   /**
    * Foto pernikahan yang benar-benar ditampilkan tema; editor hanya menampilkan
    * isian ini (cover = foto sampul, strip = photo strip, closing = foto penutup,
-   * couple = foto mempelai wanita & pria). Tidak diisi = semuanya dipakai.
+   * couple = foto mempelai wanita & pria, loveStory = foto tiap cerita love
+   * story). Tidak diisi = semuanya dipakai.
    */
-  weddingPhotos?: readonly ("cover" | "strip" | "closing" | "couple")[];
+  weddingPhotos?: readonly ("cover" | "strip" | "closing" | "couple" | "loveStory")[];
+  /**
+   * Penyesuaian kolom foto sampul/penutup di editor per tema: rasio potong
+   * (lebar/tinggi, samakan dengan bingkai tema agar foto tidak ter-zoom) &
+   * keterangan letak foto. Tidak diisi = bawaan (sampul 4:5, penutup 1:1).
+   */
+  photoSlots?: Partial<Record<"cover" | "closing", { aspect?: number; hint?: string }>>;
   /** Thumbnail galeri tema: path gambar, atau gradien CSS sementara. */
   thumbnail: { image?: string; background: string; foreground: string };
   /** Musik bawaan tema bila user belum memilih lagu. */
@@ -100,6 +107,12 @@ export interface ThemeProps {
   features: Entitlements | null;
   /** Nama tamu dari ?to= (sudah dibersihkan di server). */
   guestName: string | null;
+  /**
+   * Nama yang diisikan otomatis di formulir ucapan/RSVP. Bawaan = guestName;
+   * null untuk link undangan grup (nama di sampul = nama grup, tiap tamu
+   * mengetik namanya sendiri).
+   */
+  wishName?: string | null;
   /** Paksa mode ringan (?lite=1). */
   forceLite?: boolean;
   /** Mode preview: tidak menyimpan RSVP/ucapan, toolbar di luar tema. */
@@ -109,7 +122,12 @@ export interface ThemeProps {
   /** Ucapan yang sudah ada (dari DB, atau dummy saat preview). */
   wishes?: WishItem[];
   /** Halaman publik: slug untuk API buku tamu + rekap awal. Tanpa ini = mode lokal. */
-  guestbook?: { slug: string; stats: GuestbookStats };
+  guestbook?: {
+    slug: string;
+    stats: GuestbookStats;
+    /** Kunci link tamu (?g=) — kehadiran tercatat di daftar tamu pemilik. */
+    guestKey?: string | null;
+  };
 }
 
 export interface CoverProps {

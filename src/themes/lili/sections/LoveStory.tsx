@@ -13,7 +13,8 @@ import { EnterGroup, F, Section, txt, u } from "../canvas";
 /**
  * Love Story: latar hijau tua bertekstur, kartu renda persegi (doily milik
  * pemilik, 9-slice: tinggi mengikuti isi) berisi judul skrip "Love Story" &
- * bab cerita, lalu sepasang angsa diapit buket lili kiri & kanan.
+ * bab cerita (tulisan saja — tema ini tidak menampilkan foto cerita, lihat
+ * manifest.weddingPhotos), lalu sepasang angsa diapit buket lili kiri & kanan.
  */
 
 /**
@@ -92,7 +93,10 @@ export function LiliLoveStory() {
             borderColor: "transparent",
             borderWidth: `${u(DOILY.t * DK)} ${u(DOILY.r * DK)} ${u(DOILY.b * DK)} ${u(DOILY.l * DK)}`,
             borderImage: `url(${doily.src}) ${DOILY.t} ${DOILY.r} ${DOILY.b} ${DOILY.l} fill / ${u(DOILY.t * DK)} ${u(DOILY.r * DK)} ${u(DOILY.b * DK)} ${u(DOILY.l * DK)} stretch round`,
-            padding: `${u(4)} 0 ${u(40 + PANEL_EXT)}`,
+            // jarak kiri-kanan: motif titik renda masuk ±12 px ke dalam irisan 9-slice →
+            // teks cerita panjang tidak boleh menimpa renda
+            padding: `${u(4)} ${u(18)} ${u(40 + PANEL_EXT)}`,
+            overflowWrap: "anywhere",
             ["--d" as string]: "0.05s",
             filter: `drop-shadow(0 ${u(3)} ${u(6)} rgb(0 0 0 / 0.3))`,
           }}
@@ -112,26 +116,6 @@ export function LiliLoveStory() {
               data-a
               style={{ marginTop: u(i === 0 ? 8 : 26), ["--d" as string]: `${1.4 + i * 0.3}s` }}
             >
-              {it.photo && (
-                <div
-                  style={{
-                    position: "relative",
-                    width: u(180),
-                    height: u(130),
-                    margin: `0 auto ${u(10)}`,
-                    border: `${u(4)} solid #fffdf8`,
-                    boxShadow: "0 1px 3px rgb(0 0 0 / 0.18)",
-                  }}
-                >
-                  <Image
-                    src={it.photo.url}
-                    alt={it.photo.alt ?? it.title}
-                    fill
-                    sizes="200px"
-                    style={{ objectFit: "cover" }}
-                  />
-                </div>
-              )}
               <h3 style={txt(F.serif, 15.5, 1.35, { italic: true, weight: 700, color: "#4f5238" })}>
                 {it.title}
               </h3>

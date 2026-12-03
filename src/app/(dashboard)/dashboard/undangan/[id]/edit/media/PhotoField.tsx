@@ -5,16 +5,26 @@ import { cn } from "@/lib/utils";
 import { useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import { ClientUploadError, cropToBlob, preparePhoto, uploadPhoto } from "@/lib/upload/client";
+import { GIF_SLOTS } from "@/lib/media/limits";
+import {
+  ClientUploadError,
+  cropToBlob,
+  isGif,
+  preparePhoto,
+  uploadErrorMessage,
+  uploadPhoto,
+} from "@/lib/upload/client";
 import type { Photo } from "@/schemas";
 
 import { CropDialog } from "./CropDialog";
-import { useMedia } from "./MediaContext";
+import { UploadsDisabledNote, useMedia } from "./MediaContext";
 import { LimitNotice } from "./LimitNotice";
 
 /**
  * Satu foto (profil, cover, strip, penutup, …): pilih → (HEIC→JPEG) → potong
- * sesuai rasio slot → unggah dengan progres → server kompres WebP. Foto lama
+ * sesuai rasio slot → unggah dengan progres → server kompres WebP. Foto
+ * penutup boleh GIF bergerak: tidak dipotong, server menjadikannya WebP
+ * animasi hitam-putih. Foto lama
  * dihapus dari penyimpanan setelah data baru tersimpan.
  */
 export function PhotoField({
@@ -37,6 +47,7 @@ export function PhotoField({
   stacked?: boolean;
 }) {
   const media = useMedia();
+  const allowGif = GIF_SLOTS.includes(slot);
   const { control, setValue } = useFormContext();
   const value = useWatch({ control, name }) as Photo | undefined;
   const input = useRef<HTMLInputElement | null>(null);
@@ -63,11 +74,7 @@ export function PhotoField({
       if (old && old !== res.url) media.releaseUrl(old);
       media.saveSoon();
     } catch (e) {
-      setError(
-        e instanceof ClientUploadError
-          ? { message: e.message, code: e.code }
-          : { message: "Unggahan gagal." },
-      );
+      setError(uploadErrorMessage(e));
     } finally {
       setProgress(null);
     }
@@ -77,8 +84,13 @@ export function PhotoField({
     if (!file) return;
     setError(null);
     try {
+      if (!allowGif && (await isGif(file))) {
+        setError({ message: "GIF bergerak hanya bisa untuk foto penutup. Pilih foto JPG/PNG." });
+        return;
+      }
       const prepared = await preparePhoto(file);
-      if (crop) setCropSrc(URL.createObjectURL(prepared));
+      // GIF tidak dipotong (canvas menghilangkan animasi) — posisi diatur tema.
+      if (crop && !(await isGif(prepared))) setCropSrc(URL.createObjectURL(prepared));
       else await finish(prepared);
     } catch (e) {
       setError({ message: e instanceof ClientUploadError ? e.message : "Foto tidak bisa dibuka." });
@@ -90,6 +102,13 @@ export function PhotoField({
     setCropSrc(null);
   };
 
+  if (media.uploadsDisabled)
+    return (
+      <div className="space-y-1.5">
+        <p className="text-sm font-medium">{label}</p>
+        <UploadsDisabledNote message={media.uploadsDisabled} />
+      </div>
+    );
   const busy = progress !== null;
   return (
     <div className="space-y-1.5">
@@ -178,6 +197,11 @@ export function PhotoField({
             </div>
           )}
           {hint && !error && <p className="text-muted-foreground text-xs">{hint}</p>}
+          {allowGif && !error && (
+            <p className="text-muted-foreground text-xs">
+              Bisa juga GIF bergerak (maks. 8 MB) — otomatis dijadikan hitam-putih.
+            </p>
+          )}
         </div>
       </div>
       {error &&

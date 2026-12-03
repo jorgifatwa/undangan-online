@@ -1,6 +1,6 @@
 /*
  * Surat Marun — gaya khusus tema. Selector dibatasi [data-theme="surat-marun"];
- * animasi hanya transform/opacity. Animasi sengaja sederhana dulu.
+ * animasi utamanya transform/opacity/clip-path (filter hanya sesaat pada foto).
  */
 @keyframes sm-rise {
   from {
@@ -43,6 +43,202 @@
   [data-theme="surat-marun"] .sm-sec [data-a] {
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+}
+
+/* Surat keluar dari amplop (EnvelopeLetter): kartu mulai terselip dalam, naik saat grup masuk. */
+[data-theme="surat-marun"] .sm-sec .sm-letter {
+  transform: translateY(var(--from, 0));
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 1s;
+}
+[data-theme="surat-marun"] .sm-sec.sm-in .sm-letter {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="surat-marun"] .sm-sec .sm-letter {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Galeri: foto baru di pigura muncul halus */
+@keyframes sm-fade {
+  from {
+    opacity: 0;
+  }
+}
+[data-theme="surat-marun"] .sm-fade-in {
+  animation: sm-fade 0.45s ease both;
+}
+
+/* ================= Animasi bertema surat & kertas ================= */
+/* Semua dipicu kelas .sm-in pada section/EnterGroup terdekat. */
+
+/* 1. Jahitan "dijahit": sisi garis putus-putus terbuka bergantian. */
+[data-theme="surat-marun"] .sm-sec .sm-stitch {
+  clip-path: inset(0 100% 0 0);
+}
+[data-theme="surat-marun"] .sm-sec .sm-stitch[data-side="1"] {
+  clip-path: inset(0 0 100% 0);
+}
+[data-theme="surat-marun"] .sm-sec .sm-stitch[data-side="2"] {
+  clip-path: inset(0 0 0 100%);
+}
+[data-theme="surat-marun"] .sm-sec .sm-stitch[data-side="3"] {
+  clip-path: inset(100% 0 0 0);
+}
+[data-theme="surat-marun"] .sm-sec.sm-in .sm-stitch {
+  clip-path: inset(0);
+  transition: clip-path 0.55s linear calc(0.6s + var(--i) * 0.55s);
+}
+/* benang penghubung Our Story: turun dari atas */
+[data-theme="surat-marun"] .sm-sec .sm-thread {
+  clip-path: inset(0 0 100% 0);
+}
+[data-theme="surat-marun"] .sm-sec.sm-in .sm-thread {
+  clip-path: inset(0);
+  transition: clip-path 0.7s ease-in-out;
+}
+
+/* 2. Kartu kertas diletakkan: turun sedikit miring lalu "mendarat"; penjepit menyusul. */
+[data-theme="surat-marun"] .sm-sec [data-a="drop"] {
+  transform: none;
+  translate: 0 -34px;
+  rotate: var(--drop-r, -3deg);
+  transition:
+    opacity 0.6s ease var(--d, 0s),
+    translate 1s cubic-bezier(0.2, 0.8, 0.3, 1.12) var(--d, 0s),
+    rotate 1.2s cubic-bezier(0.2, 0.8, 0.3, 1.1) var(--d, 0s);
+}
+[data-theme="surat-marun"] .sm-sec.sm-in [data-a="drop"] {
+  translate: none;
+  rotate: none;
+}
+[data-theme="surat-marun"] .sm-sec .sm-clip {
+  opacity: 0;
+  translate: 0 -16px;
+  rotate: -12deg;
+  transition:
+    opacity 0.3s ease calc(var(--d, 0s) + 0.85s),
+    translate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--d, 0s) + 0.85s),
+    rotate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--d, 0s) + 0.85s);
+}
+[data-theme="surat-marun"] .sm-sec.sm-in .sm-clip {
+  opacity: 1;
+  translate: none;
+  rotate: none;
+}
+
+/* 3. Segel lilin ditekan: turun membesar, menekan, memantul kecil. */
+@keyframes sm-press {
+  0% {
+    opacity: 0;
+    scale: 1.8;
+  }
+  55% {
+    opacity: 1;
+    scale: 0.9;
+  }
+  78% {
+    scale: 1.05;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+[data-theme="surat-marun"] .sm-sec .sm-seal {
+  opacity: 0;
+}
+[data-theme="surat-marun"] .sm-sec.sm-in .sm-seal {
+  animation: sm-press 0.8s cubic-bezier(0.3, 0.6, 0.4, 1) 0.3s both;
+}
+
+/* 4. Monogram dibordir: terisi bertahap dari kiri seperti jahitan silang. */
+@keyframes sm-embroider {
+  to {
+    clip-path: inset(0);
+  }
+}
+[data-theme="surat-marun"] .sm-sec .sm-embroider {
+  clip-path: inset(0 100% 0 0);
+}
+[data-theme="surat-marun"] .sm-sec.sm-in .sm-embroider {
+  animation: sm-embroider 2.4s steps(32) 0.6s forwards;
+}
+
+/* 5. Foto "dicetak": dari hitam-putih buram menjadi berwarna tajam. */
+[data-theme="surat-marun"] .sm-sec .sm-dev {
+  filter: grayscale(1) sepia(0.2) blur(3px) brightness(1.2) contrast(0.8);
+}
+[data-theme="surat-marun"] .sm-sec.sm-in .sm-dev {
+  filter: none;
+  transition: filter 2.2s ease calc(var(--d, 0s) + 0.3s);
+}
+
+/* 6. Tulisan skrip ditulis tangan: terbuka dari kiri ke kanan seperti goresan pena. */
+[data-theme="surat-marun"] .sm-write {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+[data-theme="surat-marun"] .sm-sec .sm-write {
+  clip-path: inset(-40% 100% -50% -12%);
+}
+[data-theme="surat-marun"] .sm-sec.sm-in .sm-write {
+  clip-path: inset(-40% -12% -50% -12%);
+  transition: clip-path 1.5s cubic-bezier(0.45, 0.05, 0.35, 1) calc(var(--d, 0s) + 0.35s);
+}
+
+/* 7. Crest tanggal berputar masuk; angka hitung mundur bergulir saat berganti. */
+[data-theme="surat-marun"] .sm-sec [data-a="crest"] {
+  transform: none;
+  rotate: -16deg;
+  scale: 0.7;
+  transition:
+    opacity 0.6s ease var(--d, 0s),
+    rotate 0.9s cubic-bezier(0.3, 1.45, 0.5, 1) var(--d, 0s),
+    scale 0.9s cubic-bezier(0.3, 1.45, 0.5, 1) var(--d, 0s);
+}
+[data-theme="surat-marun"] .sm-sec.sm-in [data-a="crest"] {
+  rotate: none;
+  scale: none;
+}
+@keyframes sm-tick {
+  from {
+    opacity: 0;
+    translate: 0 -45%;
+  }
+}
+[data-theme="surat-marun"] .sm-tick {
+  display: inline-block;
+  animation: sm-tick 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="surat-marun"] .sm-sec .sm-stitch,
+  [data-theme="surat-marun"] .sm-sec .sm-thread,
+  [data-theme="surat-marun"] .sm-sec .sm-write,
+  [data-theme="surat-marun"] .sm-sec .sm-embroider {
+    clip-path: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-theme="surat-marun"] .sm-sec [data-a="drop"],
+  [data-theme="surat-marun"] .sm-sec [data-a="crest"],
+  [data-theme="surat-marun"] .sm-sec .sm-clip,
+  [data-theme="surat-marun"] .sm-sec .sm-seal,
+  [data-theme="surat-marun"] .sm-tick {
+    opacity: 1;
+    translate: none;
+    rotate: none;
+    scale: none;
+    animation: none;
+    transition: none;
+  }
+  [data-theme="surat-marun"] .sm-sec .sm-dev {
+    filter: none;
     transition: none;
   }
 }

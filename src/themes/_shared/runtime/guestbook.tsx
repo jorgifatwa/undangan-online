@@ -52,12 +52,15 @@ export function GuestbookProvider({
   live,
   initialWishes,
   initialStats,
+  guestKey = null,
   children,
 }: {
   slug: string | null;
   live: boolean;
   initialWishes: WishItem[];
   initialStats?: GuestbookStats;
+  /** Kunci link tamu (?g=) yang ikut dikirim agar kehadiran tercatat di daftar tamu. */
+  guestKey?: string | null;
   children: React.ReactNode;
 }) {
   const [wishes, setWishes] = useState<WishItem[]>(initialWishes);
@@ -128,7 +131,11 @@ export function GuestbookProvider({
         const r = await fetch(`/api/u/${encodeURIComponent(slug)}/guestbook`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...p, startedAt: startedAt.current }),
+          body: JSON.stringify({
+            ...p,
+            startedAt: startedAt.current,
+            ...(guestKey ? { guest: guestKey } : {}),
+          }),
         });
         const j = (await r.json().catch(() => ({}))) as {
           wish?: WishItem | null;
@@ -149,7 +156,7 @@ export function GuestbookProvider({
         return { ok: false, error: "Koneksi terputus. Periksa internet lalu coba lagi." };
       }
     },
-    [live, slug, merge],
+    [live, slug, merge, guestKey],
   );
 
   const value = useMemo<GuestbookCtx>(

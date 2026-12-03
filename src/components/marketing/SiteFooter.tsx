@@ -1,6 +1,9 @@
 import { Mail, MapPin } from "lucide-react";
 import Link from "next/link";
 
+import { Logo } from "@/components/brand/Logo";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { business, hasContact, instagramLink, waLink } from "@/config/business";
 
 import { InstagramIcon, WhatsAppIcon } from "./BrandIcons";
@@ -22,10 +25,7 @@ export function SiteFooter() {
     <footer className="bg-sand paper border-t">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <p className="font-heading text-2xl">
-            {business.name}
-            <span className="text-gold">.</span>
-          </p>
+          <Logo variant="tagline" className="h-14" />
           <p className="text-muted-foreground mt-2 max-w-sm text-sm">{business.tagline}.</p>
           {business.about && (
             <p className="text-muted-foreground mt-3 max-w-sm text-sm">{business.about}</p>
@@ -49,14 +49,14 @@ export function SiteFooter() {
             <ul className="mt-3 space-y-2 text-sm">
               {wa && (
                 <li>
-                  <a
-                    href={wa}
-                    target="_blank"
-                    rel="noopener"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#1f9d55] px-4 py-2 font-medium text-white"
+                  <Button
+                    asChild
+                    className="rounded-full bg-[#1f9d55] text-white hover:bg-[#1f9d55]/90"
                   >
-                    <WhatsAppIcon className="size-4" /> Chat WhatsApp
-                  </a>
+                    <a href={wa} target="_blank" rel="noopener">
+                      <WhatsAppIcon className="size-4" /> Chat WhatsApp
+                    </a>
+                  </Button>
                 </li>
               )}
               {business.email && (
@@ -90,7 +90,14 @@ export function SiteFooter() {
           </div>
         )}
       </div>
-      <div className="border-t">
+      <div className="mx-auto max-w-6xl overflow-hidden px-4 sm:px-6" aria-hidden>
+        <p className="font-heading text-foreground/[0.07] -mb-[0.18em] text-[17vw] leading-none tracking-tight whitespace-nowrap lg:text-[11rem]">
+          {business.name}
+          <span className="text-gold/30">.</span>
+        </p>
+      </div>
+      <Separator />
+      <div>
         <p className="text-muted-foreground mx-auto max-w-6xl px-4 py-5 text-xs sm:px-6">
           © {new Date().getFullYear()} {business.name}. Undangan pernikahan online & undangan ulang
           tahun digital.

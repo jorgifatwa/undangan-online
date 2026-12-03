@@ -11,7 +11,7 @@ export function MlUji() {
   const [img, setImg] = useState<string | null>(null);
   const run = async () => {
     const sp = new URLSearchParams(location.search);
-    const foto = sp.get("foto") ?? "/placeholders/photos/birthday-celebrant.webp";
+    const foto = sp.get("foto") ?? "/placeholders/photos/ultah-celebrant.webp";
     const aksi = sp.get("aksi") ?? "wajah";
     const ml = await import("@/lib/ml/client");
     const t0 = performance.now();

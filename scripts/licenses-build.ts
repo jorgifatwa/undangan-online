@@ -34,6 +34,7 @@ export const CLIENT_LIBS = [
   "radix-ui",
   "next-auth",
   "date-fns",
+  "qrcode",
 ];
 
 fs.rmSync(OUT, { recursive: true, force: true });

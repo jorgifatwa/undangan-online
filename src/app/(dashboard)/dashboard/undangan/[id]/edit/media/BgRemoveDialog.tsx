@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { ClientUploadError, uploadPhoto } from "@/lib/upload/client";
+import { uploadErrorMessage, uploadPhoto } from "@/lib/upload/client";
 import type { CropBox } from "@/lib/ml/types";
 import type { Photo } from "@/schemas/common";
 
@@ -110,7 +110,7 @@ export function BgRemoveDialog({
     } catch (e) {
       setStage({
         k: "error",
-        text: e instanceof ClientUploadError ? e.message : "Unggahan gagal. Coba lagi.",
+        text: uploadErrorMessage(e).message,
       });
     }
   };

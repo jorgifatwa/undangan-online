@@ -21,6 +21,8 @@ export interface InvitationContextValue {
   manifest: ThemeManifest;
   variant: ColorVariant;
   guestName: string | null;
+  /** Nama untuk diisikan di formulir ucapan/RSVP (null = kosong, mis. link grup). */
+  wishName: string | null;
   preview: boolean;
   /** Mode ringan aktif (perangkat lemah, Save-Data, atau ?lite=1). */
   lite: boolean;

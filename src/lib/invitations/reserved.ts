@@ -20,12 +20,18 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "dashboard",
   "api",
   "media",
+  "r2", // foto & musik dari R2 lewat domain situs (r2.dev diblokir ISP)
   "preview",
   "u", // tautan lama /u/{slug} → dialihkan 301
   "p", // link pratinjau rahasia /p/{token}
+  "isi", // link khusus pembeli /isi/{token}
+  "pesan", // pemesanan website /pesan/{tema}
   "lisensi", // atribusi komponen pihak ketiga
   "licenses", // berkas lisensi (public/licenses)
   "ml", // model & runtime ML yang di-host sendiri (public/ml)
+  "brand", // logo (public/brand)
+  "icon", // ikon tab (src/app/icon.svg)
+  "apple-icon", // ikon layar beranda iOS (src/app/apple-icon.png)
   "og",
   // --- Akun & autentikasi ---
   "daftar",

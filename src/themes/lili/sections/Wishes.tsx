@@ -14,8 +14,8 @@ import { F, Section, txt, u } from "../canvas";
 /**
  * Ucapkan Sesuatu (section `ucapan`, RSVP menyatu seperti desain): latar
  * sage berkabut, rangkaian lili (gambar milik pemilik) di kanan atas, pita renda vertikal di tepi
- * kanan, anggrek hijau di kiri bawah. Form "You're Invited": nama, pilihan
- * hadir (dua kotak), ucapan & doa, tombol putih "RSVP". Di bawahnya dinding
+ * kanan, anggrek hijau di kiri bawah. Form "Konfirmasi Kehadiran": nama, pilihan
+ * hadir (dua kotak), ucapan & doa, tombol putih "Kirim". Di bawahnya dinding
  * ucapan tamu.
  */
 type Attendance = "HADIR" | "TIDAK_HADIR";
@@ -96,11 +96,11 @@ function Option({
 }
 
 export function LiliWishes() {
-  const { inv, guestName, showToast } = useInvitation();
+  const { inv, wishName, showToast } = useInvitation();
   const guestbook = useGuestbook();
   const [hp, setHp] = useState("");
   const [busy, setBusy] = useState(false);
-  const [name, setName] = useState(guestName ?? "");
+  const [name, setName] = useState(wishName ?? "");
   const [attendance, setAttendance] = useState<Attendance | "">("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -219,9 +219,9 @@ export function LiliWishes() {
         </h2>
 
         <form onSubmit={submit} data-a style={{ marginTop: u(48), ["--d" as string]: "0.7s" }}>
-          <p style={txt(F.serif, 24, 1.2, { color: CREAM, align: "left" })}>You&rsquo;re Invited</p>
+          <p style={txt(F.serif, 24, 1.2, { color: CREAM, align: "left" })}>Konfirmasi Kehadiran</p>
           <label htmlFor="li-name" style={label}>
-            Your name
+            Nama Anda
           </label>
           <input
             id="li-name"
@@ -232,14 +232,14 @@ export function LiliWishes() {
             autoComplete="name"
           />
           <p style={{ ...label, marginBottom: u(2) }} id="li-att">
-            Will you be attending our wedding?
+            Apakah Anda akan hadir di pernikahan kami?
           </p>
           <div role="group" aria-labelledby="li-att">
             <Option value="HADIR" current={attendance} onPick={setAttendance}>
-              Joyfully accepts
+              Dengan senang hati hadir
             </Option>
             <Option value="TIDAK_HADIR" current={attendance} onPick={setAttendance}>
-              Regretfully declines
+              Mohon maaf, tidak dapat hadir
             </Option>
           </div>
           <label htmlFor="li-msg" style={label}>
@@ -279,7 +279,7 @@ export function LiliWishes() {
               ...txt(F.serif, 13, 1, { weight: 600, color: "var(--inv-sage-dark)", ls: 1 }),
             }}
           >
-            {busy ? "Mengirim…" : "RSVP"}
+            {busy ? "Mengirim…" : "Kirim"}
           </button>
         </form>
 

@@ -1,0 +1,42 @@
+"use client";
+
+import { Editor, type EditorProps } from "@/app/(dashboard)/dashboard/undangan/[id]/edit/Editor";
+
+import { saveClaimStepAction } from "../actions";
+import { ClaimConfirm } from "./ClaimConfirm";
+import { ClaimNotice } from "./ClaimNotice";
+
+/** Editor mode link khusus: bertahap + langkah konfirmasi. */
+export function ClaimEditor({
+  props,
+  step,
+  expiresAt,
+  fromWebsite,
+}: {
+  props: EditorProps;
+  step: number;
+  expiresAt: string;
+  /** Pesanan website (isian sudah terisi saat memesan, foto belum). */
+  fromWebsite: boolean;
+}) {
+  return (
+    <Editor
+      {...props}
+      mode="claim"
+      backHref={null}
+      previewBase={`/akun/undangan/${props.id}/pratinjau`}
+      steps={{ initial: step, onStep: (n) => void saveClaimStepAction(props.id, n) }}
+      stepNotice={({ stepKey, goTo }) => (
+        <ClaimNotice
+          stepKey={stepKey}
+          goTo={goTo}
+          wedding={props.eventType === "WEDDING"}
+          fromWebsite={fromWebsite}
+        />
+      )}
+      finalStep={({ flushSave }) => (
+        <ClaimConfirm invitationId={props.id} expiresAt={expiresAt} flushSave={flushSave} />
+      )}
+    />
+  );
+}

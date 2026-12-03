@@ -87,14 +87,17 @@ const weddingInput: WeddingInput = {
       text: "Kami memutuskan untuk melangkah bersama ke jenjang pernikahan.",
     },
   ],
+  // foto ASLI utuh (potret 800×1200); ukuran dicantumkan agar tema bisa memilih sesuai kotak
   gallery: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
     url: `${P}/wedding-g${n}.webp`,
     alt: `Galeri ${n}`,
+    width: 800,
+    height: 1200,
   })),
   photos: {
     cover: { url: `${P}/wedding-cover.webp`, alt: "Foto pasangan", focusY: 35 },
-    strip: [1, 2, 3].map((n) => ({ url: `${P}/wedding-strip${n}.webp` })),
-    closing: { url: `${P}/wedding-closing.webp`, alt: "Foto penutup" },
+    strip: [1, 2, 3].map((n) => ({ url: `${P}/wedding-strip${n}.webp`, width: 800, height: 1200 })),
+    closing: { url: `${P}/wedding-penutup.webp`, alt: "Foto penutup" },
   },
   gift: {
     accounts: [
@@ -134,7 +137,7 @@ const birthdayInput: BirthdayInput = {
     nickname: "Kirana",
     age: 17,
     photo: {
-      url: `${P}/birthday-celebrant.webp`,
+      url: `${P}/ultah-celebrant.webp`,
       alt: "Kirana",
       focusY: 35,
       width: 801,
@@ -142,7 +145,7 @@ const birthdayInput: BirthdayInput = {
     },
     // foto tanpa latar (efek stiker) untuk tema yang mendukung, mis. Pita Krayon
     childPhoto: {
-      url: `${P}/birthday-child-cutout.webp`,
+      url: `${P}/ultah-child-cutout.webp`,
       alt: "Kirana",
       width: 735,
       height: 1100,
@@ -166,7 +169,7 @@ const birthdayInput: BirthdayInput = {
     },
   ],
   greeting: { style: "umum" },
-  gallery: [1, 2, 3, 4, 5].map((n) => ({ url: `${P}/birthday-g${n}.webp`, alt: `Galeri ${n}` })),
+  gallery: [1, 2, 3, 4, 5].map((n) => ({ url: `${P}/ultah-g${n}.webp`, alt: `Galeri ${n}` })),
   dressCode: {
     text: "Pakai baju bernuansa pink atau ungu ya!",
     colors: ["#ff6fae", "#b57bff", "#ffd166"],
@@ -181,9 +184,9 @@ const birthdayInput: BirthdayInput = {
     confirmContacts: [],
   },
   // foto kartu pemutar musik — hanya tema yang mendukung (mis. Pita Krayon)
-  musicPhoto: { url: `${P}/birthday-g1.webp`, alt: "Foto musik" },
+  musicPhoto: { url: `${P}/ultah-g1.webp`, alt: "Foto musik" },
   // strip foto hitung mundur — hanya tema yang mendukung (mis. Pita Krayon)
-  stripPhotos: [1, 3, 4].map((n) => ({ url: `${P}/birthday-g${n}.webp`, alt: `Strip ${n}` })),
+  stripPhotos: [1, 3, 4].map((n) => ({ url: `${P}/ultah-g${n}.webp`, alt: `Strip ${n}` })),
   // section "cerita" — hanya tema yang mendukung (tema lain tidak menampilkannya)
   story: {
     text: "Tujuh belas rasanya masih nggak nyata. Tumbuh besar itu kayak naik roller coaster — seru, deg-degan, kadang bikin capek juga. Ada saat-saat aku bingung dan nggak yakin sama apa pun, tapi selalu ada orang-orang yang menemani.\n\nSalah satu hal paling berharga di masa remajaku adalah punya teman-teman yang bikin hidup terasa lebih ringan. Makasih sudah jadi bagian dari kenangan terbaikku, sudah mendengarkan cerita random-ku, dan tetap ada di hari-hari burukku.\n\nMakasih sudah tumbuh bareng aku. Makasih sudah jadi bagian dari ceritaku. 🤍",

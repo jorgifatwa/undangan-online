@@ -4,14 +4,19 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import type { ShareInfo } from "@/lib/invitations/share";
-import { OG_PHOTO } from "@/lib/og/photo";
+import type { OgPhotos } from "@/lib/og/photo";
 import { siteConfig } from "@/lib/site";
 
 /**
- * Gambar pratinjau link 1200×630 (WhatsApp, Telegram, Facebook) dirender
- * satori (next/og), memakai gradien & font tema:
- *  - ada foto cover → foto di panel kiri, nama & tanggal di kanan
- *  - tanpa foto     → versi teks penuh
+ * Gambar pratinjau link 1200×630 (WhatsApp, Telegram, Facebook, Instagram)
+ * dirender satori (next/og), memakai gradien & font tema.
+ *
+ * AREA AMAN: sebagian HP (WhatsApp Android / mode hemat data) hanya menampilkan
+ * potongan PERSEGI di tengah (x 285–915). Semua isi penting — foto, nama,
+ * tanggal — diletakkan di kolom tengah ≤ 600 px; sisi kiri-kanan hanya hiasan
+ * (foto buram), jadi pratinjau tetap utuh di tampilan besar maupun kecil.
+ *  - ada foto cover → latar foto buram + foto oval & teks di tengah
+ *  - tanpa foto     → versi teks di tengah
  * Target JPEG < 150 KB. Data tidak terbaca → genericOg (tanpa foto & nama).
  */
 export const OG_SIZE = { width: 1200, height: 630 } as const;
@@ -92,12 +97,12 @@ function nameSize(base: number, names: string, narrow = false) {
 export async function invitationOg(
   info: ShareInfo,
   theme: { id: string; background: string; foreground: string },
-  /** data URI foto cover (panel kiri) — null = versi teks. */
-  photo: string | null = null,
+  /** Foto cover (latar buram + potret oval) — null = versi teks. */
+  photo: OgPhotos | null = null,
 ) {
   const s = STYLES[theme.id] ?? DEFAULT_STYLE;
   const fg = theme.foreground;
-  if (photo) return { node: photoLayout(info, theme, s, photo), fonts: await fonts(s) };
+  if (photo) return { node: photoLayout(info, s, photo), fonts: await fonts(s) };
   const node = (
     <div
       style={{
@@ -108,18 +113,20 @@ export async function invitationOg(
         backgroundColor: "#222",
         color: fg,
         padding: 32,
+        justifyContent: "center",
       }}
     >
+      {/* kartu di area aman tengah (≤ 600 px) — tetap utuh saat dipotong persegi */}
       <div
         style={{
-          flex: 1,
+          width: 600,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
           border: `2px solid ${fg}55`,
           borderRadius: 28,
-          padding: "40px 64px",
+          padding: "40px 36px",
           textAlign: "center",
         }}
       >
@@ -137,11 +144,11 @@ export async function invitationOg(
         <div
           style={{
             fontFamily: s.names.family,
-            fontSize: nameSize(s.names.size, info.names),
+            fontSize: nameSize(Math.round(s.names.size * 0.85), info.names, true),
             lineHeight: 1.15,
             marginTop: 18,
             marginBottom: 18,
-            maxWidth: 1000,
+            maxWidth: 528,
             display: "flex",
             justifyContent: "center",
           }}
@@ -173,58 +180,79 @@ export async function invitationOg(
   return { node, fonts: await fonts(s) };
 }
 
-function photoLayout(
-  info: ShareInfo,
-  theme: { background: string; foreground: string },
-  s: OgStyle,
-  photo: string,
-) {
-  const fg = theme.foreground;
+function photoLayout(info: ShareInfo, s: OgStyle, photo: OgPhotos) {
+  const cream = "#fdf6ec";
+  const shadow = "0 2px 12px rgba(0,0,0,0.55)";
   return (
     <div
       style={{
         width: "100%",
         height: "100%",
         display: "flex",
-        backgroundImage: theme.background,
-        backgroundColor: "#222",
-        color: fg,
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "#1d1715",
+        color: cream,
       }}
     >
+      {/* latar: foto yang sama, diburamkan & digelapkan (hanya hiasan sisi kiri-kanan) */}
       {/* eslint-disable-next-line @next/next/no-img-element -- satori, bukan DOM */}
-      <img src={photo} width={OG_PHOTO.width} height={OG_PHOTO.height} alt="" />
-      {/* garis tepi foto bergaya tema */}
-      <div
-        style={{
-          position: "absolute",
-          left: OG_PHOTO.width - 6,
-          top: 0,
-          width: 6,
-          height: OG_PHOTO.height,
-          backgroundColor: `${fg}aa`,
-        }}
+      <img
+        src={photo.bg}
+        width={1200}
+        height={630}
+        alt=""
+        style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630 }}
       />
       <div
         style={{
-          flex: 1,
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: 1200,
+          height: 630,
+          backgroundImage:
+            "radial-gradient(circle at 50% 50%, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 70%)",
+        }}
+      />
+      {/* isi di area aman tengah */}
+      <div
+        style={{
+          width: 600,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          justifyContent: "center",
-          margin: 28,
-          border: `2px solid ${fg}55`,
-          borderRadius: 24,
-          padding: "32px 36px",
           textAlign: "center",
         }}
       >
         <div
           style={{
+            display: "flex",
+            padding: 5,
+            borderRadius: 999,
+            border: `2px solid ${cream}cc`,
+            boxShadow: "0 10px 30px rgba(0,0,0,0.45)",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- satori, bukan DOM */}
+          <img
+            src={photo.portrait}
+            width={168}
+            height={210}
+            alt=""
+            style={{ width: 168, height: 210, borderRadius: 999, objectFit: "cover" }}
+          />
+        </div>
+        <div
+          style={{
             fontFamily: s.text.family,
-            fontSize: 24,
+            fontSize: 20,
             letterSpacing: 6,
             textTransform: "uppercase",
-            opacity: 0.85,
+            opacity: 0.9,
+            marginTop: 18,
+            textShadow: shadow,
           }}
         >
           {info.heading}
@@ -232,22 +260,32 @@ function photoLayout(
         <div
           style={{
             fontFamily: s.names.family,
-            fontSize: nameSize(Math.round(s.names.size * 0.82), info.names, true),
-            lineHeight: 1.15,
-            marginTop: 16,
-            marginBottom: 16,
-            maxWidth: 600,
+            fontSize: nameSize(Math.round(s.names.size * 0.72), info.names, true),
+            lineHeight: 1.12,
+            marginTop: 6,
+            marginBottom: 8,
+            maxWidth: 580,
             display: "flex",
             justifyContent: "center",
             textAlign: "center",
+            textShadow: shadow,
           }}
         >
           {info.names}
         </div>
-        <div style={{ width: 160, height: 2, backgroundColor: `${fg}88`, marginBottom: 22 }} />
-        <div style={{ fontFamily: s.text.family, fontSize: 34 }}>{info.dateLabel}</div>
+        <div style={{ fontFamily: s.text.family, fontSize: 30, textShadow: shadow }}>
+          {info.dateLabel}
+        </div>
         {info.city && (
-          <div style={{ fontFamily: s.text.family, fontSize: 26, opacity: 0.8, marginTop: 8 }}>
+          <div
+            style={{
+              fontFamily: s.text.family,
+              fontSize: 22,
+              opacity: 0.85,
+              marginTop: 4,
+              textShadow: shadow,
+            }}
+          >
             {info.city}
           </div>
         )}
@@ -255,11 +293,11 @@ function photoLayout(
       <div
         style={{
           position: "absolute",
-          bottom: 40,
-          right: 52,
+          bottom: 28,
+          right: 40,
           fontFamily: "Jakarta",
           fontSize: 18,
-          opacity: 0.6,
+          opacity: 0.7,
         }}
       >
         {siteConfig.name}
@@ -268,7 +306,6 @@ function photoLayout(
   );
 }
 
-/** Gambar umum tanpa data pribadi (undangan kedaluwarsa / tidak ditemukan). */
 export async function genericOg() {
   const node = (
     <div

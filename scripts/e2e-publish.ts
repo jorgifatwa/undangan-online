@@ -26,7 +26,7 @@ import { assertSafeDatabase } from "./lib/guard";
 import { planFields, purchased } from "./lib/purchase";
 
 const args = process.argv.slice(2);
-const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3000";
+const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3001";
 const shots = args.find((a) => a.startsWith("--shots="))?.split("=")[1];
 const db = new PrismaClient();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -214,6 +214,11 @@ async function main() {
   await clickText(page, "Terbit ✓");
   await waitText(page, "Batalkan terbit");
   await clickText(page, "Batalkan terbit");
+  // konfirmasi berbentuk modal (bukan confirm() browser)
+  await page.waitForSelector('[data-testid="confirm-dialog"]', { timeout: 8000 });
+  await page.evaluate(
+    `[...document.querySelectorAll('[data-testid="confirm-dialog"] button')].find((b) => b.textContent.includes("Batalkan terbit"))?.click()`,
+  );
   await sleep(1500);
   check((await status(`/${inv.slug}`)) === 404, "batal terbit → 404");
   check(

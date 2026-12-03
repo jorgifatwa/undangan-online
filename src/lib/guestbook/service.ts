@@ -3,6 +3,7 @@ import "server-only";
 import type { RsvpStatus } from "@prisma/client";
 
 import { db } from "@/lib/db";
+import { recordGuestResponse } from "@/lib/guests/service";
 import { isActive } from "@/lib/invitations/publish";
 import { getEntitlements } from "@/lib/pricing";
 
@@ -181,10 +182,20 @@ export async function submitGuestbook(
     if (dup) return { ok: true, wish: toPublic(dup), stats: await guestbookStats(inv.id) };
   }
 
+  // link tamu (?g=) → kehadiran tercatat di daftar tamu pemilik (gagal = diabaikan)
+  const guestId = input.guest
+    ? await recordGuestResponse(inv.id, input.guest, {
+        name: input.name,
+        attendance: wantRsvp ? input.attendance : undefined,
+        pax: input.pax,
+      }).catch(() => null)
+    : null;
+
   if (wantRsvp)
     await db.rsvp.create({
       data: {
         invitationId: inv.id,
+        guestId,
         name: input.name,
         status: input.attendance!,
         pax: input.attendance === "HADIR" ? (input.pax ?? 1) : 1,

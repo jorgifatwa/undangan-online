@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { useConfirm } from "@/components/data/useConfirm";
 import { formatTanggal } from "@/lib/format";
 import { PREVIEW_LINK_DAYS } from "@/lib/invitations/preview-link-config";
 
@@ -31,9 +32,12 @@ export function PreviewLinkDialog({
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [confirm, confirmDialog] = useConfirm();
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    // Escape di modal konfirmasi hanya menutup modal itu, bukan panel ini
+    const onKey = (e: KeyboardEvent) =>
+      e.key === "Escape" && !document.querySelector('[data-testid="confirm-dialog"]') && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
@@ -48,20 +52,22 @@ export function PreviewLinkDialog({
       setActive(r.expiresAt);
     });
 
-  const revoke = () =>
+  const revoke = async () => {
+    const ok = await confirm({
+      title: "Cabut link pratinjau?",
+      description: "Siapa pun yang memegang link ini tidak bisa membukanya lagi.",
+      confirmText: "Cabut link",
+      destructive: true,
+    });
+    if (!ok) return;
     start(async () => {
-      if (
-        !window.confirm(
-          "Cabut link pratinjau? Siapa pun yang memegang link tidak bisa membukanya lagi.",
-        )
-      )
-        return;
       const r = await revokePreviewLinkAction(id);
       if (!r.ok) return setError(r.error);
       setUrl(null);
       setActive(null);
       toast("Link pratinjau dicabut");
     });
+  };
 
   return (
     <div
@@ -154,6 +160,7 @@ export function PreviewLinkDialog({
           </div>
         </div>
       </div>
+      {confirmDialog}
     </div>
   );
 }

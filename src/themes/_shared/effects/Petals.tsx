@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useImperativeHandle, useMemo, useState } from "react";
+import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react";
 
 import { rng } from "../ornaments/geom";
 import { Petal } from "../ornaments/Objects";
@@ -25,12 +25,16 @@ export function PetalRain({
   const n = lite ? Math.max(2, Math.round(count / 4)) : count;
   const petals = useMemo(() => {
     const rand = rng(42);
-    return Array.from({ length: 24 }, () => ({
-      left: rand() * 100,
+    // Posisi mendatar TERSEBAR MERATA berapa pun jumlah yang dipakai (deret
+    // rasio emas + sedikit acak), bukan acak murni — dengan 9 kelopak acak murni
+    // bisa menumpuk di satu sisi. Arah ayunan bergantian kiri/kanan agar
+    // kelopak tidak hanyut ke satu sisi kolom.
+    return Array.from({ length: 24 }, (_, i) => ({
+      left: 6 + ((i * 0.618034 + rand() * 0.08) % 1) * 88,
       size: 9 + rand() * 9,
       dur: 9 + rand() * 7,
       delay: rand(),
-      sway: 30 + rand() * 50,
+      sway: (i % 2 ? -1 : 1) * (30 + rand() * 40),
       spin: (rand() > 0.5 ? 1 : -1) * (180 + rand() * 360),
       hue: rand() > 0.75 ? 1 : 0,
     }));
@@ -97,18 +101,30 @@ export const PetalBurst = forwardRef<PetalBurstHandle, { count?: number }>(funct
   ref,
 ) {
   const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>([]);
+  const layer = useRef<HTMLDivElement | null>(null);
 
   useImperativeHandle(ref, () => ({
     burst(x, y) {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const id = Date.now();
-      setBursts((b) => [...b, { id, x, y }]);
+      // Titik masuk = koordinat VIEWPORT, tapi lapisan `fixed` bisa terkunci ke
+      // kolom undangan (leluhur ber-container-type/transform menjadi containing
+      // block) — di desktop semburan jadi bergeser ke kanan. Ubah ke koordinat
+      // lapisan.
+      const r = layer.current?.getBoundingClientRect();
+      const bx = x - (r?.left ?? 0);
+      const by = y - (r?.top ?? 0);
+      setBursts((b) => [...b, { id, x: bx, y: by }]);
       window.setTimeout(() => setBursts((b) => b.filter((it) => it.id !== id)), 3200);
     },
   }));
 
   return (
-    <div aria-hidden style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 60 }}>
+    <div
+      ref={layer}
+      aria-hidden
+      style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 60 }}
+    >
       {bursts.map((b) => (
         <BurstGroup key={b.id} x={b.x} y={b.y} count={count} seed={b.id} />
       ))}

@@ -28,6 +28,13 @@ export const guestbookInputSchema = z
       .max(MAX_MESSAGE, `Ucapan maksimal ${MAX_MESSAGE} karakter.`)
       .optional()
       .transform((v) => v || undefined),
+    /** Kunci link tamu (?g=) — kehadiran tercatat di daftar tamu pemilik. */
+    guest: z
+      .string()
+      .trim()
+      .regex(/^[a-z0-9-]{1,60}$/)
+      .optional()
+      .catch(undefined),
     /** Honeypot: tidak terlihat manusia; bot cenderung mengisinya. */
     website: z.string().max(300).optional(),
     /** Waktu formulir mulai ditampilkan (ms epoch) — bot mengirim terlalu cepat. */

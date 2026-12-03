@@ -5,7 +5,7 @@ import {
   markAudioUploadedAction,
   requestUploadAction,
 } from "@/app/(dashboard)/dashboard/undangan/[id]/edit/media-actions";
-import { MAX_AUDIO_BYTES, MAX_PHOTO_BYTES, mb } from "@/lib/media/limits";
+import { MAX_AUDIO_BYTES, MAX_GIF_BYTES, MAX_PHOTO_BYTES, mb } from "@/lib/media/limits";
 
 /**
  * Upload dari browser: foto disiapkan (HEIC → JPEG, crop) di sini, lalu
@@ -19,6 +19,33 @@ export class ClientUploadError extends Error {
   ) {
     super(message);
   }
+}
+
+/**
+ * Pesan untuk error unggah yang BUKAN ClientUploadError. Paling sering: situs
+ * baru di-deploy ulang saat halaman masih terbuka → ID server action lama tidak
+ * ada lagi ("Server Action … was not found" / "unexpected response").
+ */
+export function uploadErrorMessage(e: unknown): { message: string; code?: string } {
+  if (e instanceof ClientUploadError) return { message: e.message, code: e.code };
+  console.error("[unggah]", e);
+  const msg = e instanceof Error ? e.message : String(e);
+  if (/server action|unexpected response|failed to find/i.test(msg))
+    return {
+      message:
+        "Situs baru saja diperbarui. Muat ulang halaman (isian sudah tersimpan), lalu unggah lagi.",
+      code: "STALE_PAGE",
+    };
+  if (e instanceof TypeError)
+    return { message: "Koneksi terputus. Periksa internet lalu coba lagi." };
+  return { message: "Unggahan gagal. Coba lagi." };
+}
+
+/** GIF dari isi file (magic bytes "GIF87a"/"GIF89a"). */
+export async function isGif(file: Blob): Promise<boolean> {
+  const head = new Uint8Array(await file.slice(0, 6).arrayBuffer());
+  const s = String.fromCharCode(...head);
+  return s === "GIF87a" || s === "GIF89a";
 }
 
 /** HEIC/HEIF dari isi file (iPhone), bukan dari nama/tipe yang sering kosong. */
@@ -61,35 +88,84 @@ export async function heicToJpeg(file: Blob): Promise<Blob> {
   }
 }
 
-/** Pastikan file benar-benar bisa dibuka sebagai gambar (bukan hanya bernama .jpg). */
-async function assertDecodable(blob: Blob) {
+/** Batas file asli yang mau diproses di perangkat (foto editan fotografer bisa 20–40 MB). */
+const PREP_MAX_INPUT_BYTES = 50 * 1024 * 1024;
+/**
+ * Sisi terpanjang setelah dikecilkan di perangkat. Server mengecilkan lagi ke
+ * ukuran tampil (PHOTO_MAX_SIDE, maks. 1600 px) — 3200 px = 2× ukuran akhir,
+ * jadi hasil akhirnya sama tajamnya dengan file asli, unggahan jauh lebih kecil.
+ */
+const PREP_MAX_SIDE = 3200;
+/** File lebih kecil dari ini & sisi ≤ PREP_MAX_SIDE dikirim apa adanya. */
+const PREP_PASS_BYTES = 4 * 1024 * 1024;
+const PREP_MAX_PIXELS = 64_000_000;
+
+/**
+ * Kecilkan foto besar di perangkat (orientasi EXIF diterapkan), JPEG 92% —
+ * PNG/WebP transparan tetap transparan (WebP). Foto kecil dikirim apa adanya.
+ */
+async function downscalePhoto(blob: Blob): Promise<Blob> {
+  let bmp: ImageBitmap;
   try {
-    const bmp = await createImageBitmap(blob);
-    bmp.close();
+    bmp = await createImageBitmap(blob, { imageOrientation: "from-image" });
   } catch {
     throw new ClientUploadError(
-      "File ini bukan foto yang bisa dibuka (JPG, PNG, WebP, atau HEIC).",
+      blob.size > 25 * 1024 * 1024
+        ? "Foto terlalu besar untuk dibuka di perangkat ini. Coba dari laptop, atau kecilkan fotonya dulu."
+        : "File ini bukan foto yang bisa dibuka (JPG, PNG, WebP, atau HEIC).",
     );
   }
+  const { width: w, height: h } = bmp;
+  if (w * h > PREP_MAX_PIXELS) {
+    bmp.close();
+    throw new ClientUploadError(
+      "Foto terlalu besar (lebih dari 64 megapiksel). Kecilkan dulu fotonya.",
+    );
+  }
+  const long = Math.max(w, h);
+  if (long <= PREP_MAX_SIDE && blob.size <= PREP_PASS_BYTES) {
+    bmp.close();
+    return blob;
+  }
+  const scale = Math.min(1, PREP_MAX_SIDE / long);
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w * scale));
+  c.height = Math.max(1, Math.round(h * scale));
+  const ctx = c.getContext("2d")!;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  if (hasTransparency(c)) return canvasToAlphaBlob(c);
+  let out = await canvasToJpeg(c, 0.92);
+  if (out.size > MAX_PHOTO_BYTES) out = await canvasToJpeg(c, 0.85);
+  return out;
 }
 
-/** Siapkan foto: HEIC dikonversi; file lain dicek bisa dibuka sebagai gambar. */
+/**
+ * Siapkan foto sebelum diunggah: HEIC dikonversi, foto besar (mis. hasil edit
+ * fotografer) dikecilkan otomatis tanpa pecah — lihat downscalePhoto.
+ */
 export async function preparePhoto(file: File): Promise<Blob> {
-  if (file.size > MAX_PHOTO_BYTES * 2)
-    throw new ClientUploadError(`Foto terlalu besar (maks. ${mb(MAX_PHOTO_BYTES)}).`);
-  if (!(await isHeic(file))) {
-    await assertDecodable(file);
+  if (await isGif(file)) {
+    // GIF bergerak dikirim apa adanya (canvas menghilangkan animasi); server
+    // mengubahnya menjadi WebP animasi hitam-putih.
+    if (file.size > MAX_GIF_BYTES)
+      throw new ClientUploadError(`GIF maksimal ${mb(MAX_GIF_BYTES)}.`);
     return file;
   }
-  {
+  if (file.size > PREP_MAX_INPUT_BYTES)
+    throw new ClientUploadError(`Foto terlalu besar (maks. ${mb(PREP_MAX_INPUT_BYTES)}).`);
+  let src: Blob = file;
+  if (await isHeic(file)) {
     try {
-      return await heicToJpeg(file);
+      src = await heicToJpeg(file);
     } catch {
       throw new ClientUploadError(
         "Foto HEIC tidak bisa dibuka di browser ini. Ubah ke JPG (Pengaturan iPhone → Kamera → Format → Paling Kompatibel) lalu coba lagi.",
       );
     }
   }
+  return downscalePhoto(src);
 }
 
 export function loadImage(src: string): Promise<HTMLImageElement> {
@@ -192,6 +268,7 @@ const EXT_TYPES: Record<string, string> = {
   heic: "image/heic",
   heif: "image/heif",
   avif: "image/avif",
+  gif: "image/gif",
 };
 function guessContentType(kind: "PHOTO" | "AUDIO", blob: Blob): string {
   const prefix = kind === "PHOTO" ? "image/" : "audio/";

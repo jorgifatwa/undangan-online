@@ -27,9 +27,9 @@ export const ATTENDANCE_LABEL: Record<Attendance, string> = {
 };
 
 export function DefaultRsvp() {
-  const { guestName, showToast } = useInvitation();
+  const { wishName, showToast } = useInvitation();
   const guestbook = useGuestbook();
-  const [name, setName] = useState(guestName ?? "");
+  const [name, setName] = useState(wishName ?? "");
   const [status, setStatus] = useState<Attendance>("HADIR");
   const [pax, setPax] = useState(1);
   const [sent, setSent] = useState(false);
@@ -140,9 +140,9 @@ const timeAgo = (iso: string) => {
 };
 
 export function DefaultUcapan() {
-  const { guestName, showToast } = useInvitation();
+  const { wishName, showToast } = useInvitation();
   const { wishes, submit: send } = useGuestbook();
-  const [name, setName] = useState(guestName ?? "");
+  const [name, setName] = useState(wishName ?? "");
   const [message, setMessage] = useState("");
   const [hp, setHp] = useState("");
   const [error, setError] = useState<string | null>(null);

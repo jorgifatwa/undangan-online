@@ -50,6 +50,11 @@ export const manifest = {
   ],
   // foto oval hero (cover), foto per mempelai di bingkai renda, foto oval penutup
   weddingPhotos: ["cover", "couple", "closing"],
+  // pembuka & penutup memakai bingkai oval yang sama (lubang ±3:4, art/hero-frame.ts)
+  photoSlots: {
+    cover: { aspect: 3 / 4, hint: "Bingkai oval di bagian pembuka, setelah amplop dibuka." },
+    closing: { aspect: 3 / 4, hint: "Bingkai oval di bagian penutup." },
+  },
   thumbnail: {
     background: "linear-gradient(160deg, #878d6c 0%, #5b6243 100%)",
     foreground: "#f1cdd5",

@@ -16,12 +16,17 @@ export interface ShareInfo {
   dateLabel: string;
   city?: string;
   greeting: "islami" | "umum";
+  /** Judul & deskripsi pratinjau link buatan pemilik (kosong = otomatis). */
+  custom?: { title?: string; description?: string };
 }
 
 export function shareInfo(inv: AnyInvitationData): ShareInfo {
   const ev = firstEvent(inv.data.events);
   const city = ev.city ?? inv.data.events.find((e) => e.city)?.city;
   const greeting = inv.data.greeting?.style ?? "umum";
+  const sp = inv.data.sharePreview;
+  const custom =
+    sp?.title || sp?.description ? { title: sp.title, description: sp.description } : undefined;
   if (inv.eventType === "WEDDING")
     return {
       eventType: "WEDDING",
@@ -30,6 +35,7 @@ export function shareInfo(inv: AnyInvitationData): ShareInfo {
       dateLabel: eventDateLabel(ev),
       city,
       greeting,
+      custom,
     };
   const c = inv.data.celebrant;
   return {
@@ -39,13 +45,29 @@ export function shareInfo(inv: AnyInvitationData): ShareInfo {
     dateLabel: eventDateLabel(ev),
     city,
     greeting,
+    custom,
   };
 }
 
-/** "Undangan Pernikahan Kirana & Galih" */
-export const metaTitle = (i: ShareInfo) => `${i.heading} ${i.names}`;
+/** Isi sisipan {nama_tamu} / {nama_acara} / {tanggal} di judul/deskripsi pratinjau. */
+function fillPreview(text: string, i: ShareInfo, guestName?: string | null) {
+  const v: Record<string, string> = {
+    "{nama_tamu}": guestName?.trim() || DEFAULT_GUEST,
+    "{nama_acara}": i.names,
+    "{tanggal}": i.dateLabel,
+  };
+  return text.replace(/\{(nama_tamu|nama_acara|tanggal)\}/g, (k) => v[k]).trim();
+}
+
+/** "Undangan Pernikahan Kirana & Galih" (atau judul buatan pemilik). */
+export const metaTitle = (i: ShareInfo) =>
+  i.custom?.title ? fillPreview(i.custom.title, i) : `${i.heading} ${i.names}`;
+
+/** Judul & deskripsi otomatis (tanpa buatan pemilik) — untuk "Kembalikan bawaan". */
+export const autoTitle = (i: ShareInfo) => `${i.heading} ${i.names}`;
 
 export function metaDescription(i: ShareInfo, guestName?: string | null) {
+  if (i.custom?.description) return fillPreview(i.custom.description, i, guestName);
   const when = [i.dateLabel, i.city].filter(Boolean).join(" · ");
   const to = guestName ? `Kepada ${guestName}. ` : "";
   return `${to}${when}. Buka untuk detail acara, lokasi & konfirmasi kehadiran.`;

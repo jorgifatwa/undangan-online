@@ -1,6 +1,16 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Check,
+  ChevronLeft,
+  ExternalLink,
+  ChevronRight,
+  CircleDot,
+  ListOrdered,
+  Save,
+  Smartphone,
+} from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FormProvider, useForm, useWatch, type FieldValues, type Resolver } from "react-hook-form";
@@ -9,7 +19,19 @@ import { prune } from "@/lib/editor/prune";
 import { shareInfo } from "@/lib/invitations/share";
 import { fromPreviewSchema, parseMessage, type ToPreview } from "@/lib/editor/protocol";
 import type { Entitlements } from "@/lib/pricing";
+import { LogoMark } from "@/components/brand/Logo";
 import { SuspendedNotice } from "@/components/dashboard/SuspendedNotice";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import {
@@ -22,7 +44,7 @@ import {
 import type { ThemeManifest } from "@/themes/types";
 import { defaultOrderFor } from "@/schemas/sections";
 
-import { saveInvitation } from "./actions";
+import { saveInvitation, type SaveResult } from "./actions";
 import { deleteMediaAction } from "./media-actions";
 import { GalleryField } from "./media/GalleryField";
 import { MediaContext, type MediaCtx } from "./media/MediaContext";
@@ -81,6 +103,43 @@ export interface EditorProps {
   library: LibraryTrack[];
   /** Musik yang pernah diunggah untuk undangan ini (termasuk yang masih diproses). */
   uploadedAudio: UploadedAudio[];
+  /**
+   * admin    : editor lengkap (dashboard).
+   * claim    : pembeli mengisi lewat link khusus — form BERTAHAP, simpan tiap pindah
+   *            langkah, tanpa tombol admin; langkah terakhir = `finalStep`.
+   * customer : pembeli setelah tayang (/akun) — tema terkunci, tanpa tombol admin.
+   * local    : pemesanan website sebelum bayar — sama dengan claim, tapi data
+   *            hanya di browser (persist) dan tanpa unggah foto/musik.
+   */
+  mode?: "admin" | "claim" | "customer" | "local";
+  /**
+   * Penyimpan pengganti server action (mode local: form pemesanan website yang
+   * hanya disimpan di browser sampai dibayar).
+   */
+  persist?: (payload: {
+    data: unknown;
+    themeId: string;
+    colorVariant: string | null;
+  }) => Promise<SaveResult>;
+  /** Diisi = unggah foto/musik dimatikan dengan pesan ini. */
+  uploadsDisabled?: string;
+  /** URL pratinjau pemilik (bawaan: rute dashboard). */
+  previewBase?: string;
+  /** Tujuan tombol ← (null = tanpa tombol). */
+  backHref?: string | null;
+  /** URL undangan tayang (mode customer) untuk tombol "Lihat undangan". */
+  liveUrl?: string | null;
+  /** Mode claim: langkah awal & penyimpan posisi langkah. */
+  steps?: { initial: number; onStep: (index: number) => void };
+  /** Mode claim: isi langkah terakhir (konfirmasi). */
+  finalStep?: (api: { flushSave: () => Promise<boolean> }) => React.ReactNode;
+  /** Label langkah terakhir (bawaan "Konfirmasi"). */
+  finalStepTitle?: string;
+  /**
+   * Mode bertahap: konten tambahan di atas isian langkah (mis. daftar "tinggal
+   * sedikit lagi" / pengingat foto). stepKey "final" = langkah terakhir.
+   */
+  stepNotice?: (api: { stepKey: string; goTo: (stepKey: string) => void }) => React.ReactNode;
 }
 
 type SaveState =
@@ -161,7 +220,10 @@ function Group({
   children: React.ReactNode;
 }) {
   return (
-    <section className="bg-card rounded-2xl border" data-group-open={open || undefined}>
+    <section
+      className="bg-card rounded-xl border shadow-xs transition-shadow data-[group-open]:shadow-md"
+      data-group-open={open || undefined}
+    >
       <button
         type="button"
         onClick={onToggle}
@@ -217,6 +279,9 @@ function Group({
 }
 
 export function Editor(p: EditorProps) {
+  const mode = p.mode ?? "admin";
+  const isAdmin = mode === "admin";
+  const previewBase = p.previewBase ?? `/dashboard/undangan/${p.id}/pratinjau`;
   const schema = p.eventType === "WEDDING" ? weddingDataSchema : birthdayDataSchema;
   // Validasi = schema yang sama dengan server, atas nilai yang sudah dibersihkan.
   const resolver = useMemo<Resolver<FieldValues>>(() => {
@@ -312,11 +377,10 @@ export function Editor(p: EditorProps) {
     saving.current = true;
     setState({ kind: "saving" });
     try {
-      const res = await saveInvitation(
-        p.id,
-        { data: raw, themeId: themeRef.current, colorVariant: variantRef.current },
-        base.current,
-      );
+      const payload = { data: raw, themeId: themeRef.current, colorVariant: variantRef.current };
+      const res = p.persist
+        ? await p.persist(payload)
+        : await saveInvitation(p.id, payload, base.current);
       if (res.ok) {
         base.current = res.updatedAt;
         // Hapus file lama yang tidak lagi dirujuk data yang BARU SAJA tersimpan.
@@ -348,7 +412,7 @@ export function Editor(p: EditorProps) {
     } finally {
       saving.current = false;
     }
-  }, [form, p.id, schema]);
+  }, [form, p, schema]);
 
   /** Simpan SEKARANG (dipakai sebelum terbit): tunggu simpanan berjalan, lalu simpan. */
   const flushSave = useCallback(async () => {
@@ -446,8 +510,9 @@ export function Editor(p: EditorProps) {
         window.clearTimeout(timers.current.save);
         timers.current.save = window.setTimeout(() => void save(), 300);
       },
+      uploadsDisabled: p.uploadsDisabled,
     }),
-    [p.id, features.galleryLimit, features.customMusicTracks, save],
+    [p.id, features.galleryLimit, features.customMusicTracks, save, p.uploadsDisabled],
   );
 
   const previewTheme = (id: string | null) => {
@@ -525,8 +590,8 @@ export function Editor(p: EditorProps) {
         closing?: { url?: string };
       }
     | undefined;
-  const usedPhotos: readonly ("cover" | "strip" | "closing" | "couple")[] =
-    manifest.weddingPhotos ?? ["cover", "strip", "closing", "couple"];
+  const usedPhotos: readonly ("cover" | "strip" | "closing" | "couple" | "loveStory")[] =
+    manifest.weddingPhotos ?? ["cover", "strip", "closing", "couple", "loveStory"];
   const photoShown = {
     cover: usedPhotos.includes("cover") || !!photosVal?.cover?.url,
     strip: usedPhotos.includes("strip") || !!photosVal?.strip?.some((x) => x?.url),
@@ -581,8 +646,8 @@ export function Editor(p: EditorProps) {
             name="photos.closing"
             slot="closing"
             label="Foto penutup"
-            aspect={1}
-            hint="Polaroid di bagian penutup."
+            aspect={manifest.photoSlots?.closing?.aspect ?? 1}
+            hint={manifest.photoSlots?.closing?.hint ?? "Polaroid di bagian penutup."}
           />
           {photoUnused("closing")}
         </div>
@@ -662,16 +727,36 @@ export function Editor(p: EditorProps) {
       title: "Tema, warna & alamat",
       body: (
         <div className="space-y-6">
-          <SlugField
-            id={p.id}
-            slug={slug}
-            onSaved={(s, updatedAt) => {
-              setSlug(s);
-              setPublish((x) => ({ ...x, slug: s, updatedAt }));
-              base.current = updatedAt;
-            }}
-          />
+          {(mode === "admin" || mode === "customer") && (
+            <SlugField
+              id={p.id}
+              slug={slug}
+              onSaved={(s, updatedAt) => {
+                setSlug(s);
+                setPublish((x) => ({ ...x, slug: s, updatedAt }));
+                base.current = updatedAt;
+              }}
+            />
+          )}
+          {mode === "claim" && (
+            <p className="text-muted-foreground rounded-lg bg-neutral-100 px-3 py-2 text-xs">
+              Boleh ganti ke tema lain dengan harga yang sama selama undangan belum dikonfirmasi.
+              Setelah tayang, tema terkunci.
+            </p>
+          )}
+          {mode === "local" && (
+            <p className="text-muted-foreground rounded-lg bg-neutral-100 px-3 py-2 text-xs">
+              Bebas pilih tema &amp; warna — harga mengikuti tema yang dipilih. Isian tersimpan di
+              browser ini sampai pembayaran selesai.
+            </p>
+          )}
+          {mode === "customer" && (
+            <p className="text-muted-foreground rounded-lg bg-neutral-100 px-3 py-2 text-xs">
+              Tema terkunci setelah undangan tayang. Warna masih bisa diganti.
+            </p>
+          )}
           <ThemePicker
+            mode={mode}
             themes={p.themes}
             themeId={themeId}
             variantId={variantId}
@@ -729,8 +814,8 @@ export function Editor(p: EditorProps) {
                 name="photos.cover"
                 slot="cover"
                 label="Foto sampul (cover)"
-                aspect={4 / 5}
-                hint="Tampil di cover."
+                aspect={manifest.photoSlots?.cover?.aspect ?? 4 / 5}
+                hint={manifest.photoSlots?.cover?.hint ?? "Tampil di cover."}
               />
               {photoUnused("cover")}
             </div>
@@ -750,7 +835,9 @@ export function Editor(p: EditorProps) {
               <StickerTip />
             </>
           )}
-          {manifest.editorFields?.includes("photoDecor") && <PhotoDecorPanel invitationId={p.id} />}
+          {manifest.editorFields?.includes("photoDecor") && !p.uploadsDisabled && (
+            <PhotoDecorPanel invitationId={p.id} />
+          )}
           <PhotoField
             name="celebrant.photo"
             slot="celebrant"
@@ -832,7 +919,7 @@ export function Editor(p: EditorProps) {
             key: "loveStory",
             section: "loveStory" as const,
             title: "Love story",
-            body: <LoveStoryForm />,
+            body: <LoveStoryForm photos={usedPhotos.includes("loveStory")} />,
           },
         ]
       : []),
@@ -913,6 +1000,8 @@ export function Editor(p: EditorProps) {
     {
       key: "bukutamu",
       title: "RSVP & ucapan tamu",
+      // pembeli melihat ucapan & RSVP di dashboard akunnya (tab terpisah)
+      hidden: !isAdmin,
       body: <GuestbookPanel invitationId={p.id} />,
     },
   ];
@@ -929,74 +1018,502 @@ export function Editor(p: EditorProps) {
     return list;
   })();
 
+  // ── Mode claim/local: form bertahap — ±6 langkah, tiap langkah berisi
+  //    beberapa grup; langkah terakhir = finalStep (konfirmasi / pesan & bayar) ──
+  const stepped = mode === "claim" || mode === "local" || mode === "customer";
+  const cardTitle =
+    mode === "claim" ? "Isi undangan" : mode === "local" ? "Pesan undangan" : "Ubah undangan";
+  const stepDefs = [
+    { key: "tema", title: "Tema & warna", hint: "Pilih tema dan warna favorit.", groups: ["tema"] },
+    {
+      key: "profil",
+      title: wedding ? "Mempelai" : "Yang berulang tahun",
+      hint: wedding ? "Nama dan foto kedua mempelai." : "Nama, usia, dan foto.",
+      groups: ["foto", "profil"],
+    },
+    {
+      key: "acara",
+      title: "Acara",
+      hint: "Waktu, lokasi, dress code, dan siaran langsung.",
+      groups: ["acara", "dressCode", "liveStream"],
+    },
+    {
+      key: "kata",
+      title: "Kata-kata",
+      hint: "Salam pembuka, kutipan, cerita, dan penutup.",
+      groups: ["salam", "ayat", "cerita", "loveStory", "penutup"],
+    },
+    {
+      key: "pelengkap",
+      title: "Pelengkap",
+      hint: "Galeri, musik, hadiah, dan urutan bagian undangan.",
+      groups: ["galeri", "stripFoto", "musik", "amplop", "urutan"],
+    },
+  ]
+    .map((d) => ({ ...d, items: shownGroups.filter((g) => d.groups.includes(g.key)) }))
+    .filter((d) => d.items.length > 0);
+  const finalTitle = p.finalStepTitle ?? "Konfirmasi";
+  const stepTitles = [...stepDefs.map((d) => d.title), ...(p.finalStep ? [finalTitle] : [])];
+  const stepCount = stepTitles.length;
+  const [step, setStep] = useState(() =>
+    Math.min(Math.max(0, p.steps?.initial ?? 0), Math.max(0, stepCount - 1)),
+  );
+  const [stepBusy, setStepBusy] = useState(false);
+  const [stepError, setStepError] = useState<string | null>(null);
+  const [savedNote, setSavedNote] = useState<string | null>(null);
+  const [stepsSheet, setStepsSheet] = useState(false);
+  const [previewSheet, setPreviewSheet] = useState(false);
+  /** Layar lebar (≥1280px): pratinjau HP tampil di samping kartu form. */
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1280px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const isFinal = stepped && !!p.finalStep && step >= stepDefs.length;
+  const lastFocus = useRef<string | null>(null);
+  const focusPreview = (target: SectionId | undefined) => {
+    if (!target || lastFocus.current === target) return;
+    lastFocus.current = target;
+    post({
+      ns: "undangku",
+      type: "focus",
+      section: target,
+      order: ((o) => (o.includes(target) ? o : [...manifest.sections]))(
+        defaultOrderFor(p.eventType, manifest.sectionOrder),
+      ),
+    });
+  };
+  const goStep = async (n: number) => {
+    if (stepBusy || n === step || n < 0 || n >= stepCount) return;
+    setStepBusy(true);
+    setStepError(null);
+    setSavedNote(null);
+    // simpan SETIAP pindah langkah; isian belum valid → tetap di langkah ini
+    const ok = state.kind === "saved" ? true : await flushSave();
+    setStepBusy(false);
+    if (!ok && schema.safeParse(prune(form.getValues())).success === false) {
+      setStepError("Periksa isian bertanda merah sebelum lanjut.");
+      return;
+    }
+    if (!ok) {
+      setStepError("Gagal menyimpan. Periksa koneksi lalu coba lagi.");
+      return;
+    }
+    setStep(n);
+    setStepsSheet(false);
+    p.steps?.onStep(n);
+    formRef.current?.scrollTo({ top: 0 });
+    const first = stepDefs[n]?.items[0];
+    if (first) focusPreview(focusOf(first));
+  };
+  const saveAndClose = async () => {
+    setStepError(null);
+    const ok = await flushSave();
+    if (ok && mode === "customer") {
+      window.location.href = p.backHref ?? "/akun";
+      return;
+    }
+    setSavedNote(
+      ok
+        ? mode === "claim"
+          ? "Tersimpan. Lanjutkan kapan saja lewat link khusus ini."
+          : "Tersimpan di browser ini. Buka halaman ini lagi untuk melanjutkan."
+        : "Belum tersimpan — periksa isian bertanda merah.",
+    );
+  };
+
+  const banners = (
+    <>
+      {state.kind === "conflict" && (
+        <div className="flex flex-wrap items-center gap-3 bg-rose-50 px-4 py-2 text-sm text-rose-900">
+          Undangan ini diubah di tab atau perangkat lain. Perubahan Anda di sini tersimpan sebagai
+          draf di browser.
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="font-semibold underline"
+          >
+            Muat ulang data terbaru
+          </button>
+        </div>
+      )}
+      {restore && (
+        <div className="flex flex-wrap items-center gap-3 bg-amber-50 px-4 py-2 text-sm text-amber-950">
+          Ada perubahan yang belum tersimpan dari{" "}
+          {new Date(restore.savedAt).toLocaleString("id-ID", {
+            dateStyle: "medium",
+            timeStyle: "short",
+          })}
+          .
+          <button
+            type="button"
+            className="font-semibold underline"
+            onClick={() => {
+              themeRef.current = restore.themeId;
+              variantRef.current = restore.variantId;
+              setThemeId(restore.themeId);
+              setVariantId(restore.variantId);
+              form.reset(restore.values, { keepDefaultValues: true });
+              setRestore(null);
+              onChange();
+            }}
+          >
+            Pulihkan perubahan yang belum tersimpan
+          </button>
+          <button
+            type="button"
+            className="underline"
+            onClick={() => {
+              removeDraft(p.id);
+              setRestore(null);
+            }}
+          >
+            Buang
+          </button>
+        </div>
+      )}
+    </>
+  );
+
+  const previewSrc = `${previewBase}${previewBase.includes("?") ? "&" : "?"}editor=1`;
+
+  if (stepped) {
+    const stepList = (
+      <ol className="space-y-1" aria-label="Langkah pengisian">
+        {stepTitles.map((t, i) => (
+          <li key={t}>
+            <button
+              type="button"
+              disabled={stepBusy}
+              onClick={() => void goStep(i)}
+              aria-current={i === step ? "step" : undefined}
+              className={cn(
+                "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors",
+                i === step
+                  ? "bg-background text-foreground font-medium shadow-sm"
+                  : i < step
+                    ? "text-foreground hover:bg-background/60"
+                    : "text-muted-foreground hover:bg-background/60",
+              )}
+            >
+              <span className="w-4 text-xs tabular-nums">{i + 1}</span>
+              <span className="flex-1">{t}</span>
+              {i < step ? (
+                <Check className="text-primary size-4" aria-label="selesai" />
+              ) : i === step ? (
+                <CircleDot className="text-gold size-4" aria-hidden />
+              ) : null}
+            </button>
+          </li>
+        ))}
+      </ol>
+    );
+    const current = stepDefs[step];
+    return (
+      <FormProvider {...form}>
+        <MediaContext.Provider value={mediaCtx}>
+          <div className="bg-sand paper min-h-dvh">
+            {banners}
+            <div className="mx-auto flex max-w-[1380px] items-start gap-8 p-0 sm:p-5 lg:p-6">
+              {/* Kartu form: daftar langkah (kiri) + isian (kanan) */}
+              <div className="bg-card flex h-dvh min-w-0 flex-1 overflow-hidden border shadow-[0_30px_80px_-40px_rgb(80_40_20/0.35)] sm:h-[calc(100dvh-2.5rem)] sm:rounded-[28px] lg:h-[calc(100dvh-3rem)]">
+                <aside className="bg-muted/70 m-2 hidden w-64 shrink-0 flex-col rounded-[22px] p-5 md:flex">
+                  <LogoMark className="size-11" />
+                  <h1 className="font-heading mt-6 text-2xl leading-tight">{cardTitle}</h1>
+                  {mode !== "local" && (
+                    <p className="text-muted-foreground mt-1 line-clamp-2 text-xs">{p.title}</p>
+                  )}
+                  <div className="mt-6 flex-1">{stepList}</div>
+                  {mode === "customer" && p.liveUrl && (
+                    <Button asChild variant="outline" size="sm" className="mb-3 justify-start">
+                      <a href={p.liveUrl} target="_blank" rel="noreferrer">
+                        <ExternalLink /> Lihat undangan
+                      </a>
+                    </Button>
+                  )}
+                  <StatusPill state={state} />
+                </aside>
+
+                <div className="flex min-w-0 flex-1 flex-col">
+                  {/* HP: ringkasan langkah (ketuk → semua langkah) */}
+                  <div className="flex items-center gap-2 border-b px-4 py-3 md:hidden">
+                    <Sheet open={stepsSheet} onOpenChange={setStepsSheet}>
+                      <SheetTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="min-w-0 flex-1 justify-start"
+                        >
+                          <ListOrdered />
+                          <span className="truncate">
+                            Langkah {step + 1} dari {stepCount} · {stepTitles[step]}
+                          </span>
+                        </Button>
+                      </SheetTrigger>
+                      <SheetContent side="left" className="w-72">
+                        <SheetHeader>
+                          <SheetTitle className="font-heading text-2xl">{cardTitle}</SheetTitle>
+                          <SheetDescription>{p.title}</SheetDescription>
+                        </SheetHeader>
+                        <div className="px-4">{stepList}</div>
+                      </SheetContent>
+                    </Sheet>
+                  </div>
+
+                  {/* relative: input file "sr-only" (absolute) di dalam isian tidak boleh
+                      memanjangkan HALAMAN (bisa digulir ke area kosong di bawah kartu) */}
+                  <form
+                    ref={formRef}
+                    onSubmit={(e) => e.preventDefault()}
+                    noValidate
+                    className="relative min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8 sm:py-8"
+                  >
+                    <div className="mx-auto max-w-2xl">
+                      <p className="text-muted-foreground text-xs tracking-wide">
+                        Langkah {step + 1}/{stepCount}
+                      </p>
+                      <h2 className="font-heading mt-1 text-3xl tracking-tight">
+                        {stepTitles[step]}
+                      </h2>
+                      {current && (
+                        <p className="text-muted-foreground mt-1 text-sm">{current.hint}</p>
+                      )}
+                      <div className="mt-6 space-y-8">
+                        {p.stepNotice?.({
+                          stepKey: isFinal ? "final" : (current?.key ?? ""),
+                          goTo: (key) =>
+                            void goStep(
+                              key === "final"
+                                ? stepDefs.length
+                                : stepDefs.findIndex((d) => d.key === key),
+                            ),
+                        })}
+                        {isFinal && p.finalStep?.({ flushSave })}
+                        {current?.items.map((g, idx) => {
+                          const vis = visibilityOf(g);
+                          const tags = [
+                            ...(g.extraChips ?? []),
+                            ...chips(g.section),
+                            ...(vis?.visible === false
+                              ? [{ text: "disembunyikan", tone: "neutral" as const }]
+                              : []),
+                          ];
+                          return (
+                            <section
+                              key={g.key}
+                              onFocusCapture={() => focusPreview(focusOf(g))}
+                              className="space-y-4"
+                              aria-labelledby={`sub-${g.key}`}
+                            >
+                              {idx > 0 && <Separator />}
+                              {current.items.length > 1 && (
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <h3 id={`sub-${g.key}`} className="font-medium">
+                                    {g.title}
+                                  </h3>
+                                  {tags.map((c) => (
+                                    <Badge
+                                      key={c.text}
+                                      variant="secondary"
+                                      className={
+                                        c.tone === "amber" ? "bg-amber-100 text-amber-900" : ""
+                                      }
+                                    >
+                                      {c.text}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              )}
+                              {vis && (
+                                <label className="bg-muted/60 flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm">
+                                  <span>
+                                    Tampilkan bagian ini di undangan
+                                    {!vis.visible && (
+                                      <span className="text-muted-foreground block text-xs">
+                                        Disembunyikan — tamu tidak melihat bagian ini.
+                                      </span>
+                                    )}
+                                  </span>
+                                  <Switch
+                                    checked={vis.visible}
+                                    onChange={(e) => vis.onChange(e.target.checked)}
+                                  />
+                                </label>
+                              )}
+                              {g.body}
+                            </section>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </form>
+
+                  <div className="flex flex-wrap items-center gap-2 border-t px-4 py-3 sm:px-8">
+                    {!isFinal && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => void saveAndClose()}
+                      >
+                        <Save /> Simpan &amp; tutup
+                      </Button>
+                    )}
+                    {!wide && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPreviewSheet(true)}
+                      >
+                        <Smartphone /> Lihat pratinjau
+                      </Button>
+                    )}
+                    <span
+                      role={stepError ? "alert" : "status"}
+                      className={cn(
+                        "min-w-0 flex-1 text-xs",
+                        stepError ? "text-destructive" : "text-muted-foreground",
+                      )}
+                    >
+                      {stepError ?? savedNote}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={step === 0 || stepBusy}
+                      onClick={() => void goStep(step - 1)}
+                    >
+                      <ChevronLeft /> Kembali
+                    </Button>
+                    {step < stepCount - 1 && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={stepBusy}
+                        onClick={() => void goStep(step + 1)}
+                      >
+                        {stepBusy ? "Menyimpan…" : "Simpan & lanjut"} <ChevronRight />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Pratinjau HP mengambang di samping kartu (layar lebar) */}
+              {wide && (
+                <section
+                  aria-label="Pratinjau undangan"
+                  className="sticky top-6 hidden h-[calc(100dvh-3rem)] w-[360px] shrink-0 flex-col xl:flex"
+                >
+                  <div className="flex items-center justify-between px-2 pb-2 text-xs">
+                    <span className="text-muted-foreground tracking-[0.2em] uppercase">
+                      Pratinjau
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !showCover;
+                        setShowCover(next);
+                        post({ ns: "undangku", type: "cover", show: next });
+                      }}
+                      className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
+                    >
+                      {showCover ? "Lihat isi" : "Lihat cover"}
+                    </button>
+                  </div>
+                  <div className="min-h-0 flex-1">
+                    <PreviewFrame ref={iframeRef} src={previewSrc} title="Pratinjau undangan" />
+                  </div>
+                </section>
+              )}
+            </div>
+          </div>
+          {!wide && (
+            <Sheet open={previewSheet} onOpenChange={setPreviewSheet}>
+              <SheetContent side="right" className="bg-sand w-full sm:max-w-md">
+                <SheetHeader>
+                  <SheetTitle className="font-heading text-xl">Pratinjau</SheetTitle>
+                  <SheetDescription>Tampilan undangan di HP tamu.</SheetDescription>
+                </SheetHeader>
+                <div className="min-h-0 flex-1 px-3 pb-4">
+                  <PreviewFrame ref={iframeRef} src={previewSrc} title="Pratinjau undangan" />
+                </div>
+              </SheetContent>
+            </Sheet>
+          )}
+        </MediaContext.Provider>
+      </FormProvider>
+    );
+  }
+
   return (
     <FormProvider {...form}>
       <MediaContext.Provider value={mediaCtx}>
-        <div className="flex h-dvh flex-col bg-neutral-50">
-          <header className="bg-background flex h-14 shrink-0 items-center gap-3 border-b px-3 sm:px-4">
-            <Link
-              href="/dashboard"
-              className="text-muted-foreground hover:text-foreground text-sm"
-              aria-label="Kembali ke dashboard"
-            >
-              ←
-            </Link>
+        <div className="bg-muted/40 flex h-dvh flex-col">
+          <header className="bg-background flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:gap-3 sm:px-4">
+            {p.backHref !== null && (
+              <Button asChild variant="ghost" size="icon-sm" aria-label="Kembali">
+                <Link href={p.backHref ?? "/dashboard"}>
+                  <ChevronLeft />
+                </Link>
+              </Button>
+            )}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{p.title}</p>
               <StatusPill state={state} />
             </div>
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
+              className="hidden sm:inline-flex"
               onClick={() => {
                 const next = !showCover;
                 setShowCover(next);
                 post({ ns: "undangku", type: "cover", show: next });
               }}
-              className="hover:bg-muted hidden rounded-md border px-3 py-1.5 text-sm sm:block"
             >
               {showCover ? "Lihat isi" : "Lihat cover"}
-            </button>
-            <Link
-              href={`/dashboard/undangan/${p.id}/pratinjau`}
-              target="_blank"
-              className="hover:bg-muted hidden rounded-md border px-3 py-1.5 text-sm sm:block"
-            >
-              Pratinjau penuh
-            </Link>
-            {!p.suspended && (
-              <button
-                type="button"
+            </Button>
+            <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
+              <Link href={previewBase} target="_blank">
+                <ExternalLink /> Pratinjau penuh
+              </Link>
+            </Button>
+            {isAdmin && !p.suspended && (
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setPreviewOpen(true)}
                 data-testid="open-preview-link"
-                className="hover:bg-muted rounded-md border px-2.5 py-1.5 text-sm sm:px-3"
               >
                 <span className="sm:hidden">Pratinjau</span>
                 <span className="hidden sm:inline">Bagikan pratinjau</span>
-              </button>
+              </Button>
             )}
-            {live && (
-              <button
-                type="button"
+            {isAdmin && live && (
+              <Button
+                size="sm"
+                className="bg-[#1f9d55] text-white hover:bg-[#1f9d55]/90"
                 onClick={() => setShareOpen(true)}
-                className="rounded-md bg-[#1f9d55] px-3 py-1.5 text-sm font-medium text-white"
               >
                 Bagikan
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
-              onClick={() => setPublishOpen(true)}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-sm font-medium",
-                publish.suspended
-                  ? "border border-red-300 text-red-800"
-                  : live
-                    ? "border border-emerald-600 text-emerald-700"
-                    : "bg-primary text-primary-foreground",
-              )}
-            >
-              {publish.suspended ? "Ditangguhkan" : live ? "Terbit ✓" : "Terbitkan"}
-            </button>
+            {isAdmin && (
+              <Button
+                size="sm"
+                variant={publish.suspended ? "destructive" : live ? "outline" : "default"}
+                className={live && !publish.suspended ? "border-emerald-600 text-emerald-700" : ""}
+                onClick={() => setPublishOpen(true)}
+              >
+                {publish.suspended ? "Ditangguhkan" : live ? "Terbit ✓" : "Terbitkan"}
+              </Button>
+            )}
           </header>
           {publishOpen && (
             <PublishDialog
@@ -1039,54 +1556,7 @@ export function Editor(p: EditorProps) {
             />
           )}
 
-          {state.kind === "conflict" && (
-            <div className="flex flex-wrap items-center gap-3 bg-rose-50 px-4 py-2 text-sm text-rose-900">
-              Undangan ini diubah di tab atau perangkat lain. Perubahan Anda di sini tersimpan
-              sebagai draf di browser.
-              <button
-                type="button"
-                onClick={() => window.location.reload()}
-                className="font-semibold underline"
-              >
-                Muat ulang data terbaru
-              </button>
-            </div>
-          )}
-          {restore && (
-            <div className="flex flex-wrap items-center gap-3 bg-amber-50 px-4 py-2 text-sm text-amber-950">
-              Ada perubahan yang belum tersimpan dari{" "}
-              {new Date(restore.savedAt).toLocaleString("id-ID", {
-                dateStyle: "medium",
-                timeStyle: "short",
-              })}
-              .
-              <button
-                type="button"
-                className="font-semibold underline"
-                onClick={() => {
-                  themeRef.current = restore.themeId;
-                  variantRef.current = restore.variantId;
-                  setThemeId(restore.themeId);
-                  setVariantId(restore.variantId);
-                  form.reset(restore.values, { keepDefaultValues: true });
-                  setRestore(null);
-                  onChange();
-                }}
-              >
-                Pulihkan perubahan yang belum tersimpan
-              </button>
-              <button
-                type="button"
-                className="underline"
-                onClick={() => {
-                  removeDraft(p.id);
-                  setRestore(null);
-                }}
-              >
-                Buang
-              </button>
-            </div>
-          )}
+          {banners}
 
           {/* Tab mobile */}
           <div className="bg-background flex shrink-0 border-b lg:hidden" role="tablist">
@@ -1113,7 +1583,7 @@ export function Editor(p: EditorProps) {
               onSubmit={(e) => e.preventDefault()}
               noValidate
               className={cn(
-                "min-h-0 w-full overflow-y-auto px-3 py-4 sm:px-5 lg:w-[540px] lg:shrink-0 lg:border-r",
+                "relative min-h-0 w-full overflow-y-auto px-3 py-4 sm:px-5 lg:w-[540px] lg:shrink-0 lg:border-r",
                 tab !== "edit" && "hidden lg:block",
               )}
             >
@@ -1142,11 +1612,7 @@ export function Editor(p: EditorProps) {
               aria-label="Pratinjau undangan"
               className={cn("min-h-0 flex-1 p-3", tab !== "preview" && "hidden lg:block")}
             >
-              <PreviewFrame
-                ref={iframeRef}
-                src={`/dashboard/undangan/${p.id}/pratinjau?editor=1`}
-                title="Pratinjau undangan"
-              />
+              <PreviewFrame ref={iframeRef} src={previewSrc} title="Pratinjau undangan" />
             </section>
           </div>
         </div>

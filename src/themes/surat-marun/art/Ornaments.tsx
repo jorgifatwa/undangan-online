@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { u } from "../canvas";
 import { linenBg } from "./textures";
 
 /**
@@ -10,79 +11,105 @@ import { linenBg } from "./textures";
  */
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-/** Kartu krem berjahit (quilted): linen + garis jahitan putus-putus di dalam tepi. */
-export const quiltCard = (inset = 10): React.CSSProperties => ({
+/**
+ * Kartu krem berjahit (quilted): linen + garis jahitan putus-putus di dalam tepi.
+ * `stitch: false` → jahitan digambar terpisah oleh <StitchFrame> (beranimasi).
+ */
+export const quiltCard = (inset = 10, stitch = true): React.CSSProperties => ({
   ...linenBg("#efece6"),
   boxShadow: `0 6px 18px rgb(0 0 0 / 0.35), inset 0 0 0 ${inset}px #efece6, inset 0 0 0 ${inset + 1}px rgb(120 110 100 / 0.25)`,
-  outline: "1.5px dashed rgb(150 140 130 / 0.55)",
-  outlineOffset: `-${inset + 5}px`,
+  ...(stitch && {
+    outline: "1.5px dashed rgb(150 140 130 / 0.55)",
+    outlineOffset: `-${inset + 5}px`,
+  }),
 });
 
-/** Tiga bingkai tanggal emas: kotak | perisai melengkung | kotak. viewBox 300 × 110. */
-export function DateFrames({ style }: { style?: React.CSSProperties }) {
-  const s = "var(--inv-gold, #c9b98f)";
-  const box = (x: number) => (
-    <g>
-      <rect x={x} y={14} width={62} height={82} fill="none" stroke={s} strokeWidth={1.4} />
-      <rect x={x + 4} y={18} width={54} height={74} fill="none" stroke={s} strokeWidth={0.7} />
-      <path d={`M${x + 31} 10 l4 4 l-4 4 l-4 -4Z M${x + 31} 92 l4 4 l-4 4 l-4 -4Z`} fill={s} />
-    </g>
+/**
+ * Garis jahitan putus-putus yang "dijahit" berkeliling saat kartu masuk layar:
+ * empat sisi terbuka bergantian (atas → kanan → bawah → kiri) lewat clip-path
+ * (.sm-stitch, theme.css). Induk harus position: relative.
+ */
+export function StitchFrame({ inset = 14 }: { inset?: number }) {
+  const line = "1.5px dashed rgb(150 140 130 / 0.6)";
+  const side = (i: number, s: React.CSSProperties) => (
+    <span
+      className="sm-stitch"
+      data-side={i}
+      style={{ position: "absolute", ["--i" as string]: i, ...s }}
+    />
   );
-  const shield =
-    "M150 2 C168 2 180 10 188 18 L188 92 C180 100 168 108 150 108 C132 108 120 100 112 92 L112 18 C120 10 132 2 150 2Z";
   return (
-    <svg viewBox="0 0 300 110" style={style} aria-hidden>
-      {box(10)}
-      {box(228)}
-      <path d={shield} fill="none" stroke={s} strokeWidth={1.4} />
-      <path
-        d={shield}
-        transform="translate(150 55) scale(0.9) translate(-150 -55)"
-        fill="none"
-        stroke={s}
-        strokeWidth={0.7}
-      />
-    </svg>
+    <span aria-hidden style={{ position: "absolute", inset, pointerEvents: "none" }}>
+      {side(0, { left: 0, right: 0, top: 0, borderTop: line })}
+      {side(1, { top: 0, bottom: 0, right: 0, borderRight: line })}
+      {side(2, { left: 0, right: 0, bottom: 0, borderBottom: line })}
+      {side(3, { top: 0, bottom: 0, left: 0, borderLeft: line })}
+    </span>
   );
 }
 
 /**
- * Amplop marun terbuka berisi kartu krem (judul acara di kartu). viewBox
- * 300 × 260; isi kartu diletakkan pemanggil (anak) di area kartu.
+ * Amplop marun terbuka berisi SURAT (kartu krem) yang tertarik keluar ke atas.
+ * Lapisan: badan + tutup belakang (SVG) → kartu (anak, tinggi mengikuti isi,
+ * bagian bawahnya terselip) → kantong depan (SVG) → segel di ujung V.
+ * Kartu naik dari dalam amplop saat grup masuk layar (.sm-letter, theme.css);
+ * area kartu dipotong di dasar amplop agar tidak terlihat di bawahnya.
+ * Lebar 300 (satuan kanvas); amplop viewBox 300 × 260.
  */
-export function Envelope({
+export function EnvelopeLetter({
   children,
-  style,
+  seal,
+  width = 300,
 }: {
-  children?: React.ReactNode;
-  style?: React.CSSProperties;
+  children: React.ReactNode;
+  seal?: React.ReactNode;
+  width?: number;
 }) {
   const id = useId().replace(/:/g, "");
   const m = "var(--inv-maroon-light, #6e2a30)";
   const md = "var(--inv-maroon, #45171a)";
+  const k = (v: number) => u((v * width) / 300);
+  const svg: React.CSSProperties = {
+    position: "absolute",
+    left: 0,
+    bottom: 0,
+    width: "100%",
+    height: k(260),
+  };
+  const tex = (
+    <pattern id={`${id}-t`} width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 0L4 4M4 0L0 4" stroke="#fff" strokeOpacity="0.05" strokeWidth="0.6" />
+    </pattern>
+  );
   return (
-    <div style={{ position: "relative", aspectRatio: "300 / 260", ...style }}>
-      <svg
-        viewBox="0 0 300 260"
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
-        aria-hidden
-      >
+    <div style={{ position: "relative", width: k(300), margin: "0 auto", paddingBottom: k(10) }}>
+      <svg viewBox="0 0 300 260" style={svg} aria-hidden>
         <defs>
           <linearGradient id={`${id}-b`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={m} />
             <stop offset="1" stopColor={md} />
           </linearGradient>
-          <pattern id={`${id}-t`} width="4" height="4" patternUnits="userSpaceOnUse">
-            <path d="M0 0L4 4M4 0L0 4" stroke="#fff" strokeOpacity="0.05" strokeWidth="0.6" />
-          </pattern>
+          {tex}
         </defs>
-        {/* badan belakang + tutup terbuka ke atas */}
         <path d="M14 110 L150 6 L286 110 V250 H14Z" fill={`url(#${id}-b)`} />
         <path d="M14 110 L150 6 L286 110 V250 H14Z" fill={`url(#${id}-t)`} />
-        {/* kartu */}
-        <rect x={42} y={46} width={216} height={160} rx={3} fill="#f1ede5" />
-        <path d="M110 46 C120 34 180 34 190 46" fill="#e4dccd" />
-        {/* kantong depan: dua sisi & bawah */}
+        <path d="M14 110 L150 6 L286 110" fill="none" stroke="rgb(0 0 0 / 0.18)" />
+      </svg>
+      {/* kartu: dasar area ini = dasar kantong (y 250) → kartu tidak tembus ke bawah */}
+      <div
+        style={{
+          position: "relative",
+          clipPath: `inset(-200% -20% 0 -20%)`,
+          paddingTop: k(10),
+        }}
+      >
+        <div className="sm-letter" style={{ ["--from" as string]: k(150) }}>
+          {children}
+        </div>
+        <div style={{ height: k(44) }} />
+      </div>
+      <svg viewBox="0 0 300 260" style={svg} aria-hidden>
+        <defs>{tex}</defs>
         <path d="M14 110 L150 196 L286 110 V250 H14Z" fill={md} />
         <path
           d="M14 110 L150 196 L286 110"
@@ -93,30 +120,38 @@ export function Envelope({
         <path d="M14 250 L150 160 L286 250Z" fill={m} opacity={0.92} />
         <path d="M14 110 L150 196 L286 110 V250 H14Z" fill={`url(#${id}-t)`} />
       </svg>
-      {/* isi kartu (di atas kartu, di bawah kantong: kantong digambar ulang di atasnya) */}
-      <div
-        style={{
-          position: "absolute",
-          left: "14%",
-          right: "14%",
-          top: "20%",
-          height: "34%",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "flex-end",
-        }}
-      >
-        {children}
-      </div>
+      {seal && (
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            bottom: k(64 - 30),
+            width: k(60),
+            height: k(60),
+            transform: "translate(-50%, 0)",
+            filter: `drop-shadow(0 ${k(3)} ${k(5)} rgb(0 0 0 / 0.45))`,
+          }}
+        >
+          {/* segel "ditekan" lebih dulu, baru surat naik (theme.css) */}
+          <div className="sm-seal" style={{ position: "absolute", inset: 0 }}>
+            {seal}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 /** Penjepit kertas emas. viewBox 24 × 64. */
-export function Paperclip({ style }: { style?: React.CSSProperties }) {
+export function Paperclip({
+  style,
+  className = "sm-clip",
+}: {
+  style?: React.CSSProperties;
+  className?: string;
+}) {
   return (
-    <svg viewBox="0 0 24 64" style={style} aria-hidden>
+    <svg viewBox="0 0 24 64" className={className} style={style} aria-hidden>
       <path
         d="M16 20 V50 C16 58 4 58 4 50 V10 C4 2 20 2 20 10 V46 C20 50 12 50 12 46 V18"
         fill="none"
@@ -162,75 +197,43 @@ export function House({ style }: { style?: React.CSSProperties }) {
   );
 }
 
-/** Monogram inisial bergaya bordir (garis putus-putus seperti jahitan). */
+/**
+ * Monogram inisial bergaya bordir silang (cross-stitch), otomatis dari huruf
+ * depan nama panggilan: huruf skrip diisi pola "x" kecil berkisi seperti
+ * jahitan benang (referensi), bukan garis tepi.
+ */
 export function Monogram({ a, b, style }: { a: string; b: string; style?: React.CSSProperties }) {
+  const id = useId().replace(/:/g, "");
+  const c = "var(--inv-text-muted, #c9b7b2)";
   const text = (ch: string, x: number, y: number) => (
     <text
       x={x}
       y={y}
       fontFamily="var(--sm-script), 'Pinyon Script', cursive"
-      fontSize={110}
-      fill="none"
-      stroke="var(--inv-text-muted, #b9a9a4)"
-      strokeWidth={2.6}
-      strokeDasharray="2.2 2.4"
-      strokeLinecap="round"
+      fontSize={120}
+      fill={`url(#${id}-x)`}
+      stroke={c}
+      strokeWidth={0.35}
+      strokeOpacity={0.35}
     >
       {ch}
     </text>
   );
   return (
     <svg viewBox="0 0 220 170" style={style} aria-hidden>
-      {text(a, 30, 92)}
-      {text(b, 104, 150)}
+      <defs>
+        <pattern id={`${id}-x`} width="2.6" height="2.6" patternUnits="userSpaceOnUse">
+          <path
+            d="M0.45 0.45 L2.15 2.15 M2.15 0.45 L0.45 2.15"
+            stroke={c}
+            strokeWidth={0.62}
+            strokeLinecap="round"
+          />
+        </pattern>
+      </defs>
+      {text(a, 24, 96)}
+      {text(b, 100, 156)}
     </svg>
-  );
-}
-
-/** Bingkai pigura berbevel hijau (galeri). Bungkus isi dengan bingkai berlapis. */
-export function BevelFrame({
-  children,
-  style,
-}: {
-  children: React.ReactNode;
-  style?: React.CSSProperties;
-}) {
-  return (
-    <div
-      style={{
-        position: "relative",
-        padding: "4.6%",
-        background: "linear-gradient(135deg, #8aa08b 0%, #4f6a52 45%, #2c432f 100%)",
-        boxShadow: "0 8px 22px rgb(0 0 0 / 0.45), inset 0 0 0 2px rgb(255 255 255 / 0.25)",
-        ...style,
-      }}
-    >
-      {/* hiasan gantungan */}
-      <svg
-        viewBox="0 0 40 20"
-        style={{
-          position: "absolute",
-          left: "50%",
-          top: "-7%",
-          width: "10%",
-          transform: "translateX(-50%)",
-        }}
-        aria-hidden
-      >
-        <path d="M2 19 L20 3 L38 19" fill="none" stroke="#7f957f" strokeWidth={1.2} />
-        <circle cx={20} cy={3} r={2} fill="#9fb29f" />
-      </svg>
-      <div
-        style={{
-          position: "relative",
-          padding: "3%",
-          background: "linear-gradient(315deg, #8aa08b 0%, #4f6a52 50%, #2c432f 100%)",
-          boxShadow: "inset 0 2px 6px rgb(0 0 0 / 0.5)",
-        }}
-      >
-        {children}
-      </div>
-    </div>
   );
 }
 

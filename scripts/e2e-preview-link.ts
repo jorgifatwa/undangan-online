@@ -23,7 +23,7 @@ import { launchBrowser } from "./lib/browser";
 import { assertSafeDatabase } from "./lib/guard";
 
 const args = process.argv.slice(2);
-const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3000";
+const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3001";
 const shots = args.find((a) => a.startsWith("--shots="))?.split("=")[1];
 const db = new PrismaClient();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -254,6 +254,11 @@ async function main() {
     "hanya satu link aktif per undangan",
   );
   await clickText(page, "Cabut link");
+  // konfirmasi berbentuk modal (bukan confirm() browser)
+  await page.waitForSelector('[data-testid="confirm-dialog"]', { timeout: 8000 });
+  await page.evaluate(
+    `[...document.querySelectorAll('[data-testid="confirm-dialog"] button')].find((b) => b.textContent.includes("Cabut link"))?.click()`,
+  );
   await sleep(1500);
   check((await status(path2)) === 404, "dicabut → 404");
   await shot(page, "4-dialog-setelah-cabut");

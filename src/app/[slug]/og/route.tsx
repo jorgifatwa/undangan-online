@@ -38,11 +38,15 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const parsed = parseInvitationData(inv.eventType, inv.data);
   const manifest = getManifest(inv.themeId);
   const ok = parsed.ok && manifest;
+  // Pengaturan pemilik: foto sampul (bawaan) / foto khusus / tanpa foto (teks)
+  const sp = parsed.ok ? parsed.value.data.sharePreview : undefined;
   const cover =
-    ok && parsed.ok
-      ? parsed.value.eventType === "WEDDING"
-        ? parsed.value.data.photos.cover
-        : parsed.value.data.celebrant.photo
+    ok && parsed.ok && sp?.image !== "none"
+      ? sp?.image === "custom" && sp.photo
+        ? sp.photo
+        : parsed.value.eventType === "WEDDING"
+          ? parsed.value.data.photos.cover
+          : parsed.value.data.celebrant.photo
       : undefined;
   const { node, fonts } =
     ok && parsed.ok && manifest

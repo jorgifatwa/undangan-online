@@ -1,6 +1,7 @@
 /**
- * Unduh foto placeholder dari Unsplash (Unsplash License: boleh komersial,
- * atribusi tidak wajib tapi kita tetap mencatatnya), ubah ke WebP, lalu tulis
+ * Buat foto placeholder dari foto milik pemilik (lokal, undangan-jorgi-estetik —
+ * dengan izin) untuk SEMUA tema (pernikahan & ulang tahun); entri Unsplash (id)
+ * tetap didukung bila kelak dipakai lagi. Ubah ke WebP, lalu tulis
  * public/placeholders/CREDITS.md dari daftar yang sama agar kredit selalu sinkron.
  *
  * Jalankan: pnpm placeholders  [--only=wedding-groom]
@@ -12,166 +13,138 @@ import sharp from "sharp";
 interface PhotoSource {
   /** Nama file output (tanpa ekstensi). */
   file: string;
-  /** Id gambar di images.unsplash.com/photo-{id} */
-  id: string;
-  page: string;
-  photographer: string;
+  /** Id gambar di images.unsplash.com/photo-{id} (sumber Unsplash). */
+  id?: string;
+  page?: string;
+  photographer?: string;
+  /** Berkas lokal relatif ke JORGI_PHOTOS (foto milik pemilik). */
+  local?: string;
   /** Potong bagian tertentu (fraksi 0–1) sebelum resize, mis. memisahkan satu orang dari foto berdua. */
   crop?: { left: number; top: number; width: number; height: number };
+  /** Sisi terpanjang hasil (bawaan MAX_SIDE). */
+  maxSide?: number;
   usage: string;
 }
 
 const PHOTOS: PhotoSource[] = [
-  // --- Wedding -----------------------------------------------------------------
+  // --- Wedding: foto pernikahan MILIK PEMILIK (undangan-jorgi-estetik) --------
+  // Izin: pemilik, pasangan & fotografer setuju dipakai sebagai contoh publik
+  // (dikonfirmasi 2026-11-27). Foto galeri/strip memakai foto ASLI utuh (tanpa potongan); tema yang memotong
+  // tampilannya lewat object-fit. Potret mempelai = bingkai dekat dari foto resolusi penuh.
   {
     file: "wedding-cover",
-    id: "1650377509454-1bbd8392e122",
-    page: "https://unsplash.com/photos/Lr834aonJ70",
-    photographer: "Galuh hari setiawan",
+    local: "gallery/web/0K0A0785-Edit.webp",
     usage: "Foto cover pasangan",
   },
   {
     file: "wedding-bride",
-    id: "1650377509428-11e7fe8614a9",
-    page: "https://unsplash.com/photos/qVtjqnWYka8",
-    photographer: "Galuh hari setiawan",
+    // foto asli resolusi penuh (3648×5472); dipotong SAMA dengan catin-wanita-oval.webp
+    // (bingkai dicocokkan piksel), tapi resolusinya jauh lebih tinggi
+    local: "../../_unused-assets/public/images/catin-wanita.jpg",
+    crop: { left: 0.0877, top: 0.4306, width: 0.3838, height: 0.3054 },
+    maxSide: 1600,
     usage: "Potret mempelai wanita",
   },
   {
     file: "wedding-groom",
-    id: "1771257717271-a0b50e3d9885",
-    page: "https://unsplash.com/photos/nXmt5zQ7l0c",
-    photographer: "Davin Naziel",
-    // close-up kepala–dada (rasio 2:3 seperti potret mempelai wanita), wajah di sepertiga atas
-    crop: { left: 0.44, top: 0.33, width: 0.31, height: 0.31 },
-    usage: "Potret mempelai pria (dipotong close-up dari foto berdua)",
+    // foto asli resolusi penuh; bingkai sama dengan catin-pria-oval.webp
+    local: "../../_unused-assets/public/images/catin-pria.jpg",
+    crop: { left: 0.0713, top: 0.2595, width: 0.7171, height: 0.5707 },
+    maxSide: 1600,
+    usage: "Potret mempelai pria",
   },
   {
     file: "wedding-g1",
-    id: "1541700513212-79f419c0221d",
-    page: "https://unsplash.com/photos/bqFZznf6eVc",
-    photographer: "Fahmi Ramadhan",
+    local: "gallery/web/0K0A0739-Edit.webp",
     usage: "Galeri",
   },
   {
     file: "wedding-g2",
-    id: "1650472185090-a8cfdd9a38d3",
-    page: "https://unsplash.com/photos/1cyUquII5Zg",
-    photographer: "Galuh hari setiawan",
+    local: "gallery/web/0K0A0741-Edit.webp",
     usage: "Galeri",
   },
   {
     file: "wedding-g3",
-    id: "1673073180049-9ef7846f28dd",
-    page: "https://unsplash.com/photos/JYPPOBUG2M0",
-    photographer: "Ahmad Syarif Maulana",
+    local: "gallery/web/0K0A0763-Edit.webp",
     usage: "Galeri",
   },
   {
     file: "wedding-g4",
-    id: "1678782086537-0cefd87257b6",
-    page: "https://unsplash.com/photos/RHfYB_USSEc",
-    photographer: "Salman Mukti",
+    local: "gallery/web/0K0A0757-Edit.webp",
     usage: "Galeri",
   },
   {
     file: "wedding-g5",
-    id: "1764641697973-1e55796073bf",
-    page: "https://unsplash.com/photos/IiGkUvXXbig",
-    photographer: "Ainur Iman",
+    local: "gallery/web/0K0A0771-Edit.webp",
     usage: "Galeri",
   },
   {
     file: "wedding-g6",
-    id: "1667353931393-7cf46f3d0649",
-    page: "https://unsplash.com/photos/iVFDSZqXDAc",
-    photographer: "Fery Abdurrahman",
+    local: "gallery/web/0K0A0776-Edit.webp",
     usage: "Galeri",
   },
   {
     file: "wedding-g7",
-    id: "1673073220743-ee78b02eb029",
-    page: "https://unsplash.com/photos/0QL68R5wGRU",
-    photographer: "Ahmad Syarif Maulana",
+    local: "gallery/web/0K0A0777-Edit.webp",
     usage: "Galeri",
   },
   {
     file: "wedding-g8",
-    id: "1520854221256-17451cc331bf",
-    page: "https://unsplash.com/photos/464ps_nOflw",
-    photographer: "Jeremy Wong Weddings",
+    local: "gallery/web/0K0A0790-Edit.webp",
     usage: "Galeri",
   },
   {
     file: "wedding-strip1",
-    id: "1591604466107-ec97de577aff",
-    page: "https://unsplash.com/photos/1Bs2sZ9fD2Q",
-    photographer: "Eugenia Pan'kiv",
+    local: "gallery/web/0K0A0758-Edit.webp",
     usage: "Photo strip",
   },
   {
     file: "wedding-strip2",
-    id: "1621621667797-e06afc217fb0",
-    page: "https://unsplash.com/photos/aC5_EFhq7Fs",
-    photographer: "Jonathan Borba",
+    local: "gallery/web/0K0A0775-Edit.webp",
     usage: "Photo strip",
   },
   {
     file: "wedding-strip3",
-    id: "1606216794079-73f85bbd57d5",
-    page: "https://unsplash.com/photos/mLIurLmSRAY",
-    photographer: "Jakob Owens",
+    local: "gallery/web/0K0A0779-Edit.webp",
     usage: "Photo strip",
   },
   {
-    file: "wedding-closing",
-    id: "1606216794074-735e91aa2c92",
-    page: "https://unsplash.com/photos/SiniLJkXhMc",
-    photographer: "Jakob Owens",
+    file: "wedding-penutup",
+    local: "gallery/web/0K0A0797-Edit.webp",
     usage: "Foto penutup / polaroid",
   },
-  // --- Ulang tahun -------------------------------------------------------------
+  // --- Ulang tahun (Pita Krayon): juga foto MILIK PEMILIK agar seragam ---------
+  // (keputusan pemilik 2026-12-03 — menggantikan foto Unsplash). Potret solo
+  // Nadia sebagai "yang berulang tahun"; galeri memakai foto yang menonjolkannya.
   {
-    file: "birthday-celebrant",
-    id: "1660234396406-9ff37a83e7b3",
-    page: "https://unsplash.com/photos/0KdRK5C-xbs",
-    photographer: "Keisha Kim",
-    usage: "Foto yang berulang tahun",
+    file: "ultah-celebrant",
+    local: "catin-wanita-oval.webp",
+    usage: "Foto yang berulang tahun (Pita Krayon)",
   },
   {
-    file: "birthday-g1",
-    id: "1660234395664-0ed2948c6fb3",
-    page: "https://unsplash.com/photos/MH_tFKLWJXM",
-    photographer: "Keisha Kim",
-    usage: "Galeri",
+    file: "ultah-g1",
+    local: "gallery/web/0K0A0764-Edit.webp",
+    usage: "Galeri / foto musik / strip (Pita Krayon)",
   },
   {
-    file: "birthday-g2",
-    id: "1608790672275-309c02d888ff",
-    page: "https://unsplash.com/photos/As8zq82LBpw",
-    photographer: "Nathan Dumlao",
-    usage: "Galeri",
+    file: "ultah-g2",
+    local: "gallery/web/0K0A0785-Edit.webp",
+    usage: "Galeri (Pita Krayon)",
   },
   {
-    file: "birthday-g3",
-    id: "1516668557604-c8e814fdb184",
-    page: "https://unsplash.com/photos/cK6ixOQx1fI",
-    photographer: "Jorge Ibanez",
-    usage: "Galeri",
+    file: "ultah-g3",
+    local: "gallery/web/0K0A0758-Edit.webp",
+    usage: "Galeri / strip (Pita Krayon)",
   },
   {
-    file: "birthday-g4",
-    id: "1603862018057-8a1ae272751a",
-    page: "https://unsplash.com/photos/iSiP73IHgng",
-    photographer: "behrouz sasani",
-    usage: "Galeri",
+    file: "ultah-g4",
+    local: "gallery/web/0K0A0797-Edit.webp",
+    usage: "Galeri / strip (Pita Krayon)",
   },
   {
-    file: "birthday-g5",
-    id: "1774290687181-665ef6740672",
-    page: "https://unsplash.com/photos/KzrfaMQSsP4",
-    photographer: "Alexander Mass",
-    usage: "Galeri",
+    file: "ultah-g5",
+    local: "gallery/web/0K0A0741-Edit.webp",
+    usage: "Galeri (Pita Krayon)",
   },
 ];
 
@@ -189,7 +162,7 @@ const MUSIC = [
     title: "Romantic Wedding Acoustic Guitar",
     artist: "Tunetank",
     page: "https://pixabay.com/music/small-emotions-romantic-wedding-acoustic-guitar-347266/",
-    theme: "Renda Rimba",
+    theme: "Renda Rimba, Kliping Merah",
   },
   {
     file: "confetti-party.m4a",
@@ -201,13 +174,21 @@ const MUSIC = [
 ];
 
 const OUT = path.join(process.cwd(), "public/placeholders");
+/** Foto pernikahan milik pemilik (proyek undangan-jorgi-estetik). */
+const JORGI_PHOTOS =
+  process.env.JORGI_PHOTOS ?? path.join(process.cwd(), "../undangan-jorgi-estetik/public/images");
 const MAX_SIDE = 1200;
 
 async function processPhoto(p: PhotoSource): Promise<void> {
   const target = path.join(OUT, "photos", `${p.file}.webp`);
-  const res = await fetch(`https://images.unsplash.com/photo-${p.id}?w=1600&q=85&fm=jpg`);
-  if (!res.ok) throw new Error(`Gagal unduh ${p.file}: HTTP ${res.status}`);
-  const input = Buffer.from(await res.arrayBuffer());
+  let input: Buffer;
+  if (p.local) {
+    input = await fs.readFile(path.join(JORGI_PHOTOS, p.local));
+  } else {
+    const res = await fetch(`https://images.unsplash.com/photo-${p.id}?w=1600&q=85&fm=jpg`);
+    if (!res.ok) throw new Error(`Gagal unduh ${p.file}: HTTP ${res.status}`);
+    input = Buffer.from(await res.arrayBuffer());
+  }
 
   let img = sharp(input).rotate();
   if (p.crop) {
@@ -222,16 +203,28 @@ async function processPhoto(p: PhotoSource): Promise<void> {
     });
   }
   await img
-    .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true })
+    .resize({
+      width: p.maxSide ?? MAX_SIDE,
+      height: p.maxSide ?? MAX_SIDE,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
     .webp({ quality: 78 })
     .toFile(target);
   console.log(`✓ ${p.file}.webp`);
 }
 
 function credits(): string {
-  const photoRows = PHOTOS.map(
-    (p) => `| \`photos/${p.file}.webp\` | ${p.usage} | ${p.photographer} | [Unsplash](${p.page}) |`,
-  ).join("\n");
+  const own = PHOTOS.filter((p) => p.local);
+  const ownRows = own
+    .map((p) => `| \`photos/${p.file}.webp\` | ${p.usage} | \`${p.local}\` |`)
+    .join("\n");
+  const photoRows = PHOTOS.filter((p) => !p.local)
+    .map(
+      (p) =>
+        `| \`photos/${p.file}.webp\` | ${p.usage} | ${p.photographer} | [Unsplash](${p.page}) |`,
+    )
+    .join("\n");
   const musicRows = MUSIC.map(
     (m) =>
       `| \`music/${m.file}\` | ${m.theme} | "${m.title}" — ${m.artist} | [Pixabay](${m.page}) |`,
@@ -240,14 +233,30 @@ function credits(): string {
 
 File ini DIBUAT OTOMATIS oleh \`scripts/gen-placeholders.ts\` — ubah daftarnya di sana.
 
-## Foto (Unsplash License — boleh dipakai komersial, atribusi tidak wajib)
+## Foto contoh — milik pemilik (semua tema)
+
+Foto pernikahan pribadi pemilik (proyek undangan-jorgi-estetik). Pemilik, pasangan,
+dan fotografer telah mengizinkan dipakai sebagai foto contoh publik di website ini
+(dikonfirmasi 2026-11-27). Sejak 2026-12-03 tema ulang tahun juga memakainya agar
+seragam. Jangan dipakai di luar website ini.
+
+| File | Dipakai untuk | Sumber (undangan-jorgi-estetik/public/images) |
+|---|---|---|
+${ownRows}
+| \`photos/ultah-child-cutout.webp\` | Foto stiker tanpa latar (Pita Krayon) | turunan \`catin-wanita-oval.webp\`, latar dihapus di perangkat (Apple Vision) — \`pnpm placeholders:cutout\` |
+${
+  photoRows
+    ? `
+## Foto Unsplash (Unsplash License — boleh dipakai komersial, atribusi tidak wajib)
 
 Lisensi: https://unsplash.com/license
 
 | File | Dipakai untuk | Fotografer | Sumber |
 |---|---|---|---|
 ${photoRows}
-
+`
+    : ""
+}
 ## Musik (Pixabay Content License)
 
 Lisensi: https://pixabay.com/service/license-summary/
