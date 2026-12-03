@@ -1,5 +1,7 @@
 "use client";
 
+import { siteConfig } from "@/lib/site";
+
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
 import { IMG } from "../art/img";
@@ -10,7 +12,8 @@ import { Nampan, Reveal, TrayHeading } from "../canvas";
  * Nampan Penutup (sama dengan referensi): nampan polos berisi lukisan rumah
  * senja (lampion, pintu merah) yang memudar ke langit ungu senja; di atasnya
  * "Terima kasih", pesan penutup, "Salam hangat," nama pasangan, "beserta
- * kedua keluarga". Di bawah nampan: satu jumbai bergoyang.
+ * kedua keluarga". Di bawah nampan: jumbai merah bergoyang & kredit
+ * "Undangan digital dibuat di …" (nama & alamat situs dari siteConfig).
  */
 const FALLBACK =
   "Terima kasih sudah membuka nampan ini satu per satu. Kehadiran dan doa baikmu sangat berarti bagi kami.";
@@ -61,7 +64,7 @@ export function NampanSangjitClosing() {
             }}
           >
             <TrayHeading title="Terima kasih" />
-            <div className="ns-up" style={{ ["--d" as string]: "0.15s" }}>
+            <div>
               <p
                 className="ns-font-body"
                 style={{
@@ -90,7 +93,7 @@ export function NampanSangjitClosing() {
               </p>
             </div>
             <p
-              className="ns-up ns-font-name"
+              className="ns-font-name"
               style={{
                 marginTop: 4,
                 overflowWrap: "anywhere",
@@ -100,19 +103,17 @@ export function NampanSangjitClosing() {
                 lineHeight: 1.05,
                 color: "#fff",
                 textShadow: "0 2px 12px rgb(42 15 18 / 0.95)",
-                ["--d" as string]: "0.3s",
               }}
             >
               {shortName(a)} <span style={{ color: "#f3d9a0" }}>&amp;</span> {shortName(b)}
             </p>
             <p
-              className="ns-up ns-font-body"
+              className="ns-font-body"
               style={{
                 marginTop: 8,
                 fontSize: 13.5,
                 color: "#fff4e6",
                 textShadow: SHADOW,
-                ["--d" as string]: "0.4s",
               }}
             >
               beserta kedua keluarga
@@ -120,15 +121,37 @@ export function NampanSangjitClosing() {
           </Reveal>
         </div>
       </Nampan>
-      <div
-        aria-hidden
-        style={{ position: "relative", padding: "8px 24px 112px", textAlign: "center" }}
+      <footer
+        style={{ position: "relative", zIndex: 1, padding: "48px 24px 112px", textAlign: "center" }}
       >
         <Tassel
           className="ns-hang"
+          fill="#a5152a"
           style={{ display: "block", margin: "0 auto", height: 70, width: 20 }}
         />
-      </div>
+        <p className="ns-font-body" style={{ marginTop: 20, fontSize: 13, color: "#f1dccb" }}>
+          Undangan digital dibuat di
+        </p>
+        <a
+          href={siteConfig.appUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ns-font-name"
+          style={{
+            display: "inline-block",
+            marginTop: 4,
+            fontSize: "1.5rem",
+            fontStyle: "italic",
+            color: "#fff4e6",
+            textDecoration: "none",
+          }}
+        >
+          {siteConfig.name}
+        </a>
+        <p className="ns-font-body" style={{ marginTop: 4, fontSize: 12.5, color: "#e2c9b6" }}>
+          Tema Nampan Sangjit
+        </p>
+      </footer>
     </>
   );
 }

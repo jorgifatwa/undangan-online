@@ -31,14 +31,12 @@ export function NampanSangjitGallery() {
       <Reveal>
         <TrayHeading title="Galeri" />
         <div
-          className="ns-up"
           style={{
             marginTop: 36,
             borderRadius: 16,
             background: "#1d090b",
             padding: 9,
             boxShadow: "inset 0 0 0 1.5px var(--ns-gold)",
-            ["--d" as string]: "0.15s",
           }}
         >
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 9 }}>

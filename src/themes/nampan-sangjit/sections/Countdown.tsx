@@ -47,14 +47,13 @@ export function NampanSangjitCountdown() {
       <Reveal style={{ textAlign: "center" }}>
         <TrayHeading title="Menunggu hari baik" tone="giok" />
         <p
-          className="ns-up ns-font-name"
+          className="ns-font-name"
           style={{
             marginTop: 16,
             fontSize: "1.5rem",
             fontWeight: 600,
             fontStyle: "italic",
             color: "var(--acc)",
-            ["--d" as string]: "0.2s",
           }}
         >
           {eventDateLabel(ev)}
@@ -79,7 +78,7 @@ export function NampanSangjitCountdown() {
                 aspectRatio: "1",
                 width: "100%",
                 maxWidth: 132,
-                ["--d" as string]: `${0.3 + i * 0.08}s`,
+                ["--d" as string]: `${i * 0.12}s`,
               }}
             >
               <TeaBowl
@@ -106,7 +105,7 @@ export function NampanSangjitCountdown() {
                   className="ns-font-body ns-num"
                   style={{ fontSize: "1.75rem", fontWeight: 800, lineHeight: 1 }}
                 >
-                  {cd.ready ? v : "–"}
+                  {cd.ready ? (i === 0 ? v : String(v).padStart(2, "0")) : "–"}
                 </span>
                 <span
                   className="ns-font-body"
@@ -130,7 +129,7 @@ export function NampanSangjitCountdown() {
           ))}
         </div>
         {!(cd.ready && cd.done) && (
-          <div className="ns-up" style={{ ["--d" as string]: "0.6s" }}>
+          <div>
             <a
               href={googleCalendarUrl(`Pernikahan ${title}`, ev)}
               target="_blank"

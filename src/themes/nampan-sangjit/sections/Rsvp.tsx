@@ -121,7 +121,7 @@ export function NampanSangjitRsvp() {
       <Reveal>
         <TrayHeading title="Konfirmasi kehadiran" />
         <p
-          className="ns-up ns-font-body"
+          className="ns-font-body"
           style={{
             maxWidth: 360,
             margin: "16px auto 0",
@@ -129,12 +129,11 @@ export function NampanSangjitRsvp() {
             fontSize: 14.5,
             lineHeight: 1.625,
             color: "var(--ink2)",
-            ["--d" as string]: "0.15s",
           }}
         >
           Supaya kami bisa menyiapkan tempat duduk, mohon beri kabar sebelum hari acara.
         </p>
-        <div className="ns-up" style={{ marginTop: 32, ["--d" as string]: "0.25s" }}>
+        <div className="ns-zoom" style={{ marginTop: 32 }}>
           <div className="ns-card" style={{ padding: "28px 20px" }}>
             {sent ? (
               <p

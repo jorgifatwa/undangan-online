@@ -115,7 +115,7 @@ export function NampanSangjitGift() {
       <Reveal>
         <TrayHeading title="Angpau digital" />
         <p
-          className="ns-up ns-font-body"
+          className="ns-font-body"
           style={{
             maxWidth: 360,
             margin: "16px auto 0",
@@ -124,7 +124,6 @@ export function NampanSangjitGift() {
             fontSize: 14.5,
             lineHeight: 1.625,
             color: "var(--ink2)",
-            ["--d" as string]: "0.15s",
           }}
         >
           {g.intro ?? FALLBACK}

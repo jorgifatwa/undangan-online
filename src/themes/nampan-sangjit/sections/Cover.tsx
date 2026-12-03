@@ -42,12 +42,12 @@ const STAGE: [number, string, string][] = [
     "transform 0.9s cubic-bezier(0.2, 0.7, 0.3, 1)",
   ],
   [
-    4390,
+    4280,
     "translateY(calc(var(--vh) * 4)) scale(0.92)",
     "transform 0.9s cubic-bezier(0.2, 0.7, 0.3, 1)",
   ],
-  [6000, "translateY(calc(var(--vh) * 11)) scale(0.92)", "transform 1s ease-in-out"],
-  [7300, "none", "transform 1.3s cubic-bezier(0.2, 0.7, 0.3, 1)"],
+  [6020, "translateY(calc(var(--vh) * 11)) scale(0.92)", "transform 1s ease-in-out"],
+  [7250, "none", "transform 1.3s cubic-bezier(0.2, 0.7, 0.3, 1)"],
 ];
 const STAGE0 = "translateY(calc(var(--vh) * 17)) scale(0.86)";
 
@@ -57,9 +57,9 @@ const STEPS: [number, Partial<Phase>][] = [
   [1050, { dotL: true }],
   [2290, { dotR: true }],
   [3030, { awake: true }],
-  [4390, { jaw: true }],
-  [7220, { unroll: true }],
-  [8000, { text: true }],
+  [4280, { jaw: true }],
+  [7150, { unroll: true }],
+  [7930, { text: true }],
 ];
 const OPEN_MS = 9100;
 

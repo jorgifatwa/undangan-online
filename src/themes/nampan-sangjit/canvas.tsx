@@ -7,7 +7,7 @@ import type { SectionId } from "@/schemas/sections";
 import { useInvitation } from "../_shared/runtime/context";
 import { SectionShell } from "../_shared/runtime/SectionShell";
 import { IMG } from "./art/img";
-import { Deco, Divider, Papercut, Ruyi, Shuangxi, Tassel } from "./art/Ornaments";
+import { Deco, Divider, foldPapercut, Papercut, Ruyi, Shuangxi, Tassel } from "./art/Ornaments";
 
 /*
  * Kanvas Nampan Sangjit. Ukuran mengikuti referensi (px pada kolom ≤ 560 px):
@@ -82,7 +82,6 @@ export function Section({
         position: "relative",
         width: "100%",
         containerType: "inline-size",
-        overflowX: "clip",
         ...style,
       }}
     >
@@ -256,9 +255,9 @@ export function Nampan({
   const tray = useRef<HTMLDivElement>(null);
   const lid = useRef<HTMLDivElement>(null);
   const cutG = useRef<SVGGElement>(null);
-  const cutC = useRef<SVGCircleElement>(null);
   const sec = useRef<HTMLDivElement>(null);
   const reduce = useRef(false);
+  const lastFar = useRef(2);
   useEffect(() => {
     reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }, []);
@@ -266,27 +265,25 @@ export function Nampan({
     const el = sec.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top;
-    if (top > vh * 1.6 || top < -vh * 1.2) return;
+    // jauh dari layar: cukup terapkan keadaan awal/akhir sekali saja
+    const far = top > vh * 1.6 ? 1 : top < -vh * 1.2 ? -1 : 0;
+    if (far !== 0 && far === lastFar.current) return;
+    lastFar.current = far;
     const still = reduce.current;
-    // naik 70 px saat tepi atas nampan 0,965 → 0,686 tinggi layar
-    const pr = still ? 1 : prog(top, vh, 0.965, 0.686);
+    // naik 70 px saat tepi atas nampan 1 → 0,664 tinggi layar
+    const pr = still ? 1 : prog(top, vh, 1, 0.664);
     if (tray.current)
       tray.current.style.transform = pr >= 1 ? "none" : `translateY(${70 * (1 - pr)}px)`;
-    // tutup bergeser 108% & miring 9° saat tepi atas 0,744 → 0,151
-    const pl = still ? 1 : prog(top, vh, 0.744, 0.151);
+    // tutup bergeser 108% & miring 9° saat tepi atas 0,748 → 0,16
+    const pl = still ? 1 : prog(top, vh, 0.748, 0.16);
     if (lid.current) {
       const s = right ? 1 : -1;
       lid.current.style.transform =
         pl <= 0 ? "none" : `translateX(${s * 108 * pl}%) rotate(${s * 9 * pl}deg)`;
-      lid.current.style.visibility = pl >= 1 ? "hidden" : "visible";
     }
-    // kertas gunting: putar -17,5° → 22,5°, skala 0,82 → 1 (tepi atas 1,28 → 0,465)
-    const pc = still ? 1 : prog(top, vh, 1.28, 0.465);
-    cutG.current?.setAttribute(
-      "transform",
-      `rotate(${(-17.5 + 40 * pc).toFixed(2)}) scale(${(0.82 + 0.18 * pc).toFixed(3)})`,
-    );
-    cutC.current?.setAttribute("r", (186 * pc).toFixed(1));
+    // kertas gunting dibuka saat tepi atas pembungkusnya (232 px di atas
+    // nampan) bergerak 1 → 0,22 tinggi layar
+    foldPapercut(cutG.current, still ? 1 : prog(top - 232, vh, 1, 0.22));
   });
   if (idx < 0) return null;
   return (
@@ -298,18 +295,15 @@ export function Nampan({
             pointerEvents: "none",
             position: "relative",
             zIndex: 0,
-            // -40 px: ruang 80 px di bawah section sebelumnya (lihat paddingBottom)
-            margin: "-40px auto -168px",
+            margin: "40px auto -168px",
             height: 400,
             width: "100%",
           }}
         >
-          <Papercut tone={tone} gRef={cutG} cRef={cutC} />
+          <Papercut tone={tone} gRef={cutG} />
         </div>
       )}
-      {/* paddingBottom: ruang bayangan & nampan yang masih turun 70 px —
-          section memakai content-visibility (paint containment) */}
-      <Section id={id} style={{ zIndex: 1, padding: "0 12px 80px" }}>
+      <Section id={id} style={{ zIndex: 1, padding: "0 12px" }}>
         <div
           ref={sec}
           data-nampan={n}

@@ -105,7 +105,7 @@ export function NampanSangjitWishes() {
             display: "grid",
             gap: 12,
             padding: "20px 20px 24px",
-            ["--d" as string]: "0.15s",
+            ["--d" as string]: "0.1s",
           }}
         >
           <input
@@ -181,7 +181,10 @@ export function NampanSangjitWishes() {
               textAlign: "left",
             }}
           >
-            <Tassel style={{ position: "absolute", left: 13, top: 12, height: 66, width: 17 }} />
+            <Tassel
+              fill="#e9a6a6"
+              style={{ position: "absolute", left: 13, top: 12, height: 66, width: 17 }}
+            />
             <p
               style={{
                 fontSize: 14.5,

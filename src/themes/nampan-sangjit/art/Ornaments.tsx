@@ -225,19 +225,12 @@ export function Steam(p: P) {
 }
 
 /**
- * Kertas gunting merah (jianzhi) bundar di antara nampan. `gRef` = grup yang
- * diputar/diskalakan saat digulir; `cRef` = lingkaran isi bernada nampan
- * berikutnya (jari-jari ikut membesar).
+ * Kertas gunting merah (jianzhi) bundar di antara nampan: delapan potongan
+ * yang mula-mula terlipat bertumpuk lalu dibuka saat digulir (lihat
+ * `foldPapercut`). `gRef` = grup yang diputar/diskalakan
+ * (berisi lingkaran isi bernada nampan berikutnya).
  */
-export function Papercut({
-  tone,
-  gRef,
-  cRef,
-}: {
-  tone: string;
-  gRef?: React.Ref<SVGGElement>;
-  cRef?: React.Ref<SVGCircleElement>;
-}) {
+export function Papercut({ tone, gRef }: { tone: string; gRef?: React.Ref<SVGGElement> }) {
   return (
     <svg
       viewBox="-215 -215 430 430"
@@ -254,19 +247,77 @@ export function Papercut({
     >
       <g ref={gRef} transform="rotate(-17.5) scale(0.82)">
         {/* di atas nampan merah, isi lingkaran emas agar kertas guntingnya terbaca */}
-        <circle ref={cRef} r="0" fill={tone === "merah" ? "#ecd09a" : "var(--f)"} />
+        <circle r="0" fill={tone === "merah" ? "#ecd09a" : "var(--f)"} />
         {PAPERCUT_M.map((m, i) => (
-          <path
-            key={m}
-            d={PAPERCUT_D}
-            fillRule="evenodd"
-            fill={i % 2 ? "#b81a30" : "#a5152a"}
-            transform={m}
-          />
+          <path key={m} d={PAPERCUT_D} fillRule="evenodd" fill={i % 2 ? "#b81a30" : "#a5152a"} />
         ))}
       </g>
     </svg>
   );
+}
+
+const lin = (x: number, a: number, b: number) => (x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a));
+/** Jari-jari lingkaran isi (pecahan 186) terhadap kemajuan — diukur dari referensi. */
+const R_KNOTS: [number, number][] = [
+  [0.566, 0],
+  [0.58, 0.007],
+  [0.6155, 0.053],
+  [0.651, 0.143],
+  [0.6865, 0.277],
+  [0.7223, 0.455],
+  [0.7578, 0.65],
+  [0.7935, 0.804],
+  [0.829, 0.913],
+  [0.8648, 0.978],
+  [0.89, 1],
+];
+function rAt(pc: number) {
+  if (pc <= R_KNOTS[0][0]) return 0;
+  for (let i = 1; i < R_KNOTS.length; i++) {
+    const [x1, y1] = R_KNOTS[i];
+    if (pc <= x1) {
+      const [x0, y0] = R_KNOTS[i - 1];
+      return y0 + ((y1 - y0) * (pc - x0)) / (x1 - x0);
+    }
+  }
+  return 1;
+}
+
+/**
+ * Buka lipatan kertas gunting sesuai kemajuan gulir `pc` (0→1), sama dengan
+ * referensi: putar −17,5° → 22,5° & skala 0,82 → 1, lalu tiga lipatan dibuka
+ * berurutan seperti diputar 3D (cos θ, θ 0→π): potongan ganjil terhadap
+ * diagonal (0,09–0,33), separuh kiri (0,304–0,575), separuh bawah
+ * (0,545–0,856); lingkaran isi membesar di akhir.
+ */
+export function foldPapercut(g: SVGGElement | null, pc: number) {
+  if (!g) return;
+  g.setAttribute(
+    "transform",
+    `rotate(${(-17.5 + 40 * pc).toFixed(2)}) scale(${(0.82 + 0.18 * pc).toFixed(3)})`,
+  );
+  const cu = Math.cos(Math.PI * lin(pc, 0.09, 0.33));
+  const u = (1 - cu) / 2;
+  const cx = Math.cos(Math.PI * lin(pc, 0.304, 0.575));
+  const cy = Math.cos(Math.PI * lin(pc, 0.545, 0.856));
+  const kids = g.children;
+  let k = 0;
+  for (let i = 0; i < kids.length; i++) {
+    const el = kids[i];
+    if (el.tagName === "circle") {
+      el.setAttribute("r", (186 * rAt(pc)).toFixed(1));
+      continue;
+    }
+    const X = k % 4 >= 2 ? cx : 1;
+    const Y = k >= 4 ? cy : 1;
+    // diag(X, Y) · (ganjil ? (1−u)·I + u·D : I), D = cermin diagonal
+    const [a, b, c, d] = k % 2 ? [X * (1 - u), Y * u, X * u, Y * (1 - u)] : [X, 0, 0, Y];
+    el.setAttribute(
+      "transform",
+      `matrix(${a.toFixed(4)} ${b.toFixed(4)} ${c.toFixed(4)} ${d.toFixed(4)} 0 0)`,
+    );
+    k++;
+  }
 }
 
 /* ───── ikon garis (24 × 24, stroke 2, gaya lucide) ───── */

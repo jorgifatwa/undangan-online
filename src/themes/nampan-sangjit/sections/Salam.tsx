@@ -83,7 +83,6 @@ export function NampanSangjitSalam() {
       id="salam"
       style={{
         zIndex: 1,
-        paddingBottom: 80,
         ["--vh" as string]: "1svh",
         ["--hw" as string]: "min(100cqw, 480px, 62svh)",
         ["--sw" as string]: "calc(var(--hw) * 0.84)",
@@ -96,7 +95,7 @@ export function NampanSangjitSalam() {
       </div>
 
       {/* Nampan 1 · Sapaan: lanjutan gulungan di atas nampan pernis */}
-      <div style={{ position: "relative", padding: "0 12px" }}>
+      <div data-ns-sapaan style={{ position: "relative", padding: "0 12px" }}>
         <div
           className="ns-rim"
           style={{
@@ -126,7 +125,7 @@ export function NampanSangjitSalam() {
         >
           <div className="ns-scroll-paper">
             <Reveal style={{ padding: "48px 28px 56px", textAlign: "center", color: "#fff4e6" }}>
-              <div className="ns-up">
+              <div className="ns-fade">
                 <p style={{ ...T.eyebrow, color: "#f3d9a0" }}>Selamat datang</p>
                 <h2
                   className="ns-font-head"
@@ -159,7 +158,7 @@ export function NampanSangjitSalam() {
                   fontSize: 15.5,
                   lineHeight: 1.625,
                   color: "#fdeedd",
-                  ["--d" as string]: "0.12s",
+                  ["--d" as string]: "0.15s",
                 }}
               >
                 {opening}
@@ -173,7 +172,7 @@ export function NampanSangjitSalam() {
                   fontStyle: "italic",
                   lineHeight: 1.4,
                   color: "#f7e2b0",
-                  ["--d" as string]: "0.24s",
+                  ["--d" as string]: "0.2s",
                 }}
               >
                 {quote}

@@ -18,7 +18,7 @@ import { Nampan, ORN, Reveal, T, TrayHeading } from "../canvas";
  * huruf miring, nama lengkap, urutan anak & orang tua, tombol Instagram.
  * Di antara keduanya garis emas dengan 囍.
  */
-function Mempelai({ p, isBride }: { p: Person; isBride: boolean }) {
+function Mempelai({ p, isBride, from }: { p: Person; isBride: boolean; from: "l" | "r" }) {
   const names = parentNames(p.father, p.mother);
   const ig = instagramUrl(p.instagram);
   const kid = isBride ? "Putri" : "Putra";
@@ -26,7 +26,7 @@ function Mempelai({ p, isBride }: { p: Person; isBride: boolean }) {
     <Reveal style={{ textAlign: "center" }}>
       {p.photo && (
         <div
-          className="ns-zoom"
+          className={from === "l" ? "ns-from-l" : "ns-from-r"}
           style={{
             position: "relative",
             margin: "0 auto",
@@ -69,7 +69,7 @@ function Mempelai({ p, isBride }: { p: Person; isBride: boolean }) {
           <PhotoRing style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
         </div>
       )}
-      <div className="ns-up" style={{ ["--d" as string]: "0.15s" }}>
+      <div className="ns-up" style={{ ["--d" as string]: "0.1s" }}>
         <p style={{ ...T.eyebrow, marginTop: 20, color: "var(--ns-jade-deep)" }}>
           {isBride ? "Mempelai wanita" : "Mempelai pria"}
         </p>
@@ -161,7 +161,7 @@ export function NampanSangjitCouple() {
         <TrayHeading title="Kedua mempelai" tone="gading" />
       </Reveal>
       <div style={{ marginTop: 36 }}>
-        <Mempelai p={a} isBride={a === inv.data.bride} />
+        <Mempelai p={a} isBride={a === inv.data.bride} from="l" />
         <div
           aria-hidden
           style={{
@@ -176,7 +176,7 @@ export function NampanSangjitCouple() {
           <Shuangxi color="#a5152a" style={{ width: 48 }} />
           <span style={{ height: 1, width: 80, background: "var(--ns-gold)" }} />
         </div>
-        <Mempelai p={b} isBride={b === inv.data.bride} />
+        <Mempelai p={b} isBride={b === inv.data.bride} from="r" />
       </div>
     </Nampan>
   );
