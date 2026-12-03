@@ -10,7 +10,7 @@ import { Lightbox } from "../../_shared/sections";
 import { firstEvent } from "@/lib/datetime";
 import { safeHref } from "@/lib/links";
 import type { Photo } from "@/schemas/common";
-import { BevelFrame, paperCard } from "../art/Ornaments";
+import { BevelFrame, Paperclip, paperCard } from "../art/Ornaments";
 import { F, Section, txt, u } from "../canvas";
 
 /**
@@ -449,93 +449,197 @@ export function SuratMarunGallery() {
   );
 }
 
+/** Benang jahit putus-putus penghubung antar kartu kisah. */
+function Thread() {
+  return (
+    <svg
+      viewBox="0 0 40 46"
+      style={{ display: "block", width: u(40), height: u(46), margin: "0 auto" }}
+      aria-hidden
+    >
+      <path
+        d="M20 0 C8 12 32 26 20 46"
+        fill="none"
+        stroke="rgb(236 230 214 / 0.7)"
+        strokeWidth={1.4}
+        strokeDasharray="3 3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Our Story: tiap kisah = kartu kertas krem berbingkai garis dengan penjepit
+ * kertas (kiri/kanan bergantian, sedikit miring); tahun skrip besar marun,
+ * judul serif miring, cerita; foto kisah (bila ada) sebagai polaroid kecil.
+ * Antar kartu dihubungkan benang jahit putus-putus.
+ */
 export function SuratMarunLoveStory() {
   const { inv } = useInvitation();
   if (inv.eventType !== "WEDDING") return null;
   const items = inv.data.loveStory;
   if (items.length === 0) return null;
   return (
-    <Section id="loveStory" bg={GREEN} style={{ padding: `${u(20)} ${u(36)} ${u(56)}` }}>
-      <h2 data-a style={txt(F.serif, 30, 1.2, { color: "#ece6d6" })}>
+    <Section id="loveStory" bg={GREEN} style={{ padding: `${u(50)} ${u(40)} ${u(56)}` }}>
+      <h2 data-a style={txt(F.serif, 32, 1.2, { color: "#ece6d6" })}>
         Our Story
       </h2>
-      {items.map((it, k) => (
-        <div
-          key={`${it.title}-${k}`}
-          data-a
-          style={{
-            ...paperCard(),
-            marginTop: u(k ? 16 : 22),
-            padding: `${u(18)} ${u(20)}`,
-            ["--d" as string]: `${0.1 + k * 0.1}s`,
-          }}
-        >
-          {it.date && (
-            <p style={txt(F.sans, 8.5, 1.3, { color: "#7a5a50", ls: 1.6 })}>
-              {it.date.toUpperCase()}
-            </p>
-          )}
-          <h3
-            style={{
-              ...txt(F.serif, 20, 1.2, { italic: true, color: "var(--inv-ink)" }),
-              marginTop: u(4),
-            }}
-          >
-            {it.title}
-          </h3>
-          {it.text && (
-            <p style={{ ...txt(F.sans, 10.5, 1.6, { color: "#4a4a44" }), marginTop: u(8) }}>
-              {it.text}
-            </p>
-          )}
-        </div>
-      ))}
+      <p
+        data-a
+        style={{
+          ...txt(F.sans, 8, 1.4, { color: "rgb(236 230 214 / 0.75)", ls: 2.4 }),
+          textTransform: "uppercase",
+          marginTop: u(6),
+        }}
+      >
+        How it all began
+      </p>
+      <div style={{ marginTop: u(26) }}>
+        {items.map((it, k) => {
+          const left = k % 2 === 0;
+          return (
+            <div key={`${it.title}-${k}`}>
+              {k > 0 && <Thread />}
+              <div
+                data-a
+                style={{
+                  position: "relative",
+                  ...paperCard(),
+                  outline: "1px solid rgb(120 90 80 / 0.35)",
+                  outlineOffset: u(-7),
+                  padding: `${u(26)} ${u(24)} ${u(24)}`,
+                  textAlign: "center",
+                  transform: `rotate(${left ? -1.2 : 1.2}deg)`,
+                  ["--d" as string]: `${0.1 + k * 0.05}s`,
+                }}
+              >
+                <Paperclip
+                  style={{
+                    position: "absolute",
+                    [left ? "left" : "right"]: u(14),
+                    top: u(-14),
+                    width: u(20),
+                    height: u(58),
+                  }}
+                />
+                {it.photo && (
+                  <div
+                    style={{
+                      width: u(150),
+                      margin: `0 auto ${u(14)}`,
+                      padding: `${u(6)} ${u(6)} ${u(18)}`,
+                      background: "#fbfaf6",
+                      boxShadow: "0 2px 6px rgb(0 0 0 / 0.2)",
+                      transform: `rotate(${left ? 2 : -2}deg)`,
+                    }}
+                  >
+                    <Pic
+                      p={it.photo}
+                      style={{ width: "100%", aspectRatio: "1 / 1" }}
+                      sizes="170px"
+                    />
+                  </div>
+                )}
+                {it.date && (
+                  <p style={txt(F.script, 30, 1.1, { color: "var(--inv-maroon)" })}>{it.date}</p>
+                )}
+                <h3
+                  style={{
+                    ...txt(F.serif, 18, 1.25, { italic: true, color: "var(--inv-ink)" }),
+                    marginTop: u(it.date ? 6 : 0),
+                  }}
+                >
+                  {it.title}
+                </h3>
+                {it.text && (
+                  <>
+                    <span
+                      aria-hidden
+                      style={{
+                        display: "block",
+                        width: u(36),
+                        height: 1,
+                        background: "rgb(90 42 42 / 0.35)",
+                        margin: `${u(10)} auto`,
+                      }}
+                    />
+                    <p style={txt(F.sans, 10.5, 1.65, { color: "#4a4a44" })}>{it.text}</p>
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </Section>
   );
 }
 
+/** Live Streaming: kartu marun bersudut membulat seperti kartu "Send Here". */
 export function SuratMarunLiveStream() {
   const { inv } = useInvitation();
   const ls = inv.data.liveStream;
   const href = safeHref(ls?.url, "liveStream");
   if (!ls || !href) return null;
   return (
-    <Section
-      id="liveStream"
-      bg={GREEN}
-      style={{ padding: `${u(10)} ${u(46)} ${u(56)}`, textAlign: "center" }}
-    >
-      <h2 data-a style={txt(F.serif, 20, 1.2, { italic: true, color: "#ece6d6" })}>
-        Live Streaming
-      </h2>
-      <p
+    <Section id="liveStream" bg={GREEN} style={{ padding: `${u(10)} ${u(10)} ${u(56)}` }}>
+      <div
         data-a
         style={{
-          ...txt(F.sans, 10, 1.65, { color: "#ece6d6" }),
-          marginTop: u(12),
-          ["--d" as string]: "0.1s",
+          background: "var(--inv-maroon)",
+          borderRadius: u(10),
+          padding: `${u(30)} ${u(28)} ${u(32)}`,
+          textAlign: "center",
+          boxShadow: "0 4px 12px rgb(0 0 0 / 0.35)",
         }}
       >
-        {ls.note ?? "Bagi yang berhalangan hadir, saksikan momen bahagia kami secara langsung."}
-      </p>
-      <a
-        data-a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{
-          display: "inline-block",
-          marginTop: u(16),
-          padding: `${u(8)} ${u(14)}`,
-          background: "#efe9df",
-          ...txt(F.sans, 9.5, 1, { color: "#4a2a2a" }),
-          textDecoration: "none",
-          pointerEvents: "auto",
-          ["--d" as string]: "0.2s",
-        }}
-      >
-        Tonton {ls.platform ? `di ${ls.platform}` : "Siaran"}
-      </a>
+        <p style={txt(F.script, 34, 1.2, { color: "#f1e6e1" })}>Live Streaming</p>
+        {/* ikon kamera garis */}
+        <svg
+          viewBox="0 0 48 32"
+          style={{ display: "block", width: u(46), height: u(31), margin: `${u(14)} auto 0` }}
+          aria-hidden
+        >
+          <rect
+            x={2}
+            y={6}
+            width={30}
+            height={22}
+            rx={3}
+            fill="none"
+            stroke="#f1e6e1"
+            strokeWidth={1.4}
+          />
+          <path d="M32 14 L44 8 V26 L32 20Z" fill="none" stroke="#f1e6e1" strokeWidth={1.4} />
+          <circle cx={9} cy={12} r={2} fill="#e0716f" />
+        </svg>
+        <p
+          style={{
+            ...txt(F.sans, 10.5, 1.7, { color: "#f1e6e1" }),
+            marginTop: u(16),
+          }}
+        >
+          {ls.note ?? "For family and friends who can't be with us, join our special moment live."}
+        </p>
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: "inline-block",
+            marginTop: u(18),
+            padding: `${u(8)} ${u(22)}`,
+            borderRadius: 999,
+            background: "#f1e6e1",
+            ...txt(F.sans, 9.5, 1, { color: "var(--inv-maroon)", ls: 0.6 }),
+            textDecoration: "none",
+            pointerEvents: "auto",
+          }}
+        >
+          Watch {ls.platform ? `on ${ls.platform}` : "live"}
+        </a>
+      </div>
     </Section>
   );
 }
