@@ -259,7 +259,7 @@ export function KayonJawiCountdown() {
           ))}
         </div>
         {!(cd.ready && cd.done) && (
-          <div className="kj-up" style={{ ["--d" as string]: "0.9s" }}>
+          <div className="kj-up" style={{ textAlign: "center", ["--d" as string]: "0.9s" }}>
             <a
               href={googleCalendarUrl(`Pernikahan ${title}`, ev)}
               target="_blank"
