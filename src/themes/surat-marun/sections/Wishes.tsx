@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 
 import { useInvitation } from "../../_shared/runtime/context";
@@ -11,8 +10,7 @@ import { EnterGroup, F, Section, txt, u } from "../canvas";
 import { ScriptCard } from "./Gift";
 
 /**
- * Share your Blessing (ucapan + RSVP menyatu), seperti referensi: tumpukan
- * foto galeri di latar marun; panel bersudut membulat dengan latar foto
+ * Share your Blessing (ucapan + RSVP menyatu), seperti referensi: panel bersudut membulat dengan latar foto
  * hitam-putih yang menempel saat digulir; kartu marun judul skrip; form di
  * kartu kertas krem (bahasa Indonesia — diisi tamu); rekap kehadiran sebagai
  * tiga label kertas; ucapan sebagai kartu surat kecil.
@@ -70,9 +68,6 @@ export function SuratMarunWishes() {
   if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
   const bg = d.photos.strip[1] ?? d.photos.cover;
-  const g = d.gallery;
-  // tumpukan foto: foto galeri yang belum dipakai kolase/foto kecil/foto besar
-  const stack = g.length >= 8 ? g.slice(4, Math.min(7, g.length - 2)) : [];
   const { wishes, stats } = gb;
 
   const submit = async (e: React.FormEvent) => {
@@ -94,36 +89,6 @@ export function SuratMarunWishes() {
 
   return (
     <Section id="ucapan" bg="var(--inv-maroon)" groups>
-      {stack.length > 0 && (
-        <EnterGroup style={{ padding: `${u(40)} 0 ${u(10)}` }}>
-          {stack.map((p, k) => (
-            <div
-              key={p.url}
-              data-a
-              style={{
-                position: "relative",
-                width: u(325),
-                height: u(216),
-                margin: `${u(k ? 17 : 0)} auto 0`,
-                overflow: "hidden",
-                ["--d" as string]: `${k * 0.1}s`,
-              }}
-            >
-              <Image
-                src={p.url}
-                alt={p.alt ?? ""}
-                fill
-                sizes="(max-width: 440px) 76vw, 330px"
-                style={{
-                  objectFit: "cover",
-                  objectPosition: `${p.focusX ?? 50}% ${p.focusY ?? 40}%`,
-                }}
-              />
-            </div>
-          ))}
-        </EnterGroup>
-      )}
-
       <EnterGroup threshold={0.05} style={{ paddingTop: u(40) }}>
         <StickyPanel photo={bg} filter="grayscale(1)" tint="rgb(20 18 18 / 0.25)">
           <div style={{ padding: `${u(50)} ${u(10)} ${u(50)}` }}>

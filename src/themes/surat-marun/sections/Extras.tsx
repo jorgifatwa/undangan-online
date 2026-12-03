@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
@@ -189,6 +189,162 @@ function PhotoEnvelope({ photo, a, b }: { photo: Photo; a: string; b: string }) 
   );
 }
 
+/**
+ * Pigura gantung hijau yang bentuknya MENGIKUTI rasio foto aktif (tanpa pita
+ * buram), geser/panah untuk berganti foto; di bawahnya strip foto kecil yang
+ * bisa digeser menyamping sebagai navigasi (foto aktif bergaris krem).
+ */
+function FrameSlider({
+  photos,
+  i,
+  setI,
+  onOpen,
+}: {
+  photos: Photo[];
+  i: number;
+  setI: (k: number) => void;
+  onOpen: (k: number) => void;
+}) {
+  const n = photos.length;
+  const strip = useRef<HTMLDivElement | null>(null);
+  const startX = useRef<number | null>(null);
+  const go = (k: number) => setI((i + k + n) % n);
+  const p = photos[i];
+  // rasio dibatasi agar foto sangat tinggi/lebar tetap wajar di layar
+  const ratio = Math.min(1.6, Math.max(0.68, p.width && p.height ? p.width / p.height : 4 / 3));
+
+  useEffect(() => {
+    const el = strip.current;
+    const t = el?.children[i] as HTMLElement | undefined;
+    if (!el || !t) return;
+    el.scrollTo({ left: t.offsetLeft - (el.clientWidth - t.offsetWidth) / 2, behavior: "smooth" });
+  }, [i]);
+
+  return (
+    <div data-a style={{ marginTop: u(70), ["--d" as string]: "0.15s" }}>
+      <div style={{ width: u(ratio >= 1 ? 390 : 330), margin: "0 auto" }}>
+        <BevelFrame>
+          <button
+            type="button"
+            onClick={() => onOpen(i)}
+            onPointerDown={(e) => (startX.current = e.clientX)}
+            onPointerUp={(e) => {
+              const s = startX.current;
+              startX.current = null;
+              if (s !== null && Math.abs(e.clientX - s) > 40) {
+                e.preventDefault();
+                go(e.clientX < s ? 1 : -1);
+              }
+            }}
+            aria-label="Perbesar foto"
+            style={{
+              position: "relative",
+              display: "block",
+              width: "100%",
+              aspectRatio: String(ratio),
+              overflow: "hidden",
+              background: "#1d2a1f",
+              cursor: "zoom-in",
+              pointerEvents: "auto",
+              touchAction: "pan-y",
+              transition: "aspect-ratio 0.4s ease",
+            }}
+          >
+            <Image
+              key={p.url}
+              src={p.url}
+              alt={p.alt ?? ""}
+              fill
+              sizes="(max-width: 440px) 90vw, 400px"
+              className="sm-fade-in"
+              style={{
+                objectFit: "cover",
+                objectPosition: `${p.focusX ?? 50}% ${p.focusY ?? 40}%`,
+              }}
+            />
+          </button>
+          {n > 1 &&
+            ([-1, 1] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => go(k)}
+                aria-label={k < 0 ? "Foto sebelumnya" : "Foto berikutnya"}
+                style={{
+                  position: "absolute",
+                  top: "50%",
+                  [k < 0 ? "left" : "right"]: u(-4),
+                  transform: "translateY(-50%)",
+                  width: u(30),
+                  height: u(30),
+                  borderRadius: "50%",
+                  background: "rgb(244 240 230 / 0.92)",
+                  boxShadow: "0 2px 6px rgb(0 0 0 / 0.35)",
+                  color: "var(--inv-bottle)",
+                  fontSize: u(13),
+                  pointerEvents: "auto",
+                  cursor: "pointer",
+                }}
+              >
+                {k < 0 ? "❮" : "❯"}
+              </button>
+            ))}
+        </BevelFrame>
+      </div>
+      <p
+        style={{
+          ...txt(F.serif, 13, 1, { italic: true, color: "rgb(236 230 214 / 0.8)" }),
+          marginTop: u(16),
+        }}
+      >
+        {i + 1} / {n}
+      </p>
+      {n > 1 && (
+        <div
+          ref={strip}
+          className="no-scrollbar"
+          style={{
+            display: "flex",
+            gap: u(8),
+            overflowX: "auto",
+            padding: `${u(14)} ${u(24)} ${u(4)}`,
+            pointerEvents: "auto",
+            scrollbarWidth: "none",
+            maskImage: "linear-gradient(to right, transparent, #000 8%, #000 92%, transparent)",
+            WebkitMaskImage:
+              "linear-gradient(to right, transparent, #000 8%, #000 92%, transparent)",
+          }}
+        >
+          {photos.map((ph, k) => (
+            <button
+              key={ph.url}
+              type="button"
+              onClick={() => setI(k)}
+              aria-label={`Tampilkan foto ${k + 1}`}
+              aria-current={k === i ? "true" : undefined}
+              style={{
+                position: "relative",
+                flexShrink: 0,
+                width: u(58),
+                height: u(58),
+                borderRadius: u(6),
+                overflow: "hidden",
+                outline: k === i ? "1.5px solid #f4f0e6" : "none",
+                outlineOffset: u(2),
+                opacity: k === i ? 1 : 0.55,
+                transition: "opacity 0.3s",
+                cursor: "pointer",
+              }}
+            >
+              <Image src={ph.url} alt="" fill sizes="64px" style={{ objectFit: "cover" }} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function SuratMarunGallery() {
   const { inv } = useInvitation();
   const [active, setActive] = useState<number | null>(null);
@@ -204,14 +360,11 @@ export function SuratMarunGallery() {
   if (photos.length === 0 && !envelopePhoto) return null;
   const n = photos.length;
   const pick = (k: number) => photos[k % Math.max(n, 1)] ?? fallback;
-  const go = (k: number) => setI((v) => (v + k + n) % n);
   const ev = firstEvent(d.events);
   const [yy, mm, dd] = ev.date.split("-");
   const open = (k: number) => n > 0 && setActive(k % n);
-  // kolase 3 foto, 4 foto kecil (pilih slide), 2 foto besar di bawah bingkai
+  // kolase 3 foto; lalu pigura + strip geser berisi SEMUA foto galeri
   const collage = n >= 3 ? [pick(0), pick(1), pick(2)] : null;
-  const thumbs = n >= 4 ? photos.slice(0, 4) : [];
-  const big = n >= 6 ? [photos[n - 2], photos[n - 1]] : [];
 
   return (
     <Section id="galeri" bg={GREEN} style={{ paddingBottom: u(56) }}>
@@ -307,133 +460,7 @@ export function SuratMarunGallery() {
         </div>
       )}
 
-      {thumbs.length > 0 && (
-        <div
-          data-a
-          style={{
-            display: "grid",
-            gridTemplateColumns: `${u(138)} ${u(138)}`,
-            justifyContent: "center",
-            gap: `${u(20)} ${u(32)}`,
-            marginTop: u(collage ? 10 : 50),
-          }}
-        >
-          {thumbs.map((p, k) => (
-            <button
-              key={p.url}
-              type="button"
-              onClick={() => setI(k)}
-              aria-label={`Tampilkan foto ${k + 1}`}
-              style={{
-                position: "relative",
-                height: u(92),
-                borderRadius: u(8),
-                overflow: "hidden",
-                outline: i === k ? "1.5px solid rgb(244 240 230 / 0.8)" : undefined,
-                outlineOffset: u(2),
-                pointerEvents: "auto",
-                cursor: "pointer",
-              }}
-            >
-              <Image src={p.url} alt="" fill sizes="150px" style={{ objectFit: "cover" }} />
-            </button>
-          ))}
-        </div>
-      )}
-
-      {n > 0 && (
-        <div
-          data-a
-          style={{
-            width: u(416),
-            margin: `${u(thumbs.length ? 100 : 60)} auto 0`,
-            ["--d" as string]: "0.15s",
-          }}
-        >
-          <div style={{ padding: u(5), border: "1.5px solid #5d7860" }}>
-            <BevelFrame>
-              <button
-                type="button"
-                onClick={() => setActive(i)}
-                aria-label="Perbesar foto"
-                style={{
-                  position: "relative",
-                  display: "block",
-                  width: "100%",
-                  aspectRatio: "336 / 420",
-                  overflow: "hidden",
-                  background: "#1d2a1f",
-                  cursor: "zoom-in",
-                  pointerEvents: "auto",
-                }}
-              >
-                {/* latar buram dari foto yang sama, foto utuh di tengah */}
-                <Image
-                  key={`bg-${photos[i].url}`}
-                  src={photos[i].url}
-                  alt=""
-                  fill
-                  sizes="200px"
-                  style={{ objectFit: "cover", filter: "blur(12px)", transform: "scale(1.15)" }}
-                />
-                <Image
-                  key={photos[i].url}
-                  src={photos[i].url}
-                  alt={photos[i].alt ?? ""}
-                  fill
-                  sizes="(max-width: 440px) 80vw, 340px"
-                  style={{ objectFit: "contain" }}
-                />
-              </button>
-              {n > 1 &&
-                ([-1, 1] as const).map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => go(k)}
-                    aria-label={k < 0 ? "Foto sebelumnya" : "Foto berikutnya"}
-                    style={{
-                      position: "absolute",
-                      top: "50%",
-                      [k < 0 ? "left" : "right"]: u(18),
-                      transform: "translateY(-50%)",
-                      width: u(30),
-                      height: u(30),
-                      color: "#fff",
-                      fontSize: u(22),
-                      textShadow: "0 1px 3px rgb(0 0 0 / 0.6)",
-                      pointerEvents: "auto",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {k < 0 ? "❮" : "❯"}
-                  </button>
-                ))}
-            </BevelFrame>
-          </div>
-          <p
-            style={{ ...txt(F.sans, 9, 1, { color: "rgb(236 230 214 / 0.7)" }), marginTop: u(12) }}
-          >
-            {i + 1} / {n}
-          </p>
-        </div>
-      )}
-
-      {big.map((p, k) => (
-        <div key={p.url} data-a style={{ ["--d" as string]: `${k * 0.1}s` }}>
-          <Pic
-            p={p}
-            onClick={() => open(n - 2 + k)}
-            style={{
-              width: u(418),
-              height: u(278),
-              margin: `${u(k ? 6 : 40)} auto 0`,
-              borderRadius: u(14),
-            }}
-            sizes="(max-width: 440px) 98vw, 430px"
-          />
-        </div>
-      ))}
+      {n > 0 && <FrameSlider photos={photos} i={i} setI={setI} onOpen={setActive} />}
 
       <AnimatePresence>
         {active !== null && (

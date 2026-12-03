@@ -61,3 +61,13 @@
     transition: none;
   }
 }
+
+/* Galeri: foto baru di pigura muncul halus */
+@keyframes sm-fade {
+  from {
+    opacity: 0;
+  }
+}
+[data-theme="surat-marun"] .sm-fade-in {
+  animation: sm-fade 0.45s ease both;
+}
