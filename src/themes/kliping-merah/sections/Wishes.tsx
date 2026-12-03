@@ -138,125 +138,125 @@ export function KlipingMerahWishes() {
 
       {/* form di atas kertas catatan berselotip */}
       <Anim kind="group">
-      <div
-        className="km-drop"
-        style={{
-          position: "relative",
-          width: u(340),
-          margin: `${u(64)} auto 0`,
-          ["--r0" as string]: "-4deg",
-        }}
-      >
-        <form
-          onSubmit={submit}
+        <div
+          className="km-drop"
           style={{
-            ...paperBg("#f3f0e8"),
-            boxShadow: `0 ${u(3)} ${u(10)} rgb(0 0 0 / 0.14)`,
-            padding: `${u(34)} ${u(26)} ${u(26)}`,
+            position: "relative",
+            width: u(340),
+            margin: `${u(64)} auto 0`,
+            ["--r0" as string]: "-4deg",
           }}
         >
-          <p style={{ ...type(13, { weight: 700, ls: 2, align: "center" }) }}>* TULIS UCAPAN *</p>
-          <div style={{ borderTop: `1px dashed ${rule}`, marginTop: u(12) }} />
-          <label htmlFor="km-name" style={label}>
-            Nama
-          </label>
-          <input
-            id="km-name"
-            style={field}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={80}
-            placeholder="Nama Anda"
-            autoComplete="name"
-          />
-          <label htmlFor="km-att" style={label}>
-            Kehadiran
-          </label>
-          <select
-            id="km-att"
-            style={{ ...field, appearance: "auto" }}
-            value={att}
-            onChange={(e) => setAtt(e.target.value as Att)}
-          >
-            {OPTIONS.map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
-          <label htmlFor="km-msg" style={label}>
-            Ucapan &amp; doa
-          </label>
-          <textarea
-            id="km-msg"
-            style={{ ...lined, marginTop: u(4) }}
-            value={msg}
-            onChange={(e) => setMsg(e.target.value.slice(0, MAX))}
-            placeholder="Tulis ucapan untuk kedua mempelai"
-          />
-          <p style={{ ...type(8.5, { color: faint, align: "right" }), marginTop: u(4) }}>
-            {msg.length}/{MAX}
-          </p>
-          {err && (
-            <p role="alert" style={{ ...type(10.5, { color: "#9b1c1c" }), marginTop: u(6) }}>
-              {err}
-            </p>
-          )}
-          <Honeypot value={hp} onChange={setHp} />
-          <button
-            type="submit"
-            disabled={busy}
+          <form
+            onSubmit={submit}
             style={{
-              display: "block",
-              width: "100%",
-              height: u(38),
-              marginTop: u(16),
-              borderRadius: u(3),
-              background: red,
-              ...type(11.5, { color: "#fff", weight: 700, ls: 2.5, align: "center" }),
-              boxShadow: `0 ${u(2)} ${u(4)} rgb(0 0 0 / 0.2)`,
-              opacity: busy ? 0.6 : 1,
-              pointerEvents: "auto",
-              cursor: "pointer",
+              ...paperBg("#f3f0e8"),
+              boxShadow: `0 ${u(3)} ${u(10)} rgb(0 0 0 / 0.14)`,
+              padding: `${u(34)} ${u(26)} ${u(26)}`,
             }}
           >
-            {busy ? "MENGIRIM…" : "KIRIM UCAPAN"}
-          </button>
-          {(msg || att !== "HADIR") && (
-            <p style={{ textAlign: "center", marginTop: u(10) }}>
-              <button
-                type="button"
-                onClick={() => {
-                  setMsg("");
-                  setAtt("HADIR");
-                  setErr(null);
-                }}
-                style={{
-                  ...type(10, { color: faint, align: "center" }),
-                  textDecoration: "underline",
-                  pointerEvents: "auto",
-                  cursor: "pointer",
-                }}
-              >
-                Batal
-              </button>
+            <p style={{ ...type(13, { weight: 700, ls: 2, align: "center" }) }}>* TULIS UCAPAN *</p>
+            <div style={{ borderTop: `1px dashed ${rule}`, marginTop: u(12) }} />
+            <label htmlFor="km-name" style={label}>
+              Nama
+            </label>
+            <input
+              id="km-name"
+              style={field}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={80}
+              placeholder="Nama Anda"
+              autoComplete="name"
+            />
+            <label htmlFor="km-att" style={label}>
+              Kehadiran
+            </label>
+            <select
+              id="km-att"
+              style={{ ...field, appearance: "auto" }}
+              value={att}
+              onChange={(e) => setAtt(e.target.value as Att)}
+            >
+              {OPTIONS.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+            <label htmlFor="km-msg" style={label}>
+              Ucapan &amp; doa
+            </label>
+            <textarea
+              id="km-msg"
+              style={{ ...lined, marginTop: u(4) }}
+              value={msg}
+              onChange={(e) => setMsg(e.target.value.slice(0, MAX))}
+              placeholder="Tulis ucapan untuk kedua mempelai"
+            />
+            <p style={{ ...type(8.5, { color: faint, align: "right" }), marginTop: u(4) }}>
+              {msg.length}/{MAX}
             </p>
-          )}
-        </form>
-        <MaskingTape
-          tone="yellow"
-          className="km-tape"
-          style={{
-            position: "absolute",
-            left: "50%",
-            top: u(-12),
-            width: u(84),
-            height: u(26),
-            transform: "translateX(-50%) rotate(-3deg)",
-            ["--d" as string]: "0.75s",
-          }}
-        />
-      </div>
+            {err && (
+              <p role="alert" style={{ ...type(10.5, { color: "#9b1c1c" }), marginTop: u(6) }}>
+                {err}
+              </p>
+            )}
+            <Honeypot value={hp} onChange={setHp} />
+            <button
+              type="submit"
+              disabled={busy}
+              style={{
+                display: "block",
+                width: "100%",
+                height: u(38),
+                marginTop: u(16),
+                borderRadius: u(3),
+                background: red,
+                ...type(11.5, { color: "#fff", weight: 700, ls: 2.5, align: "center" }),
+                boxShadow: `0 ${u(2)} ${u(4)} rgb(0 0 0 / 0.2)`,
+                opacity: busy ? 0.6 : 1,
+                pointerEvents: "auto",
+                cursor: "pointer",
+              }}
+            >
+              {busy ? "MENGIRIM…" : "KIRIM UCAPAN"}
+            </button>
+            {(msg || att !== "HADIR") && (
+              <p style={{ textAlign: "center", marginTop: u(10) }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMsg("");
+                    setAtt("HADIR");
+                    setErr(null);
+                  }}
+                  style={{
+                    ...type(10, { color: faint, align: "center" }),
+                    textDecoration: "underline",
+                    pointerEvents: "auto",
+                    cursor: "pointer",
+                  }}
+                >
+                  Batal
+                </button>
+              </p>
+            )}
+          </form>
+          <MaskingTape
+            tone="yellow"
+            className="km-tape"
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: u(-12),
+              width: u(84),
+              height: u(26),
+              transform: "translateX(-50%) rotate(-3deg)",
+              ["--d" as string]: "0.75s",
+            }}
+          />
+        </div>
       </Anim>
 
       {/* daftar ucapan: kartu catatan kecil, miring bergantian */}
@@ -269,104 +269,104 @@ export function KlipingMerahWishes() {
         — UCAPAN &amp; DOA ({wishes.length}) —
       </p>
       <Anim kind="group">
-      <div
-        style={{
-          width: u(380),
-          margin: `${u(18)} auto 0`,
-          maxHeight: u(620),
-          overflowY: "auto",
-          padding: `${u(18)} ${u(20)} ${u(10)}`,
-          pointerEvents: "auto",
-        }}
-      >
-        {wishes.slice(0, shown).map((w, i) => {
-          const tilt = i % 2 ? 1 : -1;
-          // ditempel bergiliran; ucapan baru (setelah Kirim / Muat lagi) ikut "ditempel"
-          const d = (i % 5) * 0.15;
-          return (
-            <div
-              key={w.id ?? w.createdAt + i}
-              className="km-drop"
-              style={{
-                ["--d" as string]: `${d}s`,
-                ["--r0" as string]: `${tilt * 6}deg`,
-                position: "relative",
-                marginTop: i ? u(26) : 0,
-                transform: `rotate(${tilt}deg)`,
-              }}
-            >
+        <div
+          style={{
+            width: u(380),
+            margin: `${u(18)} auto 0`,
+            maxHeight: u(620),
+            overflowY: "auto",
+            padding: `${u(18)} ${u(20)} ${u(10)}`,
+            pointerEvents: "auto",
+          }}
+        >
+          {wishes.slice(0, shown).map((w, i) => {
+            const tilt = i % 2 ? 1 : -1;
+            // ditempel bergiliran; ucapan baru (setelah Kirim / Muat lagi) ikut "ditempel"
+            const d = (i % 5) * 0.15;
+            return (
               <div
+                key={w.id ?? w.createdAt + i}
+                className="km-drop"
                 style={{
-                  ...paperBg("#faf8f2"),
-                  boxShadow: `0 ${u(2)} ${u(7)} rgb(0 0 0 / 0.12)`,
-                  padding: `${u(20)} ${u(18)} ${u(18)}`,
+                  ["--d" as string]: `${d}s`,
+                  ["--r0" as string]: `${tilt * 6}deg`,
+                  position: "relative",
+                  marginTop: i ? u(26) : 0,
+                  transform: `rotate(${tilt}deg)`,
                 }}
               >
-                <p
+                <div
                   style={{
-                    ...txt(F.hand, 15, 1.25, { color: red, ls: 1, align: "left" }),
-                    textTransform: "uppercase",
-                    overflowWrap: "anywhere",
+                    ...paperBg("#faf8f2"),
+                    boxShadow: `0 ${u(2)} ${u(7)} rgb(0 0 0 / 0.12)`,
+                    padding: `${u(20)} ${u(18)} ${u(18)}`,
                   }}
                 >
-                  {w.name}
-                </p>
-                <p style={{ ...type(8.5, { color: faint, ls: 0.6 }), marginTop: u(4) }}>
-                  {w.attendance && (
-                    <>
-                      <span
-                        style={{
-                          padding: `0 ${u(5)}`,
-                          border: `1px solid ${faint}`,
-                          borderRadius: u(2),
-                          textTransform: "uppercase",
-                        }}
-                      >
-                        {LABEL[w.attendance as Att] ?? w.attendance}
-                      </span>{" "}
-                    </>
-                  )}
-                  {stamp(w.createdAt)}
-                </p>
-                {w.message && (
                   <p
                     style={{
-                      ...type(12, { color: ink }),
-                      lineHeight: 1.6,
-                      marginTop: u(10),
-                      paddingTop: u(10),
-                      borderTop: `1px dashed ${rule}`,
+                      ...txt(F.hand, 15, 1.25, { color: red, ls: 1, align: "left" }),
+                      textTransform: "uppercase",
                       overflowWrap: "anywhere",
-                      whiteSpace: "pre-line",
                     }}
                   >
-                    {w.message}
+                    {w.name}
                   </p>
-                )}
+                  <p style={{ ...type(8.5, { color: faint, ls: 0.6 }), marginTop: u(4) }}>
+                    {w.attendance && (
+                      <>
+                        <span
+                          style={{
+                            padding: `0 ${u(5)}`,
+                            border: `1px solid ${faint}`,
+                            borderRadius: u(2),
+                            textTransform: "uppercase",
+                          }}
+                        >
+                          {LABEL[w.attendance as Att] ?? w.attendance}
+                        </span>{" "}
+                      </>
+                    )}
+                    {stamp(w.createdAt)}
+                  </p>
+                  {w.message && (
+                    <p
+                      style={{
+                        ...type(12, { color: ink }),
+                        lineHeight: 1.6,
+                        marginTop: u(10),
+                        paddingTop: u(10),
+                        borderTop: `1px dashed ${rule}`,
+                        overflowWrap: "anywhere",
+                        whiteSpace: "pre-line",
+                      }}
+                    >
+                      {w.message}
+                    </p>
+                  )}
+                </div>
+                {/* potongan selotip di sudut, kiri/kanan bergantian */}
+                <CrumpledTape
+                  seed={i % 2 ? 9 : 3}
+                  className="km-tape"
+                  style={{
+                    ["--d" as string]: `${d + 0.7}s`,
+                    position: "absolute",
+                    top: u(-10),
+                    [i % 2 ? "right" : "left"]: u(14),
+                    width: u(52),
+                    height: u(20),
+                    transform: `rotate(${i % 2 ? 24 : -24}deg)`,
+                  }}
+                />
               </div>
-              {/* potongan selotip di sudut, kiri/kanan bergantian */}
-              <CrumpledTape
-                seed={i % 2 ? 9 : 3}
-                className="km-tape"
-                style={{
-                  ["--d" as string]: `${d + 0.7}s`,
-                  position: "absolute",
-                  top: u(-10),
-                  [i % 2 ? "right" : "left"]: u(14),
-                  width: u(52),
-                  height: u(20),
-                  transform: `rotate(${i % 2 ? 24 : -24}deg)`,
-                }}
-              />
-            </div>
-          );
-        })}
-        {wishes.length === 0 && (
-          <p style={{ ...type(11.5, { color: faint, align: "center" }), padding: u(12) }}>
-            Belum ada ucapan. Jadilah yang pertama!
-          </p>
-        )}
-      </div>
+            );
+          })}
+          {wishes.length === 0 && (
+            <p style={{ ...type(11.5, { color: faint, align: "center" }), padding: u(12) }}>
+              Belum ada ucapan. Jadilah yang pertama!
+            </p>
+          )}
+        </div>
       </Anim>
       {wishes.length > shown && (
         <p style={{ textAlign: "center", marginTop: u(20) }}>

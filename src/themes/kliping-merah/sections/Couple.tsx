@@ -33,32 +33,32 @@ function Polaroid({
   const photo = p.photo;
   return (
     <div className="km-toss" style={{ ["--dir" as string]: dir, flexShrink: 0 }}>
-    <div
-      style={{
-        width: u(165),
-        padding: `${u(4)} ${u(4)} ${u(48)}`,
-        background: "#f7f7f5",
-        boxShadow: `0 ${u(4)} ${u(12)} rgb(0 0 0 / 0.25)`,
-        transform: `rotate(${tilt}deg)`,
-        flexShrink: 0,
-      }}
-    >
-      <div style={{ position: "relative", width: "100%", height: u(182), background: "#222" }}>
-        {photo && (
-          <Image
-            src={photo.url}
-            alt={photo.alt ?? name}
-            fill
-            sizes="(max-width: 440px) 40vw, 180px"
-            style={{
-              objectFit: "cover",
-              objectPosition: `${photo.focusX ?? 50}% ${photo.focusY ?? 30}%`,
-              filter: "grayscale(1)",
-            }}
-          />
-        )}
+      <div
+        style={{
+          width: u(165),
+          padding: `${u(4)} ${u(4)} ${u(48)}`,
+          background: "#f7f7f5",
+          boxShadow: `0 ${u(4)} ${u(12)} rgb(0 0 0 / 0.25)`,
+          transform: `rotate(${tilt}deg)`,
+          flexShrink: 0,
+        }}
+      >
+        <div style={{ position: "relative", width: "100%", height: u(182), background: "#222" }}>
+          {photo && (
+            <Image
+              src={photo.url}
+              alt={photo.alt ?? name}
+              fill
+              sizes="(max-width: 440px) 40vw, 180px"
+              style={{
+                objectFit: "cover",
+                objectPosition: `${photo.focusX ?? 50}% ${photo.focusY ?? 30}%`,
+                filter: "grayscale(1)",
+              }}
+            />
+          )}
+        </div>
       </div>
-    </div>
     </div>
   );
 }

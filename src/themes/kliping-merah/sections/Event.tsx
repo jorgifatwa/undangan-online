@@ -80,7 +80,7 @@ export function KlipingMerahEvent() {
             className="km-write"
             style={{ display: "inline-block", ["--dur" as string]: "0.9s" }}
           >
-          {MONTHS[m - 1]}
+            {MONTHS[m - 1]}
           </span>
         </h2>
         <div

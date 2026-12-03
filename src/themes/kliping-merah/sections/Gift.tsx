@@ -221,19 +221,19 @@ export function KlipingMerahGift() {
       {g.physical && (
         <Anim kind="group" style={{ marginTop: u(g.accounts.length ? 30 : 80) }}>
           <div className="km-print">
-          <Receipt
-            title="Kirim Kado"
-            rows={[
-              ...(g.physical.recipient
-                ? ([["PENERIMA", g.physical.recipient]] as [string, string][])
-                : []),
-              ...(g.physical.phone ? ([["TELP", g.physical.phone]] as [string, string][]) : []),
-              ["ALAMAT", g.physical.address],
-            ]}
-            action="SALIN ALAMAT"
-            onAction={() => copy(g.physical!.address, "Berhasil disalin")}
-            tilt={g.accounts.length % 2 ? 1.2 : -1.2}
-          />
+            <Receipt
+              title="Kirim Kado"
+              rows={[
+                ...(g.physical.recipient
+                  ? ([["PENERIMA", g.physical.recipient]] as [string, string][])
+                  : []),
+                ...(g.physical.phone ? ([["TELP", g.physical.phone]] as [string, string][]) : []),
+                ["ALAMAT", g.physical.address],
+              ]}
+              action="SALIN ALAMAT"
+              onAction={() => copy(g.physical!.address, "Berhasil disalin")}
+              tilt={g.accounts.length % 2 ? 1.2 : -1.2}
+            />
           </div>
         </Anim>
       )}

@@ -207,7 +207,15 @@ export function useFit<T extends HTMLElement>(key: string, limit = 1) {
  * huruf-huruf hiasan aria-hidden. `per` = detik per huruf, `start` = jeda awal.
  * Spasi tidak diberi jeda sendiri agar ritmenya per huruf.
  */
-export function Typed({ text, per = 0.016, start = 0 }: { text: string; per?: number; start?: number }) {
+export function Typed({
+  text,
+  per = 0.016,
+  start = 0,
+}: {
+  text: string;
+  per?: number;
+  start?: number;
+}) {
   let n = 0;
   return (
     <>

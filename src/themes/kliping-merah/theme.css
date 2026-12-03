@@ -109,6 +109,7 @@
   .km-a[data-k="group"]:not(.km-on)
   :is(
     .km-drop,
+    .km-hang,
     .km-tape,
     .km-ch,
     .km-pop,
@@ -149,6 +150,26 @@
 }
 [data-theme="kliping-merah"] .km-on .km-drop {
   animation: km-drop 0.95s cubic-bezier(0.25, 0.7, 0.35, 1) var(--d, 0s) both;
+}
+/* catatan tergantung di paku: berayun turun dari titik paku lalu diam di --tilt */
+@keyframes km-hang {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--tilt, 2deg) * -9));
+  }
+  25% {
+    opacity: 1;
+  }
+  50% {
+    transform: rotate(calc(var(--tilt, 2deg) * 4));
+  }
+  75% {
+    transform: rotate(calc(var(--tilt, 2deg) * -0.6));
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-hang {
+  transform-origin: 50% 0;
+  animation: km-hang 1.4s cubic-bezier(0.35, 0.6, 0.4, 1) var(--d, 0s) both;
 }
 /* selotip ditempel: muncul agak besar lalu "ditekan" */
 @keyframes km-tape {
@@ -391,6 +412,7 @@
   .km-on
   :is(
     .km-drop,
+    .km-hang,
     .km-tape,
     .km-pop,
     .km-from-l,
@@ -433,6 +455,7 @@
   [data-theme="kliping-merah"]
     :is(
       .km-drop,
+      .km-hang,
       .km-tape,
       .km-ch,
       .km-pop,

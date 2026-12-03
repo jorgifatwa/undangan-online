@@ -147,10 +147,7 @@ export function KlipingMerahGallery() {
       {/* tiga pita, masing-masing dipicu saat terlihat; potongan ditempel bergiliran */}
       <Anim kind="group" style={box(0, 0, 430, 500)}>
         {/* 1. foto lanskap dalam bingkai krem */}
-        <div
-          className="km-drop"
-          style={{ ...box(0, 0, 430, 240), ["--r0" as string]: "-6deg" }}
-        >
+        <div className="km-drop" style={{ ...box(0, 0, 430, 240), ["--r0" as string]: "-6deg" }}>
           <div
             style={{
               ...box(62, 55, 308, 167),
@@ -232,10 +229,7 @@ export function KlipingMerahGallery() {
         >
           {date}
         </span>
-        <div
-          className="km-fade"
-          style={{ ...box(50, 255, 100), ["--d" as string]: "0.9s" }}
-        >
+        <div className="km-fade" style={{ ...box(50, 255, 100), ["--d" as string]: "0.9s" }}>
           <p style={script(11)}>{QUOTE}</p>
           <p style={{ ...script(11), marginTop: u(14) }}>{QUOTE_SRC}</p>
         </div>

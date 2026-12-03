@@ -22,68 +22,71 @@ export function KlipingMerahAyat() {
   return (
     <Section id="ayat" minHeight={644} style={{ paddingBottom: u(22) }}>
       <Anim kind="group">
-      {photo && (
-        <div style={{ position: "relative", height: u(455) }}>
-          <div className="km-drop" style={{ position: "absolute", inset: 0 }}>
-          <TornPolaroid style={box(82, 43, 265, 362)} />
-          <div style={{ ...box(99, 58, 231, 332), filter: "grayscale(1)" }}>
-            <Image
-              src={photo.url}
-              alt={photo.alt ?? ""}
-              fill
-              sizes="(max-width: 440px) 54vw, 240px"
-              style={{ objectFit: "cover" }}
-            />
-          </div>
-          </div>
-          <MaskingTape
-            tone="yellow"
-            className="km-tape"
-            style={{
-              ...box(193, 359, 40, 65),
-              transform: "rotate(8deg)",
-              ["--d" as string]: "0.85s",
-            }}
-          />
-        </div>
-      )}
-      {q?.translation && (
-        <p
-          style={{
-            ...txt(F.type, 11.5, 18, { ls: 2, align: "left" }),
-            padding: `${photo ? 0 : u(60)} ${u(55)} 0 ${u(58)}`,
-            overflowWrap: "break-word",
-          }}
-        >
-          <Typed text={`“${q.translation}”`} per={PER} start={typeStart} />
-        </p>
-      )}
-      {q?.source && (
-        <p style={{ padding: `${u(37)} ${u(40)} 0 ${u(62)}`, textAlign: "left" }}>
-          <span
-            style={{
-              ...txt(F.type, 10, 1.4, { ls: 1.9, align: "left" }),
-              position: "relative",
-              display: "inline-block",
-            }}
-          >
-            <HandOval
-              draw
+        {photo && (
+          <div style={{ position: "relative", height: u(455) }}>
+            <div className="km-drop" style={{ position: "absolute", inset: 0 }}>
+              <TornPolaroid style={box(82, 43, 265, 362)} />
+              <div style={{ ...box(99, 58, 231, 332), filter: "grayscale(1)" }}>
+                <Image
+                  src={photo.url}
+                  alt={photo.alt ?? ""}
+                  fill
+                  sizes="(max-width: 440px) 54vw, 240px"
+                  style={{ objectFit: "cover" }}
+                />
+              </div>
+            </div>
+            <MaskingTape
+              tone="yellow"
+              className="km-tape"
               style={{
-                ["--d" as string]: `${ovalAt.toFixed(2)}s`,
-                position: "absolute",
-                left: u(-5),
-                top: u(-15),
-                width: `calc(100% + ${u(13)})`,
-                height: `calc(100% + ${u(30)})`,
+                ...box(193, 359, 40, 65),
+                transform: "rotate(8deg)",
+                ["--d" as string]: "0.85s",
               }}
             />
-            <span className="km-fade" style={{ ["--d" as string]: `${(ovalAt - 0.2).toFixed(2)}s` }}>
-              {q.source}
+          </div>
+        )}
+        {q?.translation && (
+          <p
+            style={{
+              ...txt(F.type, 11.5, 18, { ls: 2, align: "left" }),
+              padding: `${photo ? 0 : u(60)} ${u(55)} 0 ${u(58)}`,
+              overflowWrap: "break-word",
+            }}
+          >
+            <Typed text={`“${q.translation}”`} per={PER} start={typeStart} />
+          </p>
+        )}
+        {q?.source && (
+          <p style={{ padding: `${u(37)} ${u(40)} 0 ${u(62)}`, textAlign: "left" }}>
+            <span
+              style={{
+                ...txt(F.type, 10, 1.4, { ls: 1.9, align: "left" }),
+                position: "relative",
+                display: "inline-block",
+              }}
+            >
+              <HandOval
+                draw
+                style={{
+                  ["--d" as string]: `${ovalAt.toFixed(2)}s`,
+                  position: "absolute",
+                  left: u(-5),
+                  top: u(-15),
+                  width: `calc(100% + ${u(13)})`,
+                  height: `calc(100% + ${u(30)})`,
+                }}
+              />
+              <span
+                className="km-fade"
+                style={{ ["--d" as string]: `${(ovalAt - 0.2).toFixed(2)}s` }}
+              >
+                {q.source}
+              </span>
             </span>
-          </span>
-        </p>
-      )}
+          </p>
+        )}
       </Anim>
     </Section>
   );
