@@ -27,7 +27,8 @@ interface PhotoSource {
 const PHOTOS: PhotoSource[] = [
   // --- Wedding: foto pernikahan MILIK PEMILIK (undangan-jorgi-estetik) --------
   // Izin: pemilik, pasangan & fotografer setuju dipakai sebagai contoh publik
-  // (dikonfirmasi 2026-11-27). Slot lanskap dipotong kepala–lutut dari foto potret.
+  // (dikonfirmasi 2026-11-27). Galeri memakai foto ASLI utuh (tanpa potongan); hanya photo strip yang dipotong
+  // kepala–lutut dari foto potret.
   {
     file: "wedding-cover",
     local: "gallery/web/0K0A0785-Edit.webp",
@@ -47,7 +48,6 @@ const PHOTOS: PhotoSource[] = [
     file: "wedding-g1",
     local: "gallery/web/0K0A0739-Edit.webp",
     usage: "Galeri",
-    crop: { left: 0, top: 0.28, width: 1, height: 0.444 },
   },
   {
     file: "wedding-g2",
@@ -58,7 +58,6 @@ const PHOTOS: PhotoSource[] = [
     file: "wedding-g3",
     local: "gallery/web/0K0A0763-Edit.webp",
     usage: "Galeri",
-    crop: { left: 0, top: 0.28, width: 1, height: 0.444 },
   },
   {
     file: "wedding-g4",
@@ -79,13 +78,11 @@ const PHOTOS: PhotoSource[] = [
     file: "wedding-g7",
     local: "gallery/web/0K0A0777-Edit.webp",
     usage: "Galeri",
-    crop: { left: 0, top: 0.28, width: 1, height: 0.444 },
   },
   {
     file: "wedding-g8",
     local: "gallery/web/0K0A0790-Edit.webp",
     usage: "Galeri",
-    crop: { left: 0, top: 0.28, width: 1, height: 0.444 },
   },
   {
     file: "wedding-strip1",

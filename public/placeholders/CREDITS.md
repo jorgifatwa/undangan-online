@@ -25,7 +25,7 @@ seragam. Jangan dipakai di luar website ini.
 | `photos/wedding-strip1.webp` | Photo strip | `gallery/web/0K0A0758-Edit.webp` |
 | `photos/wedding-strip2.webp` | Photo strip | `gallery/web/0K0A0775-Edit.webp` |
 | `photos/wedding-strip3.webp` | Photo strip | `gallery/web/0K0A0779-Edit.webp` |
-| `photos/wedding-closing.webp` | Foto penutup / polaroid | `gallery/web/0K0A0797-Edit.webp` |
+| `photos/wedding-penutup.webp` | Foto penutup / polaroid | `gallery/web/0K0A0797-Edit.webp` |
 | `photos/ultah-celebrant.webp` | Foto yang berulang tahun (Pita Krayon) | `catin-wanita-oval.webp` |
 | `photos/ultah-g1.webp` | Galeri / foto musik / strip (Pita Krayon) | `gallery/web/0K0A0764-Edit.webp` |
 | `photos/ultah-g2.webp` | Galeri (Pita Krayon) | `gallery/web/0K0A0785-Edit.webp` |
