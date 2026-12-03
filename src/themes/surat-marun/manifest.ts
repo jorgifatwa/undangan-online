@@ -45,6 +45,12 @@ export const manifest = {
     "penutup",
   ],
   weddingPhotos: ["cover", "couple", "strip", "closing"],
+  photoSlots: {
+    closing: {
+      aspect: 410 / 231,
+      hint: "Foto hitam-putih di atas kartu Thank You (bagian penutup).",
+    },
+  },
   thumbnail: {
     background: "linear-gradient(160deg, #5e2328 0%, #2a0d10 100%)",
     foreground: "#eae7e2",

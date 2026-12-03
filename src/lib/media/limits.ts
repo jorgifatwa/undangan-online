@@ -4,6 +4,14 @@
  */
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024; // sebelum kompresi
 export const MAX_AUDIO_BYTES = 10 * 1024 * 1024; // sebelum kompresi
+/**
+ * GIF bergerak: hanya untuk foto penutup (semua tema). Diubah otomatis menjadi
+ * WebP animasi HITAM-PUTIH (lebih ringan dari GIF), tanpa dipotong di perangkat.
+ */
+export const MAX_GIF_BYTES = 8 * 1024 * 1024;
+export const GIF_SLOTS: readonly string[] = ["closing"];
+export const GIF_MAX_SIDE = 800;
+export const GIF_MAX_FRAMES = 300;
 /** Sisi terpanjang foto yang diterima (cegah gambar raksasa / bom dekompresi). */
 export const MAX_PHOTO_SIDE = 8000;
 /** Durasi musik maksimum setelah dipotong (detik). */

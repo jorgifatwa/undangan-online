@@ -4,7 +4,7 @@
  * server yang dikenali; selain itu null (ditolak).
  */
 export type Detected =
-  | { kind: "image"; mime: "image/jpeg" | "image/png" | "image/webp" | "image/avif" }
+  | { kind: "image"; mime: "image/jpeg" | "image/png" | "image/webp" | "image/avif" | "image/gif" }
   | { kind: "heic"; mime: "image/heic" }
   | {
       kind: "audio";
@@ -18,6 +18,8 @@ export function detectFile(bytes: Uint8Array): Detected | null {
   const b = bytes;
   if (b.length < 12) return null;
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { kind: "image", mime: "image/jpeg" };
+  if (ascii(b, 0, 6) === "GIF87a" || ascii(b, 0, 6) === "GIF89a")
+    return { kind: "image", mime: "image/gif" };
   if (b[0] === 0x89 && ascii(b, 1, 3) === "PNG" && b[4] === 0x0d && b[5] === 0x0a)
     return { kind: "image", mime: "image/png" };
   if (ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 4) === "WEBP")

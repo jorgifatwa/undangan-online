@@ -42,7 +42,6 @@ export function SuratMarunClosing() {
             alt={photo.alt ?? ""}
             fill
             sizes="(max-width: 440px) 96vw, 420px"
-            unoptimized={photo.url.endsWith(".gif")}
             style={{
               objectFit: "cover",
               objectPosition: `${photo.focusX ?? 50}% ${photo.focusY ?? 40}%`,

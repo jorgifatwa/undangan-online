@@ -120,6 +120,17 @@ async function makeFiles() {
     ])
     .png()
     .toFile(f("stiker.png"));
+  // GIF bergerak berwarna 3 frame (foto penutup → WebP animasi hitam-putih)
+  const frames = await Promise.all(
+    ["#c0392b", "#27ae60", "#2980b9"].map((c) =>
+      sharp({ create: { width: 1000, height: 600, channels: 3, background: c } })
+        .png()
+        .toBuffer(),
+    ),
+  );
+  await sharp(frames, { join: { animated: true } })
+    .gif({ delay: [300, 300, 300], loop: 0 })
+    .toFile(f("bergerak.gif"));
   await sharp({ create: { width: 9000, height: 20, channels: 3, background: "#888" } })
     .png()
     .toFile(f("raksasa.png"));
@@ -390,6 +401,61 @@ async function main() {
       size: 1000,
     });
     check(svg instanceof UploadError, "SVG ditolak (bisa berisi skrip)");
+
+    // GIF bergerak: hanya foto penutup; hasil WebP animasi hitam-putih
+    const gifGaleri = await reject({
+      kind: "PHOTO",
+      slot: "gallery",
+      contentType: "image/gif",
+      size: 1000,
+    });
+    check(
+      gifGaleri instanceof UploadError && /foto penutup/.test(gifGaleri.message),
+      "GIF untuk galeri ditolak (hanya foto penutup)",
+    );
+    const gifBesar = await reject({
+      kind: "PHOTO",
+      slot: "closing",
+      contentType: "image/gif",
+      size: 9 * 1024 * 1024,
+    });
+    check(gifBesar instanceof UploadError, "GIF penutup > 8 MB ditolak");
+    {
+      const g = await requestUpload(a.u.id, free.id, {
+        kind: "PHOTO",
+        slot: "closing",
+        contentType: "image/gif",
+        size: fs.statSync(f("bergerak.gif")).size,
+      });
+      const rawG = path.join(UPLOADS, `raw/${a.u.id}/${g.mediaId}`);
+      fs.mkdirSync(path.dirname(rawG), { recursive: true });
+      fs.copyFileSync(f("bergerak.gif"), rawG);
+      const out = await finalizePhoto(a.u.id, g.mediaId);
+      const file = path.join(
+        UPLOADS,
+        new URL(out.url, "http://x").pathname.replace(/^\/media\//, ""),
+      );
+      const buf = fs.existsSync(file) ? fs.readFileSync(file) : null;
+      const meta = buf ? await sharp(buf, { animated: true }).metadata() : null;
+      check(
+        out.url.endsWith(".webp") && (meta?.pages ?? 0) === 3,
+        `GIF penutup → WebP animasi 3 frame (${out.url}, ${meta?.pages ?? "?"} frame)`,
+      );
+      check(
+        out.width === 800 && out.height === 480,
+        `GIF dikecilkan ke 800 px (${out.width}×${out.height})`,
+      );
+      if (buf) {
+        const { data } = await sharp(buf, { animated: true })
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        let gray = true;
+        for (let i = 0; i < data.length; i += 3 * 997)
+          if (Math.abs(data[i] - data[i + 1]) > 2 || Math.abs(data[i + 1] - data[i + 2]) > 2)
+            gray = false;
+        check(gray, "GIF penutup dijadikan hitam-putih");
+      }
+    }
     const pdf = await reject({
       kind: "AUDIO",
       slot: "music",

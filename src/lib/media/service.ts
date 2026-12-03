@@ -12,9 +12,11 @@ import { storage } from "@/lib/storage";
 import { transcodeToAac } from "./audio";
 import { stripMediaUrls } from "./strip";
 import { detectFile } from "./detect";
-import { MediaError, processPhoto } from "./image";
+import { MediaError, processAnimatedGray, processPhoto } from "./image";
 import {
+  GIF_SLOTS,
   MAX_AUDIO_BYTES,
+  MAX_GIF_BYTES,
   MAX_PENDING_UPLOADS,
   MAX_PHOTO_BYTES,
   PHOTO_MAX_SIDE,
@@ -41,6 +43,7 @@ const PHOTO_CONTENT_TYPES = [
   "image/avif",
   "image/heic",
   "image/heif",
+  "image/gif",
 ];
 const AUDIO_CONTENT_TYPES = [
   "audio/mpeg",
@@ -131,7 +134,7 @@ export async function requestUpload(userId: string, invitationId: string, req: U
   if (!allowed.includes(contentType))
     throw new UploadError(
       req.kind === "PHOTO"
-        ? "File ini bukan foto (JPG, PNG, WebP, HEIC)."
+        ? "File ini bukan foto (JPG, PNG, WebP, HEIC, atau GIF untuk foto penutup)."
         : "File ini bukan musik (MP3, M4A/AAC, WAV, OGG, atau FLAC).",
       "INVALID",
     );
@@ -139,6 +142,11 @@ export async function requestUpload(userId: string, invitationId: string, req: U
   if (req.kind === "PHOTO") {
     if (!(PHOTO_SLOTS as readonly string[]).includes(req.slot))
       throw new UploadError("Slot foto tidak dikenal.");
+    if (contentType === "image/gif") {
+      if (!GIF_SLOTS.includes(req.slot))
+        throw new UploadError("GIF bergerak hanya bisa untuk foto penutup.", "INVALID");
+      if (size > MAX_GIF_BYTES) throw new UploadError(`GIF maksimal ${mb(MAX_GIF_BYTES)}.`);
+    }
     if (size > MAX_PHOTO_BYTES)
       throw new UploadError(`Foto maksimal ${mb(MAX_PHOTO_BYTES)} per file.`);
     if (req.slot === "gallery") {
@@ -252,8 +260,19 @@ export async function finalizePhoto(userId: string, mediaId: string) {
     await fail(m, "Bukan foto");
     throw new UploadError("File ini bukan foto JPG, PNG, WebP, atau AVIF.");
   }
+  const gif = detected.mime === "image/gif";
+  if (gif && (!GIF_SLOTS.includes(m.slot) || buf.length > MAX_GIF_BYTES)) {
+    await fail(m, "GIF tidak diizinkan");
+    throw new UploadError(
+      GIF_SLOTS.includes(m.slot)
+        ? `GIF maksimal ${mb(MAX_GIF_BYTES)}.`
+        : "GIF bergerak hanya bisa untuk foto penutup.",
+    );
+  }
   try {
-    const out = await processPhoto(buf, PHOTO_MAX_SIDE[m.slot as PhotoSlot] ?? 1600);
+    const out = gif
+      ? await processAnimatedGray(buf)
+      : await processPhoto(buf, PHOTO_MAX_SIDE[m.slot as PhotoSlot] ?? 1600);
     const key = finalKey(m.invitationId, m.id, "webp");
     await storage().put(key, out.data, "image/webp");
     await storage()

@@ -159,27 +159,42 @@ export function House({ style }: { style?: React.CSSProperties }) {
   );
 }
 
-/** Monogram inisial bergaya bordir (garis putus-putus seperti jahitan). */
+/**
+ * Monogram inisial bergaya bordir silang (cross-stitch), otomatis dari huruf
+ * depan nama panggilan: huruf skrip diisi pola "x" kecil berkisi seperti
+ * jahitan benang (referensi), bukan garis tepi.
+ */
 export function Monogram({ a, b, style }: { a: string; b: string; style?: React.CSSProperties }) {
+  const id = useId().replace(/:/g, "");
+  const c = "var(--inv-text-muted, #c9b7b2)";
   const text = (ch: string, x: number, y: number) => (
     <text
       x={x}
       y={y}
       fontFamily="var(--sm-script), 'Pinyon Script', cursive"
-      fontSize={110}
-      fill="none"
-      stroke="var(--inv-text-muted, #b9a9a4)"
-      strokeWidth={2.6}
-      strokeDasharray="2.2 2.4"
-      strokeLinecap="round"
+      fontSize={120}
+      fill={`url(#${id}-x)`}
+      stroke={c}
+      strokeWidth={0.35}
+      strokeOpacity={0.35}
     >
       {ch}
     </text>
   );
   return (
     <svg viewBox="0 0 220 170" style={style} aria-hidden>
-      {text(a, 30, 92)}
-      {text(b, 104, 150)}
+      <defs>
+        <pattern id={`${id}-x`} width="2.6" height="2.6" patternUnits="userSpaceOnUse">
+          <path
+            d="M0.45 0.45 L2.15 2.15 M2.15 0.45 L0.45 2.15"
+            stroke={c}
+            strokeWidth={0.62}
+            strokeLinecap="round"
+          />
+        </pattern>
+      </defs>
+      {text(a, 24, 96)}
+      {text(b, 100, 156)}
     </svg>
   );
 }

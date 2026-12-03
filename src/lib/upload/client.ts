@@ -5,7 +5,7 @@ import {
   markAudioUploadedAction,
   requestUploadAction,
 } from "@/app/(dashboard)/dashboard/undangan/[id]/edit/media-actions";
-import { MAX_AUDIO_BYTES, MAX_PHOTO_BYTES, mb } from "@/lib/media/limits";
+import { MAX_AUDIO_BYTES, MAX_GIF_BYTES, MAX_PHOTO_BYTES, mb } from "@/lib/media/limits";
 
 /**
  * Upload dari browser: foto disiapkan (HEIC → JPEG, crop) di sini, lalu
@@ -39,6 +39,13 @@ export function uploadErrorMessage(e: unknown): { message: string; code?: string
   if (e instanceof TypeError)
     return { message: "Koneksi terputus. Periksa internet lalu coba lagi." };
   return { message: "Unggahan gagal. Coba lagi." };
+}
+
+/** GIF dari isi file (magic bytes "GIF87a"/"GIF89a"). */
+export async function isGif(file: Blob): Promise<boolean> {
+  const head = new Uint8Array(await file.slice(0, 6).arrayBuffer());
+  const s = String.fromCharCode(...head);
+  return s === "GIF87a" || s === "GIF89a";
 }
 
 /** HEIC/HEIF dari isi file (iPhone), bukan dari nama/tipe yang sering kosong. */
@@ -139,6 +146,13 @@ async function downscalePhoto(blob: Blob): Promise<Blob> {
  * fotografer) dikecilkan otomatis tanpa pecah — lihat downscalePhoto.
  */
 export async function preparePhoto(file: File): Promise<Blob> {
+  if (await isGif(file)) {
+    // GIF bergerak dikirim apa adanya (canvas menghilangkan animasi); server
+    // mengubahnya menjadi WebP animasi hitam-putih.
+    if (file.size > MAX_GIF_BYTES)
+      throw new ClientUploadError(`GIF maksimal ${mb(MAX_GIF_BYTES)}.`);
+    return file;
+  }
   if (file.size > PREP_MAX_INPUT_BYTES)
     throw new ClientUploadError(`Foto terlalu besar (maks. ${mb(PREP_MAX_INPUT_BYTES)}).`);
   let src: Blob = file;
@@ -254,6 +268,7 @@ const EXT_TYPES: Record<string, string> = {
   heic: "image/heic",
   heif: "image/heif",
   avif: "image/avif",
+  gif: "image/gif",
 };
 function guessContentType(kind: "PHOTO" | "AUDIO", blob: Blob): string {
   const prefix = kind === "PHOTO" ? "image/" : "audio/";
