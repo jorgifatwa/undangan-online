@@ -7,16 +7,28 @@ import { useInvitation } from "../../_shared/runtime/context";
 import type { Person } from "@/schemas/wedding";
 import { instagramUrl } from "@/lib/links";
 import { paperCard } from "../art/Ornaments";
-import { EnterGroup, F, Section, txt, u, useFit } from "../canvas";
+import { EnterGroup, F, Section, txt, u } from "../canvas";
 
 /**
- * Mempelai (section `profil`): per orang, latar foto hitam-putih buram
- * selebar layar; di atasnya kartu kertas "The / BRIDE|GROOM" + kartu foto
- * tajam berbingkai putih; lalu nama, orang tua, Instagram di atas gradasi gelap.
+ * Mempelai (section `profil`), mengikuti referensi: tiap orang satu PANEL
+ * bersudut membulat dengan jarak marun di antaranya. Latar panel = foto
+ * hitam-putih buram terang yang DIAM saat digulir (lapisan sticky setinggi
+ * layar, dipotong panel) — jadi latar tidak terlihat ikut bergulir/berganti
+ * di tengah; kartu bergulir di atasnya. Dua kartu tinggi berdampingan: kiri
+ * kertas "The / BRIDE|GROOM" + nama besar marun + orang tua (+ Instagram),
+ * kanan foto tajam berbingkai kertas.
+ *
+ * Catatan: `position: fixed` tidak bisa dipakai — kanvas memakai
+ * container-type (containment) sehingga fixed terkunci ke kanvas; sticky +
+ * `overflow: clip` (bukan hidden) tetap menempel pada area gulir.
  */
+const PANEL_H = 940;
+const CARD_TOP = 250;
+const CARD_W = 180;
+const CARD_H = 440;
+
 function Person({ p, role }: { p: Person; role: "BRIDE" | "GROOM" }) {
   const name = displayFullName(p);
-  const ref = useFit<HTMLHeadingElement>(name);
   const parents = parentsLines(
     p.childOrder,
     p.father,
@@ -25,146 +37,161 @@ function Person({ p, role }: { p: Person; role: "BRIDE" | "GROOM" }) {
   );
   const ig = instagramUrl(p.instagram);
   const photo = p.photo;
+  const pos = photo ? `${photo.focusX ?? 50}% ${photo.focusY ?? 30}%` : undefined;
   return (
     <div
-      style={{ position: "relative", height: u(820), overflow: "hidden", background: "#2a2626" }}
+      style={{
+        position: "relative",
+        height: u(PANEL_H),
+        overflow: "clip",
+        borderRadius: u(18),
+        background: "#cfcdca",
+      }}
     >
-      {photo && (
-        <div
-          style={{
-            position: "absolute",
-            inset: `${u(-30)}`,
-            filter: "grayscale(1) blur(14px) brightness(0.85)",
-          }}
-        >
-          <Image
-            src={photo.url}
-            alt=""
-            fill
-            sizes="440px"
+      {/* latar menempel (sticky) setinggi layar; margin negatif agar tidak memakan tempat */}
+      <div
+        aria-hidden
+        style={{
+          position: "sticky",
+          top: 0,
+          height: `min(100svh, ${u(PANEL_H)})`,
+          marginBottom: `calc(-1 * min(100svh, ${u(PANEL_H)}))`,
+          overflow: "hidden",
+        }}
+      >
+        {photo && (
+          <div
             style={{
-              objectFit: "cover",
-              objectPosition: `${photo.focusX ?? 50}% ${photo.focusY ?? 30}%`,
+              position: "absolute",
+              inset: u(-30),
+              // abu terang seperti referensi, juga untuk foto berlatar gelap
+              filter: "grayscale(1) blur(11px) brightness(1.55) contrast(0.62)",
             }}
-          />
-        </div>
-      )}
-      <div
-        data-a
-        style={{
-          position: "absolute",
-          left: u(20),
-          top: u(180),
-          width: u(126),
-          height: u(156),
-          ...paperCard(),
-          padding: u(12),
-        }}
-      >
-        <p style={{ ...txt(F.script, 30, 1, { color: "var(--inv-ink)", align: "left" }) }}>The</p>
-        <p
-          style={{
-            ...txt(F.serif, 30, 1, { color: "var(--inv-ink)", align: "left" }),
-            marginTop: u(8),
-            transform: "scaleY(1.12)",
-            transformOrigin: "0 0",
-          }}
-        >
-          {role}
-        </p>
-      </div>
-      <div
-        data-a
-        style={{
-          position: "absolute",
-          left: u(160),
-          top: u(180),
-          width: u(126),
-          height: u(156),
-          background: "#f4f2ee",
-          padding: u(6),
-          boxShadow: "0 6px 16px rgb(0 0 0 / 0.35)",
-          ["--d" as string]: "0.2s",
-        }}
-      >
-        <div style={{ position: "relative", width: "100%", height: "100%", background: "#d9d6d0" }}>
-          {photo && (
+          >
             <Image
               src={photo.url}
-              alt={photo.alt ?? name}
+              alt=""
               fill
-              sizes="140px"
-              style={{
-                objectFit: "cover",
-                objectPosition: `${photo.focusX ?? 50}% ${photo.focusY ?? 30}%`,
-              }}
+              sizes="440px"
+              style={{ objectFit: "cover", objectPosition: pos }}
             />
-          )}
-        </div>
+          </div>
+        )}
+        <div style={{ position: "absolute", inset: 0, background: "rgb(236 234 230 / 0.22)" }} />
       </div>
+
       <div
         style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: 0,
-          padding: `${u(120)} ${u(36)} ${u(70)}`,
-          background: "linear-gradient(to bottom, transparent, rgb(20 10 10 / 0.75) 45%)",
+          position: "relative",
+          paddingTop: u(CARD_TOP),
           display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
+          gap: u(15),
+          justifyContent: "center",
         }}
       >
-        <h3
-          ref={ref}
+        {/* kartu kertas: The / BRIDE + nama + orang tua */}
+        <div
           data-a
           style={{
-            ...txt(F.serif, 34, 1.15, { italic: true, color: "#f4efe6" }),
-            fontSize: `calc(${u(34)} * var(--fit, 1))`,
-            whiteSpace: "nowrap",
-            alignSelf: "stretch",
+            width: u(CARD_W),
+            height: u(CARD_H),
+            ...paperCard(),
+            boxShadow: `0 ${u(4)} ${u(14)} rgb(0 0 0 / 0.22)`,
+            padding: `${u(18)} ${u(8)} ${u(22)} ${u(8)}`,
+            display: "flex",
+            flexDirection: "column",
           }}
         >
-          {name}
-        </h3>
-        {parents && (
-          <p
-            data-a
-            style={{
-              ...txt(F.sans, 12, 1.55, { color: "rgb(244 239 230 / 0.85)" }),
-              marginTop: u(10),
-              textWrap: "balance",
-              ["--d" as string]: "0.15s",
-            }}
+          <div style={{ paddingLeft: u(6) }}>
+            <p style={txt(F.script, 34, 1, { color: "var(--inv-bottle)", align: "left" })}>The</p>
+            <p
+              style={{
+                ...txt(F.serif, 33, 1, { color: "var(--inv-bottle)", align: "left" }),
+                marginTop: u(12),
+                transform: "scaleY(1.18)",
+                transformOrigin: "0 0",
+              }}
+            >
+              {role}
+            </p>
+          </div>
+          <div style={{ marginTop: "auto" }}>
+            <h3
+              style={{
+                ...txt(F.serif, 23, 1.5, { color: "var(--inv-maroon)", align: "left" }),
+                fontWeight: 600,
+                overflowWrap: "anywhere",
+                textWrap: "balance",
+              }}
+            >
+              {name}
+            </h3>
+            {parents && (
+              <p
+                style={{
+                  ...txt(F.sans, 8.4, 1.55, { color: "#4a3f3c", align: "left", ls: 0.6 }),
+                  marginTop: u(16),
+                  paddingLeft: u(2),
+                }}
+              >
+                {parents.lead}
+                <br />
+                {parents.names}
+              </p>
+            )}
+            {ig && (
+              <a
+                href={ig}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: "inline-block",
+                  marginTop: u(10),
+                  marginLeft: u(2),
+                  padding: `${u(3)} ${u(10)}`,
+                  border: "1px solid rgb(74 63 60 / 0.45)",
+                  borderRadius: 999,
+                  ...txt(F.sans, 8.4, 1.2, { color: "var(--inv-maroon)", align: "left" }),
+                  textDecoration: "none",
+                  pointerEvents: "auto",
+                  maxWidth: "100%",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                @{p.instagram}
+              </a>
+            )}
+          </div>
+        </div>
+
+        {/* kartu foto berbingkai kertas */}
+        <div
+          data-a
+          style={{
+            width: u(CARD_W),
+            height: u(CARD_H),
+            ...paperCard(),
+            boxShadow: `0 ${u(4)} ${u(14)} rgb(0 0 0 / 0.22)`,
+            padding: u(10),
+            ["--d" as string]: "0.15s",
+          }}
+        >
+          <div
+            style={{ position: "relative", width: "100%", height: "100%", background: "#d9d6d0" }}
           >
-            {parents.lead}
-            <br />
-            {parents.names}
-          </p>
-        )}
-        {ig && (
-          <a
-            data-a
-            href={ig}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: u(6),
-              marginTop: u(16),
-              padding: `${u(5)} ${u(14)}`,
-              border: "1px solid rgb(244 239 230 / 0.7)",
-              borderRadius: 999,
-              ...txt(F.sans, 11, 1, { color: "#f4efe6" }),
-              textDecoration: "none",
-              pointerEvents: "auto",
-              ["--d" as string]: "0.25s",
-            }}
-          >
-            @{p.instagram}
-          </a>
-        )}
+            {photo && (
+              <Image
+                src={photo.url}
+                alt={photo.alt ?? name}
+                fill
+                sizes="(max-width: 440px) 42vw, 190px"
+                style={{ objectFit: "cover", objectPosition: pos }}
+              />
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -177,7 +204,7 @@ export function SuratMarunCouple() {
   const [a, b] = couple(d);
   const role = (p: typeof a) => (p === d.bride ? "BRIDE" : "GROOM");
   return (
-    <Section id="profil" bg="#2a2626" groups>
+    <Section id="profil" groups style={{ display: "flex", flexDirection: "column", gap: u(16) }}>
       <EnterGroup threshold={0.3}>
         <Person p={a} role={role(a)} />
       </EnterGroup>
