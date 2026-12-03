@@ -10,7 +10,7 @@ import { Lightbox } from "../../_shared/sections";
 import { firstEvent } from "@/lib/datetime";
 import { safeHref } from "@/lib/links";
 import type { Photo } from "@/schemas/common";
-import { BevelFrame, Paperclip, paperCard } from "../art/Ornaments";
+import { Paperclip, paperCard } from "../art/Ornaments";
 import { F, Section, txt, u } from "../canvas";
 
 /**
@@ -115,6 +115,25 @@ function Pic({
   );
 }
 
+const isWide = (p: Photo) => !!p.width && !!p.height && p.width > p.height * 1.1;
+const isTall = (p: Photo) => !!p.width && !!p.height && p.height > p.width * 1.1;
+
+/**
+ * Kolase: kotak melebar diisi foto MELEBAR, dua kotak tegak diisi foto TEGAK
+ * (foto melebar yang dipotong tegak jadi pecah & kepala terpotong). Bila
+ * ukuran foto tidak diketahui, pakai urutan galeri.
+ */
+function pickCollage(photos: Photo[]): [Photo, Photo, Photo] {
+  const used = new Set<Photo>();
+  const take = (pred: (p: Photo) => boolean) => {
+    const p = photos.find((x) => !used.has(x) && pred(x)) ?? photos.find((x) => !used.has(x))!;
+    used.add(p);
+    return p;
+  };
+  const wide = take(isWide);
+  return [wide, take(isTall), take(isTall)];
+}
+
 /** Foto miring dalam amplop putih tembus pandang + nama skrip + tagar. */
 function PhotoEnvelope({ photo, a, b }: { photo: Photo; a: string; b: string }) {
   return (
@@ -143,7 +162,11 @@ function PhotoEnvelope({ photo, a, b }: { photo: Photo; a: string; b: string }) 
           transform: "rotate(-2.6deg)",
         }}
       >
-        <Pic p={photo} style={{ width: "100%", height: "100%" }} sizes="260px" />
+        <Pic
+          p={photo}
+          style={{ width: "100%", height: "100%" }}
+          sizes="(max-width: 440px) 55vw, 520px"
+        />
       </div>
       {/* kantong depan tembus pandang dengan lekuk di tengah */}
       <svg
@@ -190,9 +213,9 @@ function PhotoEnvelope({ photo, a, b }: { photo: Photo; a: string; b: string }) 
 }
 
 /**
- * Pigura gantung hijau yang bentuknya MENGIKUTI rasio foto aktif (tanpa pita
- * buram), geser/panah untuk berganti foto; di bawahnya strip foto kecil yang
- * bisa digeser menyamping sebagai navigasi (foto aktif bergaris krem).
+ * Foto besar tanpa bingkai (sudut membulat + bayangan) yang bentuknya
+ * MENGIKUTI rasio foto aktif, geser/panah untuk berganti foto; di bawahnya
+ * strip foto kecil yang bisa digeser menyamping sebagai navigasi.
  */
 function FrameSlider({
   photos,
@@ -222,74 +245,81 @@ function FrameSlider({
 
   return (
     <div data-a style={{ marginTop: u(70), ["--d" as string]: "0.15s" }}>
-      <div style={{ width: u(ratio >= 1 ? 390 : 330), margin: "0 auto" }}>
-        <BevelFrame>
-          <button
-            type="button"
-            onClick={() => onOpen(i)}
-            onPointerDown={(e) => (startX.current = e.clientX)}
-            onPointerUp={(e) => {
-              const s = startX.current;
-              startX.current = null;
-              if (s !== null && Math.abs(e.clientX - s) > 40) {
-                e.preventDefault();
-                go(e.clientX < s ? 1 : -1);
-              }
-            }}
-            aria-label="Perbesar foto"
+      <div
+        style={{
+          position: "relative",
+          width: u(ratio >= 1 ? 404 : 340),
+          margin: "0 auto",
+          transition: "width 0.4s ease",
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => onOpen(i)}
+          onPointerDown={(e) => (startX.current = e.clientX)}
+          onPointerUp={(e) => {
+            const s = startX.current;
+            startX.current = null;
+            if (s !== null && Math.abs(e.clientX - s) > 40) {
+              e.preventDefault();
+              go(e.clientX < s ? 1 : -1);
+            }
+          }}
+          aria-label="Perbesar foto"
+          style={{
+            position: "relative",
+            display: "block",
+            width: "100%",
+            aspectRatio: String(ratio),
+            overflow: "hidden",
+            borderRadius: u(14),
+            boxShadow: `0 ${u(10)} ${u(26)} rgb(0 0 0 / 0.45)`,
+            background: "#1d2a1f",
+            cursor: "zoom-in",
+            pointerEvents: "auto",
+            touchAction: "pan-y",
+            transition: "aspect-ratio 0.4s ease",
+          }}
+        >
+          <Image
+            key={p.url}
+            src={p.url}
+            alt={p.alt ?? ""}
+            fill
+            sizes="(max-width: 440px) 94vw, 820px"
+            className="sm-fade-in"
             style={{
-              position: "relative",
-              display: "block",
-              width: "100%",
-              aspectRatio: String(ratio),
-              overflow: "hidden",
-              background: "#1d2a1f",
-              cursor: "zoom-in",
-              pointerEvents: "auto",
-              touchAction: "pan-y",
-              transition: "aspect-ratio 0.4s ease",
+              objectFit: "cover",
+              objectPosition: `${p.focusX ?? 50}% ${p.focusY ?? 40}%`,
             }}
-          >
-            <Image
-              key={p.url}
-              src={p.url}
-              alt={p.alt ?? ""}
-              fill
-              sizes="(max-width: 440px) 90vw, 400px"
-              className="sm-fade-in"
+          />
+        </button>
+        {n > 1 &&
+          ([-1, 1] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => go(k)}
+              aria-label={k < 0 ? "Foto sebelumnya" : "Foto berikutnya"}
               style={{
-                objectFit: "cover",
-                objectPosition: `${p.focusX ?? 50}% ${p.focusY ?? 40}%`,
+                position: "absolute",
+                top: "50%",
+                [k < 0 ? "left" : "right"]: u(10),
+                transform: "translateY(-50%)",
+                width: u(30),
+                height: u(30),
+                borderRadius: "50%",
+                background: "rgb(244 240 230 / 0.92)",
+                boxShadow: "0 2px 6px rgb(0 0 0 / 0.35)",
+                color: "var(--inv-bottle)",
+                fontSize: u(13),
+                pointerEvents: "auto",
+                cursor: "pointer",
               }}
-            />
-          </button>
-          {n > 1 &&
-            ([-1, 1] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => go(k)}
-                aria-label={k < 0 ? "Foto sebelumnya" : "Foto berikutnya"}
-                style={{
-                  position: "absolute",
-                  top: "50%",
-                  [k < 0 ? "left" : "right"]: u(-4),
-                  transform: "translateY(-50%)",
-                  width: u(30),
-                  height: u(30),
-                  borderRadius: "50%",
-                  background: "rgb(244 240 230 / 0.92)",
-                  boxShadow: "0 2px 6px rgb(0 0 0 / 0.35)",
-                  color: "var(--inv-bottle)",
-                  fontSize: u(13),
-                  pointerEvents: "auto",
-                  cursor: "pointer",
-                }}
-              >
-                {k < 0 ? "❮" : "❯"}
-              </button>
-            ))}
-        </BevelFrame>
+            >
+              {k < 0 ? "❮" : "❯"}
+            </button>
+          ))}
       </div>
       <p
         style={{
@@ -355,23 +385,24 @@ export function SuratMarunGallery() {
   const [a, b] = couple(d);
   const an = shortName(a);
   const bn = shortName(b);
-  const fallback = d.photos.strip[2] ?? d.photos.cover;
   const envelopePhoto = d.photos.strip[2] ?? d.photos.cover;
   if (photos.length === 0 && !envelopePhoto) return null;
   const n = photos.length;
-  const pick = (k: number) => photos[k % Math.max(n, 1)] ?? fallback;
   const ev = firstEvent(d.events);
   const [yy, mm, dd] = ev.date.split("-");
-  const open = (k: number) => n > 0 && setActive(k % n);
-  // kolase 3 foto; lalu pigura + strip geser berisi SEMUA foto galeri
-  const collage = n >= 3 ? [pick(0), pick(1), pick(2)] : null;
+  const open = (p: Photo) => {
+    const k = photos.indexOf(p);
+    if (k >= 0) setActive(k);
+  };
+  // kolase 3 foto; lalu foto besar + strip geser berisi SEMUA foto galeri
+  const collage = n >= 3 ? pickCollage(photos) : null;
 
   return (
     <Section id="galeri" bg={GREEN} style={{ paddingBottom: u(56) }}>
       {envelopePhoto && <PhotoEnvelope photo={envelopePhoto} a={an} b={bn} />}
 
       {collage && (
-        <div style={{ position: "relative", height: u(560), marginTop: u(70) }}>
+        <div style={{ position: "relative", height: u(520), marginTop: u(70) }}>
           <p
             data-a
             style={{
@@ -403,15 +434,15 @@ export function SuratMarunGallery() {
           <div data-a style={{ ["--d" as string]: "0.1s" }}>
             <Pic
               p={collage[0]}
-              onClick={() => open(0)}
+              onClick={() => open(collage[0])}
               style={{ position: "absolute", left: u(150), top: 0, width: u(274), height: u(182) }}
-              sizes="(max-width: 440px) 64vw, 280px"
+              sizes="(max-width: 440px) 64vw, 560px"
             />
           </div>
           <div data-a style={{ ["--d" as string]: "0.2s" }}>
             <Pic
               p={collage[1]}
-              onClick={() => open(1)}
+              onClick={() => open(collage[1])}
               style={{
                 position: "absolute",
                 left: u(6),
@@ -419,7 +450,7 @@ export function SuratMarunGallery() {
                 width: u(157),
                 height: u(232),
               }}
-              sizes="(max-width: 440px) 37vw, 170px"
+              sizes="(max-width: 440px) 37vw, 360px"
             />
           </div>
           <p
@@ -446,7 +477,7 @@ export function SuratMarunGallery() {
           <div data-a style={{ ["--d" as string]: "0.3s" }}>
             <Pic
               p={collage[2]}
-              onClick={() => open(2)}
+              onClick={() => open(collage[2])}
               style={{
                 position: "absolute",
                 left: u(249),
@@ -454,7 +485,7 @@ export function SuratMarunGallery() {
                 width: u(175),
                 height: u(272),
               }}
-              sizes="(max-width: 440px) 41vw, 180px"
+              sizes="(max-width: 440px) 41vw, 380px"
             />
           </div>
         </div>

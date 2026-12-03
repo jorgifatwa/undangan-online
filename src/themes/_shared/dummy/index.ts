@@ -87,9 +87,12 @@ const weddingInput: WeddingInput = {
       text: "Kami memutuskan untuk melangkah bersama ke jenjang pernikahan.",
     },
   ],
+  // ukuran asli ikut dicantumkan (tema memilih foto tegak/melebar sesuai kotak)
   gallery: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
     url: `${P}/wedding-g${n}.webp`,
     alt: `Galeri ${n}`,
+    width: 800,
+    height: [1, 3, 7, 8].includes(n) ? 533 : 1200,
   })),
   photos: {
     cover: { url: `${P}/wedding-cover.webp`, alt: "Foto pasangan", focusY: 35 },

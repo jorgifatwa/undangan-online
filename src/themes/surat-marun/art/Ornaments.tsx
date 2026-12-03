@@ -199,53 +199,6 @@ export function Monogram({ a, b, style }: { a: string; b: string; style?: React.
   );
 }
 
-/** Bingkai pigura berbevel hijau (galeri). Bungkus isi dengan bingkai berlapis. */
-export function BevelFrame({
-  children,
-  style,
-}: {
-  children: React.ReactNode;
-  style?: React.CSSProperties;
-}) {
-  return (
-    <div
-      style={{
-        position: "relative",
-        padding: "4.6%",
-        background: "linear-gradient(135deg, #8aa08b 0%, #4f6a52 45%, #2c432f 100%)",
-        boxShadow: "0 8px 22px rgb(0 0 0 / 0.45), inset 0 0 0 2px rgb(255 255 255 / 0.25)",
-        ...style,
-      }}
-    >
-      {/* hiasan gantungan */}
-      <svg
-        viewBox="0 0 40 20"
-        style={{
-          position: "absolute",
-          left: "50%",
-          top: "-7%",
-          width: "10%",
-          transform: "translateX(-50%)",
-        }}
-        aria-hidden
-      >
-        <path d="M2 19 L20 3 L38 19" fill="none" stroke="#7f957f" strokeWidth={1.2} />
-        <circle cx={20} cy={3} r={2} fill="#9fb29f" />
-      </svg>
-      <div
-        style={{
-          position: "relative",
-          padding: "3%",
-          background: "linear-gradient(315deg, #8aa08b 0%, #4f6a52 50%, #2c432f 100%)",
-          boxShadow: "inset 0 2px 6px rgb(0 0 0 / 0.5)",
-        }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
-
 /** Kartu krem bergaris tipis (kartu kertas "The Bride", "Thank You"). */
 export const paperCard = (): React.CSSProperties => ({
   ...linenBg("#f0ede3"),
