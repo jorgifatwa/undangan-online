@@ -12,8 +12,9 @@ import { Anim, F, Section, txt, u } from "../canvas";
  * Ayat (Klise Hitam): tumpukan strip photobox krem (empat lembar, terbuka
  * seperti kipas) — lembar depan berisi tiga foto hitam-putih — dan di
  * sebelah kanan terjemahan ayat rata kiri-kanan + sumber tebal miring.
- * Animasi: lembar-lembar strip membuka dari tumpukan lurus ke sudutnya,
- * foto-foto muncul bergiliran, ayat naik pelan — total ±1,6 dtk.
+ * Animasi: strip tercetak keluar dari bawah (seperti mesin photobox), lalu
+ * lembar-lembarnya membuka seperti kipas; tiga foto "dicuci" bergiliran
+ * (putih terang → gambar), ayat terbuka baris demi baris — total ±2,3 dtk.
  */
 const TILTS = [-13, -9, -5, -1.5];
 
@@ -37,11 +38,11 @@ function Strip({ shots, front }: { shots: Photo[]; front: boolean }) {
         shots.map((p, i) => (
           <div
             key={i}
-            className="kh-fade"
+            className="kh-dev"
             style={{
               position: "relative",
               background: "#1a1a1a",
-              ["--d" as string]: `${0.7 + i * 0.18}s`,
+              ["--d" as string]: `${1.15 + i * 0.35}s`,
             }}
           >
             <Image
@@ -85,7 +86,10 @@ export function KliseHitamAyat() {
           }}
         >
           {shots.length > 0 && (
-            <div style={{ position: "relative", width: u(190), height: u(400), flexShrink: 0 }}>
+            <div
+              className="kh-print"
+              style={{ position: "relative", width: u(190), height: u(400), flexShrink: 0 }}
+            >
               {TILTS.map((r, i) => (
                 <div
                   key={i}
@@ -98,7 +102,7 @@ export function KliseHitamAyat() {
                     height: u(392),
                     transformOrigin: "30% 100%",
                     transform: `rotate(${r}deg)`,
-                    ["--d" as string]: `${(3 - i) * 0.08}s`,
+                    ["--d" as string]: `${0.55 + (3 - i) * 0.1}s`,
                   }}
                 >
                   <Strip shots={shots} front={i === TILTS.length - 1} />
@@ -108,11 +112,11 @@ export function KliseHitamAyat() {
           )}
           {q?.translation && (
             <div
-              className="kh-rise"
+              className="kh-unroll"
               style={{
                 width: shots.length ? u(long ? 150 : 122) : u(330),
                 margin: shots.length ? 0 : "0 auto",
-                ["--d" as string]: "0.5s",
+                ["--d" as string]: shots.length ? "1.1s" : "0.1s",
               }}
             >
               <p

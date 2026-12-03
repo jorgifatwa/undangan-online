@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import type { Photo } from "@/schemas/common";
 
 import { useCopy } from "../../_shared/hooks";
@@ -7,7 +9,7 @@ import { useInvitation } from "../../_shared/runtime/context";
 import { PaperClip } from "../art/Ornaments";
 import { paperBg } from "../art/textures";
 import { StickyPhoto } from "../art/StickyPhoto";
-import { Anim, F, Section, txt, u } from "../canvas";
+import { Anim, Curtain, F, Section, txt, u } from "../canvas";
 
 /**
  * Wedding Gift (Klise Hitam): blok berlatar foto mengambang (sticky, sudut
@@ -16,7 +18,9 @@ import { Anim, F, Section, txt, u } from "../canvas";
  * lalu tiap rekening = kartu krem miring bergantian dengan penjepit kertas
  * (nama bank kapital, nomor besar, atas nama, tombol hitam "Salin"). Kado
  * fisik → kartu yang sama berisi penerima & alamat.
- * Animasi: judul naik, kartu diletakkan bergiliran dari sudut miring.
+ * Animasi: WEDDING naik dari balik garis, "Gift" ditulis, kartu keluar dari
+ * balik kartu di atasnya lalu penjepitnya menjepit; tombol Salin menstempel
+ * cap hijau "TERSALIN ✓" di kartu.
  */
 const FALLBACK =
   "Kehadiran dan doa restu Anda adalah hadiah terindah bagi kami. Namun, bila Anda ingin memberikan tanda kasih, dapat melalui rekening berikut.";
@@ -38,16 +42,23 @@ function Card({
 }) {
   const ink = "var(--inv-ink)";
   const tilt = i % 2 ? 1.4 : -1.4;
+  // cap "TERSALIN ✓" distempel setiap tombol ditekan (key baru → animasi ulang)
+  const [stamp, setStamp] = useState(0);
+  useEffect(() => {
+    if (!stamp) return;
+    const t = window.setTimeout(() => setStamp(0), 1800);
+    return () => window.clearTimeout(t);
+  }, [stamp]);
   return (
     <div
-      className="kh-drop"
+      className="kh-emerge"
       style={{
         position: "relative",
         width: u(300),
         margin: "0 auto",
         transform: `rotate(${tilt}deg)`,
-        ["--r0" as string]: `${tilt * 4}deg`,
-        ["--d" as string]: `${0.1 + (i % 4) * 0.18}s`,
+        ["--rot" as string]: `${tilt}deg`,
+        ["--d" as string]: "0.05s",
       }}
     >
       <div
@@ -96,7 +107,10 @@ function Card({
         >
           <button
             type="button"
-            onClick={onAction}
+            onClick={() => {
+              onAction();
+              setStamp((n) => n + 1);
+            }}
             style={{
               height: u(32),
               padding: `0 ${u(18)}`,
@@ -111,7 +125,27 @@ function Card({
           </button>
         </div>
       </div>
+      {stamp > 0 && (
+        <span
+          key={stamp}
+          aria-hidden
+          className="kh-stamp-now"
+          style={{
+            position: "absolute",
+            left: u(22),
+            bottom: u(22),
+            padding: `${u(4)} ${u(10)}`,
+            border: `${u(2)} solid #2f6b3a`,
+            borderRadius: u(4),
+            ...txt(F.sans, 11, 1, { color: "#2f6b3a", weight: 700, ls: 2 }),
+            pointerEvents: "none",
+          }}
+        >
+          TERSALIN ✓
+        </span>
+      )}
       <PaperClip
+        className="kh-clip"
         style={{
           position: "absolute",
           right: u(i % 2 ? 70 : 28),
@@ -119,6 +153,8 @@ function Card({
           width: u(18),
           height: u(58),
           transform: `rotate(${i % 2 ? -5 : 5}deg)`,
+          ["--cr" as string]: `${i % 2 ? -5 : 5}deg`,
+          ["--d" as string]: "0.7s",
         }}
       />
     </div>
@@ -159,17 +195,15 @@ export function KliseHitamGift() {
           >
             <span
               aria-hidden
-              className="kh-rise"
               style={{
                 display: "block",
                 ...txt(F.serif, 58, 1, { ls: -0.5 }),
                 transform: "scaleY(1.18)",
                 transformOrigin: "50% 0",
                 textShadow: "0 2px 16px rgb(0 0 0 / 0.55)",
-                ["--d" as string]: "0.1s",
               }}
             >
-              WEDDING
+              <Curtain d={0.1}>WEDDING</Curtain>
             </span>
             <span
               aria-hidden

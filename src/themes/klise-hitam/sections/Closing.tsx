@@ -11,7 +11,8 @@ import { Anim, F, Section, txt, u } from "../canvas";
  * FAMILY & FRIENDS", "Thank You" huruf sambung, pesan penutup di dalam
  * bingkai garis tipis — lalu di bawah kartu "WITH LOVE," dan nama pasangan
  * serif (+ keluarga bila diisi). Animasi: kartu diletakkan, penjepit
- * dipasang, "Thank You" ditulis, pesan & nama naik.
+ * menjepit, "Thank You" ditulis, pesan muncul per paragraf, lalu nama
+ * pasangan muncul terakhir dengan kilat kecil.
  */
 const FALLBACK =
   "for celebrating our wedding day with us. It was truly the most wonderful day of our lives and it wouldn't have been the same without you!\n\nWe are incredibly grateful for your generosity, love and presence on such a special occasion.";
@@ -25,6 +26,8 @@ export function KliseHitamClosing() {
   const paras = text.split(/\n\s*\n/).filter(Boolean);
   const ink = "var(--inv-ink)";
   const sig = d.signature;
+  // jeda setelah paragraf terakhir muncul
+  const end = Number((1.4 + paras.length * 0.35 + 0.2).toFixed(2));
   return (
     <Section id="penutup" style={{ padding: `${u(130)} 0 ${u(130)}` }}>
       <Anim>
@@ -59,20 +62,22 @@ export function KliseHitamClosing() {
               Thank You
             </h2>
             <div
-              className="kh-rise"
+              className="kh-fade"
               style={{
                 border: "1px solid rgb(0 0 0 / 0.35)",
                 margin: `${u(22)} ${u(0)} 0`,
                 padding: `${u(42)} ${u(26)}`,
                 display: "grid",
                 gap: u(16),
-                ["--d" as string]: "1s",
+                ["--d" as string]: "1.1s",
               }}
             >
               {paras.map((p, i) => (
                 <p
                   key={i}
+                  className="kh-rise"
                   style={{
+                    ["--d" as string]: `${(1.4 + i * 0.35).toFixed(2)}s`,
                     ...txt(F.sans, 11.5, 1.45, { color: "#2c2b28", weight: 500 }),
                     whiteSpace: "pre-line",
                   }}
@@ -83,6 +88,7 @@ export function KliseHitamClosing() {
             </div>
           </div>
           <PaperClip
+            className="kh-clip"
             style={{
               position: "absolute",
               left: u(12),
@@ -90,6 +96,8 @@ export function KliseHitamClosing() {
               width: u(20),
               height: u(64),
               transform: "rotate(-3deg)",
+              ["--cr" as string]: "-3deg",
+              ["--d" as string]: "0.75s",
             }}
           />
         </div>
@@ -98,7 +106,7 @@ export function KliseHitamClosing() {
           style={{
             ...txt(F.sans, 8.5, 1, { weight: 700, ls: 1 }),
             marginTop: u(36),
-            ["--d" as string]: "1.3s",
+            ["--d" as string]: `${end}s`,
           }}
         >
           WITH LOVE,
@@ -108,15 +116,21 @@ export function KliseHitamClosing() {
           style={{
             ...txt(F.garamond, 24, 1.2, { ls: 0.5 }),
             marginTop: u(14),
-            ["--d" as string]: "1.45s",
+            ["--d" as string]: `${end + 0.2}s`,
           }}
         >
-          {shortName(a)} &amp; {shortName(b)}
+          {/* nama pasangan muncul terakhir dengan kilat kecil sebagai penutup */}
+          <span
+            className="kh-glint"
+            style={{ display: "inline-block", ["--d" as string]: `${end + 0.35}s` }}
+          >
+            {shortName(a)} &amp; {shortName(b)}
+          </span>
         </p>
         {sig && (sig.text || sig.families.length > 0) && (
           <div
             className="kh-rise"
-            style={{ marginTop: u(26), padding: `0 ${u(40)}`, ["--d" as string]: "1.6s" }}
+            style={{ marginTop: u(26), padding: `0 ${u(40)}`, ["--d" as string]: `${end + 0.5}s` }}
           >
             {sig.text && (
               <p style={txt(F.sans, 10.5, 1.5, { color: "rgb(244 242 236 / 0.75)" })}>{sig.text}</p>

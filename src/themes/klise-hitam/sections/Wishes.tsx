@@ -7,7 +7,7 @@ import type { Photo } from "@/schemas/common";
 import { useInvitation } from "../../_shared/runtime/context";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
 import { StickyPhoto } from "../art/StickyPhoto";
-import { Anim, F, Section, txt, u } from "../canvas";
+import { Anim, Curtain, F, Section, txt, u } from "../canvas";
 
 /**
  * Ucapan (Klise Hitam): blok berlatar foto hitam-putih gelap. Judul serif
@@ -16,7 +16,8 @@ import { Anim, F, Section, txt, u } from "../canvas";
  * sebagai kartu krem di dalam kotak yang bergulir sendiri (bagian bawah
  * memudar + petunjuk geser, muat 5 berikutnya saat sampai dasar) — halaman
  * tidak memanjang. Tanpa rekap kehadiran.
- * Animasi: judul & form naik, kartu ucapan naik bergiliran.
+ * Animasi: judul naik dari balik garis, form naik, kartu ucapan naik
+ * bergiliran; ucapan yang baru dikirim masuk dari atas daftar dengan sorot.
  */
 type Att = "HADIR" | "RAGU" | "TIDAK_HADIR";
 const OPTIONS: [Att, string][] = [
@@ -68,6 +69,8 @@ export function KliseHitamWishes() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [shown, setShown] = useState(5);
+  // nama ucapan yang baru dikirim → kartunya masuk dari atas dengan sorot singkat
+  const [fresh, setFresh] = useState<string | null>(null);
   // kotak daftar bergulir sendiri: `more` = masih ada ucapan di bawah
   const listRef = useRef<HTMLDivElement | null>(null);
   const [more, setMore] = useState(false);
@@ -105,6 +108,7 @@ export function KliseHitamWishes() {
     setBusy(false);
     if (!r.ok) return setErr(r.error);
     setErr(null);
+    setFresh(name.trim());
     setMsg("");
     showToast("Terima kasih atas konfirmasi & doanya!");
   };
@@ -118,11 +122,8 @@ export function KliseHitamWishes() {
       />
       <div style={{ position: "relative" }}>
         <Anim>
-          <h2
-            className="kh-rise"
-            style={{ ...txt(F.serif, 38, 1.05), textShadow: "0 2px 14px rgb(0 0 0 / 0.5)" }}
-          >
-            Share Your Blessing
+          <h2 style={{ ...txt(F.serif, 38, 1.05), textShadow: "0 2px 14px rgb(0 0 0 / 0.5)" }}>
+            <Curtain>Share Your Blessing</Curtain>
           </h2>
           <p
             className="kh-rise"
@@ -265,8 +266,9 @@ export function KliseHitamWishes() {
           >
             {wishes.slice(0, shown).map((w, i) => (
               <div
-                key={w.id ?? w.createdAt + i}
-                className="kh-rise"
+                // kunci stabil: ucapan baru di atas tidak me-mount ulang kartu lain
+                key={w.id ?? `${w.createdAt}-${w.name}`}
+                className={i === 0 && fresh !== null && w.name === fresh ? "kh-new" : "kh-rise"}
                 style={{
                   ["--d" as string]: `${(i % 5) * 0.12}s`,
                   background: "rgb(244 242 236 / 0.94)",

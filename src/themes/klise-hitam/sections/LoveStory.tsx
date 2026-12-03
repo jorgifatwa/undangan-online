@@ -4,15 +4,16 @@ import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
 import { PaperClip, TagString } from "../art/Ornaments";
 import { paperBg } from "../art/textures";
-import { Anim, box, F, Section, txt, u } from "../canvas";
+import { Anim, box, Curtain, F, Section, txt, u } from "../canvas";
 
 /**
  * Love Story (Klise Hitam): judul "OUR FOREVER" serif tinggi + "Begins"
  * huruf sambung di kiri, label kertas krem bergantung tali di kanan (pita
  * abu bertulisan tegak "LOVE STORY", kutipan kecil, nama pasangan,
  * penjepit kertas), lalu daftar kisah: tahun/tanggal, judul, cerita —
- * teks putih rata kiri. Animasi: label berayun dari talinya, judul naik &
- * "Begins" ditulis, tiap kisah naik bergiliran.
+ * teks putih rata kiri di sepanjang garis waktu tipis. Animasi: label
+ * berayun dari talinya, judul naik dari balik garis & "Begins" ditulis, tiap
+ * kisah: titik muncul, teks naik, ruas garis tumbuh ke kisah berikutnya.
  */
 export function KliseHitamLoveStory() {
   const { inv } = useInvitation();
@@ -28,14 +29,13 @@ export function KliseHitamLoveStory() {
         <h2 aria-label="Our forever begins" style={{ margin: 0 }}>
           <span
             aria-hidden
-            className="kh-rise"
             style={{
               ...box(30, 72, 200),
               ...txt(F.serif, 34, 1, { ls: -0.5 }),
               transform: "scaleY(1.2)",
             }}
           >
-            OUR FOREVER
+            <Curtain d={0.15}>OUR FOREVER</Curtain>
           </span>
           <span
             aria-hidden
@@ -103,31 +103,64 @@ export function KliseHitamLoveStory() {
         </div>
       </Anim>
 
-      <div style={{ padding: `0 ${u(150)} 0 ${u(47)}`, display: "grid", gap: u(30) }}>
+      {/* garis waktu: tiap kisah punya titik di tahunnya & ruas garis ke kisah berikutnya */}
+      <div style={{ padding: `0 ${u(130)} 0 ${u(40)}` }}>
         {items.map((s, i) => (
           <Anim key={i}>
-            <div className="kh-rise" style={{ ["--d" as string]: "0.05s" }}>
-              {s.date && <p style={txt(F.sans, 14, 1.2, { ls: 1.4, align: "left" })}>{s.date}</p>}
-              <p
+            <div style={{ position: "relative", paddingLeft: u(24), paddingBottom: u(34) }}>
+              <span
+                aria-hidden
+                className="kh-pop"
                 style={{
-                  ...txt(F.sans, 12.5, 1.4, { weight: 700, ls: 0.5, align: "left" }),
-                  marginTop: u(s.date ? 14 : 0),
+                  position: "absolute",
+                  left: 0,
+                  top: u(4),
+                  width: u(9),
+                  height: u(9),
+                  borderRadius: "50%",
+                  border: "1px solid var(--inv-light)",
+                  background: "var(--inv-dark)",
                 }}
-              >
-                {s.title}
-              </p>
-              {s.text && (
+              />
+              {i < items.length - 1 && (
+                <span
+                  aria-hidden
+                  className="kh-grow-y"
+                  style={{
+                    position: "absolute",
+                    left: u(4.5),
+                    top: u(16),
+                    bottom: u(-2),
+                    width: 1,
+                    background: "rgb(244 242 236 / 0.45)",
+                    ["--d" as string]: "0.35s",
+                    ["--dur" as string]: "1s",
+                  }}
+                />
+              )}
+              <div className="kh-rise" style={{ ["--d" as string]: "0.15s" }}>
+                {s.date && <p style={txt(F.sans, 14, 1.2, { ls: 1.4, align: "left" })}>{s.date}</p>}
                 <p
                   style={{
-                    ...txt(F.sans, 12.5, 1.4, { ls: 0.5, align: "left" }),
-                    marginTop: u(4),
-                    whiteSpace: "pre-line",
-                    overflowWrap: "break-word",
+                    ...txt(F.sans, 12.5, 1.4, { weight: 700, ls: 0.5, align: "left" }),
+                    marginTop: u(s.date ? 14 : 0),
                   }}
                 >
-                  {s.text}
+                  {s.title}
                 </p>
-              )}
+                {s.text && (
+                  <p
+                    style={{
+                      ...txt(F.sans, 12.5, 1.4, { ls: 0.5, align: "left" }),
+                      marginTop: u(4),
+                      whiteSpace: "pre-line",
+                      overflowWrap: "break-word",
+                    }}
+                  >
+                    {s.text}
+                  </p>
+                )}
+              </div>
             </div>
           </Anim>
         ))}

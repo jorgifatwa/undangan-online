@@ -13,7 +13,8 @@ import { ordinal, parts } from "../date";
  * Acara (Klise Hitam): kartu krem tegak bertuliskan tiap acara (nama
  * kapital tebal + jam) diletakkan di atas piring oval perunggu yang miring.
  * Acara di tanggal lain dari acara pertama diberi baris tanggal.
- * Animasi: piring muncul memudar, kartu diletakkan dari sudut miring.
+ * Animasi: piring muncul dengan kilap cahaya melintas, lalu kartu
+ * diletakkan sambil sedikit berputar.
  */
 export function timeLabel(e: InvitationEvent): string | null {
   if (!e.startTime) return null;
@@ -32,7 +33,9 @@ export function KliseHitamEvent() {
     <Section id="acara" style={{ padding: `${u(50)} 0 ${u(80)}` }}>
       <Anim>
         <div style={{ position: "relative", width: u(196), margin: "0 auto" }}>
-          <OvalPlate
+          {/* piring + kilap cahaya yang melintas sekali */}
+          <div
+            aria-hidden
             className="kh-fade"
             style={{
               position: "absolute",
@@ -40,11 +43,26 @@ export function KliseHitamEvent() {
               right: u(-14),
               top: u(-30),
               bottom: u(-30),
-              width: `calc(100% + ${u(28)})`,
-              height: `calc(100% + ${u(60)})`,
               transform: "rotate(-11deg)",
+              borderRadius: "50%",
+              overflow: "clip",
             }}
-          />
+          >
+            <OvalPlate style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+            <span
+              className="kh-shine"
+              style={{
+                position: "absolute",
+                top: "-20%",
+                bottom: "-20%",
+                left: "20%",
+                width: "35%",
+                background:
+                  "linear-gradient(90deg, transparent, rgb(255 248 230 / 0.35), transparent)",
+                ["--d" as string]: "0.3s",
+              }}
+            />
+          </div>
           <div
             className="kh-drop"
             style={{
@@ -58,8 +76,8 @@ export function KliseHitamEvent() {
               gap: u(38),
               boxShadow: `0 ${u(6)} ${u(14)} rgb(0 0 0 / 0.45)`,
               transform: "rotate(-1.5deg)",
-              ["--d" as string]: "0.35s",
-              ["--r0" as string]: "-8deg",
+              ["--d" as string]: "0.6s",
+              ["--r0" as string]: "-16deg",
             }}
           >
             {events.map((e) => {

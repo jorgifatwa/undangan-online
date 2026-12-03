@@ -21,15 +21,31 @@ import { ordinal, parts } from "../date";
  * nama panggilan kapital tebal, dan hari-tanggal. Di bawah: nama tamu +
  * tombol "Open Invitation" bergaris putih.
  * Masuk: latar memudar, bingkai naik, kartu diletakkan miring, penjepit
- * dipasang. Buka: lapisan cover meluncur turun keluar layar (1,2 s).
+ * dipasang. Buka: kilat kamera singkat, lalu lapisan cover meluncur turun
+ * keluar layar (1,2 s).
  * Kanvas 430 × STAGE_H diskalakan agar muat layar (--cu).
  */
 const STAGE_H = 860;
 const c = (px: number) => `calc(var(--cu) * ${px})`;
 const EASE = [0.25, 0.1, 0.25, 1] as const;
 
+/** Kilat kamera saat cover diketuk (lapisan putih memudar; dilewati di mode ringan/reduced-motion). */
+function flash(lite: boolean) {
+  if (lite || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const el = document.createElement("div");
+  el.setAttribute("aria-hidden", "true");
+  el.style.cssText =
+    "position:fixed;inset:0;z-index:2147483000;background:#fff;opacity:0;pointer-events:none";
+  document.body.appendChild(el);
+  const a = el.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.25 }, { opacity: 0 }], {
+    duration: 420,
+    easing: "ease-out",
+  });
+  a.onfinish = () => el.remove();
+}
+
 export function KliseHitamCover({ onOpen, startMusic }: CoverProps) {
-  const { inv, guestName } = useInvitation();
+  const { inv, guestName, lite } = useInvitation();
   const done = useRef(false);
   const d = inv.eventType === "WEDDING" ? inv.data : null;
   const [a, b] = d ? couple(d) : [null, null];
@@ -38,6 +54,7 @@ export function KliseHitamCover({ onOpen, startMusic }: CoverProps) {
   const open = () => {
     if (done.current) return;
     done.current = true;
+    flash(lite);
     startMusic();
     onOpen();
   };

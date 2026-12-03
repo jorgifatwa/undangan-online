@@ -3,7 +3,7 @@
 import Image from "next/image";
 
 import { useInvitation } from "../../_shared/runtime/context";
-import { Anim, box, F, Section, txt, u } from "../canvas";
+import { Anim, box, Curtain, F, Section, txt, u } from "../canvas";
 
 /**
  * Salam (Klise Hitam): judul editorial "WE · GETTING · ARE · Married" —
@@ -11,7 +11,7 @@ import { Anim, box, F, Section, txt, u } from "../canvas";
  * "WE" & "ARE", lalu "Married" huruf sambung miring menimpa sudut foto.
  * Di bawahnya undangan singkat ("We invite you to attend the wedding of"),
  * atau teks pembuka milik pengguna bila diisi.
- * Animasi: GETTING naik, foto membesar-fokus, WE/ARE bergeser masuk,
+ * Animasi: GETTING naik dari balik garis (tirai), foto "dicuci", WE/ARE bergeser masuk,
  * "Married" ditulis kiri → kanan.
  */
 export function KliseHitamSalam() {
@@ -27,7 +27,6 @@ export function KliseHitamSalam() {
         <h2 aria-label="We are getting married" style={{ margin: 0 }}>
           <span
             aria-hidden
-            className="kh-rise"
             style={{
               ...box(0, 0, 430),
               ...txt(F.serif, 60, 1, { ls: -1 }),
@@ -35,7 +34,7 @@ export function KliseHitamSalam() {
               transformOrigin: "50% 100%",
             }}
           >
-            GETTING
+            <Curtain>GETTING</Curtain>
           </span>
           <span
             aria-hidden
@@ -54,12 +53,12 @@ export function KliseHitamSalam() {
         </h2>
         {p && (
           <div
-            className="kh-zoom"
+            className="kh-dev"
             style={{
               ...box(155, 62, 120, 80),
               overflow: "hidden",
               background: "#1a1a1a",
-              ["--d" as string]: "0.25s",
+              ["--d" as string]: "0.4s",
             }}
           >
             <Image

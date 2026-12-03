@@ -103,10 +103,9 @@ export function Section({
  */
 export type AnimKind = "group";
 /**
- * Pemicu animasi masuk: kelas `kh-on`
- * dipasang saat tepi atas elemen melewati 57% tinggi layar
- * (scrollY + innerHeight/1.75 > offsetTop) dan dilepas lagi saat elemen
- * seluruhnya di bawah layar, jadi animasi berulang saat di-scroll kembali.
+ * Pemicu animasi masuk: kelas `kh-on` dipasang saat tepi atas elemen
+ * melewati 57% tinggi layar, SEKALI per kunjungan (keputusan pemilik
+ * 2026-12-03: tidak diputar ulang saat digulir kembali).
  * Tidak ada yang terpicu sebelum cover dibuka. Pembungkus luar (diamati) tidak
  * pernah ditransformasi — IntersectionObserver memakai kotak hasil transform.
  */
@@ -141,20 +140,14 @@ export function Anim({
     }
     const enter = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) target.classList.add("kh-on");
+        if (!e.isIntersecting) return;
+        target.classList.add("kh-on");
+        enter.disconnect();
       },
       { rootMargin: "0px 0px -42.86% 0px" },
     );
-    const leave = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting && e.boundingClientRect.top >= (e.rootBounds?.bottom ?? innerHeight))
-        target.classList.remove("kh-on");
-    });
     enter.observe(el);
-    leave.observe(el);
-    return () => {
-      enter.disconnect();
-      leave.disconnect();
-    };
+    return () => enter.disconnect();
   }, [opened]);
   return (
     <div ref={outer} className={className} style={style}>
@@ -195,4 +188,34 @@ export function useFit<T extends HTMLElement>(key: string, limit = 1) {
     document.fonts?.ready.then(measure).catch(() => undefined);
   }, [key, limit]);
   return ref;
+}
+
+/**
+ * Judul "tirai editorial": teks naik dari balik garis bawahnya (wadah
+ * overflow: clip, isi translateY 110% → 0). Dipakai untuk judul serif besar.
+ */
+export function Curtain({
+  children,
+  d = 0,
+  style,
+}: {
+  children: React.ReactNode;
+  d?: number;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <span
+      style={{
+        display: "block",
+        overflow: "clip",
+        paddingBottom: "0.1em",
+        marginBottom: "-0.1em",
+        ...style,
+      }}
+    >
+      <span className="kh-curtain" style={{ display: "block", ["--d" as string]: `${d}s` }}>
+        {children}
+      </span>
+    </span>
+  );
 }

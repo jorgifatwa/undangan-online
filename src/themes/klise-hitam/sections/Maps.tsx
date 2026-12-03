@@ -11,7 +11,7 @@ import { useCountdown } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
 import { PaperClip } from "../art/Ornaments";
 import { paperBg } from "../art/textures";
-import { Anim, F, Section, txt, u } from "../canvas";
+import { Anim, Curtain, F, Section, txt, u } from "../canvas";
 import { parts } from "../date";
 import { timeLabel } from "./Event";
 
@@ -27,8 +27,9 @@ import { timeLabel } from "./Event";
  *    serif di tiap frame — hanya bila section "hitungMundur" aktif (bila
  *    Lokasi disembunyikan, Countdown.tsx menampilkannya sendiri);
  *  - Dress Code = kartu krem berpenjepit, judul huruf sambung, contoh warna.
- * Animasi: bingkai fokus, kartu diletakkan bergiliran, strip film bergeser
- * masuk, angka berganti turun.
+ * Animasi: judul naik dari balik garis, foto "dicuci", kartu diletakkan lalu
+ * penjepitnya menjepit, strip film bergulir masuk seperti di proyektor,
+ * angka berganti turun.
  */
 export function venueGroups(inv: AnyInvitationData): InvitationEvent[][] {
   const groups = new Map<string, InvitationEvent[]>();
@@ -75,7 +76,7 @@ export function CountdownBoxes() {
         COUNTING THE DAYS
       </p>
       <div
-        className="kh-from-l"
+        className="kh-reel"
         role="timer"
         aria-label="Hitung mundur menuju acara"
         style={{
@@ -85,6 +86,7 @@ export function CountdownBoxes() {
           background: "#141414",
           boxShadow: `0 ${u(6)} ${u(18)} rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.06)`,
           transform: "rotate(-2deg)",
+          ["--rot" as string]: "-2deg",
           ["--d" as string]: "0.15s",
         }}
       >
@@ -158,7 +160,9 @@ function PaperCard({ i, children }: { i: number; children: React.ReactNode }) {
       >
         {children}
       </div>
+      {/* penjepit "menjepit" setelah kartu mendarat */}
       <PaperClip
+        className="kh-clip"
         style={{
           position: "absolute",
           right: u(i % 2 ? 64 : 30),
@@ -166,6 +170,8 @@ function PaperCard({ i, children }: { i: number; children: React.ReactNode }) {
           width: u(18),
           height: u(58),
           transform: `rotate(${i % 2 ? -5 : 5}deg)`,
+          ["--cr" as string]: `${i % 2 ? -5 : 5}deg`,
+          ["--d" as string]: "0.8s",
         }}
       />
     </div>
@@ -284,19 +290,17 @@ export function KliseHitamMaps() {
           — WHERE TO GO —
         </p>
         <h2
-          className="kh-rise"
           style={{
             ...txt(F.serif, 52, 1),
             marginTop: u(16),
             transform: "scaleY(1.15)",
-            ["--d" as string]: "0.1s",
           }}
         >
-          Location
+          <Curtain d={0.1}>Location</Curtain>
         </h2>
         {photo && (
           <div
-            className="kh-zoom"
+            className="kh-fade"
             style={{
               position: "relative",
               width: u(300),
@@ -310,7 +314,14 @@ export function KliseHitamMaps() {
             }}
           >
             <div
-              style={{ position: "relative", width: "100%", height: "100%", background: "#222" }}
+              className="kh-dev"
+              style={{
+                position: "relative",
+                width: "100%",
+                height: "100%",
+                background: "#222",
+                ["--d" as string]: "0.45s",
+              }}
             >
               <Image
                 src={photo.url}

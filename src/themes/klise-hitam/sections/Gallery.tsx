@@ -20,8 +20,9 @@ import { Anim, box, F, Section, txt, u } from "../canvas";
  *  5. "Our Gallery": carousel tanpa bingkai (geser jari / tombol panah),
  *     foto aktif penuh, tetangga mengecil & meredup, penghitung "01 / 08".
  * Foto berwarna (kontras dengan section lain yang hitam-putih).
- * Animasi: foto ditarik keluar amplop, kutipan & foto bergeser masuk dari
- * sisi berlawanan, kolase bergeser masuk, judul galeri ditulis.
+ * Animasi: amplop muncul lalu foto ditarik keluar (sedikit memantul); foto
+ * lain "dicuci" bergiliran (putih terang → gambar); judul galeri ditulis;
+ * foto carousel dicuci sekilas setiap berganti.
  */
 function Pic({
   p,
@@ -69,6 +70,8 @@ const SLIDE_W = 250;
 const SLIDE_GAP = 14;
 function Slider({ photos }: { photos: Photo[] }) {
   const [i, setI] = useState(0);
+  // foto aktif "dicuci" sekilas setiap berganti (bukan saat pertama tampil)
+  const [moved, setMoved] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
   const n = photos.length;
   const step = () => {
@@ -112,7 +115,10 @@ function Slider({ photos }: { photos: Photo[] }) {
         ref={ref}
         onScroll={(e) => {
           const k = Math.round(e.currentTarget.scrollLeft / step());
-          if (k !== i) setI(Math.min(n - 1, Math.max(0, k)));
+          if (k !== i) {
+            setI(Math.min(n - 1, Math.max(0, k)));
+            setMoved(true);
+          }
         }}
         style={{
           display: "flex",
@@ -151,6 +157,7 @@ function Slider({ photos }: { photos: Photo[] }) {
                 objectPosition: `${p.focusX ?? 50}% ${p.focusY ?? 30}%`,
               }}
             />
+            {moved && k === i && <span key={`w${i}`} className="kh-wash-now" />}
           </div>
         ))}
       </div>
@@ -207,12 +214,14 @@ export function KliseHitamGallery() {
     <Section id="galeri" style={{ padding: `${u(40)} 0 ${u(80)}` }}>
       {/* 1. foto keluar dari amplop */}
       <Anim style={{ position: "relative", height: u(440) }}>
-        <EnvelopeBack style={box(55, 150, 320, 270)} />
+        <div className="kh-rise" style={{ position: "absolute", inset: 0 }}>
+          <EnvelopeBack style={box(55, 150, 320, 270)} />
+        </div>
         <Pic
           p={pick(0)}
           sizes="(max-width: 440px) 56vw, 240px"
           className="kh-out"
-          d={0.2}
+          d={0.45}
           style={{
             ...box(93, 10, 237, 320),
             border: `${u(6)} solid #f2f1ec`,
@@ -221,17 +230,19 @@ export function KliseHitamGallery() {
             position: "absolute",
           }}
         />
-        <EnvelopeFront style={box(55, 150, 320, 270)}>
-          <p
-            style={{
-              ...box(0, 205, 320),
-              ...txt(F.script, 27, 1.2, { color: "#ffffff" }),
-              textShadow: "0 1px 2px rgb(0 0 0 / 0.35)",
-            }}
-          >
-            {names}
-          </p>
-        </EnvelopeFront>
+        <div className="kh-rise" style={{ position: "absolute", inset: 0 }}>
+          <EnvelopeFront style={box(55, 150, 320, 270)}>
+            <p
+              style={{
+                ...box(0, 205, 320),
+                ...txt(F.script, 27, 1.2, { color: "#ffffff" }),
+                textShadow: "0 1px 2px rgb(0 0 0 / 0.35)",
+              }}
+            >
+              {names}
+            </p>
+          </EnvelopeFront>
+        </div>
       </Anim>
 
       {/* 2. kutipan + foto lebar */}
@@ -253,8 +264,8 @@ export function KliseHitamGallery() {
         <Pic
           p={pick(1)}
           sizes="(max-width: 440px) 66vw, 280px"
-          className="kh-from-r"
-          d={0.15}
+          className="kh-dev"
+          d={0.3}
           style={{ ...box(150, 0, 275, 186), position: "absolute" }}
         />
       </Anim>
@@ -264,7 +275,7 @@ export function KliseHitamGallery() {
         <Pic
           p={pick(2)}
           sizes="(max-width: 440px) 38vw, 160px"
-          className="kh-rise"
+          className="kh-dev"
           d={0.1}
           style={{ ...box(5, 40, 157, 230), position: "absolute" }}
         />
@@ -291,8 +302,8 @@ export function KliseHitamGallery() {
         <Pic
           p={pick(3)}
           sizes="(max-width: 440px) 42vw, 180px"
-          className="kh-rise"
-          d={0.3}
+          className="kh-dev"
+          d={0.45}
           style={{ ...box(250, 0, 175, 230), position: "absolute" }}
         />
       </Anim>
@@ -302,22 +313,22 @@ export function KliseHitamGallery() {
         <Pic
           p={pick(4)}
           sizes="(max-width: 440px) 50vw, 210px"
-          className="kh-from-l"
+          className="kh-dev"
           d={0.05}
           style={{ ...box(24, 0, 200, 320), position: "absolute" }}
         />
         <Pic
           p={pick(5)}
           sizes="(max-width: 440px) 40vw, 170px"
-          className="kh-from-r"
-          d={0.2}
+          className="kh-dev"
+          d={0.35}
           style={{ ...box(236, 0, 170, 154), position: "absolute" }}
         />
         <Pic
           p={pick(6)}
           sizes="(max-width: 440px) 40vw, 170px"
-          className="kh-from-r"
-          d={0.35}
+          className="kh-dev"
+          d={0.65}
           style={{ ...box(236, 166, 170, 154), position: "absolute" }}
         />
       </Anim>
