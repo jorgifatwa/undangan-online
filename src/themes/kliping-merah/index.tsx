@@ -5,8 +5,10 @@ import { THEME_ASSETS } from "./assets/index.generated";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { KlipingMerahAyat } from "./sections/Ayat";
+import { KlipingMerahCouple } from "./sections/Couple";
 import { KlipingMerahCover } from "./sections/Cover";
 import { KlipingMerahFixedUi } from "./sections/FixedUi";
+import { KlipingMerahSalam } from "./sections/Salam";
 import "./theme.css";
 /**
  * Kliping Merah. Section yang tidak di-override memakai section default _shared
@@ -23,6 +25,8 @@ const definition: ThemeDefinition = {
   prepareBehindCover: true,
   sections: {
     ayat: KlipingMerahAyat,
+    salam: KlipingMerahSalam,
+    profil: KlipingMerahCouple,
   },
 };
 export default function KlipingMerahTheme(props: ThemeProps) {
