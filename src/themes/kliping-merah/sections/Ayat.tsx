@@ -10,6 +10,7 @@ import { box, F, Section, txt, u } from "../canvas";
  */
 export function KlipingMerahAyat() {
   const { inv } = useInvitation();
+  if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
   const photo = d.photos.cover;
   const q = d.quote;
