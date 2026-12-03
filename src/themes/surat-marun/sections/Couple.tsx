@@ -91,19 +91,29 @@ function Person({ p, role }: { p: Person; role: "BRIDE" | "GROOM" }) {
       >
         {/* kartu kertas: The / BRIDE + nama + orang tua */}
         <div
-          data-a
+          data-a="drop"
           style={{
             width: u(CARD_W),
             height: u(CARD_H),
             ...paperCard(),
             boxShadow: `0 ${u(4)} ${u(14)} rgb(0 0 0 / 0.22)`,
             padding: `${u(18)} ${u(8)} ${u(22)} ${u(8)}`,
+            ["--drop-r" as string]: "-4deg",
             display: "flex",
             flexDirection: "column",
           }}
         >
           <div style={{ paddingLeft: u(6) }}>
-            <p style={txt(F.script, 34, 1, { color: "var(--inv-bottle)", align: "left" })}>The</p>
+            <p
+              className="sm-write"
+              style={{
+                ...txt(F.script, 34, 1, { color: "var(--inv-bottle)", align: "left" }),
+                marginLeft: 0,
+                ["--d" as string]: "0.5s",
+              }}
+            >
+              The
+            </p>
             <p
               style={{
                 ...txt(F.serif, 33, 1, { color: "var(--inv-bottle)", align: "left" }),
@@ -168,17 +178,19 @@ function Person({ p, role }: { p: Person; role: "BRIDE" | "GROOM" }) {
 
         {/* kartu foto berbingkai kertas */}
         <div
-          data-a
+          data-a="drop"
           style={{
             width: u(CARD_W),
             height: u(CARD_H),
             ...paperCard(),
             boxShadow: `0 ${u(4)} ${u(14)} rgb(0 0 0 / 0.22)`,
             padding: u(10),
-            ["--d" as string]: "0.15s",
+            ["--d" as string]: "0.2s",
+            ["--drop-r" as string]: "4deg",
           }}
         >
           <div
+            className="sm-dev"
             style={{ position: "relative", width: "100%", height: "100%", background: "#d9d6d0" }}
           >
             {photo && (

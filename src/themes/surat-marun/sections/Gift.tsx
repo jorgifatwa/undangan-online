@@ -4,7 +4,7 @@ import { useCopy } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
 import { House, paperCard } from "../art/Ornaments";
 import { StickyPanel } from "../art/StickyPanel";
-import { F, Section, txt, u } from "../canvas";
+import { EnterGroup, F, Section, txt, u } from "../canvas";
 
 /**
  * Wedding Gift (seperti referensi): panel bersudut membulat dengan latar foto
@@ -26,7 +26,7 @@ export function ScriptCard({ left, right }: { left: string; right?: string }) {
         boxShadow: "0 4px 12px rgb(0 0 0 / 0.35)",
       }}
     >
-      <p style={txt(F.script, 34, 1.2, { color: "#f1e6e1" })}>
+      <p className="sm-write" style={txt(F.script, 34, 1.2, { color: "#f1e6e1" })}>
         {left}
         {right && (
           <>
@@ -142,95 +142,113 @@ export function SuratMarunGift() {
     inv.eventType === "WEDDING" ? (inv.data.photos.strip[3] ?? inv.data.photos.cover) : undefined;
 
   return (
-    <Section id="amplop" bg="var(--inv-maroon)" style={{ padding: `${u(18)} 0 0` }}>
+    <Section id="amplop" bg="var(--inv-maroon)" groups style={{ padding: `${u(18)} 0 0` }}>
       <StickyPanel photo={bg} tint="rgb(20 12 10 / 0.18)">
         <div style={{ padding: `${u(50)} ${u(10)} ${u(60)}` }}>
-          <div data-a>
-            <ScriptCard left="Wedding" right="Gift" />
-          </div>
+          <EnterGroup>
+            <div data-a>
+              <ScriptCard left="Wedding" right="Gift" />
+            </div>
+          </EnterGroup>
           {g.physical && (
-            <div
-              data-a
-              style={{
-                marginTop: u(8),
-                background: "var(--inv-maroon)",
-                borderRadius: u(10),
-                padding: `${u(26)} ${u(20)} ${u(30)}`,
-                textAlign: "center",
-                boxShadow: "0 4px 12px rgb(0 0 0 / 0.35)",
-                ["--d" as string]: "0.1s",
-              }}
-            >
-              <p style={txt(F.script, 34, 1.2, { color: "#f1e6e1" })}>Send Here</p>
+            <EnterGroup>
               <div
-                style={{ width: u(90), height: u(68), margin: `${u(16)} auto 0`, color: "#f1e6e1" }}
+                data-a
+                style={{
+                  marginTop: u(8),
+                  background: "var(--inv-maroon)",
+                  borderRadius: u(10),
+                  padding: `${u(26)} ${u(20)} ${u(30)}`,
+                  textAlign: "center",
+                  boxShadow: "0 4px 12px rgb(0 0 0 / 0.35)",
+                  ["--d" as string]: "0.1s",
+                }}
               >
-                <House style={{ width: "100%", height: "100%" }} />
-              </div>
-              {g.physical.recipient && (
-                <p
+                <p className="sm-write" style={txt(F.script, 34, 1.2, { color: "#f1e6e1" })}>
+                  Send Here
+                </p>
+                <div
                   style={{
-                    ...txt(F.sans, 8.5, 1.6, { color: "#f1e6e1", ls: 2.4 }),
-                    marginTop: u(18),
+                    width: u(90),
+                    height: u(68),
+                    margin: `${u(16)} auto 0`,
+                    color: "#f1e6e1",
                   }}
                 >
-                  {g.physical.recipient.toUpperCase()}
+                  <House style={{ width: "100%", height: "100%" }} />
+                </div>
+                {g.physical.recipient && (
+                  <p
+                    style={{
+                      ...txt(F.sans, 8.5, 1.6, { color: "#f1e6e1", ls: 2.4 }),
+                      marginTop: u(18),
+                    }}
+                  >
+                    {g.physical.recipient.toUpperCase()}
+                  </p>
+                )}
+                {g.physical.phone && (
+                  <p style={txt(F.sans, 8.5, 1.6, { color: "#f1e6e1", ls: 2.4 })}>
+                    {g.physical.phone}
+                  </p>
+                )}
+                <p
+                  style={{
+                    ...txt(F.sans, 8.5, 1.7, { color: "#f1e6e1", ls: 2.4 }),
+                    marginTop: u(14),
+                  }}
+                >
+                  {g.physical.address.toUpperCase()}
                 </p>
-              )}
-              {g.physical.phone && (
-                <p style={txt(F.sans, 8.5, 1.6, { color: "#f1e6e1", ls: 2.4 })}>
-                  {g.physical.phone}
-                </p>
-              )}
-              <p
-                style={{
-                  ...txt(F.sans, 8.5, 1.7, { color: "#f1e6e1", ls: 2.4 }),
-                  marginTop: u(14),
-                }}
-              >
-                {g.physical.address.toUpperCase()}
-              </p>
-              <button
-                type="button"
-                onClick={() => copy(g.physical!.address, "Alamat disalin")}
-                style={{
-                  marginTop: u(16),
-                  padding: `${u(6)} ${u(16)}`,
-                  border: "1px solid rgb(241 230 225 / 0.7)",
-                  borderRadius: 999,
-                  ...txt(F.sans, 9, 1, { color: "#f1e6e1", ls: 0.6 }),
-                  pointerEvents: "auto",
-                  cursor: "pointer",
-                }}
-              >
-                Copy address
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => copy(g.physical!.address, "Alamat disalin")}
+                  style={{
+                    marginTop: u(16),
+                    padding: `${u(6)} ${u(16)}`,
+                    border: "1px solid rgb(241 230 225 / 0.7)",
+                    borderRadius: 999,
+                    ...txt(F.sans, 9, 1, { color: "#f1e6e1", ls: 0.6 }),
+                    pointerEvents: "auto",
+                    cursor: "pointer",
+                  }}
+                >
+                  Copy address
+                </button>
+              </div>
+            </EnterGroup>
           )}
 
-          <p
-            data-a
-            style={{
-              ...txt(F.sans, 12, 1.9, { color: "#f6efe6" }),
-              margin: `${u(36)} ${u(18)} 0`,
-              textShadow: "0 1px 6px rgb(0 0 0 / 0.55)",
-            }}
-          >
-            {g.intro ?? FALLBACK}
-          </p>
-          {g.accounts.map((a, i) => (
-            <div
-              key={`${a.bank}-${a.number}`}
+          <EnterGroup>
+            <p
               data-a
-              style={{ marginTop: u(i ? 16 : 34), ["--d" as string]: `${0.1 + i * 0.1}s` }}
+              style={{
+                ...txt(F.sans, 12, 1.9, { color: "#f6efe6" }),
+                margin: `${u(36)} ${u(18)} 0`,
+                textShadow: "0 1px 6px rgb(0 0 0 / 0.55)",
+              }}
             >
-              <AccountCard
-                bank={a.bank}
-                number={a.number}
-                holder={a.holder}
-                onCopy={() => copy(a.number.replace(/\s/g, ""), "Nomor rekening disalin")}
-              />
-            </div>
+              {g.intro ?? FALLBACK}
+            </p>
+          </EnterGroup>
+          {g.accounts.map((a, i) => (
+            <EnterGroup key={`${a.bank}-${a.number}`} threshold={0.4}>
+              <div
+                data-a="drop"
+                style={{
+                  marginTop: u(i ? 16 : 34),
+                  ["--d" as string]: "0.1s",
+                  ["--drop-r" as string]: i % 2 ? "3deg" : "-3deg",
+                }}
+              >
+                <AccountCard
+                  bank={a.bank}
+                  number={a.number}
+                  holder={a.holder}
+                  onCopy={() => copy(a.number.replace(/\s/g, ""), "Nomor rekening disalin")}
+                />
+              </div>
+            </EnterGroup>
           ))}
         </div>
       </StickyPanel>

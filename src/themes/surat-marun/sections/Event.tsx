@@ -26,10 +26,12 @@ const num = txt(F.serif, 30, 1, { color: "#f4f0e6" });
 const ink = "#3c2a22";
 
 /** Kotak tanggal: crest yang dibentuk ulang menjadi persegi panjang (ornamen sama). */
-function DateBox({ children }: { children: React.ReactNode }) {
+function DateBox({ children, delay }: { children: React.ReactNode; delay: string }) {
   return (
     <div
+      data-a="crest"
       style={{
+        ["--d" as string]: delay,
         position: "relative",
         width: u(92),
         aspectRatio: `${crestPersegi.width} / ${crestPersegi.height}`,
@@ -80,7 +82,10 @@ function Countdown() {
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            {cd.ready ? (i === 0 ? v : pad(v)) : "–"}
+            {/* key = nilai → angka baru "bergulir" masuk saat berganti */}
+            <span key={cd.ready ? v : "x"} className="sm-tick">
+              {cd.ready ? (i === 0 ? v : pad(v)) : "–"}
+            </span>
           </span>
           <span
             style={{
@@ -127,7 +132,16 @@ function Letter({ e }: { e: InvitationEvent }) {
         textAlign: "center",
       }}
     >
-      <p style={txt(F.script, 30, 1.15, { color: "var(--inv-maroon)" })}>{e.name}</p>
+      {/* ditulis setelah surat keluar dari amplop */}
+      <p
+        className="sm-write"
+        style={{
+          ...txt(F.script, 30, 1.15, { color: "var(--inv-maroon)" }),
+          ["--d" as string]: "1.7s",
+        }}
+      >
+        {e.name}
+      </p>
       <p
         style={{
           ...txt(F.sans, 8.5, 1.5, { color: ink, ls: 1.4 }),
@@ -210,19 +224,19 @@ export function SuratMarunEvent() {
         {/* tiga bingkai bergaya crest (aset pemilik, diwarnai putih): crest persegi |
             crest oval | crest persegi */}
         <div
-          data-a
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             gap: u(12),
             marginTop: u(26),
-            ["--d" as string]: "0.15s",
           }}
         >
-          <DateBox>{pad(d)}</DateBox>
+          <DateBox delay="0.15s">{pad(d)}</DateBox>
           <div
+            data-a="crest"
             style={{
+              ["--d" as string]: "0.3s",
               position: "relative",
               width: u(104),
               aspectRatio: `${crestOval.width} / ${crestOval.height}`,
@@ -233,9 +247,9 @@ export function SuratMarunEvent() {
             <Image src={crestOval} alt="" fill sizes="120px" />
             <span style={{ position: "relative", ...num }}>{pad(m)}</span>
           </div>
-          <DateBox>{String(y).slice(2)}</DateBox>
+          <DateBox delay="0.45s">{String(y).slice(2)}</DateBox>
         </div>
-        <div data-a style={{ ["--d" as string]: "0.3s" }}>
+        <div data-a style={{ ["--d" as string]: "0.65s" }}>
           <Countdown />
         </div>
       </EnterGroup>

@@ -111,15 +111,21 @@ export function SuratMarunWishes() {
 
             <form
               onSubmit={submit}
-              data-a
+              data-a="drop"
               style={{
                 margin: `${u(26)} ${u(14)} 0`,
                 padding: `${u(26)} ${u(26)} ${u(24)}`,
                 ...paperLetter,
                 ["--d" as string]: "0.2s",
+                ["--drop-r" as string]: "-2deg",
               }}
             >
-              <p style={txt(F.script, 26, 1.1, { color: "var(--inv-maroon)" })}>Kirim Ucapan</p>
+              <p
+                className="sm-write"
+                style={txt(F.script, 26, 1.1, { color: "var(--inv-maroon)" })}
+              >
+                Kirim Ucapan
+              </p>
               <label htmlFor="sm-name" style={label}>
                 Nama
               </label>

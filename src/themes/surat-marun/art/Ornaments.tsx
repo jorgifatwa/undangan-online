@@ -11,13 +11,42 @@ import { linenBg } from "./textures";
  */
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-/** Kartu krem berjahit (quilted): linen + garis jahitan putus-putus di dalam tepi. */
-export const quiltCard = (inset = 10): React.CSSProperties => ({
+/**
+ * Kartu krem berjahit (quilted): linen + garis jahitan putus-putus di dalam tepi.
+ * `stitch: false` → jahitan digambar terpisah oleh <StitchFrame> (beranimasi).
+ */
+export const quiltCard = (inset = 10, stitch = true): React.CSSProperties => ({
   ...linenBg("#efece6"),
   boxShadow: `0 6px 18px rgb(0 0 0 / 0.35), inset 0 0 0 ${inset}px #efece6, inset 0 0 0 ${inset + 1}px rgb(120 110 100 / 0.25)`,
-  outline: "1.5px dashed rgb(150 140 130 / 0.55)",
-  outlineOffset: `-${inset + 5}px`,
+  ...(stitch && {
+    outline: "1.5px dashed rgb(150 140 130 / 0.55)",
+    outlineOffset: `-${inset + 5}px`,
+  }),
 });
+
+/**
+ * Garis jahitan putus-putus yang "dijahit" berkeliling saat kartu masuk layar:
+ * empat sisi terbuka bergantian (atas → kanan → bawah → kiri) lewat clip-path
+ * (.sm-stitch, theme.css). Induk harus position: relative.
+ */
+export function StitchFrame({ inset = 14 }: { inset?: number }) {
+  const line = "1.5px dashed rgb(150 140 130 / 0.6)";
+  const side = (i: number, s: React.CSSProperties) => (
+    <span
+      className="sm-stitch"
+      data-side={i}
+      style={{ position: "absolute", ["--i" as string]: i, ...s }}
+    />
+  );
+  return (
+    <span aria-hidden style={{ position: "absolute", inset, pointerEvents: "none" }}>
+      {side(0, { left: 0, right: 0, top: 0, borderTop: line })}
+      {side(1, { top: 0, bottom: 0, right: 0, borderRight: line })}
+      {side(2, { left: 0, right: 0, bottom: 0, borderBottom: line })}
+      {side(3, { top: 0, bottom: 0, left: 0, borderLeft: line })}
+    </span>
+  );
+}
 
 /**
  * Amplop marun terbuka berisi SURAT (kartu krem) yang tertarik keluar ke atas.
@@ -103,7 +132,10 @@ export function EnvelopeLetter({
             filter: `drop-shadow(0 ${k(3)} ${k(5)} rgb(0 0 0 / 0.45))`,
           }}
         >
-          {seal}
+          {/* segel "ditekan" lebih dulu, baru surat naik (theme.css) */}
+          <div className="sm-seal" style={{ position: "absolute", inset: 0 }}>
+            {seal}
+          </div>
         </div>
       )}
     </div>
@@ -111,9 +143,15 @@ export function EnvelopeLetter({
 }
 
 /** Penjepit kertas emas. viewBox 24 × 64. */
-export function Paperclip({ style }: { style?: React.CSSProperties }) {
+export function Paperclip({
+  style,
+  className = "sm-clip",
+}: {
+  style?: React.CSSProperties;
+  className?: string;
+}) {
   return (
-    <svg viewBox="0 0 24 64" style={style} aria-hidden>
+    <svg viewBox="0 0 24 64" className={className} style={style} aria-hidden>
       <path
         d="M16 20 V50 C16 58 4 58 4 50 V10 C4 2 20 2 20 10 V46 C20 50 12 50 12 46 V18"
         fill="none"

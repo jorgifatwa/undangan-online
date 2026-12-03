@@ -11,7 +11,7 @@ import { firstEvent } from "@/lib/datetime";
 import { safeHref } from "@/lib/links";
 import type { Photo } from "@/schemas/common";
 import { Paperclip, paperCard } from "../art/Ornaments";
-import { F, Section, txt, u } from "../canvas";
+import { EnterGroup, F, Section, txt, u } from "../canvas";
 
 /**
  * Dress code, galeri (polaroid dalam amplop + slider berbingkai pigura),
@@ -86,14 +86,17 @@ function Pic({
   style,
   sizes,
   onClick,
+  className,
 }: {
   p: Photo;
   style: React.CSSProperties;
   sizes: string;
   onClick?: () => void;
+  className?: string;
 }) {
   return (
     <div
+      className={className}
       onClick={onClick}
       style={{
         position: "relative",
@@ -398,11 +401,18 @@ export function SuratMarunGallery() {
   const collage = n >= 3 ? pickCollage(photos) : null;
 
   return (
-    <Section id="galeri" bg={GREEN} style={{ paddingBottom: u(56) }}>
-      {envelopePhoto && <PhotoEnvelope photo={envelopePhoto} a={an} b={bn} />}
+    <Section id="galeri" bg={GREEN} groups style={{ paddingBottom: u(56) }}>
+      {envelopePhoto && (
+        <EnterGroup>
+          <PhotoEnvelope photo={envelopePhoto} a={an} b={bn} />
+        </EnterGroup>
+      )}
 
       {collage && (
-        <div style={{ position: "relative", height: u(520), marginTop: u(70) }}>
+        <EnterGroup
+          threshold={0.3}
+          style={{ position: "relative", height: u(520), marginTop: u(70) }}
+        >
           <p
             data-a
             style={{
@@ -434,6 +444,7 @@ export function SuratMarunGallery() {
           <div data-a style={{ ["--d" as string]: "0.1s" }}>
             <Pic
               p={collage[0]}
+              className="sm-dev"
               onClick={() => open(collage[0])}
               style={{ position: "absolute", left: u(150), top: 0, width: u(274), height: u(182) }}
               sizes="(max-width: 440px) 64vw, 560px"
@@ -442,6 +453,7 @@ export function SuratMarunGallery() {
           <div data-a style={{ ["--d" as string]: "0.2s" }}>
             <Pic
               p={collage[1]}
+              className="sm-dev"
               onClick={() => open(collage[1])}
               style={{
                 position: "absolute",
@@ -477,6 +489,7 @@ export function SuratMarunGallery() {
           <div data-a style={{ ["--d" as string]: "0.3s" }}>
             <Pic
               p={collage[2]}
+              className="sm-dev"
               onClick={() => open(collage[2])}
               style={{
                 position: "absolute",
@@ -488,10 +501,14 @@ export function SuratMarunGallery() {
               sizes="(max-width: 440px) 41vw, 380px"
             />
           </div>
-        </div>
+        </EnterGroup>
       )}
 
-      {n > 0 && <FrameSlider photos={photos} i={i} setI={setI} onOpen={setActive} />}
+      {n > 0 && (
+        <EnterGroup>
+          <FrameSlider photos={photos} i={i} setI={setI} onOpen={setActive} />
+        </EnterGroup>
+      )}
 
       <AnimatePresence>
         {active !== null && (
@@ -511,6 +528,7 @@ export function SuratMarunGallery() {
 function Thread() {
   return (
     <svg
+      className="sm-thread"
       viewBox="0 0 40 46"
       style={{ display: "block", width: u(40), height: u(46), margin: "0 auto" }}
       aria-hidden
@@ -539,28 +557,32 @@ export function SuratMarunLoveStory() {
   const items = inv.data.loveStory;
   if (items.length === 0) return null;
   return (
-    <Section id="loveStory" bg={GREEN} style={{ padding: `${u(50)} ${u(40)} ${u(56)}` }}>
-      <h2 data-a style={txt(F.serif, 32, 1.2, { color: "#ece6d6" })}>
-        Our Story
-      </h2>
-      <p
-        data-a
-        style={{
-          ...txt(F.sans, 8, 1.4, { color: "rgb(236 230 214 / 0.75)", ls: 2.4 }),
-          textTransform: "uppercase",
-          marginTop: u(6),
-        }}
-      >
-        How it all began
-      </p>
+    <Section id="loveStory" bg={GREEN} groups style={{ padding: `${u(50)} ${u(40)} ${u(56)}` }}>
+      <EnterGroup>
+        <h2 data-a style={txt(F.serif, 32, 1.2, { color: "#ece6d6" })}>
+          Our Story
+        </h2>
+        <p
+          data-a
+          style={{
+            ...txt(F.sans, 8, 1.4, { color: "rgb(236 230 214 / 0.75)", ls: 2.4 }),
+            textTransform: "uppercase",
+            marginTop: u(6),
+          }}
+        >
+          How it all began
+        </p>
+      </EnterGroup>
       <div style={{ marginTop: u(26) }}>
         {items.map((it, k) => {
           const left = k % 2 === 0;
           return (
-            <div key={`${it.title}-${k}`}>
+            // tiap kisah beranimasi saat ia sendiri terlihat: benang turun,
+            // kartu diletakkan, penjepit menjepit, tahun ditulis
+            <EnterGroup key={`${it.title}-${k}`} threshold={0.35}>
               {k > 0 && <Thread />}
               <div
-                data-a
+                data-a="drop"
                 style={{
                   position: "relative",
                   ...paperCard(),
@@ -569,7 +591,8 @@ export function SuratMarunLoveStory() {
                   padding: `${u(26)} ${u(24)} ${u(24)}`,
                   textAlign: "center",
                   transform: `rotate(${left ? -1.2 : 1.2}deg)`,
-                  ["--d" as string]: `${0.1 + k * 0.05}s`,
+                  ["--d" as string]: `${0.1 + Math.min(k, 3) * 0.25}s`,
+                  ["--drop-r" as string]: left ? "-5deg" : "5deg",
                 }}
               >
                 <Paperclip
@@ -600,7 +623,12 @@ export function SuratMarunLoveStory() {
                   </div>
                 )}
                 {it.date && (
-                  <p style={txt(F.script, 30, 1.1, { color: "var(--inv-maroon)" })}>{it.date}</p>
+                  <p
+                    className="sm-write"
+                    style={txt(F.script, 30, 1.1, { color: "var(--inv-maroon)" })}
+                  >
+                    {it.date}
+                  </p>
                 )}
                 <h3
                   style={{
@@ -626,7 +654,7 @@ export function SuratMarunLoveStory() {
                   </>
                 )}
               </div>
-            </div>
+            </EnterGroup>
           );
         })}
       </div>
@@ -652,7 +680,9 @@ export function SuratMarunLiveStream() {
           boxShadow: "0 4px 12px rgb(0 0 0 / 0.35)",
         }}
       >
-        <p style={txt(F.script, 34, 1.2, { color: "#f1e6e1" })}>Live Streaming</p>
+        <p className="sm-write" style={txt(F.script, 34, 1.2, { color: "#f1e6e1" })}>
+          Live Streaming
+        </p>
         {/* ikon kamera garis */}
         <svg
           viewBox="0 0 48 32"

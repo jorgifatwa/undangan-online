@@ -6,7 +6,7 @@ import { firstEvent } from "@/lib/datetime";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
-import { quiltCard } from "../art/Ornaments";
+import { quiltCard, StitchFrame } from "../art/Ornaments";
 import rendaOval from "../art/renda-oval.webp";
 import { F, Section, txt, u } from "../canvas";
 
@@ -48,12 +48,17 @@ export function SuratMarunOpening() {
           height: u(406),
           paddingTop: u(72),
           margin: `${u(64)} auto 0`,
-          ...quiltCard(10),
+          ...quiltCard(10, false),
           textAlign: "center",
         }}
       >
+        {/* jahitan tepi "dijahit" berkeliling saat kartu muncul */}
+        <StitchFrame inset={14} />
         {photo1 && (
-          <div style={{ position: "relative", width: u(90), height: u(90), margin: "0 auto" }}>
+          <div
+            className="sm-dev"
+            style={{ position: "relative", width: u(90), height: u(90), margin: "0 auto" }}
+          >
             <Image
               src={photo1.url}
               alt={photo1.alt ?? ""}
@@ -85,10 +90,12 @@ export function SuratMarunOpening() {
           GETTING
         </p>
         <p
+          className="sm-write"
           style={{
             ...txt(F.script, 34, 1, { color: "var(--inv-ink)" }),
             marginTop: u(-2),
             transform: "rotate(-8deg)",
+            ["--d" as string]: "0.5s",
           }}
         >
           Married
@@ -119,6 +126,7 @@ export function SuratMarunOpening() {
             {shortName(a)} &amp; {shortName(b)}
           </p>
           <div
+            className="sm-dev"
             style={{ position: "absolute", left: u(132), top: 0, width: u(166), height: u(240) }}
           >
             <Image
