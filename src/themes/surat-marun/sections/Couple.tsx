@@ -65,7 +65,7 @@ function Person({ p, role }: { p: Person; role: "BRIDE" | "GROOM" }) {
               position: "absolute",
               inset: u(-30),
               // abu terang seperti referensi, juga untuk foto berlatar gelap
-              filter: "grayscale(1) blur(11px) brightness(1.55) contrast(0.62)",
+              filter: "grayscale(1) blur(11px) brightness(1.1) contrast(0.78)",
             }}
           >
             <Image
@@ -77,7 +77,7 @@ function Person({ p, role }: { p: Person; role: "BRIDE" | "GROOM" }) {
             />
           </div>
         )}
-        <div style={{ position: "absolute", inset: 0, background: "rgb(236 234 230 / 0.22)" }} />
+        <div style={{ position: "absolute", inset: 0, background: "rgb(236 234 230 / 0.06)" }} />
       </div>
 
       <div
