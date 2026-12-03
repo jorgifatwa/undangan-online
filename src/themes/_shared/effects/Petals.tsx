@@ -25,12 +25,16 @@ export function PetalRain({
   const n = lite ? Math.max(2, Math.round(count / 4)) : count;
   const petals = useMemo(() => {
     const rand = rng(42);
-    return Array.from({ length: 24 }, () => ({
-      left: rand() * 100,
+    // Posisi mendatar TERSEBAR MERATA berapa pun jumlah yang dipakai (deret
+    // rasio emas + sedikit acak), bukan acak murni — dengan 9 kelopak acak murni
+    // bisa menumpuk di satu sisi. Arah ayunan bergantian kiri/kanan agar
+    // kelopak tidak hanyut ke satu sisi kolom.
+    return Array.from({ length: 24 }, (_, i) => ({
+      left: 6 + ((i * 0.618034 + rand() * 0.08) % 1) * 88,
       size: 9 + rand() * 9,
       dur: 9 + rand() * 7,
       delay: rand(),
-      sway: 30 + rand() * 50,
+      sway: (i % 2 ? -1 : 1) * (30 + rand() * 40),
       spin: (rand() > 0.5 ? 1 : -1) * (180 + rand() * 360),
       hue: rand() > 0.75 ? 1 : 0,
     }));
