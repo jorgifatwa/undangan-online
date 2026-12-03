@@ -6,15 +6,18 @@ import { THEME_ASSETS } from "./assets/index.generated";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { KliseHitamAyat } from "./sections/Ayat";
+import { KliseHitamClosing } from "./sections/Closing";
 import { KliseHitamCountdown } from "./sections/Countdown";
 import { KliseHitamCouple } from "./sections/Couple";
 import { KliseHitamCover } from "./sections/Cover";
 import { KliseHitamEvent } from "./sections/Event";
 import { KliseHitamFixedUi } from "./sections/FixedUi";
 import { KliseHitamGallery } from "./sections/Gallery";
+import { KliseHitamGift } from "./sections/Gift";
 import { KliseHitamLoveStory } from "./sections/LoveStory";
 import { KliseHitamMaps } from "./sections/Maps";
 import { KliseHitamSalam } from "./sections/Salam";
+import { KliseHitamWishes } from "./sections/Wishes";
 import "./theme.css";
 
 /**
@@ -39,6 +42,9 @@ const definition: ThemeDefinition = {
     hitungMundur: KliseHitamCountdown,
     loveStory: KliseHitamLoveStory,
     galeri: KliseHitamGallery,
+    amplop: KliseHitamGift,
+    ucapan: KliseHitamWishes,
+    penutup: KliseHitamClosing,
   },
 };
 
