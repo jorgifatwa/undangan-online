@@ -100,7 +100,12 @@ export function Section({
     </SectionShell>
   );
 }
-export type AnimKind = "grow" | "left" | "right" | "swing" | "bounce";
+/**
+ * `group`: pembungkus tidak bergerak; hanya memasang `km-on` sehingga elemen di
+ * dalamnya yang berkelas efek (km-drop, km-tape, km-draw, km-write, km-ch, …;
+ * lihat theme.css) beranimasi dengan jedanya sendiri (`--d`).
+ */
+export type AnimKind = "grow" | "left" | "right" | "swing" | "bounce" | "group";
 /**
  * Animasi masuk per elemen seperti animation-scroll.js referensi: kelas `km-on`
  * dipasang saat tepi atas elemen melewati 57% tinggi layar
@@ -194,4 +199,39 @@ export function useFit<T extends HTMLElement>(key: string, limit = 1) {
     document.fonts?.ready.then(measure).catch(() => undefined);
   }, [key, limit]);
   return ref;
+}
+
+/**
+ * Teks "diketik mesin ketik": tiap huruf muncul bergiliran (kelas km-ch) saat
+ * <Anim kind="group"> induknya aktif. Pembaca layar membaca teks utuh (sr-only);
+ * huruf-huruf hiasan aria-hidden. `per` = detik per huruf, `start` = jeda awal.
+ * Spasi tidak diberi jeda sendiri agar ritmenya per huruf.
+ */
+export function Typed({ text, per = 0.016, start = 0 }: { text: string; per?: number; start?: number }) {
+  let n = 0;
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
+        {text.split(/(\s+)/).map((w, i) =>
+          /^\s+$/.test(w) ? (
+            w
+          ) : (
+            // kata tidak terputus antar baris
+            <span key={i} style={{ whiteSpace: "nowrap" }}>
+              {[...w].map((c, j) => (
+                <span
+                  key={j}
+                  className="km-ch"
+                  style={{ ["--d" as string]: `${(start + n++ * per).toFixed(3)}s` }}
+                >
+                  {c}
+                </span>
+              ))}
+            </span>
+          ),
+        )}
+      </span>
+    </>
+  );
 }

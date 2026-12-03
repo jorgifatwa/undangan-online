@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { useCopy } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
 import { HeadingNote } from "../art/HeadingNote";
@@ -10,7 +12,9 @@ import { Anim, F, Section, txt, u } from "../canvas";
  * Wedding Gift (Kliping Merah): catatan "WEDDING GIFT", garis merah, kotak
  * pesan bertepi merah membulat (mesin ketik), lalu tiap rekening sebagai
  * struk kertas bergerigi (bank, nomor, pemilik, tombol SALIN). Kado fisik →
- * struk yang sama berisi penerima & alamat.
+ * struk yang sama berisi penerima & alamat. Animasi: struk dicetak (terbuka
+ * atas → bawah tersendat seperti mesin kasir); menekan SALIN menstempel cap
+ * merah "TERSALIN" miring di atas struk.
  */
 const FALLBACK =
   "your presence at our wedding is the greatest gift of all. However, if you wish to honor us with a gift, a monetary gift would be greatly appreciated.";
@@ -52,9 +56,17 @@ function Receipt({
   onAction: () => void;
   tilt: number;
 }) {
+  // cap "TERSALIN" distempel setiap tombol ditekan (key baru → animasi ulang)
+  const [stamp, setStamp] = useState(0);
+  useEffect(() => {
+    if (!stamp) return;
+    const t = window.setTimeout(() => setStamp(0), 1800);
+    return () => window.clearTimeout(t);
+  }, [stamp]);
   return (
     <div
       style={{
+        position: "relative",
         width: u(262),
         margin: "0 auto",
         transform: `rotate(${tilt}deg)`,
@@ -102,7 +114,10 @@ function Receipt({
         <p style={{ textAlign: "center" }}>
           <button
             type="button"
-            onClick={onAction}
+            onClick={() => {
+              onAction();
+              setStamp((n) => n + 1);
+            }}
             style={{
               padding: `${u(6)} ${u(20)}`,
               background: "var(--inv-red)",
@@ -116,6 +131,28 @@ function Receipt({
           </button>
         </p>
       </div>
+      {stamp > 0 && (
+        <span
+          key={stamp}
+          aria-hidden
+          className="km-stamp-now"
+          style={{
+            position: "absolute",
+            right: u(14),
+            top: "38%",
+            padding: `${u(4)} ${u(10)}`,
+            border: `${u(2)} solid var(--inv-red)`,
+            borderRadius: u(4),
+            ...mono(12, { color: "var(--inv-red)", weight: 700, ls: 2.5 }),
+            background: "rgb(243 240 232 / 0.55)",
+            mixBlendMode: "multiply",
+            pointerEvents: "none",
+            ["--r" as string]: "-12deg",
+          }}
+        >
+          TERSALIN
+        </span>
+      )}
     </div>
   );
 }
@@ -158,9 +195,14 @@ export function KlipingMerahGift() {
       </p>
 
       {g.accounts.length > 0 && (
-        <Anim kind="grow" style={{ marginTop: u(80) }}>
+        <Anim kind="group" style={{ marginTop: u(80) }}>
           {g.accounts.map((a, i) => (
-            <div key={`${a.bank}-${a.number}`} style={{ marginTop: i ? u(30) : 0 }}>
+            // struk "dicetak" mesin kasir: terbuka atas → bawah, bergiliran
+            <div
+              key={`${a.bank}-${a.number}`}
+              className="km-print"
+              style={{ marginTop: i ? u(30) : 0, ["--d" as string]: `${i * 0.45}s` }}
+            >
               <Receipt
                 title={a.bank}
                 rows={[
@@ -177,7 +219,8 @@ export function KlipingMerahGift() {
       )}
 
       {g.physical && (
-        <Anim kind="grow" style={{ marginTop: u(g.accounts.length ? 30 : 80) }}>
+        <Anim kind="group" style={{ marginTop: u(g.accounts.length ? 30 : 80) }}>
+          <div className="km-print">
           <Receipt
             title="Kirim Kado"
             rows={[
@@ -191,6 +234,7 @@ export function KlipingMerahGift() {
             onAction={() => copy(g.physical!.address, "Berhasil disalin")}
             tilt={g.accounts.length % 2 ? 1.2 : -1.2}
           />
+          </div>
         </Anim>
       )}
     </Section>

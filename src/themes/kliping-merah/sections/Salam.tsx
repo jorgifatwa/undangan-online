@@ -18,9 +18,22 @@ import { Anim, box, F, Section, txt, u } from "../canvas";
  */
 const BISMILLAH = "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ";
 
-function Half({ p, left, sizes }: { p?: Photo; left: number; sizes: string }) {
+function Half({
+  p,
+  left,
+  sizes,
+  className,
+}: {
+  p?: Photo;
+  left: number;
+  sizes: string;
+  className?: string;
+}) {
   return (
-    <div style={{ ...box(left, 0, 198, 498), overflow: "hidden", background: "#1b1b1b" }}>
+    <div
+      className={className}
+      style={{ ...box(left, 0, 198, 498), overflow: "hidden", background: "#1b1b1b" }}
+    >
       {p && (
         <Image
           src={p.url}
@@ -53,22 +66,29 @@ export function KlipingMerahSalam() {
 
   return (
     <Section id="salam" minHeight={660} style={{ paddingBottom: u(40) }}>
-      <Anim kind="grow" style={{ position: "relative", height: u(520), paddingTop: u(22) }}>
+      <Anim kind="group" style={{ position: "relative", height: u(520), paddingTop: u(22) }}>
         <div
           style={{
             position: "relative",
             width: u(398),
             height: u(498),
             marginLeft: u(16),
-            // garis belah tipis abu di antara dua foto
-            background: "#5a5a5a",
           }}
         >
-          <Half p={pa} left={0} sizes={sizes} />
-          <Half p={pb} left={200} sizes={sizes} />
+          {/* garis belah tipis abu di antara dua foto (muncul saat keduanya bertemu) */}
+          <span
+            aria-hidden
+            className="km-fade"
+            style={{ ...box(196, 0, 6, 498), background: "#5a5a5a", ["--d" as string]: "0.8s" }}
+          />
+          {/* dua potongan kliping masuk dari kiri & kanan lalu bertemu di tengah */}
+          <Half p={pa} left={0} sizes={sizes} className="km-from-l" />
+          <Half p={pb} left={200} sizes={sizes} className="km-from-r" />
           {/* teks di tengah, di atas garis belah */}
           <div
+            className="km-pop"
             style={{
+              ["--d" as string]: "1s",
               position: "absolute",
               left: 0,
               right: 0,

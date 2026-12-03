@@ -17,6 +17,8 @@ import { timeLabel } from "./Event";
  * lekukan setengah lingkaran di kiri-kanan; potongan bawah berisi acara di
  * tempat itu + jam dan tombol merah BUKA PETA. Tanpa peta tersemat (iframe
  * berat & tidak senada). Dress code → kartu catatan berselotip.
+ * Animasi: tiket disodorkan dari samping lalu potongannya bergoyang di garis
+ * sobek; kartu Catatan jatuh lalu selotipnya ditekan.
  */
 const red = "var(--inv-red)";
 const ink = "#2a2a2a";
@@ -78,7 +80,9 @@ function Ticket({ events, tilt }: { events: InvitationEvent[]; tilt: number }) {
       </div>
       {/* potongan tiket: garis sobek, acara + jam, tombol peta */}
       <div
+        className="km-wiggle"
         style={{
+          ["--d" as string]: "0.85s",
           ...paper,
           ...notch("top"),
           padding: `${u(16)} ${u(26)} ${u(22)}`,
@@ -168,13 +172,19 @@ export function KlipingMerahMaps() {
       <HeadingNote lines={["DIRECTION", "TO VENUE"]} />
       <div style={{ marginTop: u(80), display: "grid", gap: u(40) }}>
         {places.map((evs, i) => (
-          <Anim key={evs[0].id} kind={i % 2 ? "left" : "right"}>
-            <Ticket events={evs} tilt={i % 2 ? 1.2 : -1.2} />
+          <Anim key={evs[0].id} kind="group">
+            {/* tiket disodorkan dari samping (kanan/kiri bergantian) */}
+            <div className="km-offer" style={{ ["--dir" as string]: i % 2 ? -1 : 1 }}>
+              <Ticket events={evs} tilt={i % 2 ? 1.2 : -1.2} />
+            </div>
           </Anim>
         ))}
         {dc?.text && (
-          <Anim kind={places.length % 2 ? "left" : "right"}>
-            <div style={{ position: "relative", width: u(330), margin: "0 auto" }}>
+          <Anim kind="group">
+            <div
+              className="km-drop"
+              style={{ position: "relative", width: u(330), margin: "0 auto" }}
+            >
               <div
                 style={{
                   ...paperBg("#f3f0e8"),
@@ -213,6 +223,7 @@ export function KlipingMerahMaps() {
               </div>
               <MaskingTape
                 tone="yellow"
+                className="km-tape"
                 style={{
                   position: "absolute",
                   left: "50%",
@@ -220,6 +231,7 @@ export function KlipingMerahMaps() {
                   width: u(84),
                   height: u(26),
                   transform: "translateX(-50%) rotate(-3deg)",
+                  ["--d" as string]: "0.75s",
                 }}
               />
             </div>

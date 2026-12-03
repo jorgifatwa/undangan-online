@@ -7,7 +7,7 @@ import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
 import { HeadingNote } from "../art/HeadingNote";
 import { CrumpledTape, MaskingTape } from "../art/Ornaments";
 import { paperBg } from "../art/textures";
-import { F, Section, txt, u } from "../canvas";
+import { Anim, F, Section, txt, u } from "../canvas";
 
 /**
  * Ucapan (Kliping Merah): catatan "SHARE YOUR / BLESSING", garis merah, pil
@@ -137,7 +137,16 @@ export function KlipingMerahWishes() {
       </p>
 
       {/* form di atas kertas catatan berselotip */}
-      <div style={{ position: "relative", width: u(340), margin: `${u(64)} auto 0` }}>
+      <Anim kind="group">
+      <div
+        className="km-drop"
+        style={{
+          position: "relative",
+          width: u(340),
+          margin: `${u(64)} auto 0`,
+          ["--r0" as string]: "-4deg",
+        }}
+      >
         <form
           onSubmit={submit}
           style={{
@@ -236,6 +245,7 @@ export function KlipingMerahWishes() {
         </form>
         <MaskingTape
           tone="yellow"
+          className="km-tape"
           style={{
             position: "absolute",
             left: "50%",
@@ -243,9 +253,11 @@ export function KlipingMerahWishes() {
             width: u(84),
             height: u(26),
             transform: "translateX(-50%) rotate(-3deg)",
+            ["--d" as string]: "0.75s",
           }}
         />
       </div>
+      </Anim>
 
       {/* daftar ucapan: kartu catatan kecil, miring bergantian */}
       <p
@@ -256,6 +268,7 @@ export function KlipingMerahWishes() {
       >
         — UCAPAN &amp; DOA ({wishes.length}) —
       </p>
+      <Anim kind="group">
       <div
         style={{
           width: u(380),
@@ -268,10 +281,15 @@ export function KlipingMerahWishes() {
       >
         {wishes.slice(0, shown).map((w, i) => {
           const tilt = i % 2 ? 1 : -1;
+          // ditempel bergiliran; ucapan baru (setelah Kirim / Muat lagi) ikut "ditempel"
+          const d = (i % 5) * 0.15;
           return (
             <div
               key={w.id ?? w.createdAt + i}
+              className="km-drop"
               style={{
+                ["--d" as string]: `${d}s`,
+                ["--r0" as string]: `${tilt * 6}deg`,
                 position: "relative",
                 marginTop: i ? u(26) : 0,
                 transform: `rotate(${tilt}deg)`,
@@ -329,7 +347,9 @@ export function KlipingMerahWishes() {
               {/* potongan selotip di sudut, kiri/kanan bergantian */}
               <CrumpledTape
                 seed={i % 2 ? 9 : 3}
+                className="km-tape"
                 style={{
+                  ["--d" as string]: `${d + 0.7}s`,
                   position: "absolute",
                   top: u(-10),
                   [i % 2 ? "right" : "left"]: u(14),
@@ -347,6 +367,7 @@ export function KlipingMerahWishes() {
           </p>
         )}
       </div>
+      </Anim>
       {wishes.length > shown && (
         <p style={{ textAlign: "center", marginTop: u(20) }}>
           <button

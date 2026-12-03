@@ -6,22 +6,28 @@ import type { Photo } from "@/schemas/common";
 
 import { useInvitation } from "../../_shared/runtime/context";
 import { HandOval } from "../art/Ornaments";
-import { Anim, F, Section, txt, u } from "../canvas";
+import { Anim, F, Section, Typed, txt, u } from "../canvas";
 
 /**
  * Penutup (Kliping Merah): kartu merah setinggi section berisi strip tiga
  * foto hitam-putih, baris kecil "Dear · our beloved · Family & friends",
  * "THANK" + "YOU" (dilingkari coretan tangan krem), pesan mesin ketik, dan
- * "See you!". Strip + teks berayun masuk.
+ * "See you!". Animasi: foto keluar satu per satu seperti dari mesin photobox,
+ * THANK/YOU muncul, oval digoreskan spidol, pesan diketik mesin ketik.
  */
 const FALLBACK =
   "for being part of our lives and supporting us through our journey.\n\nWe were so blessed to have you celebrate and be a part of our wedding day.";
 const cream = "var(--inv-cream, #e8e0d0)";
+const PER = 0.02;
 
-function StripPhoto({ p }: { p?: Photo }) {
+function StripPhoto({ p, d }: { p?: Photo; d: number }) {
   return (
     <div
+      // keluar dari mesin photobox: terbuka atas → bawah, bergiliran
+      className="km-print"
       style={{
+        ["--d" as string]: `${d}s`,
+        ["--dur" as string]: "1s",
         position: "relative",
         width: u(180),
         height: u(180),
@@ -65,6 +71,11 @@ export function KlipingMerahClosing() {
     if (p && !pool.some((q) => q.url === p.url)) pool.push(p);
   }
   const shots = pool.length ? [0, 1, 2].map((i) => pool[i % pool.length]) : [];
+  // jeda awal tiap paragraf: berurutan setelah oval "YOU" digambar
+  const starts = paras.reduce<number[]>(
+    (acc, p) => [...acc, acc[acc.length - 1] + p.length * PER + 0.25],
+    [2.1],
+  );
   const big = txt(F.hand, 48, 1, { color: cream, ls: 9 });
   const body = txt(F.type, 13.5, 21, { color: "rgb(232 224 208 / 0.9)", ls: 1.5 });
   const row = txt(F.mono, 10, 1, { color: "rgb(232 224 208 / 0.8)" });
@@ -78,7 +89,7 @@ export function KlipingMerahClosing() {
           padding: `${u(80)} 0 ${u(110)}`,
         }}
       >
-        <Anim kind="swing">
+        <Anim kind="group">
           {shots.length > 0 && (
             <div
               style={{
@@ -88,10 +99,12 @@ export function KlipingMerahClosing() {
               }}
             >
               {shots.map((p, i) => (
-                <StripPhoto key={i} p={p} />
+                <StripPhoto key={i} p={p} d={0.2 + i * 0.85} />
               ))}
             </div>
           )}
+        </Anim>
+        <Anim kind="group">
           <div
             style={{
               display: "flex",
@@ -99,12 +112,18 @@ export function KlipingMerahClosing() {
               padding: `0 ${u(21)}`,
               marginTop: u(shots.length ? 65 : 0),
             }}
+            className="km-fade"
           >
             <span style={row}>Dear</span>
             <span style={row}>our beloved</span>
             <span style={row}>Family &amp; friends</span>
           </div>
-          <h2 style={{ ...big, marginTop: u(102), paddingLeft: u(9) }}>THANK</h2>
+          <h2
+            className="km-pop"
+            style={{ ...big, marginTop: u(102), paddingLeft: u(9), ["--d" as string]: "0.3s" }}
+          >
+            THANK
+          </h2>
           <div
             style={{
               position: "relative",
@@ -117,7 +136,9 @@ export function KlipingMerahClosing() {
           >
             <HandOval
               width={2}
+              draw
               style={{
+                ["--d" as string]: "1.05s",
                 position: "absolute",
                 inset: 0,
                 width: "100%",
@@ -125,15 +146,23 @@ export function KlipingMerahClosing() {
                 ["--inv-red" as string]: cream,
               }}
             />
-            <span style={{ ...big, paddingLeft: u(9) }}>YOU</span>
+            <span
+              className="km-pop"
+              style={{ ...big, paddingLeft: u(9), ["--d" as string]: "0.65s" }}
+            >
+              YOU
+            </span>
           </div>
           <div style={{ padding: `0 ${u(56)}`, marginTop: u(40) }}>
+            {/* pesan diketik mesin ketik setelah oval selesai digambar */}
             {paras.map((p, i) => (
               <p key={i} style={{ ...body, marginTop: i ? u(20) : 0, whiteSpace: "pre-line" }}>
-                {p}
+                <Typed text={p} per={PER} start={starts[i]} />
               </p>
             ))}
-            <p style={{ ...body, marginTop: u(26) }}>See you!</p>
+            <p style={{ ...body, marginTop: u(26) }}>
+              <Typed text="See you!" per={PER} start={starts[paras.length]} />
+            </p>
           </div>
         </Anim>
       </div>

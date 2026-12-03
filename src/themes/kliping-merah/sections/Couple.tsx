@@ -12,13 +12,27 @@ import { Anim, F, Section, txt, u } from "../canvas";
  * Profil (Kliping Merah): dua blok asimetris. Mempelai pertama: nama lengkap
  * merah bergaya huruf tangan di kiri + orang tua (rata kanan), polaroid miring
  * hitam-putih di kanan — bergeser masuk dari kiri. "&" skrip merah. Mempelai
- * kedua dicerminkan (polaroid kiri, teks rata kiri) — masuk dari kanan.
+ * kedua dicerminkan (polaroid kiri, teks rata kiri). Animasi: polaroid
+ * "dilempar" ke meja dari sisinya, nama ditulis bertahap, orang tua menyusul,
+ * "&" digoreskan.
  */
 const red = "var(--inv-red)";
 
-function Polaroid({ p, tilt, name }: { p: Person; tilt: number; name: string }) {
+function Polaroid({
+  p,
+  tilt,
+  name,
+  dir,
+}: {
+  p: Person;
+  tilt: number;
+  name: string;
+  /** arah datang lemparan: 1 = dari kanan, -1 = dari kiri */
+  dir: 1 | -1;
+}) {
   const photo = p.photo;
   return (
+    <div className="km-toss" style={{ ["--dir" as string]: dir, flexShrink: 0 }}>
     <div
       style={{
         width: u(165),
@@ -44,6 +58,7 @@ function Polaroid({ p, tilt, name }: { p: Person; tilt: number; name: string }) 
           />
         )}
       </div>
+    </div>
     </div>
   );
 }
@@ -72,7 +87,10 @@ function Info({
     // blok kiri: nama & orang tua rata kanan, berakhir ±30 px sebelum polaroid (referensi x 188)
     <div style={{ width: u(role === "a" ? 150 : 160), paddingRight: role === "a" ? u(29) : 0 }}>
       <h3
+        className="km-write"
         style={{
+          ["--d" as string]: "0.55s",
+          ["--dur" as string]: "1.4s",
           ...txt(F.hand, size, (40 * size) / 22, { color: red, ls: (2 * size) / 22, align }),
           overflowWrap: "break-word",
         }}
@@ -81,7 +99,9 @@ function Info({
       </h3>
       {names.length > 0 && (
         <p
+          className="km-pop"
           style={{
+            ["--d" as string]: "1.6s",
             ...txt(F.mono, 8.5, 19, { color: red, align }),
             marginTop: u(42),
           }}
@@ -108,7 +128,7 @@ export function KlipingMerahCouple() {
   const [a, b] = couple(d);
   return (
     <Section id="profil" style={{ paddingBottom: u(40) }}>
-      <Anim kind="left">
+      <Anim kind="group">
         <div
           style={{
             display: "flex",
@@ -120,18 +140,27 @@ export function KlipingMerahCouple() {
           <div style={{ paddingTop: u(32) }}>
             <Info p={a} role="a" align="right" isBride={a === d.bride} />
           </div>
-          <Polaroid p={a} tilt={2} name={displayFullName(a)} />
+          <Polaroid p={a} tilt={2} name={displayFullName(a)} dir={1} />
         </div>
       </Anim>
 
-      <p
-        aria-hidden
-        style={{ ...txt(F.script, 34, 1, { color: red }), margin: `${u(26)} 0 ${u(18)}` }}
-      >
-        &amp;
-      </p>
+      <Anim kind="group">
+        <p
+          aria-hidden
+          className="km-write"
+          style={{
+            ...txt(F.script, 34, 1, { color: red }),
+            margin: `${u(26)} auto ${u(18)}`,
+            width: "fit-content",
+            ["--d" as string]: "0.2s",
+            ["--dur" as string]: "0.7s",
+          }}
+        >
+          &amp;
+        </p>
+      </Anim>
 
-      <Anim kind="right">
+      <Anim kind="group">
         <div
           style={{
             display: "flex",
@@ -140,7 +169,7 @@ export function KlipingMerahCouple() {
             padding: `0 ${u(20)} 0 ${u(45)}`,
           }}
         >
-          <Polaroid p={b} tilt={-1.2} name={displayFullName(b)} />
+          <Polaroid p={b} tilt={-1.2} name={displayFullName(b)} dir={-1} />
           <div style={{ paddingTop: u(36) }}>
             <Info p={b} role="b" align="left" isBride={b === d.bride} />
           </div>

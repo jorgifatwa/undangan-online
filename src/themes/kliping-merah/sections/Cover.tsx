@@ -5,7 +5,7 @@ import { firstEvent } from "@/lib/datetime";
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
 import type { CoverProps } from "../../types";
-import { F } from "../canvas";
+import { F, Typed } from "../canvas";
 /**
  * Cover Kliping Merah: kartu merah membulat di atas kertas abu, baris label
  * mono "BULAN · tanggal · YEAR OF · tahun" di atas & bawah, label tegak di
@@ -93,6 +93,7 @@ export function KlipingMerahCover({ onOpen, startMusic }: CoverProps) {
     text: string,
     cy: number,
     size: number,
+    start: number,
   ) => (
     <span
       style={{
@@ -118,7 +119,8 @@ export function KlipingMerahCover({ onOpen, startMusic }: CoverProps) {
           color: cream,
         }}
       >
-        {text}
+        {/* huruf muncul bergiliran setelah kartu naik (theme.css .km-cover-card .km-ch) */}
+        <Typed text={text} per={0.07} start={start} />
       </span>
     </span>
   );
@@ -210,7 +212,7 @@ export function KlipingMerahCover({ onOpen, startMusic }: CoverProps) {
               {nameA} &amp; {nameB}
             </span>
             <h1 style={{ margin: 0 }}>
-              {name(refA, nameA, 297, 43)}
+              {name(refA, nameA, 297, 43, 0.7)}
               <span
                 style={{
                   position: "absolute",
@@ -224,9 +226,14 @@ export function KlipingMerahCover({ onOpen, startMusic }: CoverProps) {
                   color: cream,
                 }}
               >
-                &amp;
+                <span
+                  className="km-ch"
+                  style={{ ["--d" as string]: `${(0.7 + nameA.length * 0.07).toFixed(2)}s` }}
+                >
+                  &amp;
+                </span>
               </span>
-              {name(refB, nameB, 405, 43)}
+              {name(refB, nameB, 405, 43, 0.75 + nameA.length * 0.07 + 0.15)}
             </h1>
             {/* tamu & tombol */}
             <div

@@ -99,6 +99,316 @@
 [data-theme="kliping-merah"] .km-spin-read {
   animation: km-spin 4s linear infinite;
 }
+/* ================= Efek "kliping" (dalam <Anim kind="group">) =================
+ * Semua keyframe (bukan transition) agar elemen yang baru dirender — mis. ucapan
+ * baru setelah dikirim — ikut beranimasi. Sebelum grup aktif (`km-on`), elemen
+ * disembunyikan; jeda per elemen lewat --d. Hanya transform/opacity/clip-path,
+ * plus stroke-dashoffset pada coretan SVG kecil.
+ */
+[data-theme="kliping-merah"]
+  .km-a[data-k="group"]:not(.km-on)
+  :is(
+    .km-drop,
+    .km-tape,
+    .km-ch,
+    .km-pop,
+    .km-from-l,
+    .km-from-r,
+    .km-fade,
+    .km-toss,
+    .km-offer,
+    .km-stamp
+  ) {
+  opacity: 0;
+}
+[data-theme="kliping-merah"] .km-a[data-k="group"]:not(.km-on) :is(.km-write, .km-print, .km-span) {
+  clip-path: inset(0 100% 0 0);
+}
+[data-theme="kliping-merah"] .km-a[data-k="group"]:not(.km-on) .km-print {
+  clip-path: inset(-30px -30px 100% -30px);
+}
+[data-theme="kliping-merah"] .km-a[data-k="group"]:not(.km-on) .km-draw path {
+  stroke-dashoffset: 1;
+}
+[data-theme="kliping-merah"] .km-draw path {
+  stroke-dasharray: 1;
+}
+
+/* kertas jatuh miring lalu mendarat */
+@keyframes km-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-46px) rotate(var(--r0, -7deg));
+  }
+  45% {
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(3px) rotate(calc(var(--r0, -7deg) * -0.12));
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-drop {
+  animation: km-drop 0.95s cubic-bezier(0.25, 0.7, 0.35, 1) var(--d, 0s) both;
+}
+/* selotip ditempel: muncul agak besar lalu "ditekan" */
+@keyframes km-tape {
+  from {
+    opacity: 0;
+    scale: 1.45;
+  }
+  55% {
+    opacity: 1;
+    scale: 0.94;
+  }
+  80% {
+    scale: 1.03;
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-tape {
+  animation: km-tape 0.5s ease-out var(--d, 0s) both;
+}
+/* coretan spidol: garis digambar (path pathLength=1) */
+@keyframes km-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-draw path {
+  stroke-dashoffset: 1;
+  animation: km-draw var(--dur, 1.1s) cubic-bezier(0.45, 0.1, 0.3, 1) var(--d, 0s) forwards;
+}
+/* tulisan tangan: terbuka kiri → kanan */
+@keyframes km-write {
+  from {
+    clip-path: inset(-20% 100% -20% -5%);
+  }
+  to {
+    clip-path: inset(-20% -5% -20% -5%);
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-write {
+  animation: km-write var(--dur, 1.2s) cubic-bezier(0.5, 0.1, 0.4, 1) var(--d, 0s) both;
+}
+/* mesin ketik: huruf muncul bergiliran */
+/* tanpa steps(): Chrome bisa menahan animasi steps di progres 0,99999 (huruf
+   tetap transparan setelah "finished"); fade 60 ms cukup tegas untuk ketikan */
+@keyframes km-ch {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-ch {
+  animation: km-ch 0.06s linear var(--d, 0s) both;
+}
+/* dicetak (struk / photobox): terbuka atas → bawah tersendat seperti mesin
+   cetak — dataran di keyframe (bukan steps(), lihat km-ch); akhir ditahan */
+@keyframes km-print {
+  0% {
+    clip-path: inset(-30px -30px 100% -30px);
+    transform: translateY(-14px);
+  }
+  12% {
+    clip-path: inset(-30px -30px 100% -30px);
+    transform: translateY(-12.1px);
+  }
+  18% {
+    clip-path: inset(-30px -30px 72% -30px);
+    transform: translateY(-11.2px);
+  }
+  30% {
+    clip-path: inset(-30px -30px 72% -30px);
+    transform: translateY(-9.3px);
+  }
+  36% {
+    clip-path: inset(-30px -30px 52% -30px);
+    transform: translateY(-8.4px);
+  }
+  48% {
+    clip-path: inset(-30px -30px 52% -30px);
+    transform: translateY(-6.5px);
+  }
+  54% {
+    clip-path: inset(-30px -30px 34% -30px);
+    transform: translateY(-5.6px);
+  }
+  66% {
+    clip-path: inset(-30px -30px 34% -30px);
+    transform: translateY(-3.7px);
+  }
+  72% {
+    clip-path: inset(-30px -30px 16% -30px);
+    transform: translateY(-2.8px);
+  }
+  84% {
+    clip-path: inset(-30px -30px 16% -30px);
+    transform: translateY(-0.9px);
+  }
+  90% {
+    clip-path: inset(-30px -30px -30px -30px);
+    transform: none;
+  }
+  100% {
+    clip-path: inset(-30px -30px -30px -30px);
+    transform: none;
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-print {
+  animation: km-print var(--dur, 1.3s) linear var(--d, 0s) both;
+}
+/* garis terbentang dari tengah */
+@keyframes km-span {
+  from {
+    clip-path: inset(0 50% 0 50%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-span {
+  animation: km-span 0.8s ease-out var(--d, 0s) both;
+}
+/* muncul kecil dari bawah (deret tanggal, teks) */
+@keyframes km-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-pop {
+  animation: km-pop 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) var(--d, 0s) both;
+}
+[data-theme="kliping-merah"] .km-on .km-fade {
+  animation: km-fade 0.8s ease var(--d, 0s) both;
+}
+/* dua potongan foto disatukan di garis tengah */
+@keyframes km-from-l {
+  from {
+    opacity: 0;
+    transform: translateX(-38%) rotate(-3deg);
+  }
+}
+@keyframes km-from-r {
+  from {
+    opacity: 0;
+    transform: translateX(38%) rotate(3deg);
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-from-l {
+  animation: km-from-l 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) var(--d, 0s) both;
+}
+[data-theme="kliping-merah"] .km-on .km-from-r {
+  animation: km-from-r 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) var(--d, 0s) both;
+}
+/* polaroid dilempar ke meja: berputar jauh lalu berhenti di sudutnya (--dir ±1) */
+@keyframes km-toss {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--dir, 1) * 140px), -40px) rotate(calc(var(--dir, 1) * 28deg));
+  }
+  40% {
+    opacity: 1;
+  }
+  70% {
+    transform: translate(calc(var(--dir, 1) * -6px), 2px) rotate(calc(var(--dir, 1) * -3deg));
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-toss {
+  animation: km-toss 1.1s cubic-bezier(0.2, 0.75, 0.3, 1) var(--d, 0s) both;
+}
+/* tiket disodorkan: meluncur dari samping (--dir ±1) */
+@keyframes km-offer {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--dir, 1) * 70px)) rotate(calc(var(--dir, 1) * 7deg));
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-offer {
+  animation: km-offer 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) var(--d, 0s) both;
+}
+/* potongan tiket bergoyang di garis sobek, seolah hampir disobek */
+@keyframes km-wiggle {
+  30% {
+    transform: rotate(2.2deg);
+  }
+  55% {
+    transform: rotate(-1.4deg);
+  }
+  78% {
+    transform: rotate(0.7deg);
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-wiggle {
+  transform-origin: 0 0;
+  animation: km-wiggle 0.8s ease-in-out var(--d, 0s) both;
+}
+/* cap distempel */
+@keyframes km-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(var(--r, -8deg));
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92) rotate(var(--r, -8deg));
+  }
+  to {
+    transform: scale(1) rotate(var(--r, -8deg));
+  }
+}
+[data-theme="kliping-merah"] .km-on .km-stamp,
+[data-theme="kliping-merah"] .km-stamp-now {
+  animation: km-stamp 0.45s ease-out var(--d, 0s) both;
+}
+/* angka hitung mundur berganti seperti papan jadwal (key berubah → mount ulang) */
+@keyframes km-flip {
+  from {
+    transform: perspective(200px) rotateX(-90deg);
+    opacity: 0.3;
+  }
+}
+[data-theme="kliping-merah"] .km-flip {
+  display: inline-block;
+  transform-origin: 50% 50%;
+  animation: km-flip 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+/* cover: huruf nama ditulis bergiliran saat kartu tampil (tanpa pemicu scroll) */
+@keyframes km-letter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(1.35) rotate(-6deg);
+  }
+}
+[data-theme="kliping-merah"] .km-cover-card .km-ch {
+  display: inline-block;
+  animation: km-letter 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) var(--d, 0s) both;
+}
+
+/* Mode ringan: efek di atas → muncul sederhana. */
+[data-theme="kliping-merah"][data-lite]
+  .km-on
+  :is(
+    .km-drop,
+    .km-tape,
+    .km-pop,
+    .km-from-l,
+    .km-from-r,
+    .km-toss,
+    .km-offer,
+    .km-stamp,
+    .km-wiggle
+  ) {
+  animation: km-fade 0.5s ease both;
+}
+[data-theme="kliping-merah"][data-lite] .km-on :is(.km-write, .km-print, .km-span),
+[data-theme="kliping-merah"][data-lite]
+  .km-a[data-k="group"]:not(.km-on)
+  :is(.km-write, .km-print, .km-span) {
+  clip-path: none;
+  animation: km-fade 0.5s ease both;
+}
 /* Mode ringan: swing/bounce → fade singkat, tanpa ikon berputar. */
 [data-theme="kliping-merah"][data-lite] .km-a.km-on[data-k="swing"],
 [data-theme="kliping-merah"][data-lite] .km-a.km-on[data-k="bounce"] {
@@ -119,5 +429,33 @@
   [data-theme="kliping-merah"] .km-a[data-k] {
     transform: none;
     transition: none;
+  }
+  [data-theme="kliping-merah"]
+    :is(
+      .km-drop,
+      .km-tape,
+      .km-ch,
+      .km-pop,
+      .km-from-l,
+      .km-from-r,
+      .km-fade,
+      .km-toss,
+      .km-offer,
+      .km-stamp,
+      .km-stamp-now,
+      .km-write,
+      .km-print,
+      .km-span,
+      .km-wiggle,
+      .km-flip
+    ) {
+    opacity: 1 !important;
+    clip-path: none !important;
+    animation: none !important;
+  }
+  [data-theme="kliping-merah"] .km-draw path {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
   }
 }

@@ -2,22 +2,29 @@
 import Image from "next/image";
 import { useInvitation } from "../../_shared/runtime/context";
 import { HandOval, MaskingTape, TornPolaroid } from "../art/Ornaments";
-import { box, F, Section, txt, u } from "../canvas";
+import { Anim, box, F, Section, Typed, txt, u } from "../canvas";
 /**
  * Ayat (Kliping Merah): polaroid kertas sobek berisi foto hitam-putih dengan
  * selotip kuning, lalu terjemahan ayat bergaya mesin ketik dan sumbernya
- * dilingkari oval coretan merah. Statis (referensi tanpa animasi).
+ * dilingkari oval coretan merah. Animasi (bukan dari referensi — di sana
+ * statis): polaroid jatuh & mendarat, selotip ditekan, ayat diketik mesin
+ * ketik, oval digambar seperti coretan spidol.
  */
+const PER = 0.016;
 export function KlipingMerahAyat() {
   const { inv } = useInvitation();
   if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
   const photo = d.photos.cover;
   const q = d.quote;
+  const typeStart = photo ? 1.1 : 0.2;
+  const ovalAt = typeStart + (q?.translation?.length ?? 0) * PER + 0.2;
   return (
     <Section id="ayat" minHeight={644} style={{ paddingBottom: u(22) }}>
+      <Anim kind="group">
       {photo && (
         <div style={{ position: "relative", height: u(455) }}>
+          <div className="km-drop" style={{ position: "absolute", inset: 0 }}>
           <TornPolaroid style={box(82, 43, 265, 362)} />
           <div style={{ ...box(99, 58, 231, 332), filter: "grayscale(1)" }}>
             <Image
@@ -28,9 +35,15 @@ export function KlipingMerahAyat() {
               style={{ objectFit: "cover" }}
             />
           </div>
+          </div>
           <MaskingTape
             tone="yellow"
-            style={{ ...box(193, 359, 40, 65), transform: "rotate(8deg)" }}
+            className="km-tape"
+            style={{
+              ...box(193, 359, 40, 65),
+              transform: "rotate(8deg)",
+              ["--d" as string]: "0.85s",
+            }}
           />
         </div>
       )}
@@ -42,7 +55,7 @@ export function KlipingMerahAyat() {
             overflowWrap: "break-word",
           }}
         >
-          &ldquo;{q.translation}&rdquo;
+          <Typed text={`“${q.translation}”`} per={PER} start={typeStart} />
         </p>
       )}
       {q?.source && (
@@ -55,7 +68,9 @@ export function KlipingMerahAyat() {
             }}
           >
             <HandOval
+              draw
               style={{
+                ["--d" as string]: `${ovalAt.toFixed(2)}s`,
                 position: "absolute",
                 left: u(-5),
                 top: u(-15),
@@ -63,10 +78,13 @@ export function KlipingMerahAyat() {
                 height: `calc(100% + ${u(30)})`,
               }}
             />
-            {q.source}
+            <span className="km-fade" style={{ ["--d" as string]: `${(ovalAt - 0.2).toFixed(2)}s` }}>
+              {q.source}
+            </span>
           </span>
         </p>
       )}
+      </Anim>
     </Section>
   );
 }

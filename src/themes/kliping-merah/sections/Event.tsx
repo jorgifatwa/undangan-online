@@ -37,11 +37,13 @@ export function timeLabel(e: InvitationEvent): string | null {
   return `${s} ${e.timezone}`;
 }
 
-function DayBox({ n, near }: { n: number; near: boolean }) {
+function DayBox({ n, near, d }: { n: number; near: boolean; d: number }) {
   const size = near ? 50 : 40;
   return (
     <span
+      className="km-pop"
       style={{
+        ["--d" as string]: `${d}s`,
         width: u(size),
         height: u(size),
         display: "grid",
@@ -66,14 +68,20 @@ export function KlipingMerahEvent() {
 
   return (
     <Section id="acara" minHeight={512} style={{ paddingBottom: u(36) }}>
-      <Anim kind="grow">
+      <Anim kind="group">
         <h2
           style={{
             ...txt(F.hand, 22, 1, { color: "#111", ls: 3 }),
             paddingTop: u(25),
           }}
         >
+          {/* nama bulan ditulis tangan (bungkus inline agar lebar = teks) */}
+          <span
+            className="km-write"
+            style={{ display: "inline-block", ["--dur" as string]: "0.9s" }}
+          >
           {MONTHS[m - 1]}
+          </span>
         </h2>
         <div
           style={{
@@ -84,8 +92,8 @@ export function KlipingMerahEvent() {
             marginTop: u(34),
           }}
         >
-          <DayBox n={near(-2)} near={false} />
-          <DayBox n={near(-1)} near />
+          <DayBox n={near(-2)} near={false} d={0.5} />
+          <DayBox n={near(-1)} near d={0.62} />
           <span
             style={{
               position: "relative",
@@ -95,9 +103,20 @@ export function KlipingMerahEvent() {
               placeItems: "center",
             }}
           >
-            <HeartOutline style={{ position: "absolute", inset: 0 }} />
-            <span
+            {/* hati dilingkari spidol setelah deret tanggal muncul */}
+            <HeartOutline
+              draw
               style={{
+                position: "absolute",
+                inset: 0,
+                ["--d" as string]: "1.1s",
+                ["--dur" as string]: "1.2s",
+              }}
+            />
+            <span
+              className="km-pop"
+              style={{
+                ["--d" as string]: "0.68s",
                 position: "relative",
                 ...txt(F.sans, 22, 1, { color: "#111", weight: 500 }),
                 marginTop: u(4),
@@ -106,10 +125,17 @@ export function KlipingMerahEvent() {
               {d}
             </span>
           </span>
-          <DayBox n={near(1)} near />
-          <DayBox n={near(2)} near={false} />
+          <DayBox n={near(1)} near d={0.74} />
+          <DayBox n={near(2)} near={false} d={0.86} />
         </div>
-        <p style={{ ...txt(F.sans, 25, 1, { color: "#111", weight: 500 }), marginTop: u(40) }}>
+        <p
+          className="km-pop"
+          style={{
+            ["--d" as string]: "1.3s",
+            ...txt(F.sans, 25, 1, { color: "#111", weight: 500 }),
+            marginTop: u(40),
+          }}
+        >
           {y}
         </p>
 
@@ -117,8 +143,12 @@ export function KlipingMerahEvent() {
           {events.map((e, i) => {
             const t = timeLabel(e);
             return (
-              <div key={e.id} style={{ marginTop: i ? u(50) : 0 }}>
+              <div
+                key={e.id}
+                style={{ marginTop: i ? u(50) : 0, ["--d" as string]: `${1.6 + i * 0.35}s` }}
+              >
                 <h3
+                  className="km-pop"
                   style={{
                     ...txt(F.hand, 18, 1.2, { color: "var(--inv-red)", ls: 1.5 }),
                     textTransform: "uppercase",
@@ -128,6 +158,7 @@ export function KlipingMerahEvent() {
                 </h3>
                 {t && (
                   <p
+                    className="km-fade"
                     style={{ ...txt(F.mono, 15, 1.2, { color: "#111", ls: 1 }), marginTop: u(22) }}
                   >
                     {t}
@@ -135,6 +166,7 @@ export function KlipingMerahEvent() {
                 )}
                 <span
                   aria-hidden
+                  className="km-span"
                   style={{
                     display: "block",
                     height: 1,

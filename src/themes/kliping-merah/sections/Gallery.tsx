@@ -14,7 +14,9 @@ import { Anim, box, F, Section, txt, u } from "../canvas";
  * Galeri (Kliping Merah): satu kolase scrapbook hitam-putih — foto lanskap
  * berbingkai, foto tegak dengan catatan tulisan tangan miring di sampingnya,
  * kartu buku besar "WE ARE GETTING MARRIED", lalu dua foto bertumpuk dengan
- * pil tanggal dan kutipan QS Az-Zariyat 49. Seluruh kolase berayun masuk.
+ * pil tanggal dan kutipan QS Az-Zariyat 49. Potongan kolase "ditempel" satu
+ * per satu (jatuh miring lalu mendarat), catatan & tulisan merah ditulis
+ * bertahap, pil tanggal dicap.
  * Empat slot foto diisi galeri berurutan; bila kurang, dilengkapi foto lain
  * undangan (sampul, strip, penutup) tanpa mengulang selama masih ada.
  */
@@ -29,14 +31,29 @@ function Shot({
   rect,
   sizes,
   z,
+  d,
+  r0,
 }: {
   p?: Photo;
   rect: [number, number, number, number];
   sizes: string;
   z?: number;
+  /** jeda (dtk) & kemiringan awal efek "ditempel" (km-drop) */
+  d: number;
+  r0: number;
 }) {
   return (
-    <div style={{ ...box(...rect), overflow: "hidden", background: "#2a2a2a", zIndex: z }}>
+    <div
+      className="km-drop"
+      style={{
+        ...box(...rect),
+        overflow: "hidden",
+        background: "#2a2a2a",
+        zIndex: z,
+        ["--d" as string]: `${d}s`,
+        ["--r0" as string]: `${r0}deg`,
+      }}
+    >
       {p && (
         <Image
           src={p.url}
@@ -55,7 +72,7 @@ function Shot({
 }
 
 /** Kartu buku besar (ledger) bergaris tipis. Koordinat relatif kartu 326 × 254. */
-function LedgerCard({ date, names }: { date: string; names: string }) {
+function LedgerCard({ date, names, top }: { date: string; names: string; top: number }) {
   const rule = (top: number): React.CSSProperties => ({
     ...box(20, top, 286, 0),
     borderTop: `${u(0.6)} solid #bdbdbd`,
@@ -64,8 +81,11 @@ function LedgerCard({ date, names }: { date: string; names: string }) {
   const red = "var(--inv-red)";
   return (
     <div
+      className="km-drop"
       style={{
-        ...box(52, 516, 326, 254),
+        ["--d" as string]: "0.1s",
+        ["--r0" as string]: "5deg",
+        ...box(52, top, 326, 254),
         ...paperBg("var(--inv-paper-note, #efeee9)"),
         boxShadow: `0 ${u(1)} ${u(3)} rgb(0 0 0 / 0.06)`,
       }}
@@ -88,10 +108,13 @@ function LedgerCard({ date, names }: { date: string; names: string }) {
         {names}
       </p>
       <p
+        className="km-write"
         style={{
           ...box(0, 140, 326),
           ...txt(F.hand, 20, 33, { color: red, ls: 1.5 }),
           transform: "rotate(-4deg)",
+          ["--d" as string]: "0.9s",
+          ["--dur" as string]: "1.3s",
         }}
       >
         WE ARE GETTING
@@ -121,51 +144,98 @@ export function KlipingMerahGallery() {
 
   return (
     <Section id="galeri" height={1295}>
-      <Anim kind="swing" style={{ position: "absolute", inset: 0 }} innerStyle={{ height: "100%" }}>
+      {/* tiga pita, masing-masing dipicu saat terlihat; potongan ditempel bergiliran */}
+      <Anim kind="group" style={box(0, 0, 430, 500)}>
         {/* 1. foto lanskap dalam bingkai krem */}
         <div
-          style={{
-            ...box(62, 55, 308, 167),
-            background: "#e9e5dd",
-            borderRadius: u(6),
-            boxShadow: `0 ${u(3)} ${u(10)} rgb(0 0 0 / 0.18)`,
-          }}
-        />
-        <Shot p={pick(0)} rect={[75, 66, 280, 145]} sizes="(max-width: 440px) 66vw, 290px" />
+          className="km-drop"
+          style={{ ...box(0, 0, 430, 240), ["--r0" as string]: "-6deg" }}
+        >
+          <div
+            style={{
+              ...box(62, 55, 308, 167),
+              background: "#e9e5dd",
+              borderRadius: u(6),
+              boxShadow: `0 ${u(3)} ${u(10)} rgb(0 0 0 / 0.18)`,
+            }}
+          />
+          <div style={{ ...box(75, 66, 280, 145), overflow: "hidden", background: "#2a2a2a" }}>
+            {pick(0) && (
+              <Image
+                src={pick(0).url}
+                alt={pick(0).alt ?? ""}
+                fill
+                sizes="(max-width: 440px) 66vw, 290px"
+                style={{
+                  objectFit: "cover",
+                  objectPosition: `${pick(0).focusX ?? 50}% ${pick(0).focusY ?? 40}%`,
+                  filter: "grayscale(1)",
+                }}
+              />
+            )}
+          </div>
+        </div>
         {/* 2. foto tegak + catatan tulisan tangan diputar (dibaca dari bawah ke atas) */}
-        <Shot p={pick(1)} rect={[62, 240, 234, 242]} sizes="(max-width: 440px) 55vw, 240px" />
+        <Shot
+          p={pick(1)}
+          rect={[62, 240, 234, 242]}
+          sizes="(max-width: 440px) 55vw, 240px"
+          d={0.4}
+          r0={5}
+        />
         <p
+          className="km-write"
           style={{
             ...box(206, 330, 248, 60),
             ...txt(F.script, 10.6, 15, { color: "#333", align: "left" }),
             transform: "rotate(-90deg)",
+            ["--d" as string]: "0.9s",
+            ["--dur" as string]: "1.8s",
           }}
         >
           {NOTE}
         </p>
-        {/* 3. kartu buku besar */}
-        <LedgerCard date={date} names={names} />
-        {/* 4. dua foto bertumpuk + pil tanggal + kutipan */}
-        <Shot p={pick(2)} rect={[46, 803, 224, 224]} sizes="(max-width: 440px) 53vw, 230px" />
+      </Anim>
+      {/* 3. kartu buku besar */}
+      <Anim kind="group" style={box(0, 500, 430, 290)}>
+        <LedgerCard date={date} names={names} top={16} />
+      </Anim>
+      {/* 4. dua foto bertumpuk + pil tanggal (dicap) + kutipan */}
+      <Anim kind="group" style={box(0, 790, 430, 505)}>
+        <Shot
+          p={pick(2)}
+          rect={[46, 13, 224, 224]}
+          sizes="(max-width: 440px) 53vw, 230px"
+          d={0}
+          r0={-6}
+        />
         <Shot
           p={pick(3)}
-          rect={[160, 906, 223, 330]}
+          rect={[160, 116, 223, 330]}
           sizes="(max-width: 440px) 53vw, 230px"
           z={1}
+          d={0.4}
+          r0={6}
         />
         <span
+          className="km-stamp"
           style={{
-            ...box(349, 806, 34, 13),
+            ...box(349, 16, 34, 13),
             borderRadius: 999,
             background: "var(--inv-red)",
             display: "grid",
             placeItems: "center",
             ...txt(F.mono, 6, 1, { color: "#fff" }),
+            ["--d" as string]: "1.1s",
+            ["--r" as string]: "-4deg",
           }}
         >
           {date}
         </span>
-        <div style={{ ...box(50, 1045, 100) }}>
+        <div
+          className="km-fade"
+          style={{ ...box(50, 255, 100), ["--d" as string]: "0.9s" }}
+        >
           <p style={script(11)}>{QUOTE}</p>
           <p style={{ ...script(11), marginTop: u(14) }}>{QUOTE_SRC}</p>
         </div>
