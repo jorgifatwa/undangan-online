@@ -9,8 +9,9 @@ import { cn } from "@/lib/utils";
 /**
  * "HP BERCERITA": HP menempel di layar saat digulir; isinya berganti mengikuti
  * langkah yang sedang dibaca (gambar layar tema asli Tirai Beludru,
- * pnpm landing:record & landing:story). Di HP: HP kecil di kiri, teks di kanan
- * (tidak bertumpuk). Ringan: satu IntersectionObserver, tanpa scroll handler.
+ * pnpm landing:record & landing:story) — hanya layar lebar. Di HP tidak ada HP
+ * mengambang: tiap langkah menampilkan gambar layarnya sendiri di samping teks.
+ * Ringan: satu IntersectionObserver, tanpa scroll handler.
  */
 const STEPS = [
   {
@@ -63,9 +64,10 @@ export function StoryPhone() {
   }, []);
 
   return (
-    <div className="grid grid-cols-[108px_1fr] gap-x-5 sm:grid-cols-[150px_1fr] sm:gap-x-8 md:grid-cols-[1fr_340px] md:gap-x-16 lg:grid-cols-[1fr_380px]">
-      {/* HP menempel: di HP kecil di kiri, di layar lebar di kanan */}
-      <div className="sticky top-[calc(50vh-125px)] z-[1] w-full self-start sm:top-[calc(50vh-170px)] md:top-[calc(50vh-300px)] md:order-last md:mx-auto md:w-[290px] lg:w-[300px]">
+    <div className="md:grid md:grid-cols-[1fr_340px] md:gap-x-16 lg:grid-cols-[1fr_380px]">
+      {/* HP menempel di kanan — HANYA layar lebar. Di HP tidak ada HP mengambang:
+          tiap langkah membawa gambar layarnya sendiri (lihat daftar di bawah). */}
+      <div className="sticky top-[calc(50vh-300px)] z-[1] order-last mx-auto hidden w-[290px] self-start md:block lg:w-[300px]">
         <div className="phone">
           <div className="screen aspect-[540/1168]">
             {STEPS.map((s, i) => (
@@ -107,12 +109,27 @@ export function StoryPhone() {
             ref={(el) => {
               refs.current[i] = el;
             }}
-            className="flex min-h-[62vh] items-center md:min-h-[82vh]"
+            className="flex items-center gap-5 py-7 md:min-h-[82vh] md:py-0"
           >
+            {/* HP: gambar layar langkah ini, ikut tergulir (tidak menempel) */}
+            <div className="phone w-[104px] shrink-0 sm:w-32 md:hidden">
+              <div className="screen aspect-[540/1168]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- gambar layar statis */}
+                <img
+                  src={s.img}
+                  alt={`Contoh bagian ${s.eyebrow} undangan tema Tirai Beludru`}
+                  width={540}
+                  height={1168}
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </div>
+            </div>
             <div
               className={cn(
-                "max-w-md transition-all duration-700",
-                i === active ? "opacity-100" : "opacity-30 md:translate-y-2",
+                "max-w-md min-w-0 transition-all duration-700",
+                i === active ? "md:opacity-100" : "md:translate-y-2 md:opacity-30",
               )}
             >
               <p className="text-gold-ink text-[11px] font-semibold tracking-[0.24em] uppercase">
@@ -128,7 +145,7 @@ export function StoryPhone() {
           </li>
         ))}
         {/* Ajakan langsung ke tema andalan */}
-        <li className="flex min-h-[40vh] items-center md:min-h-[50vh]">
+        <li className="flex items-center py-8 md:min-h-[50vh] md:py-0">
           <div className="max-w-md">
             <p className="font-heading text-2xl leading-tight sm:text-3xl">
               Jatuh hati dengan Tirai Beludru?
