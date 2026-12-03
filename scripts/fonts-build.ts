@@ -57,6 +57,14 @@ const ARABIC = [
   0x25cc,
   ...range(0xfdf0, 0xfdfd),
 ];
+/** Blok aksara Jawa + spasi, ZWNJ/ZWJ, lingkaran titik. */
+const JAVANESE = [0x20, 0xa0, ...range(0xa980, 0xa9df), 0x200c, 0x200d, 0x25cc];
+/** Fitur pembentuk aksara Indik/Jawa (urutan ulang, pasangan, sandhangan). */
+const JAVANESE_FEATURES = [
+  ...["kern", "liga", "clig", "calt", "ccmp", "locl", "mark", "mkmk", "rlig"],
+  ...["nukt", "akhn", "rphf", "rkrf", "pref", "blwf", "half", "abvf", "pstf", "cfar"],
+  ...["vatu", "cjct", "init", "pres", "abvs", "blws", "psts", "haln", "dist", "abvm", "blwm"],
+];
 const BULAN =
   "Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember";
 
@@ -244,6 +252,27 @@ const FAMILIES: Family[] = [
     ],
   },
   {
+    name: "Tangerine",
+    src: "ofl/tangerine/Tangerine-Regular.ttf",
+    license: "ofl/tangerine/OFL.txt",
+    // nama panggilan & "Matur Nuwun" (Kayon Jawi)
+    outputs: [{ file: "tangerine-400.woff2", chars: LATIN }],
+  },
+  {
+    name: "Tangerine Bold",
+    src: "ofl/tangerine/Tangerine-Bold.ttf",
+    license: "ofl/tangerine/OFL.txt",
+    outputs: [{ file: "tangerine-700.woff2", chars: LATIN }],
+  },
+  {
+    name: "Noto Sans Javanese",
+    src: "ofl/notosansjavanese/NotoSansJavanese[wght].ttf",
+    license: "ofl/notosansjavanese/OFL.txt",
+    // aksara Jawa butuh fitur pembentuk Indik (pasangan, sandhangan)
+    features: JAVANESE_FEATURES,
+    outputs: [{ file: "noto-javanese-400.woff2", chars: JAVANESE, axes: { wght: 400 } }],
+  },
+  {
     name: "Noto Serif",
     src: "ofl/notoserif/NotoSerif[wdth,wght].ttf",
     license: "ofl/notoserif/OFL.txt",
@@ -402,7 +431,10 @@ async function main() {
   await fs.mkdir(OG_OUT, { recursive: true });
   let total = 0;
   const rows: string[] = [];
+  // `pnpm fonts:build Tangerine "Noto Sans Javanese"` → hanya keluarga itu
+  const only = process.argv.slice(2);
   for (const fam of FAMILIES) {
+    if (only.length && !only.some((n) => fam.name.startsWith(n))) continue;
     const src = await fetchCached(fam.src);
     const license = await fetchCached(fam.license);
     await fs.writeFile(path.join(OUT, "licenses", `${fam.license.split("/")[1]}-OFL.txt`), license);
