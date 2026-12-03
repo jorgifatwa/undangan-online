@@ -18,34 +18,6 @@ export const quiltCard = (inset = 10): React.CSSProperties => ({
   outlineOffset: `-${inset + 5}px`,
 });
 
-/** Tiga bingkai tanggal emas: kotak | perisai melengkung | kotak. viewBox 300 × 110. */
-export function DateFrames({ style }: { style?: React.CSSProperties }) {
-  const s = "var(--inv-gold, #c9b98f)";
-  const box = (x: number) => (
-    <g>
-      <rect x={x} y={14} width={62} height={82} fill="none" stroke={s} strokeWidth={1.4} />
-      <rect x={x + 4} y={18} width={54} height={74} fill="none" stroke={s} strokeWidth={0.7} />
-      <path d={`M${x + 31} 10 l4 4 l-4 4 l-4 -4Z M${x + 31} 92 l4 4 l-4 4 l-4 -4Z`} fill={s} />
-    </g>
-  );
-  const shield =
-    "M150 2 C168 2 180 10 188 18 L188 92 C180 100 168 108 150 108 C132 108 120 100 112 92 L112 18 C120 10 132 2 150 2Z";
-  return (
-    <svg viewBox="0 0 300 110" style={style} aria-hidden>
-      {box(10)}
-      {box(228)}
-      <path d={shield} fill="none" stroke={s} strokeWidth={1.4} />
-      <path
-        d={shield}
-        transform="translate(150 55) scale(0.9) translate(-150 -55)"
-        fill="none"
-        stroke={s}
-        strokeWidth={0.7}
-      />
-    </svg>
-  );
-}
-
 /**
  * Amplop marun terbuka berisi kartu krem (judul acara di kartu). viewBox
  * 300 × 260; isi kartu diletakkan pemanggil (anak) di area kartu.

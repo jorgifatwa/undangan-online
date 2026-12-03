@@ -1,20 +1,67 @@
 "use client";
 
+import Image from "next/image";
+
 import { eventStart, eventTimeLabel, firstEvent } from "@/lib/datetime";
 import { safeHref } from "@/lib/links";
 
 import { useCountdown } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
-import { DateFrames, Envelope } from "../art/Ornaments";
+import { Envelope } from "../art/Ornaments";
+import crestBottom from "../art/crest-bottom.webp";
+import crestOval from "../art/crest-oval.webp";
+import crestTop from "../art/crest-top.webp";
 import { EnterGroup, F, Section, txt, u } from "../canvas";
 
 /**
- * Acara (hijau botol): nama hari + tanggal dalam tiga bingkai emas; amplop
+ * Acara (hijau botol): nama hari + tanggal dalam tiga bingkai bergaya crest putih; amplop
  * marun per acara (kartu: nama acara, jam); "Location" per tempat + tombol
  * peta; hitung mundur dalam kotak kecil krem.
  */
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const pad = (n: number) => String(n).padStart(2, "0");
+const num = txt(F.serif, 30, 1, { color: "#f4f0e6" });
+/** sisi potongan ornamen dipudarkan agar tidak terlihat terpotong */
+const fadeSides = "linear-gradient(to right, transparent, #000 22%, #000 78%, transparent)";
+
+/** Kotak tanggal bergaris ganda putih + ornamen crest di atas & bawah. */
+function DateBox({ children }: { children: React.ReactNode }) {
+  const orn = (src: typeof crestTop, pos: React.CSSProperties) => (
+    <div
+      aria-hidden
+      style={{
+        position: "absolute",
+        left: "50%",
+        width: u(62),
+        aspectRatio: `${src.width} / ${src.height}`,
+        transform: "translateX(-50%)",
+        maskImage: fadeSides,
+        WebkitMaskImage: fadeSides,
+        ...pos,
+      }}
+    >
+      <Image src={src} alt="" fill sizes="70px" />
+    </div>
+  );
+  return (
+    <div
+      style={{
+        position: "relative",
+        width: u(64),
+        height: u(84),
+        border: "1.4px solid #f4f0e6",
+        outline: "0.7px solid rgb(244 240 230 / 0.8)",
+        outlineOffset: u(-5),
+        display: "grid",
+        placeItems: "center",
+      }}
+    >
+      {orn(crestTop, { top: u(-30) })}
+      {orn(crestBottom, { bottom: u(-31) })}
+      <span style={num}>{children}</span>
+    </div>
+  );
+}
 
 function Countdown() {
   const { inv } = useInvitation();
@@ -77,31 +124,33 @@ export function SuratMarunEvent() {
         <p data-a style={txt(F.serif, 17, 1.2, { color: "#ece6d6", weight: 400 })}>
           {weekday}
         </p>
+        {/* tiga bingkai bergaya crest (aset pemilik, diwarnai putih): kotak berornamen |
+            crest oval | kotak berornamen */}
         <div
           data-a
           style={{
-            position: "relative",
-            width: u(220),
-            height: u(80),
-            margin: `${u(16)} auto 0`,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: u(20),
+            marginTop: u(26),
             ["--d" as string]: "0.15s",
           }}
         >
-          <DateFrames style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-          {[pad(d), pad(m), String(y).slice(2)].map((t, i) => (
-            <p
-              key={i}
-              style={{
-                position: "absolute",
-                top: "50%",
-                left: `${[13.2, 50, 86.8][i]}%`,
-                transform: "translate(-50%, -50%)",
-                ...txt(F.serif, 30, 1, { color: "#ece6d6" }),
-              }}
-            >
-              {t}
-            </p>
-          ))}
+          <DateBox>{pad(d)}</DateBox>
+          <div
+            style={{
+              position: "relative",
+              width: u(104),
+              aspectRatio: `${crestOval.width} / ${crestOval.height}`,
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            <Image src={crestOval} alt="" fill sizes="120px" />
+            <span style={{ position: "relative", ...num }}>{pad(m)}</span>
+          </div>
+          <DateBox>{String(y).slice(2)}</DateBox>
         </div>
       </EnterGroup>
 
