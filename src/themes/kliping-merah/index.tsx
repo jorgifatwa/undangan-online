@@ -14,6 +14,7 @@ import { KlipingMerahGallery } from "./sections/Gallery";
 import { KlipingMerahLoveStory } from "./sections/LoveStory";
 import { KlipingMerahMaps } from "./sections/Maps";
 import { KlipingMerahSalam } from "./sections/Salam";
+import { KlipingMerahWishes } from "./sections/Wishes";
 import "./theme.css";
 /**
  * Kliping Merah. Section yang tidak di-override memakai section default _shared
@@ -37,6 +38,7 @@ const definition: ThemeDefinition = {
     maps: KlipingMerahMaps,
     loveStory: KlipingMerahLoveStory,
     galeri: KlipingMerahGallery,
+    ucapan: KlipingMerahWishes,
   },
 };
 export default function KlipingMerahTheme(props: ThemeProps) {
