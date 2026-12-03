@@ -18,6 +18,7 @@
     "db:seed": "prisma db seed",
     "postinstall": "prisma generate",
     "placeholders": "tsx scripts/gen-placeholders.ts",
+    "placeholders:cutout": "tsx scripts/placeholders-cutout.ts",
     "email:assets": "tsx scripts/email-assets.ts",
     "media:rebase-urls": "tsx --env-file=.env scripts/media-rebase-urls.ts",
     "themes:sync": "tsx scripts/themes-sync.ts",

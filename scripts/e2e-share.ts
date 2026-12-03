@@ -225,7 +225,7 @@ async function main() {
       });
       // Foto contoh berlisensi Unsplash (public/placeholders) disalin ke penyimpanan
       // lokal seolah-olah diunggah pemilik.
-      const src = eventType === "WEDDING" ? "wedding-cover.webp" : "birthday-celebrant.webp";
+      const src = eventType === "WEDDING" ? "wedding-cover.webp" : "ultah-celebrant.webp";
       const key = `invitations/${created.id}/photos/og-uji.webp`;
       await fs.mkdir(path.join(process.cwd(), ".uploads", path.dirname(key)), { recursive: true });
       await fs.copyFile(

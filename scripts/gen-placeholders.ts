@@ -1,7 +1,7 @@
 /**
- * Buat foto placeholder: pernikahan dari foto milik pemilik (lokal,
- * undangan-jorgi-estetik — dengan izin), ulang tahun dari Unsplash (Unsplash
- * License: boleh komersial, atribusi tetap dicatat); ubah ke WebP, lalu tulis
+ * Buat foto placeholder dari foto milik pemilik (lokal, undangan-jorgi-estetik —
+ * dengan izin) untuk SEMUA tema (pernikahan & ulang tahun); entri Unsplash (id)
+ * tetap didukung bila kelak dipakai lagi. Ubah ke WebP, lalu tulis
  * public/placeholders/CREDITS.md dari daftar yang sama agar kredit selalu sinkron.
  *
  * Jalankan: pnpm placeholders  [--only=wedding-groom]
@@ -109,48 +109,38 @@ const PHOTOS: PhotoSource[] = [
     local: "gallery/web/0K0A0797-Edit.webp",
     usage: "Foto penutup / polaroid",
   },
-  // --- Birthday (Unsplash) ------------------------------------------------------
+  // --- Ulang tahun (Pita Krayon): juga foto MILIK PEMILIK agar seragam ---------
+  // (keputusan pemilik 2026-12-03 — menggantikan foto Unsplash). Potret solo
+  // Nadia sebagai "yang berulang tahun"; galeri memakai foto yang menonjolkannya.
   {
-    file: "birthday-celebrant",
-    id: "1660234396406-9ff37a83e7b3",
-    page: "https://unsplash.com/photos/0KdRK5C-xbs",
-    photographer: "Keisha Kim",
-    usage: "Foto yang berulang tahun",
+    file: "ultah-celebrant",
+    local: "catin-wanita-oval.webp",
+    usage: "Foto yang berulang tahun (Pita Krayon)",
   },
   {
-    file: "birthday-g1",
-    id: "1660234395664-0ed2948c6fb3",
-    page: "https://unsplash.com/photos/MH_tFKLWJXM",
-    photographer: "Keisha Kim",
-    usage: "Galeri",
+    file: "ultah-g1",
+    local: "gallery/web/0K0A0764-Edit.webp",
+    usage: "Galeri / foto musik / strip (Pita Krayon)",
   },
   {
-    file: "birthday-g2",
-    id: "1608790672275-309c02d888ff",
-    page: "https://unsplash.com/photos/As8zq82LBpw",
-    photographer: "Nathan Dumlao",
-    usage: "Galeri",
+    file: "ultah-g2",
+    local: "gallery/web/0K0A0785-Edit.webp",
+    usage: "Galeri (Pita Krayon)",
   },
   {
-    file: "birthday-g3",
-    id: "1516668557604-c8e814fdb184",
-    page: "https://unsplash.com/photos/cK6ixOQx1fI",
-    photographer: "Jorge Ibanez",
-    usage: "Galeri",
+    file: "ultah-g3",
+    local: "gallery/web/0K0A0758-Edit.webp",
+    usage: "Galeri / strip (Pita Krayon)",
   },
   {
-    file: "birthday-g4",
-    id: "1603862018057-8a1ae272751a",
-    page: "https://unsplash.com/photos/iSiP73IHgng",
-    photographer: "behrouz sasani",
-    usage: "Galeri",
+    file: "ultah-g4",
+    local: "gallery/web/0K0A0797-Edit.webp",
+    usage: "Galeri / strip (Pita Krayon)",
   },
   {
-    file: "birthday-g5",
-    id: "1774290687181-665ef6740672",
-    page: "https://unsplash.com/photos/KzrfaMQSsP4",
-    photographer: "Alexander Mass",
-    usage: "Galeri",
+    file: "ultah-g5",
+    local: "gallery/web/0K0A0741-Edit.webp",
+    usage: "Galeri (Pita Krayon)",
   },
 ];
 
@@ -234,24 +224,30 @@ function credits(): string {
 
 File ini DIBUAT OTOMATIS oleh \`scripts/gen-placeholders.ts\` — ubah daftarnya di sana.
 
-## Foto pernikahan — milik pemilik
+## Foto contoh — milik pemilik (semua tema)
 
 Foto pernikahan pribadi pemilik (proyek undangan-jorgi-estetik). Pemilik, pasangan,
 dan fotografer telah mengizinkan dipakai sebagai foto contoh publik di website ini
-(dikonfirmasi 2026-11-27). Jangan dipakai di luar website ini.
+(dikonfirmasi 2026-11-27). Sejak 2026-12-03 tema ulang tahun juga memakainya agar
+seragam. Jangan dipakai di luar website ini.
 
 | File | Dipakai untuk | Sumber (undangan-jorgi-estetik/public/images) |
 |---|---|---|
 ${ownRows}
-
-## Foto ulang tahun (Unsplash License — boleh dipakai komersial, atribusi tidak wajib)
+| \`photos/ultah-child-cutout.webp\` | Foto stiker tanpa latar (Pita Krayon) | turunan \`catin-wanita-oval.webp\`, latar dihapus di perangkat (Apple Vision) — \`pnpm placeholders:cutout\` |
+${
+  photoRows
+    ? `
+## Foto Unsplash (Unsplash License — boleh dipakai komersial, atribusi tidak wajib)
 
 Lisensi: https://unsplash.com/license
 
 | File | Dipakai untuk | Fotografer | Sumber |
 |---|---|---|---|
 ${photoRows}
-
+`
+    : ""
+}
 ## Musik (Pixabay Content License)
 
 Lisensi: https://pixabay.com/service/license-summary/

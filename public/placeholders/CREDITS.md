@@ -2,11 +2,12 @@
 
 File ini DIBUAT OTOMATIS oleh `scripts/gen-placeholders.ts` — ubah daftarnya di sana.
 
-## Foto pernikahan — milik pemilik
+## Foto contoh — milik pemilik (semua tema)
 
 Foto pernikahan pribadi pemilik (proyek undangan-jorgi-estetik). Pemilik, pasangan,
 dan fotografer telah mengizinkan dipakai sebagai foto contoh publik di website ini
-(dikonfirmasi 2026-11-27). Jangan dipakai di luar website ini.
+(dikonfirmasi 2026-11-27). Sejak 2026-12-03 tema ulang tahun juga memakainya agar
+seragam. Jangan dipakai di luar website ini.
 
 | File | Dipakai untuk | Sumber (undangan-jorgi-estetik/public/images) |
 |---|---|---|
@@ -25,19 +26,13 @@ dan fotografer telah mengizinkan dipakai sebagai foto contoh publik di website i
 | `photos/wedding-strip2.webp` | Photo strip | `gallery/web/0K0A0775-Edit.webp` |
 | `photos/wedding-strip3.webp` | Photo strip | `gallery/web/0K0A0779-Edit.webp` |
 | `photos/wedding-closing.webp` | Foto penutup / polaroid | `gallery/web/0K0A0797-Edit.webp` |
-
-## Foto ulang tahun (Unsplash License — boleh dipakai komersial, atribusi tidak wajib)
-
-Lisensi: https://unsplash.com/license
-
-| File | Dipakai untuk | Fotografer | Sumber |
-|---|---|---|---|
-| `photos/birthday-celebrant.webp` | Foto yang berulang tahun | Keisha Kim | [Unsplash](https://unsplash.com/photos/0KdRK5C-xbs) |
-| `photos/birthday-g1.webp` | Galeri | Keisha Kim | [Unsplash](https://unsplash.com/photos/MH_tFKLWJXM) |
-| `photos/birthday-g2.webp` | Galeri | Nathan Dumlao | [Unsplash](https://unsplash.com/photos/As8zq82LBpw) |
-| `photos/birthday-g3.webp` | Galeri | Jorge Ibanez | [Unsplash](https://unsplash.com/photos/cK6ixOQx1fI) |
-| `photos/birthday-g4.webp` | Galeri | behrouz sasani | [Unsplash](https://unsplash.com/photos/iSiP73IHgng) |
-| `photos/birthday-g5.webp` | Galeri | Alexander Mass | [Unsplash](https://unsplash.com/photos/KzrfaMQSsP4) |
+| `photos/ultah-celebrant.webp` | Foto yang berulang tahun (Pita Krayon) | `catin-wanita-oval.webp` |
+| `photos/ultah-g1.webp` | Galeri / foto musik / strip (Pita Krayon) | `gallery/web/0K0A0764-Edit.webp` |
+| `photos/ultah-g2.webp` | Galeri (Pita Krayon) | `gallery/web/0K0A0785-Edit.webp` |
+| `photos/ultah-g3.webp` | Galeri / strip (Pita Krayon) | `gallery/web/0K0A0758-Edit.webp` |
+| `photos/ultah-g4.webp` | Galeri / strip (Pita Krayon) | `gallery/web/0K0A0797-Edit.webp` |
+| `photos/ultah-g5.webp` | Galeri (Pita Krayon) | `gallery/web/0K0A0741-Edit.webp` |
+| `photos/ultah-child-cutout.webp` | Foto stiker tanpa latar (Pita Krayon) | turunan `catin-wanita-oval.webp`, latar dihapus di perangkat (Apple Vision) — `pnpm placeholders:cutout` |
 
 ## Musik (Pixabay Content License)
 
