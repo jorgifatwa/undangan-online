@@ -4,6 +4,7 @@ import type { ThemeDefinition, ThemeProps } from "../types";
 import { THEME_ASSETS } from "./assets/index.generated";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
+import { KlipingMerahAyat } from "./sections/Ayat";
 import { KlipingMerahCover } from "./sections/Cover";
 import { KlipingMerahFixedUi } from "./sections/FixedUi";
 import "./theme.css";
@@ -20,7 +21,9 @@ const definition: ThemeDefinition = {
   MusicControl: KlipingMerahFixedUi,
   // isi disiapkan di balik cover → membuka cover hanya menjalankan animasi
   prepareBehindCover: true,
-  sections: {},
+  sections: {
+    ayat: KlipingMerahAyat,
+  },
 };
 export default function KlipingMerahTheme(props: ThemeProps) {
   return <ThemeRoot theme={definition} {...props} />;
