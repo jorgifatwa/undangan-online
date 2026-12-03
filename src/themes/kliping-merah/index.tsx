@@ -5,12 +5,14 @@ import { THEME_ASSETS } from "./assets/index.generated";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { KlipingMerahAyat } from "./sections/Ayat";
+import { KlipingMerahClosing } from "./sections/Closing";
 import { KlipingMerahCountdown } from "./sections/Countdown";
 import { KlipingMerahCouple } from "./sections/Couple";
 import { KlipingMerahCover } from "./sections/Cover";
 import { KlipingMerahEvent } from "./sections/Event";
 import { KlipingMerahFixedUi } from "./sections/FixedUi";
 import { KlipingMerahGallery } from "./sections/Gallery";
+import { KlipingMerahGift } from "./sections/Gift";
 import { KlipingMerahLoveStory } from "./sections/LoveStory";
 import { KlipingMerahMaps } from "./sections/Maps";
 import { KlipingMerahSalam } from "./sections/Salam";
@@ -39,6 +41,8 @@ const definition: ThemeDefinition = {
     loveStory: KlipingMerahLoveStory,
     galeri: KlipingMerahGallery,
     ucapan: KlipingMerahWishes,
+    amplop: KlipingMerahGift,
+    penutup: KlipingMerahClosing,
   },
 };
 export default function KlipingMerahTheme(props: ThemeProps) {
