@@ -59,7 +59,10 @@ export function SuratMarunOpening() {
               alt={photo1.alt ?? ""}
               fill
               sizes="100px"
-              style={{ objectFit: "cover" }}
+              style={{
+                objectFit: "cover",
+                objectPosition: `${photo1.focusX ?? 50}% ${photo1.focusY ?? 30}%`,
+              }}
             />
           </div>
         )}
@@ -123,7 +126,10 @@ export function SuratMarunOpening() {
               alt={photo2.alt ?? ""}
               fill
               sizes="(max-width: 440px) 40vw, 180px"
-              style={{ objectFit: "cover" }}
+              style={{
+                objectFit: "cover",
+                objectPosition: `${photo2.focusX ?? 50}% ${photo2.focusY ?? 40}%`,
+              }}
             />
           </div>
           <p

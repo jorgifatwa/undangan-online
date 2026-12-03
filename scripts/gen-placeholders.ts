@@ -27,8 +27,8 @@ interface PhotoSource {
 const PHOTOS: PhotoSource[] = [
   // --- Wedding: foto pernikahan MILIK PEMILIK (undangan-jorgi-estetik) --------
   // Izin: pemilik, pasangan & fotografer setuju dipakai sebagai contoh publik
-  // (dikonfirmasi 2026-11-27). Galeri memakai foto ASLI utuh (tanpa potongan); hanya photo strip yang dipotong
-  // kepala–lutut dari foto potret.
+  // (dikonfirmasi 2026-11-27). Semua foto contoh memakai foto ASLI utuh (tanpa potongan); tema yang memotong
+  // tampilannya lewat object-fit, bukan file-nya.
   {
     file: "wedding-cover",
     local: "gallery/web/0K0A0785-Edit.webp",
@@ -88,13 +88,11 @@ const PHOTOS: PhotoSource[] = [
     file: "wedding-strip1",
     local: "gallery/web/0K0A0758-Edit.webp",
     usage: "Photo strip",
-    crop: { left: 0, top: 0.28, width: 1, height: 0.444 },
   },
   {
     file: "wedding-strip2",
     local: "gallery/web/0K0A0775-Edit.webp",
     usage: "Photo strip",
-    crop: { left: 0, top: 0.28, width: 1, height: 0.444 },
   },
   {
     file: "wedding-strip3",

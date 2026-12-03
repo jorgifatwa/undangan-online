@@ -96,7 +96,7 @@ const weddingInput: WeddingInput = {
   })),
   photos: {
     cover: { url: `${P}/wedding-cover.webp`, alt: "Foto pasangan", focusY: 35 },
-    strip: [1, 2, 3].map((n) => ({ url: `${P}/wedding-strip${n}.webp` })),
+    strip: [1, 2, 3].map((n) => ({ url: `${P}/wedding-strip${n}.webp`, width: 800, height: 1200 })),
     closing: { url: `${P}/wedding-penutup.webp`, alt: "Foto penutup" },
   },
   gift: {
