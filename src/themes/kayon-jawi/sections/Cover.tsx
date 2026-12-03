@@ -24,7 +24,7 @@ import { numericDate } from "../date";
  * memudar → kertas kelir memudar menampakkan pemandangan pagi (langit fajar,
  * Merapi berasap, candi, beringin, pendopo, taman) sementara bayangan wayang
  * menjadi wayang berwarna → kamera menyorot ke pendopo → layar gading →
- * isi undangan. Mode ringan / reduced-motion: langsung terbuka.
+ * isi undangan. Mode ringan tetap memutar urutan ini; reduced-motion: langsung terbuka.
  * Pemandangan baru dipasang saat tamu menyentuh layar / browser menganggur,
  * agar tidak berebut bandwidth dengan gambar cover (LCP).
  */
@@ -198,7 +198,7 @@ function Scene() {
 }
 
 export function KayonJawiCover({ onOpen, startMusic }: CoverProps) {
-  const { inv, guestName, lite } = useInvitation();
+  const { inv, guestName } = useInvitation();
   const done = useRef(false);
   const [open, setOpen] = useState(false);
   const [scene, setScene] = useState(false);
@@ -221,8 +221,9 @@ export function KayonJawiCover({ onOpen, startMusic }: CoverProps) {
     if (done.current) return;
     done.current = true;
     startMusic();
-    const quick = lite || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (quick) {
+    // urutan buka adalah inti tema → tetap diputar di mode ringan (hanya
+    // opacity/transform); hanya reduced-motion yang langsung terbuka
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       onOpen();
       return;
     }
@@ -244,7 +245,7 @@ export function KayonJawiCover({ onOpen, startMusic }: CoverProps) {
 
   return (
     <motion.div
-      className={`kj-cv pointer-events-auto${open ? "is-open" : ""}`}
+      className={["kj-cv", "pointer-events-auto", open && "is-open"].filter(Boolean).join(" ")}
       style={{
         position: "absolute",
         inset: 0,
