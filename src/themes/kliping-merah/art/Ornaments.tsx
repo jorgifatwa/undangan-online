@@ -113,3 +113,43 @@ export function HeartOutline({ style }: { style?: React.CSSProperties }) {
     </svg>
   );
 }
+
+/**
+ * Selotip bening kusut (judul catatan): SVG tembus pandang #d9d6c8 dengan
+ * lipatan dari feTurbulence + feDiffuseLighting, ujung sobek bergerigi.
+ * Dirender sekali oleh browser (statis). viewBox 75 × 40, mengisi kotak induk.
+ */
+export function CrumpledTape({ seed = 4, style }: { seed?: number; style?: React.CSSProperties }) {
+  const id = `kmct${seed}`;
+  const rand = rng(seed * 31 + 7);
+  const end = (x: number) =>
+    Array.from({ length: 7 }, (_, i) => `${r2(x + (rand() - 0.5) * 4)} ${r2(i * 6.6)}`);
+  const d = `M${end(3).join(" L")} L72 40 L${end(72).reverse().join(" L")} Z`;
+  return (
+    <svg aria-hidden viewBox="0 0 75 40" preserveAspectRatio="none" style={style}>
+      <defs>
+        <filter id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.05 0.09"
+            numOctaves="3"
+            seed={seed}
+            result="n"
+          />
+          <feDiffuseLighting in="n" surfaceScale="2.2" lightingColor="#fff" result="l">
+            <feDistantLight azimuth="235" elevation="48" />
+          </feDiffuseLighting>
+          {/* lipatan dibuat samar: cahaya ditekan ke rentang 0.78–1 */}
+          <feComponentTransfer in="l" result="s">
+            <feFuncR type="linear" slope="0.22" intercept="0.78" />
+            <feFuncG type="linear" slope="0.22" intercept="0.78" />
+            <feFuncB type="linear" slope="0.22" intercept="0.78" />
+          </feComponentTransfer>
+          <feComposite in="s" in2="SourceAlpha" operator="in" result="c" />
+          <feBlend in="c" in2="SourceGraphic" mode="multiply" />
+        </filter>
+      </defs>
+      <path d={d} fill="#e6e3d8" opacity={0.75} filter={`url(#${id})`} />
+    </svg>
+  );
+}
