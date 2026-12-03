@@ -9,18 +9,26 @@ import type { AnyInvitationData } from "@/schemas/sections";
 
 import { useCountdown } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
+import { PaperClip } from "../art/Ornaments";
+import { paperBg } from "../art/textures";
 import { Anim, F, Section, txt, u } from "../canvas";
+import { parts } from "../date";
 import { timeLabel } from "./Event";
 
 /**
- * Lokasi (Klise Hitam): satu blok berlatar foto hitam-putih besar bersudut
- * atas membulat. Judul "Location" serif, lalu tiap tempat unik = panel gelap
- * transparan (nama tempat miring tebal, alamat, acara + jam bila tempatnya
- * dipakai lebih dari satu acara) dan tombol krem "Buka Google Maps" — tanpa
- * peta tersemat. Hitung mundur (4 kotak putih susu) dan Dress Code ikut di
- * blok ini seperti referensi; hitung mundur hanya tampil bila section
- * "hitungMundur" aktif (bila Lokasi disembunyikan, Countdown.tsx tampil sendiri).
- * Animasi: foto memudar-fokus, judul naik, panel & tombol naik bergiliran.
+ * Lokasi (Klise Hitam), bahasa visual yang sama dengan cover & penutup:
+ *  - "— WHERE TO GO —" + "Location" serif tinggi, lalu foto hitam-putih di
+ *    bingkai krem miring (seperti bingkai cover);
+ *  - tiap tempat unik = kartu krem berpenjepit yang menumpuk di bawah
+ *    bingkai: acara + jam di tempat itu (label kapital kecil), nama tempat
+ *    serif besar, alamat, tombol hitam "Buka Google Maps" — tanpa peta
+ *    tersemat; acara di tempat sama digabung satu kartu;
+ *  - hitung mundur = strip film negatif (klise) berlubang sproket, angka
+ *    serif di tiap frame — hanya bila section "hitungMundur" aktif (bila
+ *    Lokasi disembunyikan, Countdown.tsx menampilkannya sendiri);
+ *  - Dress Code = kartu krem berpenjepit, judul huruf sambung, contoh warna.
+ * Animasi: bingkai fokus, kartu diletakkan bergiliran, strip film bergeser
+ * masuk, angka berganti turun.
  */
 export function venueGroups(inv: AnyInvitationData): InvitationEvent[][] {
   const groups = new Map<string, InvitationEvent[]>();
@@ -32,66 +40,139 @@ export function venueGroups(inv: AnyInvitationData): InvitationEvent[][] {
   return [...groups.values()];
 }
 
-const panel: React.CSSProperties = {
-  background: "rgb(0 0 0 / 0.62)",
-  borderRadius: u(6),
-  padding: `${u(16)} ${u(18)} ${u(18)}`,
-  backdropFilter: "blur(2px)",
-};
+const ink = "var(--inv-ink)";
+const soft = "#55524c";
 const pad = (n: number) => String(Math.max(0, n)).padStart(2, "0");
 
+/** Lubang sproket film di tepi atas/bawah strip. */
+const sprockets = (edge: "top" | "bottom"): React.CSSProperties => ({
+  position: "absolute",
+  left: 0,
+  right: 0,
+  [edge]: u(5),
+  height: u(7),
+  backgroundImage: `repeating-linear-gradient(90deg, transparent 0 ${u(6)}, #d9d6cc ${u(6)} ${u(14)}, transparent ${u(14)} ${u(20)})`,
+  borderRadius: u(1.5),
+  opacity: 0.85,
+});
+
+/** Hitung mundur: strip film negatif dengan 4 frame (hari, jam, menit, detik). */
 export function CountdownBoxes() {
   const { inv } = useInvitation();
-  const cd = useCountdown(eventStart(firstEvent(inv.data.events)));
+  const ev = firstEvent(inv.data.events);
+  const cd = useCountdown(eventStart(ev));
   const live = cd.ready && !cd.done;
+  const p = parts(ev.date);
   const cells = [
-    [cd.days, "Hari"],
-    [cd.hours, "Jam"],
-    [cd.minutes, "Menit"],
-    [cd.seconds, "Detik"],
+    [cd.days, "HARI"],
+    [cd.hours, "JAM"],
+    [cd.minutes, "MENIT"],
+    [cd.seconds, "DETIK"],
   ] as const;
   return (
-    <div
-      role="timer"
-      aria-label="Hitung mundur menuju acara"
-      style={{ display: "flex", justifyContent: "center", gap: u(4) }}
-    >
-      {cells.map(([v, l], i) => (
-        <div
-          key={l}
-          className="kh-rise"
-          style={{
-            width: u(48),
-            height: u(52),
-            borderRadius: u(8),
-            background: "rgb(244 242 236 / 0.82)",
-            boxShadow: `0 ${u(2)} ${u(6)} rgb(0 0 0 / 0.25)`,
-            display: "grid",
-            alignContent: "center",
-            justifyItems: "center",
-            gap: u(3),
-            overflow: "hidden",
-            ["--d" as string]: `${i * 0.08}s`,
-          }}
-        >
-          <span
-            key={live ? v : "x"}
-            className="kh-tick"
-            style={{
-              ...txt(F.sans, 17, 1, { color: "#3a3a3a", weight: 700 }),
-              fontVariantNumeric: "tabular-nums",
-            }}
-          >
-            {live ? (i === 0 ? v : pad(v)) : "0"}
-          </span>
-          <span style={txt(F.sans, 8.5, 1, { color: "#555" })}>{l}</span>
+    <div>
+      <p className="kh-rise" style={txt(F.sans, 10, 1, { ls: 3, color: "rgb(244 242 236 / 0.7)" })}>
+        COUNTING THE DAYS
+      </p>
+      <div
+        className="kh-from-l"
+        role="timer"
+        aria-label="Hitung mundur menuju acara"
+        style={{
+          position: "relative",
+          margin: `${u(22)} ${u(-6)} 0`,
+          padding: `${u(20)} ${u(16)}`,
+          background: "#141414",
+          boxShadow: `0 ${u(6)} ${u(18)} rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.06)`,
+          transform: "rotate(-2deg)",
+          ["--d" as string]: "0.15s",
+        }}
+      >
+        <span aria-hidden style={sprockets("top")} />
+        <span aria-hidden style={sprockets("bottom")} />
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: u(6) }}>
+          {cells.map(([v, l]) => (
+            <div
+              key={l}
+              style={{
+                height: u(86),
+                background: "linear-gradient(180deg, #2b2a27, #1f1e1c)",
+                border: "1px solid rgb(244 242 236 / 0.12)",
+                display: "grid",
+                alignContent: "center",
+                justifyItems: "center",
+                gap: u(6),
+                overflow: "hidden",
+              }}
+            >
+              <span
+                key={live ? v : "x"}
+                className="kh-tick"
+                style={{
+                  ...txt(F.serif, 38, 1),
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                {live ? pad(v) : "00"}
+              </span>
+              <span style={txt(F.sans, 8, 1, { ls: 2, color: "rgb(244 242 236 / 0.6)" })}>{l}</span>
+            </div>
+          ))}
         </div>
-      ))}
+      </div>
+      <p
+        className="kh-fade"
+        style={{
+          ...txt(F.garamond, 17, 1, { ls: 0.4, color: "rgb(244 242 236 / 0.85)" }),
+          marginTop: u(26),
+          ["--d" as string]: "0.5s",
+        }}
+      >
+        until {p.day}, {p.d} {p.month} {p.y}
+      </p>
     </div>
   );
 }
 
-function Place({ events, d }: { events: InvitationEvent[]; d: number }) {
+/** Kartu krem berpenjepit (dipakai kartu tempat & dress code). */
+function PaperCard({ i, children }: { i: number; children: React.ReactNode }) {
+  const tilt = i % 2 ? 1.2 : -1.2;
+  return (
+    <div
+      className="kh-drop"
+      style={{
+        position: "relative",
+        width: u(330),
+        margin: "0 auto",
+        transform: `rotate(${tilt}deg)`,
+        ["--r0" as string]: `${tilt * 4}deg`,
+        ["--d" as string]: "0.1s",
+      }}
+    >
+      <div
+        style={{
+          ...paperBg("var(--inv-paper)"),
+          padding: `${u(30)} ${u(26)} ${u(24)}`,
+          boxShadow: `0 ${u(8)} ${u(20)} rgb(0 0 0 / 0.55)`,
+        }}
+      >
+        {children}
+      </div>
+      <PaperClip
+        style={{
+          position: "absolute",
+          right: u(i % 2 ? 64 : 30),
+          top: u(-15),
+          width: u(18),
+          height: u(58),
+          transform: `rotate(${i % 2 ? -5 : 5}deg)`,
+        }}
+      />
+    </div>
+  );
+}
+
+function Place({ events, i }: { events: InvitationEvent[]; i: number }) {
   const e = events[0];
   const query = [e.venueName, e.address].filter(Boolean).join(", ");
   const href =
@@ -99,64 +180,88 @@ function Place({ events, d }: { events: InvitationEvent[]; d: number }) {
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   return (
     <Anim>
-      <div className="kh-rise" style={{ ...panel, ["--d" as string]: `${d}s` }}>
-        {e.venueName && (
-          <h3 style={{ ...txt(F.sans, 17, 1.3, { weight: 700, italic: true }) }}>{e.venueName}</h3>
-        )}
-        {e.address && (
-          <p
-            style={{
-              ...txt(F.sans, 12.5, 1.6, { color: "rgb(244 242 236 / 0.9)" }),
-              marginTop: u(10),
-              whiteSpace: "pre-line",
-            }}
-          >
-            <svg
-              aria-hidden
-              viewBox="0 0 24 24"
+      <PaperCard i={i}>
+        {/* acara di tempat ini */}
+        <div style={{ display: "grid", gap: u(4) }}>
+          {events.map((x) => (
+            <p
+              key={x.id}
               style={{
-                display: "inline-block",
-                width: u(12),
-                height: u(12),
-                marginRight: u(4),
-                verticalAlign: "-0.1em",
+                ...txt(F.sans, 9.5, 1.35, { color: soft, weight: 700, ls: 1.8, align: "left" }),
+                textTransform: "uppercase",
               }}
             >
-              <path
-                fill="#e0453a"
-                d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"
-              />
-            </svg>
-            {e.address}
-          </p>
-        )}
-        {events.length > 1 &&
-          events.map((x) => (
-            <p key={x.id} style={{ ...txt(F.sans, 11.5, 1.5), marginTop: u(6) }}>
-              <b style={{ fontWeight: 700 }}>{x.name}</b>
+              {x.name}
               {timeLabel(x) ? ` · ${timeLabel(x)}` : ""}
             </p>
           ))}
-      </div>
-      <p style={{ textAlign: "center", marginTop: u(16) }}>
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="kh-rise"
+        </div>
+        {e.venueName && (
+          <h3
+            style={{
+              ...txt(F.serif, 27, 1.1, { color: ink, align: "left" }),
+              marginTop: u(14),
+              overflowWrap: "break-word",
+            }}
+          >
+            {e.venueName}
+          </h3>
+        )}
+        <span
+          aria-hidden
           style={{
-            display: "inline-block",
-            padding: `${u(12)} ${u(20)}`,
-            background: "var(--inv-paper)",
-            borderRadius: u(2),
-            ...txt(F.sans, 12.5, 1, { color: "var(--inv-ink)", weight: 500 }),
-            pointerEvents: "auto",
-            ["--d" as string]: `${d + 0.15}s`,
+            display: "block",
+            height: 1,
+            background: "rgb(0 0 0 / 0.2)",
+            margin: `${u(14)} 0`,
           }}
-        >
-          Buka Google Maps
-        </a>
-      </p>
+        />
+        {e.address && (
+          <p
+            style={{
+              ...txt(F.sans, 12, 1.6, { color: soft, align: "left" }),
+              whiteSpace: "pre-line",
+              overflowWrap: "break-word",
+            }}
+          >
+            {e.address}
+          </p>
+        )}
+        <p style={{ textAlign: "right", marginTop: u(18) }}>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: u(6),
+              height: u(34),
+              padding: `0 ${u(18)}`,
+              borderRadius: 999,
+              background: "#1c1c1c",
+              ...txt(F.sans, 11.5, 1, { color: "#f4f2ec", weight: 700, ls: 0.4 }),
+              pointerEvents: "auto",
+            }}
+          >
+            Buka Google Maps
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              style={{ display: "inline-block", width: u(12), height: u(12) }}
+            >
+              <path
+                d="M7 17 17 7M9 7h8v8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </a>
+        </p>
+      </PaperCard>
     </Anim>
   );
 }
@@ -168,100 +273,115 @@ export function KliseHitamMaps() {
   if (!places.length && !dc?.text) return null;
   const withCountdown = sections?.includes("hitungMundur") ?? true;
   const d = inv.eventType === "WEDDING" ? inv.data : null;
-  const bg = d ? (d.gallery[1] ?? d.gallery[0] ?? d.photos.cover) : inv.data.gallery[0];
+  const photo = d ? (d.gallery[1] ?? d.gallery[0] ?? d.photos.cover) : inv.data.gallery[0];
   return (
-    <Section id="maps" style={{ padding: `${u(220)} ${u(15)} ${u(230)}`, overflow: "hidden" }}>
-      {/* foto latar besar, sudut atas membulat */}
-      <div
-        aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          borderRadius: `${u(14)} ${u(14)} 0 0`,
-          overflow: "hidden",
-          background: "#1a1a1a",
-        }}
-      >
-        {bg && (
-          <Image
-            src={bg.url}
-            alt=""
-            fill
-            sizes="(max-width: 440px) 100vw, 440px"
-            style={{
-              objectFit: "cover",
-              objectPosition: `${bg.focusX ?? 50}% ${bg.focusY ?? 25}%`,
-              filter: "grayscale(1) brightness(0.8)",
-            }}
-          />
-        )}
-        <div
+    <Section id="maps" style={{ padding: `${u(60)} ${u(24)} ${u(90)}` }}>
+      <Anim>
+        <p
+          className="kh-rise"
+          style={txt(F.sans, 10, 1, { ls: 3, color: "rgb(244 242 236 / 0.7)" })}
+        >
+          — WHERE TO GO —
+        </p>
+        <h2
+          className="kh-rise"
           style={{
-            position: "absolute",
-            inset: 0,
-            background:
-              "linear-gradient(180deg, rgb(0 0 0 / 0.05) 0%, rgb(0 0 0 / 0.25) 35%, rgb(0 0 0 / 0.35) 75%, rgb(0 0 0 / 0.1) 100%)",
+            ...txt(F.serif, 52, 1),
+            marginTop: u(16),
+            transform: "scaleY(1.15)",
+            ["--d" as string]: "0.1s",
           }}
-        />
-      </div>
-      <div style={{ position: "relative" }}>
-        <Anim>
-          <h2
-            className="kh-rise"
+        >
+          Location
+        </h2>
+        {photo && (
+          <div
+            className="kh-zoom"
             style={{
-              ...txt(F.serif, 40, 1),
-              textShadow: "0 2px 14px rgb(0 0 0 / 0.5)",
-              marginBottom: u(22),
+              position: "relative",
+              width: u(300),
+              height: u(210),
+              margin: `${u(30)} auto 0`,
+              background: "#e9e7e0",
+              padding: u(7),
+              boxShadow: `0 ${u(6)} ${u(18)} rgb(0 0 0 / 0.5)`,
+              transform: "rotate(2deg)",
+              ["--d" as string]: "0.25s",
             }}
           >
-            Location
-          </h2>
-        </Anim>
-        <div style={{ display: "grid", gap: u(30) }}>
-          {places.map((evs) => (
-            <Place key={evs[0].id} events={evs} d={0.15} />
-          ))}
-        </div>
-        {withCountdown && (
-          <Anim style={{ marginTop: u(56) }}>
-            <CountdownBoxes />
-          </Anim>
-        )}
-        {dc?.text && (
-          <Anim style={{ marginTop: u(54) }}>
-            <div className="kh-rise" style={panel}>
-              <h3 style={txt(F.sans, 17, 1.3, { weight: 700, italic: true })}>Dress Code</h3>
-              <p
+            <div
+              style={{ position: "relative", width: "100%", height: "100%", background: "#222" }}
+            >
+              <Image
+                src={photo.url}
+                alt=""
+                fill
+                sizes="(max-width: 440px) 68vw, 300px"
                 style={{
-                  ...txt(F.sans, 12.5, 1.6, { color: "rgb(244 242 236 / 0.9)" }),
-                  marginTop: u(10),
-                  whiteSpace: "pre-line",
+                  objectFit: "cover",
+                  objectPosition: `${photo.focusX ?? 50}% ${photo.focusY ?? 40}%`,
+                  filter: "grayscale(1) contrast(1.05)",
                 }}
-              >
-                {dc.text}
-              </p>
-              {dc.colors.length > 0 && (
-                <div
-                  style={{ display: "flex", justifyContent: "center", gap: u(8), marginTop: u(12) }}
-                >
-                  {dc.colors.map((c) => (
-                    <span
-                      key={c}
-                      style={{
-                        width: u(18),
-                        height: u(18),
-                        borderRadius: "50%",
-                        background: c,
-                        boxShadow: "0 0 0 1px rgb(255 255 255 / 0.5)",
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
+              />
             </div>
-          </Anim>
+          </div>
         )}
+      </Anim>
+
+      {/* kartu tempat menumpuk sedikit di atas bingkai */}
+      <div
+        style={{
+          position: "relative",
+          display: "grid",
+          gap: u(34),
+          marginTop: photo ? u(-34) : u(30),
+        }}
+      >
+        {places.map((evs, i) => (
+          <Place key={evs[0].id} events={evs} i={i} />
+        ))}
       </div>
+
+      {withCountdown && (
+        <Anim style={{ marginTop: u(80) }}>
+          <CountdownBoxes />
+        </Anim>
+      )}
+
+      {dc?.text && (
+        <Anim style={{ marginTop: u(70) }}>
+          <PaperCard i={places.length}>
+            <h3 style={txt(F.script, 34, 1.3, { color: ink })}>Dress Code</h3>
+            <p
+              style={{
+                ...txt(F.sans, 12, 1.6, { color: soft }),
+                marginTop: u(8),
+                whiteSpace: "pre-line",
+              }}
+            >
+              {dc.text}
+            </p>
+            {dc.colors.length > 0 && (
+              <div
+                style={{ display: "flex", justifyContent: "center", gap: u(10), marginTop: u(16) }}
+              >
+                {dc.colors.map((c) => (
+                  <span
+                    key={c}
+                    style={{
+                      width: u(24),
+                      height: u(24),
+                      borderRadius: "50%",
+                      background: c,
+                      boxShadow: `0 0 0 ${u(3)} #fff, 0 ${u(2)} ${u(6)} rgb(0 0 0 / 0.3)`,
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+          </PaperCard>
+        </Anim>
+      )}
     </Section>
   );
 }
