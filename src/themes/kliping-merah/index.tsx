@@ -10,6 +10,7 @@ import { KlipingMerahCouple } from "./sections/Couple";
 import { KlipingMerahCover } from "./sections/Cover";
 import { KlipingMerahEvent } from "./sections/Event";
 import { KlipingMerahFixedUi } from "./sections/FixedUi";
+import { KlipingMerahGallery } from "./sections/Gallery";
 import { KlipingMerahLoveStory } from "./sections/LoveStory";
 import { KlipingMerahMaps } from "./sections/Maps";
 import { KlipingMerahSalam } from "./sections/Salam";
@@ -35,6 +36,7 @@ const definition: ThemeDefinition = {
     hitungMundur: KlipingMerahCountdown,
     maps: KlipingMerahMaps,
     loveStory: KlipingMerahLoveStory,
+    galeri: KlipingMerahGallery,
   },
 };
 export default function KlipingMerahTheme(props: ThemeProps) {
