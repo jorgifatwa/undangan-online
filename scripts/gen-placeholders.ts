@@ -21,14 +21,16 @@ interface PhotoSource {
   local?: string;
   /** Potong bagian tertentu (fraksi 0–1) sebelum resize, mis. memisahkan satu orang dari foto berdua. */
   crop?: { left: number; top: number; width: number; height: number };
+  /** Sisi terpanjang hasil (bawaan MAX_SIDE). */
+  maxSide?: number;
   usage: string;
 }
 
 const PHOTOS: PhotoSource[] = [
   // --- Wedding: foto pernikahan MILIK PEMILIK (undangan-jorgi-estetik) --------
   // Izin: pemilik, pasangan & fotografer setuju dipakai sebagai contoh publik
-  // (dikonfirmasi 2026-11-27). Semua foto contoh memakai foto ASLI utuh (tanpa potongan); tema yang memotong
-  // tampilannya lewat object-fit, bukan file-nya.
+  // (dikonfirmasi 2026-11-27). Foto galeri/strip memakai foto ASLI utuh (tanpa potongan); tema yang memotong
+  // tampilannya lewat object-fit. Potret mempelai = bingkai dekat dari foto resolusi penuh.
   {
     file: "wedding-cover",
     local: "gallery/web/0K0A0785-Edit.webp",
@@ -36,12 +38,19 @@ const PHOTOS: PhotoSource[] = [
   },
   {
     file: "wedding-bride",
-    local: "catin-wanita-oval.webp",
+    // foto asli resolusi penuh (3648×5472); dipotong SAMA dengan catin-wanita-oval.webp
+    // (bingkai dicocokkan piksel), tapi resolusinya jauh lebih tinggi
+    local: "../../_unused-assets/public/images/catin-wanita.jpg",
+    crop: { left: 0.0877, top: 0.4306, width: 0.3838, height: 0.3054 },
+    maxSide: 1600,
     usage: "Potret mempelai wanita",
   },
   {
     file: "wedding-groom",
-    local: "catin-pria-oval.webp",
+    // foto asli resolusi penuh; bingkai sama dengan catin-pria-oval.webp
+    local: "../../_unused-assets/public/images/catin-pria.jpg",
+    crop: { left: 0.0713, top: 0.2595, width: 0.7171, height: 0.5707 },
+    maxSide: 1600,
     usage: "Potret mempelai pria",
   },
   {
@@ -194,7 +203,12 @@ async function processPhoto(p: PhotoSource): Promise<void> {
     });
   }
   await img
-    .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true })
+    .resize({
+      width: p.maxSide ?? MAX_SIDE,
+      height: p.maxSide ?? MAX_SIDE,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
     .webp({ quality: 78 })
     .toFile(target);
   console.log(`✓ ${p.file}.webp`);

@@ -12,8 +12,8 @@ seragam. Jangan dipakai di luar website ini.
 | File | Dipakai untuk | Sumber (undangan-jorgi-estetik/public/images) |
 |---|---|---|
 | `photos/wedding-cover.webp` | Foto cover pasangan | `gallery/web/0K0A0785-Edit.webp` |
-| `photos/wedding-bride.webp` | Potret mempelai wanita | `catin-wanita-oval.webp` |
-| `photos/wedding-groom.webp` | Potret mempelai pria | `catin-pria-oval.webp` |
+| `photos/wedding-bride.webp` | Potret mempelai wanita | `../../_unused-assets/public/images/catin-wanita.jpg` |
+| `photos/wedding-groom.webp` | Potret mempelai pria | `../../_unused-assets/public/images/catin-pria.jpg` |
 | `photos/wedding-g1.webp` | Galeri | `gallery/web/0K0A0739-Edit.webp` |
 | `photos/wedding-g2.webp` | Galeri | `gallery/web/0K0A0741-Edit.webp` |
 | `photos/wedding-g3.webp` | Galeri | `gallery/web/0K0A0763-Edit.webp` |

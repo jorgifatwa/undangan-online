@@ -186,7 +186,8 @@ function Person({ p, role }: { p: Person; role: "BRIDE" | "GROOM" }) {
                 src={photo.url}
                 alt={photo.alt ?? name}
                 fill
-                sizes="(max-width: 440px) 42vw, 190px"
+                // kotak tinggi-sempit: foto potret di-"cover" melebar ±2× lebar kotak
+                sizes="(max-width: 440px) 84vw, 370px"
                 style={{ objectFit: "cover", objectPosition: pos }}
               />
             )}
