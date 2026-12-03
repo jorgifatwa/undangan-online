@@ -4,16 +4,17 @@ import Image from "next/image";
 
 import { firstEvent } from "@/lib/datetime";
 
-import { LaceDoily } from "../../_shared/ornaments";
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
 import { quiltCard } from "../art/Ornaments";
+import rendaOval from "../art/renda-oval.webp";
 import { F, Section, txt, u } from "../canvas";
 
 /**
  * Pembuka (section `ayat`, marun): kartu krem berjahit "WE ARE / GETTING /
  * Married" + tanggal; foto dengan keterangan kiri ("NAMA & NAMA") & kanan
- * ("LOVE LOCKED"); ayat (terjemahan); renda oval berisi nama; "The honour of
+ * ("LOVE LOCKED"); ayat (terjemahan); renda oval rajut (art/renda-oval.webp,
+ * gambar dari pemilik, tulisan aslinya dihapus) berisi nama; "The honour of
  * your presence is requested at the wedding of".
  */
 const DEFAULT_AYAT =
@@ -159,41 +160,49 @@ export function SuratMarunOpening() {
         )}
       </p>
 
-      {/* renda oval berisi nama */}
+      {/* renda oval rajut (foto, latar transparan) berisi nama */}
       <div
         data-a
-        style={{ position: "relative", width: u(270), height: u(190), margin: `${u(40)} auto 0` }}
+        style={{
+          position: "relative",
+          width: u(300),
+          aspectRatio: `${rendaOval.width} / ${rendaOval.height}`,
+          margin: `${u(36)} auto 0`,
+          filter: `drop-shadow(0 ${u(4)} ${u(10)} rgb(0 0 0 / 0.35))`,
+        }}
       >
+        <Image src={rendaOval} alt="" fill sizes="(max-width: 440px) 70vw, 300px" />
+        {/* isi di dalam kain oval (±62% × 52% lebar/tinggi gambar) */}
         <div
           style={{
             position: "absolute",
-            left: "50%",
-            top: "50%",
-            width: u(190),
-            height: u(272),
-            transform: "translate(-50%, -50%) rotate(90deg)",
-            ["--inv-lace" as string]: "#cfc6c0",
-            ["--inv-lace-shade" as string]: "#8f7f7c",
-          }}
-        >
-          <LaceDoily slot={false} className="absolute inset-0 h-full w-full" />
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            left: "50%",
-            top: "50%",
-            width: u(150),
-            height: u(86),
-            transform: "translate(-50%, -50%)",
-            borderRadius: "50%",
-            background: "rgb(80 60 60 / 0.55)",
+            left: "19%",
+            right: "19%",
+            top: "24%",
+            bottom: "24%",
             display: "flex",
+            flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
+            textAlign: "center",
           }}
         >
-          <p style={txt(F.serif, 17, 1, { color: "#efe6e1" })}>
+          <p
+            style={{
+              ...txt(F.serif, 9, 1.3, { color: "#5b4b49", ls: 1.6 }),
+              textTransform: "uppercase",
+            }}
+          >
+            The wedding of
+          </p>
+          <p
+            style={{
+              ...txt(F.script, 26, 1.15, { color: "#3f3433" }),
+              marginTop: u(2),
+              maxWidth: "100%",
+              overflowWrap: "anywhere",
+            }}
+          >
             {shortName(a)} &amp; {shortName(b)}
           </p>
         </div>
