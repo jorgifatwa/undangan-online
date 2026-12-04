@@ -1,0 +1,65 @@
+import type { ThemeManifest } from "../types";
+import { VARIANTS } from "./tokens";
+
+/**
+ * Suntiang Gadang — pernikahan adat Minangkabau ("pulang baralek"): kabut
+ * tersibak dari puncak gunung ke lembah, rumah gadang di tengah sawah dengan
+ * pita songket bermahkota suntiang, lalu Ngarai Sianok, pelaminan bertabir,
+ * halaman rumah gadang dan danau senja. Mengikuti desain referensi
+ * janiva.id/minangkabau-royal (aset ilustrasi asli dipakai atas hak milik
+ * pemilik — lihat ASSET-AUDIT.md); data pasangan demo referensi (foto, nama,
+ * alamat, rekening, ucapan) TIDAK dipakai.
+ */
+export const manifest = {
+  id: "suntiang-gadang",
+  name: "Suntiang Gadang",
+  description:
+    "Adat Minangkabau: kabut tersibak ke rumah gadang di tengah sawah, pita songket bermahkota suntiang, Ngarai Sianok & pelaminan — merah songket, emas & gading.",
+  category: "elegan",
+  eventTypes: ["WEDDING"],
+  price: 99_000,
+  variants: VARIANTS,
+  sections: [
+    "cover",
+    "salam",
+    "profil",
+    "hitungMundur",
+    "acara",
+    "loveStory",
+    "galeri",
+    "amplop",
+    "rsvp",
+    "ucapan",
+    "penutup",
+  ],
+  sectionOrder: [
+    "cover",
+    "salam",
+    "profil",
+    "hitungMundur",
+    "acara",
+    "loveStory",
+    "galeri",
+    "amplop",
+    "rsvp",
+    "ucapan",
+    "penutup",
+  ],
+  // pemandangan rumah gadang (lanjutan cover) ada di section salam → selalu tepat setelah cover
+  lockedSections: ["salam"],
+  weddingPhotos: ["cover", "couple", "loveStory", "closing"],
+  // sampul & penutup = bingkai lengkung songket 4:5
+  photoSlots: {
+    cover: { aspect: 4 / 5, hint: "Tampil dalam bingkai lengkung di sampul" },
+    closing: { aspect: 4 / 5, hint: "Tampil dalam bingkai lengkung di penutup" },
+  },
+  thumbnail: {
+    background: "linear-gradient(160deg, #9e1b22 0%, #1e1612 100%)",
+    foreground: "#f1d98a",
+  },
+  defaultMusic: {
+    url: "/placeholders/music/tirai-beludru.m4a",
+    title: "Wedding Music",
+    artist: "ikoliks",
+  },
+} as const satisfies ThemeManifest;

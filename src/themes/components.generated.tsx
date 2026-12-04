@@ -13,6 +13,7 @@ export const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
   "nampan-sangjit": dynamic(() => import("./nampan-sangjit")),
   "pita-krayon": dynamic(() => import("./pita-krayon")),
   "renda-rimba": dynamic(() => import("./renda-rimba")),
+  "suntiang-gadang": dynamic(() => import("./suntiang-gadang")),
   "surat-marun": dynamic(() => import("./surat-marun")),
   "tirai-beludru": dynamic(() => import("./tirai-beludru")),
 };

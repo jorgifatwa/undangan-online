@@ -227,3 +227,31 @@ Referensi https://janiva.id/undangan/barongsai-merah/demo (capture di `.referenc
 | `nampan-sangjit/assets/rumah-senja.webp`             | Rumah lampion senja (penutup)                                      | milik  |
 | `nampan-sangjit/assets/teko.webp`                    | Set teko teh (acara, kehadiran, desktop)                           | milik  |
 | `nampan-sangjit/assets/tutup-nampan.webp`            | Tutup nampan bergambar phoenix (tiap nampan)                       | milik  |
+
+## Suntiang Gadang (referensi janiva minangkabau-royal)
+
+Referensi https://janiva.id/undangan/minangkabau-royal/demo (capture di `.reference/janiva-minang/`, gitignored). Pemilik menyatakan **memiliki hak** atas aset ilustrasi desain ini (2026-12-04), termasuk lukisan pengantin depan & belakang yang dipakai sebagai ornamen → status `milik`, file asli dipakai (WebP di `src/themes/suntiang-gadang/assets/`, diimpor lewat `suntiang-gadang/art/img.ts`). Ornamen vektor referensi (umbul-umbul, elang, kilau, kelopak, pembatas songket) ditulis ulang sebagai SVG di `suntiang-gadang/canvas.tsx`. **Data pasangan demo referensi (foto couple-bride & couple-groom, nama, alamat, nomor rekening, ucapan) dan lagu referensi TIDAK dipakai**; foto contoh = foto milik pemilik di `public/placeholders/photos/`. Bagian ini ditulis manual — **jangan jalankan `pnpm ref:assets`**.
+
+| File                                          | Peran                                                        | Status |
+| --------------------------------------------- | ------------------------------------------------------------ | ------ |
+| `suntiang-gadang/assets/carano.webp`          | Carano (dulang sirih) di halaman rumah gadang (kado digital) | milik  |
+| `suntiang-gadang/assets/danau-plate.webp`     | Danau senja (penutup)                                        | milik  |
+| `suntiang-gadang/assets/halaman-plate.webp`   | Halaman rumah gadang (kado digital)                          | milik  |
+| `suntiang-gadang/assets/kabut-1.webp`         | Kabut (tirai cover, sambungan section, atap rumah gadang)    | milik  |
+| `suntiang-gadang/assets/kabut-2.webp`         | Kabut (tirai cover, sambungan section)                       | milik  |
+| `suntiang-gadang/assets/kabut-3.webp`         | Kabut (tirai cover, lembah)                                  | milik  |
+| `suntiang-gadang/assets/kaluak-corner.webp`   | Sudut ukiran kaluak paku (kartu, bingkai foto)               | milik  |
+| `suntiang-gadang/assets/kaluak-crest.webp`    | Mahkota ukiran kaluak (bingkai lengkung, kartu ayat)         | milik  |
+| `suntiang-gadang/assets/ngarai-plate.webp`    | Ngarai Sianok (salam & ayat)                                 | milik  |
+| `suntiang-gadang/assets/ngarai-rim.webp`      | Bibir tebing ngarai (salam)                                  | milik  |
+| `suntiang-gadang/assets/pelaminan-plate.webp` | Pelaminan bertabir (rangkaian acara)                         | milik  |
+| `suntiang-gadang/assets/pengantin-back.webp`  | Lukisan pengantin dari belakang (penutup)                    | milik  |
+| `suntiang-gadang/assets/pengantin-front.webp` | Lukisan pengantin berdiri di pematang (pembuka)              | milik  |
+| `suntiang-gadang/assets/puncak-plate.webp`    | Puncak gunung berawan (cover)                                | milik  |
+| `suntiang-gadang/assets/rumahgadang-day.webp` | Rumah gadang siang (pembuka)                                 | milik  |
+| `suntiang-gadang/assets/rumahgadang-lit.webp` | Rumah gadang bercahaya malam (penutup)                       | milik  |
+| `suntiang-gadang/assets/sawah-plate.webp`     | Sawah & lembah (pembuka, hitung mundur)                      | milik  |
+| `suntiang-gadang/assets/songket-balapak.webp` | Pola songket balapak (tekstur pita, tombol, latar desktop)   | milik  |
+| `suntiang-gadang/assets/songket-bentang.webp` | Pita songket terbentang (nama di pembuka)                    | milik  |
+| `suntiang-gadang/assets/suntiang.webp`        | Mahkota suntiang (pembuka)                                   | milik  |
+| `suntiang-gadang/assets/tabir-swag.webp`      | Tabir berjumbai pelaminan (rangkaian acara)                  | milik  |

@@ -260,7 +260,18 @@ const FAMILIES: Family[] = [
     src: "ofl/mulish/Mulish[wght].ttf",
     license: "ofl/mulish/OFL.txt",
     // teks isi, label, tombol (Nampan Sangjit)
-    outputs: [{ file: "mulish-400-800.woff2", chars: LATIN, axes: { wght: { min: 400, max: 800 } } }],
+    outputs: [
+      { file: "mulish-400-800.woff2", chars: LATIN, axes: { wght: { min: 400, max: 800 } } },
+    ],
+  },
+  {
+    name: "Figtree",
+    src: "ofl/figtree/Figtree[wght].ttf",
+    license: "ofl/figtree/OFL.txt",
+    // teks isi, label, tombol (Suntiang Gadang)
+    outputs: [
+      { file: "figtree-400-700.woff2", chars: LATIN, axes: { wght: { min: 400, max: 700 } } },
+    ],
   },
   {
     name: "Tangerine",

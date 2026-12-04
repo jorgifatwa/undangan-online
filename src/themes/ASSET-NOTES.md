@@ -71,6 +71,9 @@ dan komposisi bingkai hero/penutup .
 | (janiva barongsai) judul        | Marcellus                            |
 | (janiva barongsai) nama miring  | Cormorant Garamond (italic 600)      |
 | (janiva barongsai) teks         | Mulish                               |
+| (janiva minang) judul & nama    | Playfair Display (sama, OFL)         |
+| (janiva minang) label kapital   | Marcellus (sama, OFL)                |
+| (janiva minang) teks            | Figtree (sama, OFL)                  |
 
 ## Foto & musik placeholder
 
