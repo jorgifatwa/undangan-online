@@ -34,6 +34,55 @@ export function Section({
   );
 }
 
+/* ───── efek gulir (satu listener rAF untuk semua elemen) ───── */
+type Fx = (top: number, h: number, vh: number) => void;
+const fxs = new Map<Fx, HTMLElement>();
+let fxRaf = 0;
+function runFx() {
+  fxRaf = 0;
+  const vh = window.innerHeight;
+  fxs.forEach((el, fn) => {
+    const r = el.getBoundingClientRect();
+    if (r.bottom < -vh || r.top > vh * 2) return;
+    fn(r.top, r.height, vh);
+  });
+}
+function scheduleFx() {
+  if (!fxRaf) fxRaf = requestAnimationFrame(runFx);
+}
+/**
+ * Panggil `fn(top, tinggi, vh)` milik elemen `ref` setiap gulir (dibatasi
+ * rAF). Dipakai untuk paralaks yang sama dengan referensi. Reduced motion:
+ * tidak dipasang (elemen tetap pada gaya awalnya).
+ */
+export function useScrollFx<T extends HTMLElement>(fn: Fx) {
+  const ref = useRef<T>(null);
+  const cb = useRef(fn);
+  cb.current = fn;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t: Fx = (a, b, c) => cb.current(a, b, c);
+    fxs.set(t, el);
+    if (fxs.size === 1) {
+      window.addEventListener("scroll", scheduleFx, { passive: true });
+      window.addEventListener("resize", scheduleFx);
+    }
+    scheduleFx();
+    return () => {
+      fxs.delete(t);
+      if (fxs.size === 0) {
+        window.removeEventListener("scroll", scheduleFx);
+        window.removeEventListener("resize", scheduleFx);
+      }
+    };
+  }, []);
+  return ref;
+}
+export const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+/** Kemajuan section melintasi layar: 0 saat tepi atas di bawah layar, 1 saat tepi bawah di atas layar. */
+export const through = (top: number, h: number, vh: number) => clamp01((vh - top) / (vh + h));
+
 /** Pasang .sg-on sekali saat elemen masuk layar (setelah undangan dibuka). */
 export function useReveal<T extends HTMLElement>(margin = "0px 0px -12% 0px") {
   const ref = useRef<T>(null);
@@ -484,6 +533,171 @@ export const IconInstagram = (p: P) => (
     }
   />
 );
+export const IconClock = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </>
+    }
+  />
+);
+export const IconMapPin = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+        <circle cx="12" cy="10" r="3" />
+      </>
+    }
+  />
+);
+export const IconShirt = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
+    }
+  />
+);
+export const IconCopy = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      </>
+    }
+  />
+);
+export const IconSend = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+        <path d="m21.854 2.147-10.94 10.939" />
+      </>
+    }
+  />
+);
+export const IconCircleCheck = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </>
+    }
+  />
+);
+export const IconCircleX = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <circle cx="12" cy="12" r="10" />
+        <path d="m15 9-6 6" />
+        <path d="m9 9 6 6" />
+      </>
+    }
+  />
+);
+export const IconGift = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <>
+        <rect x="3" y="8" width="18" height="4" rx="1" />
+        <path d="M12 8v13" />
+        <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+        <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
+      </>
+    }
+  />
+);
+export const IconHeart = (p: P) => (
+  <Ico
+    {...p}
+    ic={
+      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+    }
+  />
+);
+
+/** Ikon carano kecil (SVG referensi, 64 × 40). */
+export function CaranoMark({ fill, className }: { fill: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 64 40" className={className} aria-hidden>
+      <path
+        d="M2 4 Q10 24 22 26 Q32 18 42 26 Q54 24 62 4 Q56 20 46 22 Q38 12 32 12 Q26 12 18 22 Q8 20 2 4 Z"
+        fill={fill}
+      />
+      <path d="M14 26 L50 26 L46 38 L18 38 Z" fill={fill} opacity="0.75" />
+      <path d="M20 30 L44 30 M22 34 L42 34" stroke="#7a1218" strokeWidth="1" opacity="0.6" />
+      <circle cx="2" cy="4" r="1.6" fill={fill} />
+      <circle cx="62" cy="4" r="1.6" fill={fill} />
+    </svg>
+  );
+}
+
+/** Kunang-kunang. [left%, top%, dur, delay, dx]. */
+export function Fireflies({
+  items,
+  className,
+}: {
+  items: [left: number, top: number, dur: number, delay: number, dx: number][];
+  className?: string;
+}) {
+  return (
+    <div aria-hidden className={cn("pointer-events-none absolute", className)}>
+      {items.map(([l, t, dur, delay, dx]) => (
+        <span
+          key={`${l}-${t}`}
+          className="sg-firefly absolute block h-1.5 w-1.5 rounded-full bg-[#ffe7a3]"
+          style={{
+            left: `${l}%`,
+            top: `${t}%`,
+            ["--dur" as string]: `${dur}s`,
+            ["--delay" as string]: `${delay}s`,
+            ["--dx" as string]: `${dx}px`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Gradasi penyambung antar-section (atas/bawah). */
+export function Fade({
+  rgb,
+  side,
+  className,
+}: {
+  rgb: string;
+  side: "top" | "bottom";
+  className: string;
+}) {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "pointer-events-none absolute inset-x-0 z-[5]",
+        side === "top" ? "top-0" : "bottom-0",
+        className,
+      )}
+      style={{
+        background: `linear-gradient(${side === "top" ? "180deg" : "0deg"}, rgb(${rgb}) 0%, rgba(${rgb},0.8) 25%, rgba(${rgb},0.4) 55%, transparent 100%)`,
+      }}
+    />
+  );
+}
+
 export const IconCalendarPlus = (p: P) => (
   <Ico
     {...p}

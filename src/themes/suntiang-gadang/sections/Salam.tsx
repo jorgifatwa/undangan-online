@@ -15,6 +15,8 @@ import {
   Mist,
   Rv,
   Section,
+  through,
+  useScrollFx,
   Words,
 } from "../canvas";
 import { openClock } from "./Cover";
@@ -245,10 +247,16 @@ export function SuntiangGadangSalam() {
     inv.data.quote?.translation ??
     "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.";
   const source = inv.data.quote?.translation ? inv.data.quote.source : "QS. Ar-Rum : 21";
+  // bibir tebing naik 90 → −40 px selama section melintasi layar (referensi)
+  const rim = useRef<HTMLDivElement>(null);
+  const ngaraiSec = useScrollFx<HTMLElement>((top, h, vh) => {
+    if (rim.current)
+      rim.current.style.transform = `translateY(${(90 - 130 * through(top, h, vh)).toFixed(1)}px)`;
+  });
   return (
     <Section id="salam">
       <Hero />
-      <section className="relative min-h-[165svh] overflow-x-clip">
+      <section ref={ngaraiSec} className="relative min-h-[165svh] overflow-x-clip">
         {/* latar Ngarai Sianok (sticky) */}
         <div
           aria-hidden
@@ -288,10 +296,7 @@ export function SuntiangGadangSalam() {
               [39.26, 27.95, 62.84, -33.72],
             ]}
           />
-          <div
-            className="absolute inset-x-[-12%] bottom-[-4%]"
-            style={{ transform: "translateY(-40px)" }}
-          >
+          <div ref={rim} className="absolute inset-x-[-12%] bottom-[-4%]">
             <Deco
               src={IMG.ngaraiRim}
               className="h-auto w-full"

@@ -5,10 +5,19 @@ import type { ThemeDefinition, ThemeProps } from "../types";
 import { THEME_ASSETS } from "./assets/index.generated";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
+import { SuntiangGadangBackdrop } from "./sections/Backdrop";
+import { SuntiangGadangClosing } from "./sections/Closing";
 import { SuntiangGadangCountdown } from "./sections/Countdown";
 import { SuntiangGadangCouple } from "./sections/Couple";
 import { SuntiangGadangCover } from "./sections/Cover";
+import { SuntiangGadangEvent } from "./sections/Event";
+import { SuntiangGadangFixedUi } from "./sections/FixedUi";
+import { SuntiangGadangGallery } from "./sections/Gallery";
+import { SuntiangGadangGift } from "./sections/Gift";
+import { SuntiangGadangLoveStory } from "./sections/LoveStory";
+import { SuntiangGadangRsvp } from "./sections/Rsvp";
 import { SuntiangGadangSalam } from "./sections/Salam";
+import { SuntiangGadangWishes } from "./sections/Wishes";
 import "./theme.css";
 
 /**
@@ -27,7 +36,16 @@ const definition: ThemeDefinition = {
     salam: SuntiangGadangSalam,
     profil: SuntiangGadangCouple,
     hitungMundur: SuntiangGadangCountdown,
+    acara: SuntiangGadangEvent,
+    loveStory: SuntiangGadangLoveStory,
+    galeri: SuntiangGadangGallery,
+    amplop: SuntiangGadangGift,
+    rsvp: SuntiangGadangRsvp,
+    ucapan: SuntiangGadangWishes,
+    penutup: SuntiangGadangClosing,
   },
+  MusicControl: SuntiangGadangFixedUi,
+  Backdrop: SuntiangGadangBackdrop,
 };
 
 export default function SuntiangGadangTheme(props: ThemeProps) {
