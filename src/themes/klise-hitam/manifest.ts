@@ -15,7 +15,7 @@ export const manifest = {
     "Editorial hitam-putih bergaya film: strip photobox, kartu krem berpenjepit, serif tinggi & huruf sambung, foto keluar dari amplop.",
   category: "elegan",
   eventTypes: ["WEDDING"],
-  price: 99_000,
+  price: 1_000,
   variants: VARIANTS,
   sections: [
     "cover",

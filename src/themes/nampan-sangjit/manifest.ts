@@ -17,7 +17,7 @@ export const manifest = {
     "Tionghoa-Peranakan: titik mata barongsai, gulungan merah 囍, isi undangan dibuka seperti nampan seserahan — merah pernis, giok & emas.",
   category: "elegan",
   eventTypes: ["WEDDING"],
-  price: 99_000,
+  price: 1_000,
   variants: VARIANTS,
   sections: [
     "cover",

@@ -17,7 +17,7 @@ export const manifest = {
     "Adat Minangkabau: kabut tersibak ke rumah gadang di tengah sawah, pita songket bermahkota suntiang, Ngarai Sianok & pelaminan — merah songket, emas & gading.",
   category: "elegan",
   eventTypes: ["WEDDING"],
-  price: 99_000,
+  price: 1_000,
   variants: VARIANTS,
   sections: [
     "cover",
