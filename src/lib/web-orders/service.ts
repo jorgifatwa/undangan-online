@@ -13,6 +13,9 @@ import { claimLinkEmail } from "@/lib/email-templates";
 import { normalizeWaNumber } from "@/lib/invitations/share";
 import {
   createQrisCharge,
+  createSnapTransaction,
+  isSnapUrl,
+  MidtransChannelInactiveError,
   midtransProduction,
   fetchTransactionStatus,
   midtransConfigured,
@@ -99,21 +102,37 @@ export async function createWebOrder(input: CreateWebOrderInput) {
   const finishUrl = `${siteConfig.appUrl}/pesan/selesai?order_id=${order.midtransOrderId}`;
   if (!midtransConfigured()) return { order, viewKey, redirectUrl: finishUrl };
 
-  // QRIS (Core API): halaman bayar milik sendiri = halaman status pesanan
-  const qr = await createQrisCharge({
+  const req = {
     orderId: order.midtransOrderId,
     amount: price,
     items: [{ id: manifest.id, name: `Undangan tema ${manifest.name}`, price, quantity: 1 }],
     customer: { name: input.buyerName, email: input.buyerEmail, phone },
-  }).catch(async (e) => {
+  };
+  try {
+    // QRIS (Core API): halaman bayar milik sendiri = halaman status pesanan
+    const qr = await createQrisCharge(req);
+    await db.webOrder.update({
+      where: { id: order.id },
+      data: { qrString: qr.qrString, qrExpiresAt: qr.expiresAt, redirectUrl: qr.qrImageUrl },
+    });
+    return { order, viewKey, redirectUrl: finishUrl };
+  } catch (e) {
+    if (e instanceof MidtransChannelInactiveError) {
+      // Core API belum diaktifkan Midtrans → cadangan Snap (halaman bayar Midtrans);
+      // otomatis kembali ke QR buatan sendiri begitu Core API aktif.
+      const snap = await createSnapTransaction(req, finishUrl).catch(async (e2) => {
+        await db.webOrder.delete({ where: { id: order.id } }).catch(() => null);
+        throw e2;
+      });
+      await db.webOrder.update({
+        where: { id: order.id },
+        data: { qrExpiresAt: snap.expiresAt, redirectUrl: snap.redirectUrl },
+      });
+      return { order, viewKey, redirectUrl: snap.redirectUrl };
+    }
     await db.webOrder.delete({ where: { id: order.id } }).catch(() => null);
     throw e;
-  });
-  await db.webOrder.update({
-    where: { id: order.id },
-    data: { qrString: qr.qrString, qrExpiresAt: qr.expiresAt, redirectUrl: qr.qrImageUrl },
-  });
-  return { order, viewKey, redirectUrl: finishUrl };
+  }
 }
 
 /**
@@ -222,6 +241,8 @@ export interface WebOrderView {
   claimUrl: string | null;
   emailSent: boolean;
   canSimulate: boolean;
+  /** Cadangan Snap: halaman bayar Midtrans untuk melanjutkan pembayaran (PENDING). */
+  payUrl: string | null;
   /** QRIS yang harus dibayar (hanya saat PENDING). */
   qr: {
     /** Isi QR untuk digambar sendiri (null bila Midtrans hanya memberi gambar). */
@@ -268,9 +289,17 @@ export async function getWebOrderView(
     claimUrl: token ? claimUrl(token) : null,
     emailSent: !!order.emailSentAt,
     canSimulate: order.status === "PENDING" && simulationAllowed(),
+    payUrl:
+      order.status === "PENDING" &&
+      isSnapUrl(order.redirectUrl) &&
+      (!order.qrExpiresAt || order.qrExpiresAt.getTime() > Date.now())
+        ? order.redirectUrl
+        : null,
     qr:
       // qrString: QR digambar sendiri; tanpa itu (kanal GoPay) → gambar QR Midtrans
-      order.status === "PENDING" && (order.qrString || order.redirectUrl) && order.qrExpiresAt
+      order.status === "PENDING" &&
+      (order.qrString || (order.redirectUrl && !isSnapUrl(order.redirectUrl))) &&
+      order.qrExpiresAt
         ? {
             string: order.qrString,
             imageUrl: order.redirectUrl,

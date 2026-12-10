@@ -127,6 +127,11 @@ export function OrderResult() {
           Pesanan <span className="font-mono">{o.orderId}</span> · {formatRupiah(o.amount)}. Halaman
           ini diperbarui otomatis setelah pembayaran diterima.
         </p>
+        {o.payUrl && (
+          <Button asChild className="mt-5 h-11 w-full rounded-full">
+            <a href={o.payUrl}>Lanjutkan pembayaran</a>
+          </Button>
+        )}
         {o.canSimulate && (
           <Button
             type="button"

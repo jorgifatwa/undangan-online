@@ -22,6 +22,13 @@ const authHeader = () =>
 
 export class MidtransError extends Error {}
 
+/**
+ * Kanal Core API belum diaktifkan Midtrans untuk akun ini (402). Core API di
+ * production perlu permintaan aktivasi terpisah — selama belum aktif, pesanan
+ * dialihkan ke Snap (halaman bayar Midtrans). Lihat createSnapTransaction.
+ */
+export class MidtransChannelInactiveError extends MidtransError {}
+
 /** Lama QR berlaku (menit). */
 export const QRIS_EXPIRY_MINUTES = 30;
 
@@ -81,6 +88,8 @@ export async function createQrisCharge(req: QrisRequest) {
       body?.status_code,
       body?.status_message,
     );
+    if (String(body?.status_code) === "402")
+      throw new MidtransChannelInactiveError("Kanal Core API belum aktif.");
     throw new MidtransError("Gagal membuat QRIS. Coba lagi sebentar lagi.");
   }
   // expiry_time Midtrans: "YYYY-MM-DD HH:mm:ss" waktu Jakarta (UTC+7)
@@ -93,6 +102,56 @@ export async function createQrisCharge(req: QrisRequest) {
     expiresAt: Number.isNaN(exp.getTime())
       ? new Date(Date.now() + QRIS_EXPIRY_MINUTES * 60_000)
       : exp,
+  };
+}
+
+const snapBase = () =>
+  midtransProduction() ? "https://app.midtrans.com" : "https://app.sandbox.midtrans.com";
+
+/** URL halaman bayar Snap (bukan gambar QR) — keduanya disimpan di kolom yang sama. */
+export const isSnapUrl = (url: string | null | undefined): url is string =>
+  !!url && /^https:\/\/app\.(sandbox\.)?midtrans\.com\/snap\//.test(url);
+
+/**
+ * CADANGAN: transaksi Snap (halaman bayar milik Midtrans, semua metode yang
+ * aktif di dashboard) — dipakai selama Core API belum diaktifkan. Pembeli
+ * dialihkan ke `redirectUrl`, lalu kembali ke `finishUrl`. Kunci server butuh
+ * izin "Snap Checkout: Write".
+ */
+export async function createSnapTransaction(req: QrisRequest, finishUrl: string) {
+  if (!midtransConfigured()) throw new MidtransError("Midtrans belum dikonfigurasi.");
+  const res = await fetch(`${snapBase()}/snap/v1/transactions`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      Authorization: authHeader(),
+    },
+    body: JSON.stringify({
+      transaction_details: { order_id: req.orderId, gross_amount: req.amount },
+      item_details: req.items.map((i) => ({ ...i, name: i.name.slice(0, 50) })),
+      customer_details: {
+        first_name: req.customer.name.slice(0, 50),
+        email: req.customer.email,
+        ...(req.customer.phone ? { phone: req.customer.phone } : {}),
+      },
+      expiry: { unit: "minutes", duration: QRIS_EXPIRY_MINUTES },
+      callbacks: { finish: finishUrl },
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+  const body = (await res.json().catch(() => null)) as {
+    token?: string;
+    redirect_url?: string;
+    error_messages?: string[];
+  } | null;
+  if (!res.ok || !body?.redirect_url || !isSnapUrl(body.redirect_url)) {
+    console.error("[midtrans] Snap gagal", res.status, body?.error_messages?.join("; "));
+    throw new MidtransError("Gagal membuat pembayaran. Coba lagi sebentar lagi.");
+  }
+  return {
+    redirectUrl: body.redirect_url,
+    expiresAt: new Date(Date.now() + QRIS_EXPIRY_MINUTES * 60_000),
   };
 }
 
