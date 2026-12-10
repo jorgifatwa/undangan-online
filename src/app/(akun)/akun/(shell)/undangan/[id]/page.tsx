@@ -15,6 +15,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CopyLinkButton } from "@/components/dashboard/CopyLinkButton";
+import { radixTabItemClass, tabBarClass } from "@/components/data/tab-styles";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -215,14 +216,14 @@ export default async function AkunInvitationPage({
         <TabsList
           variant="line"
           aria-label="Menu undangan"
-          className="w-full justify-start border-b"
+          className={`${tabBarClass} h-auto! w-full justify-start rounded-none p-0`}
         >
-          <TabsTrigger value="tamu" asChild className="flex-none px-4">
+          <TabsTrigger value="tamu" asChild className={radixTabItemClass}>
             <Link href={`/akun/undangan/${inv.id}?tab=tamu`} scroll={false}>
               <Users /> Tamu &amp; kirim undangan
             </Link>
           </TabsTrigger>
-          <TabsTrigger value="ucapan" asChild className="flex-none px-4">
+          <TabsTrigger value="ucapan" asChild className={radixTabItemClass}>
             <Link href={`/akun/undangan/${inv.id}?tab=ucapan`} scroll={false}>
               <MessagesSquare /> Ucapan &amp; RSVP
             </Link>
