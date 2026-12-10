@@ -224,7 +224,10 @@ export interface WebOrderView {
   canSimulate: boolean;
   /** QRIS yang harus dibayar (hanya saat PENDING). */
   qr: {
-    string: string;
+    /** Isi QR untuk digambar sendiri (null bila Midtrans hanya memberi gambar). */
+    string: string | null;
+    /** URL gambar QR dari Midtrans — dipakai bila `string` kosong. */
+    imageUrl: string | null;
     expiresAt: string;
     /** Sandbox saja: URL gambar QR untuk ditempel di simulator Midtrans. */
     sandboxImageUrl: string | null;
@@ -266,9 +269,11 @@ export async function getWebOrderView(
     emailSent: !!order.emailSentAt,
     canSimulate: order.status === "PENDING" && simulationAllowed(),
     qr:
-      order.status === "PENDING" && order.qrString && order.qrExpiresAt
+      // qrString: QR digambar sendiri; tanpa itu (kanal GoPay) → gambar QR Midtrans
+      order.status === "PENDING" && (order.qrString || order.redirectUrl) && order.qrExpiresAt
         ? {
             string: order.qrString,
+            imageUrl: order.redirectUrl,
             expiresAt: order.qrExpiresAt.toISOString(),
             sandboxImageUrl: midtransProduction() ? null : order.redirectUrl,
           }

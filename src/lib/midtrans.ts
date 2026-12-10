@@ -33,8 +33,14 @@ export interface QrisRequest {
 }
 
 /**
- * Buat transaksi QRIS → isi QR (qrString, digambar sendiri di halaman bayar),
- * URL gambar QR dari Midtrans (dipakai simulator sandbox) & batas waktu bayar.
+ * Buat transaksi QR → isi QR (qrString, digambar sendiri di halaman bayar) bila
+ * Midtrans mengirimnya, URL gambar QR dari Midtrans & batas waktu bayar.
+ *
+ * Memakai kanal GoPay (payment_type "gopay"): kanal "qris" terpisah belum aktif
+ * di akun production (402 "Payment channel is not activated"), sedangkan QR
+ * GoPay sudah berstandar QRIS — bisa dibayar dari e-wallet & m-banking apa pun.
+ * Respons GoPay tidak memuat qr_string, jadi halaman bayar menampilkan gambar
+ * QR dari URL "generate-qr-code".
  */
 export async function createQrisCharge(req: QrisRequest) {
   if (!midtransConfigured()) throw new MidtransError("Midtrans belum dikonfigurasi.");
@@ -46,7 +52,7 @@ export async function createQrisCharge(req: QrisRequest) {
       Authorization: authHeader(),
     },
     body: JSON.stringify({
-      payment_type: "qris",
+      payment_type: "gopay",
       transaction_details: { order_id: req.orderId, gross_amount: req.amount },
       item_details: req.items.map((i) => ({ ...i, name: i.name.slice(0, 50) })),
       customer_details: {
@@ -54,7 +60,7 @@ export async function createQrisCharge(req: QrisRequest) {
         email: req.customer.email,
         ...(req.customer.phone ? { phone: req.customer.phone } : {}),
       },
-      qris: { acquirer: "gopay" },
+      gopay: { enable_callback: false },
       custom_expiry: { expiry_duration: QRIS_EXPIRY_MINUTES, unit: "minute" },
     }),
     signal: AbortSignal.timeout(15000),
@@ -66,7 +72,9 @@ export async function createQrisCharge(req: QrisRequest) {
     expiry_time?: string;
     actions?: { name: string; url: string }[];
   } | null;
-  if (!res.ok || !body?.qr_string || !String(body.status_code).startsWith("2")) {
+  const qrImageUrl = body?.actions?.find((a) => a.name === "generate-qr-code")?.url ?? null;
+  const qrString = body?.qr_string ?? null;
+  if (!res.ok || (!qrString && !qrImageUrl) || !String(body?.status_code).startsWith("2")) {
     console.error(
       "[midtrans] charge QRIS gagal",
       res.status,
@@ -76,12 +84,12 @@ export async function createQrisCharge(req: QrisRequest) {
     throw new MidtransError("Gagal membuat QRIS. Coba lagi sebentar lagi.");
   }
   // expiry_time Midtrans: "YYYY-MM-DD HH:mm:ss" waktu Jakarta (UTC+7)
-  const exp = body.expiry_time
+  const exp = body?.expiry_time
     ? new Date(`${body.expiry_time.replace(" ", "T")}+07:00`)
     : new Date(Date.now() + QRIS_EXPIRY_MINUTES * 60_000);
   return {
-    qrString: body.qr_string,
-    qrImageUrl: body.actions?.find((a) => a.name === "generate-qr-code")?.url ?? null,
+    qrString,
+    qrImageUrl,
     expiresAt: Number.isNaN(exp.getTime())
       ? new Date(Date.now() + QRIS_EXPIRY_MINUTES * 60_000)
       : exp,

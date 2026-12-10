@@ -5,13 +5,16 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { formatRupiah } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Halaman bayar QRIS buatan sendiri: QR digambar di browser dari qr_string
- * Midtrans (library dimuat hanya di sini), hitung mundur, unduh QR untuk bayar
- * dari HP yang sama, dan cara bayar. Status dicek ulang oleh OrderResult.
+ * Midtrans (library dimuat hanya di sini) — atau, bila Midtrans hanya memberi
+ * gambar (kanal GoPay), gambar QR itu ditampilkan di bingkai yang sama —
+ * hitung mundur, unduh/simpan QR untuk bayar dari HP yang sama, dan cara bayar.
+ * Status dicek ulang oleh OrderResult.
  */
 export function QrisPanel({
   orderId,
@@ -22,7 +25,12 @@ export function QrisPanel({
   orderId: string;
   amount: number;
   themeName: string;
-  qr: { string: string; expiresAt: string; sandboxImageUrl: string | null };
+  qr: {
+    string: string | null;
+    imageUrl: string | null;
+    expiresAt: string;
+    sandboxImageUrl: string | null;
+  };
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [png, setPng] = useState<string | null>(null);
@@ -30,12 +38,14 @@ export function QrisPanel({
 
   useEffect(() => {
     let alive = true;
+    const text = qr.string;
+    if (!text) return;
     void import("qrcode").then(async (QR) => {
       if (!alive || !canvas.current) return;
       const opts = { margin: 1, errorCorrectionLevel: "M" as const };
-      await QR.toCanvas(canvas.current, qr.string, { ...opts, width: 264 });
+      await QR.toCanvas(canvas.current, text, { ...opts, width: 264 });
       // versi unduhan: lebih besar & berbingkai putih agar mudah dipindai dari galeri
-      setPng(await QR.toDataURL(qr.string, { ...opts, width: 720, margin: 3 }));
+      setPng(await QR.toDataURL(text, { ...opts, width: 720, margin: 3 }));
     });
     return () => {
       alive = false;
@@ -72,16 +82,30 @@ export function QrisPanel({
             Semua e-wallet & m-banking
           </span>
         </div>
-        <canvas
-          ref={canvas}
-          width={264}
-          height={264}
-          aria-label="Kode QRIS pembayaran"
-          role="img"
-          data-testid="qris-canvas"
-          className={expired ? "opacity-15 blur-[2px]" : ""}
-          style={{ width: 264, height: 264 }}
-        />
+        {qr.string ? (
+          <canvas
+            ref={canvas}
+            width={264}
+            height={264}
+            aria-label="Kode QRIS pembayaran"
+            role="img"
+            data-testid="qris-canvas"
+            className={cn(expired && "opacity-15 blur-[2px]")}
+            style={{ width: 264, height: 264 }}
+          />
+        ) : (
+          // gambar QR dari Midtrans (kanal GoPay) — bukan aset statis, jadi <img> biasa
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={qr.imageUrl ?? ""}
+            width={264}
+            height={264}
+            alt="Kode QRIS pembayaran"
+            data-testid="qris-image"
+            className={cn("object-contain", expired && "opacity-15 blur-[2px]")}
+            style={{ width: 264, height: 264 }}
+          />
+        )}
         {expired && (
           <p className="absolute inset-0 grid place-items-center px-8 text-center text-sm font-semibold">
             QR sudah kedaluwarsa
@@ -113,6 +137,15 @@ export function QrisPanel({
           </a>
         </Button>
       )}
+      {!expired && !qr.string && qr.imageUrl && (
+        <Button asChild variant="outline" className="mt-4 h-11 w-full rounded-full">
+          {/* gambar dari domain Midtrans: atribut download diabaikan browser, jadi dibuka
+              di tab baru untuk disimpan (tekan lama → simpan gambar) */}
+          <a href={qr.imageUrl} target="_blank" rel="noreferrer">
+            <Download /> Buka & simpan QR
+          </a>
+        </Button>
+      )}
 
       <ol className="bg-sand/60 mt-5 space-y-3 rounded-2xl p-4 text-sm">
         <li className="flex gap-3">
@@ -125,8 +158,17 @@ export function QrisPanel({
         <li className="flex gap-3">
           <Smartphone className="text-primary mt-0.5 size-4 shrink-0" />
           <span>
-            Memesan dari HP ini? Tekan <b>Unduh QR</b>, lalu di aplikasi pembayaran pilih unggah /
-            ambil QR dari galeri.
+            Memesan dari HP ini?{" "}
+            {qr.string ? (
+              <>
+                Tekan <b>Unduh QR</b>
+              </>
+            ) : (
+              <>
+                Tekan lama gambar QR (atau <b>Buka &amp; simpan QR</b>) lalu simpan
+              </>
+            )}
+            , lalu di aplikasi pembayaran pilih unggah / ambil QR dari galeri.
           </span>
         </li>
         <li className="flex gap-3">
