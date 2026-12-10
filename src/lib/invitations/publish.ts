@@ -14,8 +14,8 @@ import { isValidSlug } from "./slug";
  * Terbitkan / batalkan terbit undangan.
  *
  * Draf gratis tanpa batas waktu; TERBIT hanya setelah tema dibeli (dicek di
- * server). Setelah terbit: aktif minimal 12 bulan setelah acara dan tetap dapat
- * diakses selama layanan berjalan (PAID_ACTIVE) — tidak ada kedaluwarsa.
+ * server). Undangan lewat link khusus punya masa aktif (`activeUntil`); 1 hari
+ * setelah habis isinya dihapus (lib/invitations/expiry.ts, PAID_ACTIVE).
  * Undangan DITANGGUHKAN admin (suspendedAt) tidak tampil ke tamu dan tidak bisa
  * diterbitkan / dibatalkan terbitnya oleh pemilik.
  */

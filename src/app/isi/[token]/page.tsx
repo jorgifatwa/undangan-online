@@ -46,6 +46,15 @@ export default async function ClaimPage({ params }: { params: Promise<{ token: s
         <p>Link ini dicabut admin. Hubungi admin bila ada pertanyaan.</p>
       </Notice>
     );
+  if (state === "ended")
+    return (
+      <Notice title="Undangan sudah berakhir">
+        <p>
+          Masa aktif undangan ini telah habis, sehingga undangan beserta foto, musik, daftar tamu,
+          ucapan, dan RSVP-nya sudah dihapus. Terima kasih telah menggunakan layanan kami.
+        </p>
+      </Notice>
+    );
   if (state === "expired")
     return (
       <Notice title="Link sudah kedaluwarsa">

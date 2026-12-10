@@ -37,7 +37,7 @@ export function SettingsForm({ initial }: { initial: AppSettings }) {
       icon: CalendarClock,
       title: "Masa aktif undangan setelah tayang",
       description:
-        "Selama masa aktif, pembeli bebas mengubah data undangannya. Berlaku untuk undangan yang dikonfirmasi setelah ini.",
+        "Selama masa aktif, pembeli bebas mengubah data undangannya. 1 hari setelah masa aktif habis, undangan beserta foto, musik, tamu, ucapan & RSVP dihapus permanen. Berlaku untuk undangan yang dikonfirmasi setelah ini. Kalimat di halaman Harga, FAQ & Syarat menyebut 12 bulan (bawaan).",
       min: 1,
       max: 3650,
       value: initial.invitationActiveDays,

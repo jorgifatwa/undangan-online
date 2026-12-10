@@ -13,11 +13,16 @@ import { getAddon } from "./addons";
  * Semua pengecekan server WAJIB memakai helper di sini (bukan hanya UI).
  */
 
-/** Masa aktif setelah tema dibeli — satu-satunya sumber kalimat untuk website. */
+/**
+ * Masa aktif setelah undangan tayang — satu-satunya sumber kalimat untuk website.
+ * Angkanya mengikuti nilai bawaan pengaturan "Masa aktif undangan" (365 hari,
+ * lib/settings.ts); ubah di sini juga bila bawaan itu diubah. 1 hari setelah
+ * masa aktif habis undangan dihapus (lib/invitations/expiry.ts).
+ */
 export const PAID_ACTIVE = {
   months: 12,
-  short: "Aktif 12 bulan setelah acara",
-  long: "Aktif minimal 12 bulan setelah tanggal acara, dan tetap dapat diakses setelahnya selama layanan berjalan.",
+  short: "Aktif 12 bulan sejak undangan tayang",
+  long: "Aktif 12 bulan sejak undangan tayang. Satu hari setelah masa aktif berakhir, undangan beserta foto, musik, daftar tamu, ucapan, dan RSVP dihapus permanen — simpan dulu yang ingin Anda kenang.",
 } as const;
 
 /** Batas yang DITAMPILKAN ke pengguna (sama untuk draf & sudah dibeli). */

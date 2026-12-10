@@ -12,6 +12,7 @@ import { requireAdmin } from "@/lib/auth-guard";
 import { createClaim, hashClaimToken } from "@/lib/claims/service";
 import { claimLinkMessage, claimUrl, loginMessage } from "@/lib/claims/messages";
 import { db } from "@/lib/db";
+import { isEndedSlug } from "@/lib/invitations/ended";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { plainMessageEmail } from "@/lib/email-templates";
 import { normalizeWaNumber } from "@/lib/invitations/share";
@@ -213,6 +214,8 @@ export async function issueLoginAction(
   });
   if (!claim || claim.status !== "CONFIRMED")
     return { ok: false, error: "Akun dibuat setelah undangan dikonfirmasi pembeli." };
+  if (isEndedSlug(claim.invitation.slug))
+    return { ok: false, error: "Masa aktif undangan ini sudah habis dan isinya sudah dihapus." };
   const owner = await db.user.findUnique({ where: { id: claim.invitation.userId } });
   if (!owner || owner.role !== "CUSTOMER")
     return { ok: false, error: "Pemilik undangan bukan akun pembeli." };

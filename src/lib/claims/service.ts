@@ -4,8 +4,10 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { db } from "@/lib/db";
 import { buildInitialData, wizardSchema } from "@/lib/invitations/initial-data";
+import { deleteMediaFiles } from "@/lib/media/delete";
 import { themePrice } from "@/lib/pricing";
 import { getSettings } from "@/lib/settings";
+import { isEndedSlug } from "@/lib/invitations/ended";
 import { getManifest } from "@/themes/registry";
 
 /**
@@ -17,7 +19,8 @@ import { getManifest } from "@/themes/registry";
  *  - Kedaluwarsa sesuai pengaturan global `claimLinkDays`; lewat & belum
  *    dikonfirmasi → undangan draf + link dihapus otomatis (purgeExpiredClaims).
  *  - Setelah dikonfirmasi (CONFIRMED) undangan tayang & tema terkunci; link
- *    tetap bisa dibuka (hanya-baca) sampai masa aktif undangan habis.
+ *    tetap bisa dibuka (hanya-baca) sampai masa aktif undangan habis; 1 hari
+ *    setelahnya isi undangan dihapus & link berstatus "ended" (invitations/expiry.ts).
  */
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -144,7 +147,7 @@ export async function createClaim(input: CreateClaimInput, now = new Date()) {
   throw new Error("Gagal membuat link khusus");
 }
 
-export type ClaimState = "open" | "confirmed" | "expired" | "revoked" | "not-found";
+export type ClaimState = "open" | "confirmed" | "ended" | "expired" | "revoked" | "not-found";
 
 /** Cari link khusus dari token mentah; status dihitung (kedaluwarsa dsb.). */
 export async function findClaimByToken(token: string, now = new Date()) {
@@ -154,8 +157,9 @@ export async function findClaimByToken(token: string, now = new Date()) {
     include: { invitation: true },
   });
   if (!claim) return { state: "not-found" as const, claim: null };
-  const state: ClaimState =
-    claim.status === "REVOKED"
+  const state: ClaimState = isEndedSlug(claim.invitation.slug)
+    ? "ended" // masa aktif habis, isi undangan sudah dihapus (lib/invitations/expiry.ts)
+    : claim.status === "REVOKED"
       ? "revoked"
       : claim.status === "CONFIRMED"
         ? "confirmed"
@@ -167,19 +171,20 @@ export async function findClaimByToken(token: string, now = new Date()) {
 
 /**
  * Hapus link khusus yang kedaluwarsa & belum dikonfirmasi beserta undangan
- * drafnya (link ikut terhapus lewat cascade). Media undangan dilepas
- * (invitationId → null) lalu dibersihkan oleh job media-cleanup.
+ * drafnya (link ikut terhapus lewat cascade) dan file foto/musiknya.
  */
 export async function purgeExpiredClaims(now = new Date()) {
   const expired = await db.claimLink.findMany({
     where: { status: { in: ["OPEN", "REVOKED"] }, expiresAt: { lte: now } },
-    select: { invitationId: true, invitation: { select: { userId: true } } },
+    select: { invitationId: true, invitation: { select: { userId: true, status: true } } },
     take: 500,
   });
   if (expired.length === 0) return { deleted: 0 };
-  const r = await db.invitation.deleteMany({
-    where: { id: { in: expired.map((e) => e.invitationId) }, status: "DRAFT" },
-  });
+  const drafts = expired.filter((e) => e.invitation.status === "DRAFT").map((e) => e.invitationId);
+  // File dihapus dulu: menghapus akun pembeli di bawah ikut menghapus baris Media
+  // (cascade) sehingga file-nya tak akan pernah dibersihkan media-cleanup.
+  await deleteMediaFiles({ invitationId: { in: drafts } });
+  const r = await db.invitation.deleteMany({ where: { id: { in: drafts }, status: "DRAFT" } });
   // Akun pembeli yang kini tak punya undangan apa pun ikut dihapus.
   await db.user.deleteMany({
     where: {
