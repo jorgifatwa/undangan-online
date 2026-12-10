@@ -64,8 +64,23 @@ export function claimLinkEmail(v: {
   url: string;
   expiresAt: Date;
   paid?: boolean;
+  /** Akun login pembeli (pesanan website). password null = kata sandi sudah dikirim sebelumnya. */
+  login?: { email: string; password: string | null; url: string } | null;
 }) {
   const until = formatTanggal(v.expiresAt);
+  const loginBox = v.login
+    ? `
+<tr><td style="padding:14px 28px 8px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER};border-radius:12px;">
+<tr><td style="padding:16px;font-family:${FONT};font-size:14px;line-height:1.6;color:${INK};">
+<b>Akun Anda</b><br>
+Setelah undangan tayang, masuk ke <a href="${esc(v.login.url)}" style="color:${MAROON};">${esc(v.login.url)}</a> untuk mengubah data, melihat ucapan &amp; RSVP, dan mengirim undangan ke tamu.<br>
+Email: <b>${esc(v.login.email)}</b><br>
+${v.login.password ? `Kata sandi: <b style="font-family:monospace;font-size:15px;">${esc(v.login.password)}</b>` : "Kata sandi: ada di email pembayaran pertama (lupa? hubungi admin)."}
+</td></tr>
+</table>
+</td></tr>`
+    : "";
   const subject = v.paid
     ? `Pembayaran diterima — isi undangan tema ${v.themeName}`
     : `Link pengisian undangan tema ${v.themeName}`;
@@ -103,7 +118,7 @@ ${steps
   )
   .join("")}
 </table>
-</td></tr>
+</td></tr>${loginBox}
 <tr><td style="padding:14px 28px 24px;font-family:${FONT};font-size:13px;line-height:1.6;color:${MUTED};">
 Selama belum dikonfirmasi, Anda boleh mengganti ke tema lain dengan harga yang sama.
 Mohon jangan bagikan link ini ke orang lain.<br><br>
@@ -125,6 +140,16 @@ Tombol tidak bisa diklik? Salin alamat ini ke browser:<br>
     ...steps.map((s, i) => `${i + 1}. ${s}`),
     "",
     "Selama belum dikonfirmasi, Anda boleh mengganti ke tema lain dengan harga yang sama. Mohon jangan bagikan link ini ke orang lain.",
+    ...(v.login
+      ? [
+          "",
+          `Akun Anda — setelah undangan tayang, masuk ke ${v.login.url} untuk mengubah data, melihat ucapan & RSVP, dan mengirim undangan ke tamu.`,
+          `Email: ${v.login.email}`,
+          v.login.password
+            ? `Kata sandi: ${v.login.password}`
+            : "Kata sandi: ada di email pembayaran pertama (lupa? hubungi admin).",
+        ]
+      : []),
     "",
     `— ${siteConfig.name}`,
   ].join("\n");

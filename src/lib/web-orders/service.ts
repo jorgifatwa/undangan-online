@@ -2,10 +2,12 @@ import "server-only";
 
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
-import type { Prisma } from "@prisma/client";
+import bcrypt from "bcryptjs";
+import { Prisma } from "@prisma/client";
 
 import { notifyPaidOrder } from "@/lib/admin/notify";
-import { claimUrl } from "@/lib/claims/messages";
+import { newPassword } from "@/lib/admin/password";
+import { claimUrl, customerLoginUrl } from "@/lib/claims/messages";
 import { createClaim } from "@/lib/claims/service";
 import { db } from "@/lib/db";
 import { emailConfigured, sendEmail } from "@/lib/email";
@@ -202,6 +204,7 @@ async function fulfil(orderId: string) {
         data: { claimId: claim.id, claimTokenEnc: seal(token), data: {} },
       }),
     ]);
+    const login = await issueBuyerLogin(claim.invitationId, order.buyerEmail);
     if (emailConfigured()) {
       const r = await sendEmail({
         to: order.buyerEmail,
@@ -212,6 +215,7 @@ async function fulfil(orderId: string) {
           url: claimUrl(token),
           expiresAt: claim.expiresAt,
           paid: true,
+          login: login && { ...login, url: customerLoginUrl() },
         }),
       });
       if (r.ok)
@@ -230,6 +234,34 @@ async function fulfil(orderId: string) {
     if (!fresh?.claimId)
       await db.webOrder.update({ where: { id: order.id }, data: { fulfilledAt: null } });
   }
+}
+
+/**
+ * Pesanan website: akun login pembeli langsung dibuat saat lunas (email pemesan
+ * + kata sandi acak, dikirim di email pembayaran). Email sudah dipakai akun
+ * lain (mis. pesanan sebelumnya) → dilewati; admin bisa membuatkan manual.
+ */
+async function issueBuyerLogin(invitationId: string, rawEmail: string) {
+  const email = rawEmail.trim().toLowerCase();
+  const inv = await db.invitation.findUnique({
+    where: { id: invitationId },
+    select: { user: { select: { id: true, role: true, email: true } } },
+  });
+  if (!inv || inv.user.role !== "CUSTOMER" || inv.user.email) return null;
+  const password = newPassword();
+  try {
+    await db.user.update({
+      where: { id: inv.user.id },
+      data: { email, passwordHash: await bcrypt.hash(password, 10) },
+    });
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      console.warn("[web-order] email pembeli sudah dipakai akun lain, akun tidak dibuat", email);
+      return null;
+    }
+    throw e;
+  }
+  return { email, password };
 }
 
 export interface WebOrderView {
@@ -355,8 +387,12 @@ export async function resendOrderEmail(
   const url = order ? orderClaimUrl(order) : null;
   if (!order || !url || !order.claimId)
     return { ok: false, error: "Link khusus pesanan belum ada." };
-  const claim = await db.claimLink.findUnique({ where: { id: order.claimId } });
+  const claim = await db.claimLink.findUnique({
+    where: { id: order.claimId },
+    include: { invitation: { select: { user: { select: { email: true } } } } },
+  });
   if (!claim) return { ok: false, error: "Link khusus tidak ditemukan." };
+  const loginEmail = claim.invitation.user.email;
   const r = await sendEmail({
     to: order.buyerEmail,
     ...claimLinkEmail({
@@ -366,6 +402,7 @@ export async function resendOrderEmail(
       url,
       expiresAt: claim.expiresAt,
       paid: true,
+      login: loginEmail ? { email: loginEmail, password: null, url: customerLoginUrl() } : null,
     }),
   });
   if (!r.ok) return r;
