@@ -29,9 +29,9 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           <strong>Data pemesan</strong> — nama, alamat email, dan (bila diisi) nomor WhatsApp yang
-          Anda berikan saat memesan di website atau kepada admin saat membeli di marketplace. Bila
-          akun pembeli dibuat: email dan kata sandi (disimpan sebagai hash, tidak dapat dibaca siapa
-          pun). Admin kami masuk dengan akun Google atau email & kata sandi.
+          Anda berikan saat memesan di website atau kepada admin saat membeli di marketplace. Untuk
+          akun pembeli: email dan kata sandi (disimpan sebagai hash, tidak dapat dibaca siapa pun).
+          Admin kami masuk dengan akun Google atau email & kata sandi.
         </p>
         <p>
           <strong>Isi undangan</strong> yang Anda masukkan — misalnya nama mempelai atau yang

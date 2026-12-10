@@ -39,9 +39,10 @@ const SECTIONS: LegalSection[] = [
           sebagai kunci akses, jadi jangan dibagikan.
         </li>
         <li>
-          Setelah undangan tayang, kami dapat membuatkan <strong>akun pembeli</strong> (email & kata
-          sandi) untuk mengelola tamu, ucapan, dan RSVP. Anda bertanggung jawab menjaga kerahasiaan
-          link khusus dan kata sandi tersebut.
+          Anda mendapat <strong>akun pembeli</strong> (email & kata sandi) untuk mengelola tamu,
+          ucapan, dan RSVP — dibuat otomatis saat pembayaran lunas (pesanan website) atau saat
+          undangan dikonfirmasi (link khusus marketplace), lalu dikirim ke email Anda. Anda
+          bertanggung jawab menjaga kerahasiaan link khusus dan kata sandi tersebut.
         </li>
         <li>
           Anda harus cakap secara hukum untuk membuat perjanjian, atau didampingi orang tua/wali.

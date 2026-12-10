@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 
 import { customerLoginAction } from "./actions";
 
-/** Form login pembeli (data login dikirim admin lewat WhatsApp/email). */
+/** Form login pembeli (data login dikirim ke email pembeli, atau oleh admin). */
 export function CustomerLoginForm() {
   const [state, action, pending] = useActionState(customerLoginAction, { error: null, email: "" });
   const [show, setShow] = useState(false);

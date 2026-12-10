@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { loadEditorProps } from "@/app/(dashboard)/dashboard/undangan/[id]/edit/editor-props";
 import { findClaimByToken } from "@/lib/claims/service";
+import { db } from "@/lib/db";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 import { themePrice } from "@/lib/pricing";
 import { invitationUrl } from "@/lib/site";
@@ -144,12 +145,15 @@ export default async function ClaimPage({ params }: { params: Promise<{ token: s
   // ganti tema hanya ke tema berharga SAMA (dicek ulang di server)
   props.themes = props.themes.filter((t) => themePrice(t.id) === claim.price);
   props.title = `${props.title} · ${formatRupiah(claim.price)}`;
+  const owner = await db.user.findUnique({ where: { id: inv.userId }, select: { email: true } });
   return (
     <ClaimEditor
       props={props}
       step={claim.step}
       expiresAt={claim.expiresAt.toISOString()}
       fromWebsite={claim.source === "WEBSITE"}
+      loginEmail={owner?.email ?? null}
+      defaultEmail={claim.customerEmail ?? ""}
     />
   );
 }

@@ -15,6 +15,7 @@
  *     menulis ke undangan admin; link dicabut/kedaluwarsa → ditolak
  * Hanya ke database lokal (assertSafeDatabase); data uji dibersihkan di akhir.
  */
+import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { encode } from "next-auth/jwt";
 import type { Browser, BrowserContext, Page } from "puppeteer-core";
@@ -290,15 +291,49 @@ async function main() {
       check(m.includes("sudah dipakai"), `alamat terpakai ditolak (${other.slug}: ${m})`);
     }
     check((await typeSlug(SLUG)).includes("tersedia"), "alamat baru tersedia");
+    const confirmDisabled = () =>
+      buyer.$$eval("button", (bs) =>
+        bs.some((b) => b.textContent?.includes("Konfirmasi undangan") && b.disabled),
+      );
+    check(await confirmDisabled(), "email login wajib → tombol konfirmasi nonaktif");
+    const typo = BUYER_EMAIL.replace("@example.com", "@gmial.com");
+    await fill(buyer, (await buyer.$("#claim-email"))!, typo);
+    await waitText(buyer, "Maksud Anda");
+    await clickText(buyer, "[role=status] button", "@gmail.com");
+    check(
+      (await buyer.$eval("#claim-email", (i) => (i as HTMLInputElement).value)) ===
+        typo.replace("gmial", "gmail"),
+      "salah ketik domain → saran @gmail.com bisa diklik",
+    );
+    await fill(buyer, (await buyer.$("#claim-email"))!, BUYER_EMAIL);
+    check(!(await confirmDisabled()), "email valid → tombol konfirmasi aktif");
     await clickText(buyer, "button", "Konfirmasi undangan");
     await buyer.waitForSelector("[role=dialog]");
+    const modalText = await bodyText(buyer);
+    check(modalText.includes("Tema terkunci"), "modal konfirmasi menjelaskan tema terkunci");
     check(
-      (await bodyText(buyer)).includes("Tema terkunci"),
-      "modal konfirmasi menjelaskan tema terkunci",
+      modalText.includes("Data login akan dikirim ke") && modalText.includes(BUYER_EMAIL),
+      "modal menampilkan email tujuan data login",
     );
     await shot(buyer, "05-modal");
     await clickText(buyer, "[role=dialog] button", "Ya, tayangkan");
-    await waitText(buyer, "Undangan sudah tayang", 20000);
+    await waitText(buyer, "Kata sandi", 20000);
+    const shownPassword = await buyer.$$eval("[role=dialog] p.font-mono", (ps) =>
+      ps.map((p) => p.textContent ?? ""),
+    );
+    check(
+      shownPassword[0] === BUYER_EMAIL && (shownPassword[1] ?? "").length === 12,
+      "setelah tayang: email & kata sandi tampil di layar",
+    );
+    await shot(buyer, "05b-data-login");
+    const ownerNow = await db.user.findUniqueOrThrow({ where: { email: BUYER_EMAIL } });
+    check(
+      ownerNow.role === "CUSTOMER" &&
+        (await bcrypt.compare(shownPassword[1] ?? "", ownerNow.passwordHash ?? "")),
+      "akun pembeli dibuat otomatis dengan kata sandi yang ditampilkan",
+    );
+    await clickText(buyer, "[role=dialog] button", "Saya sudah menyimpannya");
+    await buyer.waitForSelector("a[href='/akun']", { timeout: 20000 });
     await shot(buyer, "06-tayang");
     const done = await db.claimLink.findUniqueOrThrow({
       where: { id: claim.id },
@@ -441,11 +476,11 @@ async function main() {
     await anon.close();
 
     // ── 7. admin membuat akun login ────────────────────────────────────────
-    console.log("7. Akun login pembeli");
+    console.log("7. Atur ulang kata sandi pembeli");
     await admin.goto(`${base}/dashboard/link-khusus`, { waitUntil: "networkidle0" });
     await admin.click("button[aria-label='Aksi Larasati Uji']");
     await admin.waitForSelector("[role=menuitem]");
-    await clickText(admin, "[role=menuitem]", "Buat akun pembeli");
+    await clickText(admin, "[role=menuitem]", "Atur ulang kata sandi");
     await admin.waitForSelector("input[id^='login-email-']");
     await sleep(500); // tunggu animasi dialog selesai sebelum mengetik
     await fill(admin, (await admin.$("input[id^='login-email-']"))!, BUYER_EMAIL);

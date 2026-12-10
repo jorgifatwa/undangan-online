@@ -1,9 +1,11 @@
 "use client";
 
+import { Check as CheckIcon, Copy } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
 
+import { EmailSuggestion } from "@/components/forms/EmailSuggestion";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { siteConfig } from "@/lib/site";
 
@@ -31,6 +34,36 @@ function toSlug(input: string) {
     .replace(/-+$/g, "");
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+type Login = { email: string; password: string; emailSent: boolean };
+
+function CopyRow({ label, value }: { label: string; value: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
+      <div className="min-w-0">
+        <p className="text-muted-foreground text-xs">{label}</p>
+        <p className="truncate font-mono text-base font-semibold">{value}</p>
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          void navigator.clipboard?.writeText(value).then(() => {
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 1500);
+          });
+        }}
+      >
+        {copied ? <CheckIcon /> : <Copy />}
+        {copied ? "Tersalin" : "Salin"}
+      </Button>
+    </div>
+  );
+}
+
 type Check =
   | { kind: "idle" }
   | { kind: "checking" }
@@ -45,10 +78,15 @@ export function ClaimConfirm({
   invitationId,
   expiresAt,
   flushSave,
+  loginEmail,
+  defaultEmail,
 }: {
   invitationId: string;
   expiresAt: string;
   flushSave: () => Promise<boolean>;
+  /** Akun login yang sudah ada (pesanan website); null = email wajib diisi. */
+  loginEmail: string | null;
+  defaultEmail: string;
 }) {
   const router = useRouter();
   const form = useFormContext();
@@ -69,6 +107,10 @@ export function ClaimConfirm({
   const [modal, setModal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState(defaultEmail);
+  const [login, setLogin] = useState<Login | null>(null);
+  const cleanEmail = email.trim().toLowerCase();
+  const emailOk = !!loginEmail || EMAIL_RE.test(cleanEmail);
   const seq = useRef(0);
 
   useEffect(() => {
@@ -93,7 +135,7 @@ export function ClaimConfirm({
   const deadline = new Date(expiresAt).toLocaleDateString("id-ID", { dateStyle: "long" });
 
   const confirm = async () => {
-    if (check.kind !== "ok") return;
+    if (check.kind !== "ok" || !emailOk) return;
     setBusy(true);
     setError(null);
     const saved = await flushSave();
@@ -102,10 +144,20 @@ export function ClaimConfirm({
       setError("Masih ada isian yang belum tersimpan/valid. Periksa langkah sebelumnya.");
       return;
     }
-    const r = await confirmClaimAction(invitationId, check.slug).catch(() => null);
+    const r = await confirmClaimAction(
+      invitationId,
+      check.slug,
+      loginEmail ? undefined : cleanEmail,
+    ).catch(() => null);
     if (!r || !r.ok) {
       setBusy(false);
       setError(r?.error ?? "Gagal mengonfirmasi. Coba lagi.");
+      return;
+    }
+    if (r.login) {
+      // tampilkan data login sekali; halaman dimuat ulang setelah ditutup
+      setModal(false);
+      setLogin(r.login);
       return;
     }
     router.refresh();
@@ -147,11 +199,36 @@ export function ClaimConfirm({
           {check.kind === "bad" && check.message}
         </p>
       </div>
+      {loginEmail ? (
+        <p className="bg-muted/60 rounded-lg px-3 py-2 text-sm">
+          Akun login Anda: <strong>{loginEmail}</strong> (kata sandi sudah dikirim ke email
+          tersebut).
+        </p>
+      ) : (
+        <div className="grid gap-2">
+          <Label htmlFor="claim-email">Email untuk akun login</Label>
+          <Input
+            id="claim-email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="nama@gmail.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <EmailSuggestion value={email} onAccept={setEmail} />
+          <p className="text-muted-foreground text-xs">
+            Dipakai untuk masuk dan mengelola tamu, ucapan & RSVP setelah undangan tayang. Data
+            login dikirim ke email ini — pastikan benar.
+          </p>
+        </div>
+      )}
       <Button
         type="button"
         size="lg"
         className="h-11 w-full"
-        disabled={check.kind !== "ok"}
+        disabled={check.kind !== "ok" || !emailOk}
         onClick={() => setModal(true)}
       >
         Konfirmasi undangan
@@ -177,8 +254,22 @@ export function ClaimConfirm({
               <strong className="text-foreground">Tema terkunci</strong> — tidak bisa diganti lagi.
             </li>
             <li>Isi undangan masih bisa diubah selama masa aktif.</li>
-            <li>Admin akan mengirim data login untuk mengelola tamu & ucapan.</li>
+            {loginEmail && (
+              <li>
+                Kelola tamu & ucapan dengan akun{" "}
+                <strong className="text-foreground">{loginEmail}</strong>.
+              </li>
+            )}
           </ul>
+          {!loginEmail && (
+            <div className="bg-muted/60 rounded-xl px-4 py-3 text-sm">
+              <p className="text-muted-foreground">Data login akan dikirim ke</p>
+              <p className="text-foreground my-1 text-lg font-semibold break-all">{cleanEmail}</p>
+              <p className="text-muted-foreground">
+                Sudah benar? Salah email = data login tidak sampai.
+              </p>
+            </div>
+          )}
           {error && (
             <p role="alert" className="text-destructive text-sm">
               {error}
@@ -186,11 +277,39 @@ export function ClaimConfirm({
           )}
           <DialogFooter>
             <Button variant="outline" disabled={busy} onClick={() => setModal(false)}>
-              Periksa lagi
+              {loginEmail ? "Periksa lagi" : "Ubah"}
             </Button>
             <Button disabled={busy} onClick={() => void confirm()}>
               {busy ? "Menayangkan…" : "Ya, tayangkan"}
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!login} onOpenChange={(o) => !o && router.refresh()}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-heading text-2xl font-normal">
+              Undangan sudah tayang 🎉
+            </DialogTitle>
+            <DialogDescription>
+              Simpan data login ini untuk mengelola tamu, ucapan & RSVP.
+            </DialogDescription>
+          </DialogHeader>
+          {login && (
+            <div className="space-y-2">
+              <CopyRow label="Email" value={login.email} />
+              <CopyRow label="Kata sandi" value={login.password} />
+              <p className="text-muted-foreground text-xs">
+                {login.emailSent
+                  ? "Data ini juga sudah dikirim ke email Anda."
+                  : "Email gagal dikirim — salin atau screenshot data ini sekarang."}{" "}
+                Kata sandi hanya ditampilkan sekali di sini.
+              </p>
+            </div>
+          )}
+          <DialogFooter>
+            <Button onClick={() => router.refresh()}>Saya sudah menyimpannya</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

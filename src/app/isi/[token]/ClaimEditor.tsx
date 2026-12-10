@@ -12,12 +12,18 @@ export function ClaimEditor({
   step,
   expiresAt,
   fromWebsite,
+  loginEmail,
+  defaultEmail,
 }: {
   props: EditorProps;
   step: number;
   expiresAt: string;
   /** Pesanan website (isian sudah terisi saat memesan, foto belum). */
   fromWebsite: boolean;
+  /** Email login yang sudah ada (pesanan website) — null = wajib diisi saat konfirmasi. */
+  loginEmail: string | null;
+  /** Email dari admin saat membuat link (diisi di awal). */
+  defaultEmail: string;
 }) {
   return (
     <Editor
@@ -35,7 +41,13 @@ export function ClaimEditor({
         />
       )}
       finalStep={({ flushSave }) => (
-        <ClaimConfirm invitationId={props.id} expiresAt={expiresAt} flushSave={flushSave} />
+        <ClaimConfirm
+          invitationId={props.id}
+          expiresAt={expiresAt}
+          flushSave={flushSave}
+          loginEmail={loginEmail}
+          defaultEmail={defaultEmail}
+        />
       )}
     />
   );

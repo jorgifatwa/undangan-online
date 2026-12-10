@@ -1,10 +1,16 @@
 "use server";
 
+import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
+import { z } from "zod";
 
+import { newPassword } from "@/lib/admin/password";
 import { requireCustomer } from "@/lib/auth-guard";
 import { claimPhase } from "@/lib/claims/guard";
+import { loginMessage } from "@/lib/claims/messages";
 import { db } from "@/lib/db";
+import { emailConfigured, sendEmail } from "@/lib/email";
+import { plainMessageEmail } from "@/lib/email-templates";
 import { publishChecklist } from "@/lib/invitations/publish";
 import { isValidSlug, RESERVED_SLUGS } from "@/lib/invitations/slug";
 import { getSettings } from "@/lib/settings";
@@ -70,14 +76,22 @@ export async function checkSlugAction(
     : { ok: true, slug, available: true };
 }
 
+const EMAIL_TAKEN = "Email ini sudah dipakai akun lain. Pakai email lain.";
+
 /**
  * KONFIRMASI: pasang alamat pilihan, tayangkan undangan, kunci tema, mulai
  * masa aktif (pengaturan global). Tidak bisa dibatalkan pembeli.
+ * Pembeli yang belum punya login (link marketplace) wajib mengisi email →
+ * akun dibuat sekaligus; kata sandi dikembalikan SEKALI untuk ditampilkan
+ * di layar dan dikirim ke email tersebut.
  */
 export async function confirmClaimAction(
   invitationId: string,
   raw: string,
-): Promise<R<{ url: string }>> {
+  rawEmail?: string,
+): Promise<
+  R<{ url: string; login: { email: string; password: string; emailSent: boolean } | null }>
+> {
   const c = await openClaim(invitationId);
   if (!c) return { ok: false, error: CLOSED };
   const slug = String(raw ?? "")
@@ -85,6 +99,22 @@ export async function confirmClaimAction(
     .toLowerCase();
   const problem = slugProblem(slug);
   if (problem) return { ok: false, error: problem };
+
+  // akun login: hanya bila pembeli belum punya (pesanan website sudah dibuat saat lunas)
+  let login: { email: string; password: string; hash: string } | null = null;
+  const owner = await db.user.findUnique({ where: { id: c.user.id }, select: { email: true } });
+  if (!owner?.email) {
+    const e = z.email("Email tidak valid").safeParse(
+      String(rawEmail ?? "")
+        .trim()
+        .toLowerCase(),
+    );
+    if (!e.success) return { ok: false, error: "Isi email yang valid untuk akun login Anda." };
+    const taken = await db.user.findUnique({ where: { email: e.data }, select: { id: true } });
+    if (taken && taken.id !== c.user.id) return { ok: false, error: EMAIL_TAKEN };
+    const password = newPassword();
+    login = { email: e.data, password, hash: await bcrypt.hash(password, 10) };
+  }
 
   const failed = publishChecklist({ ...c.inv, slug }).filter(
     (i) => i.severity === "error" && !i.ok,
@@ -101,6 +131,16 @@ export async function confirmClaimAction(
         data: { status: "CONFIRMED", confirmedAt: now, lastUsedAt: now },
       });
       if (r.count === 0) throw new Error("CLOSED");
+      if (login) {
+        await tx.user.update({
+          where: { id: c.user.id },
+          data: { email: login.email, passwordHash: login.hash },
+        });
+        await tx.claimLink.update({
+          where: { id: c.claim.id },
+          data: { customerEmail: login.email },
+        });
+      }
       await tx.invitation.update({
         where: { id: c.inv.id },
         data: {
@@ -116,9 +156,39 @@ export async function confirmClaimAction(
     });
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")
-      return { ok: false, error: "Alamat ini baru saja dipakai undangan lain. Pilih yang lain." };
+      return String(e.meta?.target ?? "").includes("email")
+        ? { ok: false, error: EMAIL_TAKEN }
+        : { ok: false, error: "Alamat ini baru saja dipakai undangan lain. Pilih yang lain." };
     if (e instanceof Error && e.message === "CLOSED") return { ok: false, error: CLOSED };
     throw e;
   }
-  return { ok: true, url: invitationUrl(slug) };
+  const url = invitationUrl(slug);
+  if (!login) return { ok: true, url, login: null };
+
+  let emailSent = false;
+  if (emailConfigured()) {
+    const message = loginMessage({
+      customerName: c.claim.customerName,
+      email: login.email,
+      password: login.password,
+      invitationUrl: url,
+    });
+    const r = await sendEmail({
+      to: login.email,
+      ...plainMessageEmail({
+        subject: "Undangan Anda sudah tayang — data login akun",
+        heading: "Undangan sudah tayang",
+        message,
+      }),
+    }).catch((err) => {
+      console.error("[claim] email data login gagal", err);
+      return { ok: false as const };
+    });
+    emailSent = r.ok;
+  }
+  return {
+    ok: true,
+    url,
+    login: { email: login.email, password: login.password, emailSent },
+  };
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { EmailSuggestion } from "@/components/forms/EmailSuggestion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatRupiah } from "@/lib/format";
@@ -124,8 +125,9 @@ export function CheckoutStep({
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
           />
+          <EmailSuggestion value={email} onAccept={setEmail} />
           <p className="text-muted-foreground text-xs">
-            Link khusus & bukti pesanan dikirim ke email ini.
+            Link khusus, bukti pesanan & data login akun dikirim ke email ini — pastikan benar.
           </p>
         </div>
         <div className="grid gap-2">
