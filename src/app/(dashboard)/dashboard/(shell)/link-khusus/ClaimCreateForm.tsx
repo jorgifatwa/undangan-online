@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { groupThousands, MoneyInput } from "@/components/ui/money-input";
 import {
   Select,
   SelectContent,
@@ -111,11 +112,10 @@ export function ClaimCreateForm({
           </div>
           <div className="grid gap-2">
             <Label htmlFor="receivedAmount">Nominal diterima (opsional)</Label>
-            <Input
+            <MoneyInput
               id="receivedAmount"
               name="receivedAmount"
-              inputMode="numeric"
-              placeholder={`Kosong = harga tema (${formatRupiah(themes.find((t) => t.id === themeId)?.price ?? 0)})`}
+              placeholder={`Kosong = harga tema (${groupThousands(String(themes.find((t) => t.id === themeId)?.price ?? 0))})`}
             />
             <p className="text-muted-foreground text-xs">
               Setelah dipotong biaya marketplace — dipakai di laporan pendapatan.
