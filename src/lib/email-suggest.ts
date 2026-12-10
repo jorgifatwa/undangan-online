@@ -18,7 +18,24 @@ const DOMAINS = [
   "protonmail.com",
 ];
 /** Domain asli yang mirip domain di atas — jangan dianggap salah ketik. */
-const ALSO_VALID = ["mail.com", "email.com", "gmx.com", "aol.com", "zoho.com", "yandex.com"];
+const ALSO_VALID = [
+  "mail.com",
+  "email.com",
+  "gmx.com",
+  "aol.com",
+  "zoho.com",
+  "yandex.com",
+  "msn.com",
+  "qq.com",
+  "mac.com",
+  "fb.com",
+  "live.cn",
+  "yahoo.co.uk",
+  "yahoo.com.sg",
+  "yahoo.com.my",
+  "hotmail.co.uk",
+  "outlook.co.uk",
+];
 
 /** Jarak Damerau–Levenshtein (dengan transposisi bersebelahan). */
 function distance(a: string, b: string) {
@@ -56,5 +73,7 @@ export function suggestEmail(raw: string): string | null {
     }
   }
   // cukup dekat untuk dianggap salah ketik, bukan domain kantor/sekolah lain
-  return best && bestDist <= 2 ? `${local}@${best}` : null;
+  // domain pendek (≤6 huruf, mis. "abc.id") terlalu mudah "mirip" — hanya beda 1 yang disarankan
+  const limit = domain.length <= 6 ? 1 : 2;
+  return best && bestDist <= limit ? `${local}@${best}` : null;
 }

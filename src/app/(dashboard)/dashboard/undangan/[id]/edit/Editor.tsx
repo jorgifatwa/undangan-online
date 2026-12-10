@@ -15,7 +15,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FormProvider, useForm, useWatch, type FieldValues, type Resolver } from "react-hook-form";
 
-import { prune } from "@/lib/editor/prune";
+import { originalPath, prune, pruneWithIndex, remapErrors } from "@/lib/editor/prune";
 import { shareInfo } from "@/lib/invitations/share";
 import { fromPreviewSchema, parseMessage, type ToPreview } from "@/lib/editor/protocol";
 import type { Entitlements } from "@/lib/pricing";
@@ -38,6 +38,7 @@ import {
   birthdayDataSchema,
   isSectionEmpty,
   weddingDataSchema,
+  withSaveRules,
   type AnyInvitationData,
   type SectionId,
 } from "@/schemas";
@@ -282,11 +283,20 @@ export function Editor(p: EditorProps) {
   const mode = p.mode ?? "admin";
   const isAdmin = mode === "admin";
   const previewBase = p.previewBase ?? `/dashboard/undangan/${p.id}/pratinjau`;
-  const schema = p.eventType === "WEDDING" ? weddingDataSchema : birthdayDataSchema;
+  // schema + aturan saat-simpan (sama dengan server: tanggal nyata, jam selesai, nomor)
+  const schema = useMemo(
+    () => withSaveRules(p.eventType === "WEDDING" ? weddingDataSchema : birthdayDataSchema),
+    [p.eventType],
+  );
   // Validasi = schema yang sama dengan server, atas nilai yang sudah dibersihkan.
   const resolver = useMemo<Resolver<FieldValues>>(() => {
     const zr = zodResolver(schema as never) as unknown as Resolver<FieldValues>;
-    return (values, ctx, opts) => zr((prune(values) ?? {}) as FieldValues, ctx, opts);
+    return async (values, ctx, opts) => {
+      // baris kosong dibuang sebelum validasi → galat dikembalikan ke baris aslinya
+      const { value, tree } = pruneWithIndex(values);
+      const r = await zr((value ?? {}) as FieldValues, ctx, opts);
+      return Object.keys(r.errors).length ? { values: {}, errors: remapErrors(r.errors, tree) } : r;
+    };
   }, [schema]);
   const form = useForm<FieldValues>({
     defaultValues: p.data,
@@ -366,7 +376,7 @@ export function Editor(p: EditorProps) {
       timers.current.save = window.setTimeout(() => void save(), 400);
       return false;
     }
-    const raw = prune(form.getValues());
+    const { value: raw, tree } = pruneWithIndex(form.getValues());
     const r = schema.safeParse(raw);
     if (!r.success) {
       setState({ kind: "invalid", count: r.error.issues.length });
@@ -403,7 +413,7 @@ export function Editor(p: EditorProps) {
       } else {
         setState({ kind: "error", message: res.error });
         for (const [name, message] of Object.entries(res.fieldErrors ?? {}))
-          form.setError(name, { message });
+          form.setError(originalPath(name, tree), { message });
         return false;
       }
     } catch {

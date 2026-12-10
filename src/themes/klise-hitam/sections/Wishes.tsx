@@ -65,7 +65,7 @@ export function KliseHitamWishes() {
   const [hp, setHp] = useState("");
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState(wishName ?? "");
-  const [att, setAtt] = useState<Att>("HADIR");
+  const [att, setAtt] = useState<Att | "">("");
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [shown, setShown] = useState(5);
@@ -98,6 +98,8 @@ export function KliseHitamWishes() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return setErr("Nama belum diisi.");
+    // kehadiran dipilih tamu sendiri (bukan otomatis "Hadir") agar RSVP akurat
+    if (!att) return setErr("Pilih kehadiran dulu.");
     setBusy(true);
     const r = await gb.submit({
       name,
@@ -165,6 +167,9 @@ export function KliseHitamWishes() {
               value={att}
               onChange={(e) => setAtt(e.target.value as Att)}
             >
+              <option value="" disabled>
+                Pilih kehadiran
+              </option>
               {OPTIONS.map(([v, l]) => (
                 <option key={v} value={v}>
                   {l}
@@ -216,13 +221,13 @@ export function KliseHitamWishes() {
             >
               {busy ? "Mengirim…" : "Kirim Ucapan"}
             </button>
-            {(msg || att !== "HADIR") && (
+            {(msg || att) && (
               <p style={{ textAlign: "center", marginTop: u(10) }}>
                 <button
                   type="button"
                   onClick={() => {
                     setMsg("");
-                    setAtt("HADIR");
+                    setAtt("");
                     setErr(null);
                   }}
                   style={{

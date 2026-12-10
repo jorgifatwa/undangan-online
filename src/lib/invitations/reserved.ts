@@ -161,3 +161,12 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
 export function isReservedSlug(slug: string) {
   return RESERVED_SLUGS.has(slug.toLowerCase());
 }
+
+/**
+ * Awalan slug milik sistem: "draf-" (draf link khusus) & "berakhir-" (undangan
+ * yang masa aktifnya habis, lib/invitations/ended.ts) — tidak boleh dipilih pengguna.
+ */
+export const SYSTEM_SLUG_PREFIXES = ["draf-", "berakhir-"] as const;
+export function systemSlugPrefix(slug: string) {
+  return SYSTEM_SLUG_PREFIXES.find((p) => slug.startsWith(p)) ?? null;
+}

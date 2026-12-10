@@ -1,11 +1,12 @@
 import type { EventType } from "@prisma/client";
-import type { z } from "zod";
+import { ZodError, type z } from "zod";
 
 import { INSTAGRAM_RE, isTrustedUrl, normalizeInstagram, type LinkKind } from "@/lib/links";
 
 import { birthdayDataSchema } from "./birthday";
 import { configureZodIndonesian } from "./errors";
 import type { AnyInvitationData } from "./sections";
+import { saveRuleIssues } from "./save-rules";
 import { weddingDataSchema } from "./wedding";
 
 configureZodIndonesian();
@@ -14,6 +15,7 @@ export * from "./common";
 export * from "./wedding";
 export * from "./birthday";
 export * from "./sections";
+export * from "./save-rules";
 
 /** Schema per jenis acara. Jenis acara lain (aqiqah, dll.) ditambahkan di sini nanti. */
 export const INVITATION_SCHEMAS = {
@@ -75,6 +77,15 @@ export function parseInvitationData(
   if (!r.success && !opts.strict) {
     const retry = schema.safeParse(dropUntrustedLinks(json));
     if (retry.success) r = retry;
+  }
+  if (r.success && opts.strict) {
+    // menyimpan: aturan tambahan (tanggal nyata, jam selesai, nomor rekening/HP)
+    const issues = saveRuleIssues(r.data);
+    if (issues.length)
+      return {
+        ok: false,
+        error: new ZodError(issues.map((i) => ({ code: "custom", input: undefined, ...i }))),
+      };
   }
   return r.success
     ? { ok: true, value: { eventType, data: r.data } as AnyInvitationData }

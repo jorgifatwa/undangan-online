@@ -28,7 +28,7 @@ const email = emailParsed.data;
 const name = opt("name")?.trim() || "Super Admin";
 const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const password =
-  opt("password") ?? [...randomBytes(16)].map((b) => chars[b % chars.length]).join("");
+  opt("password")?.trim() || [...randomBytes(16)].map((b) => chars[b % chars.length]).join("");
 if (password.length < 12) {
   console.error("✗ Kata sandi minimal 12 karakter.");
   process.exit(1);

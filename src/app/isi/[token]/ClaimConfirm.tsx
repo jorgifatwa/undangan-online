@@ -4,6 +4,7 @@ import { Check as CheckIcon, Copy } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
+import { z } from "zod";
 
 import { EmailSuggestion } from "@/components/forms/EmailSuggestion";
 import { Button } from "@/components/ui/button";
@@ -33,8 +34,6 @@ function toSlug(input: string) {
     .slice(0, 40)
     .replace(/-+$/g, "");
 }
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 type Login = { email: string; password: string; emailSent: boolean };
 
@@ -110,7 +109,8 @@ export function ClaimConfirm({
   const [email, setEmail] = useState(defaultEmail);
   const [login, setLogin] = useState<Login | null>(null);
   const cleanEmail = email.trim().toLowerCase();
-  const emailOk = !!loginEmail || EMAIL_RE.test(cleanEmail);
+  // aturan sama dengan server (zod) agar tombol tidak aktif untuk email yang nanti ditolak
+  const emailOk = !!loginEmail || z.email().safeParse(cleanEmail).success;
   const seq = useRef(0);
 
   useEffect(() => {
@@ -176,7 +176,9 @@ export function ClaimConfirm({
           <input
             id="claim-slug"
             value={slug}
-            onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/\s+/g, "-"))}
+            onChange={(e) =>
+              setSlug(e.target.value.toLowerCase().replace(/\s+/g, "-").replace(/-{2,}/g, "-"))
+            }
             placeholder="nama-kalian"
             maxLength={40}
             className="min-w-0 flex-1 bg-transparent px-3 py-2 outline-none"

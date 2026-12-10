@@ -115,6 +115,7 @@ export function ClaimCreateForm({
             <MoneyInput
               id="receivedAmount"
               name="receivedAmount"
+              maxDigits={9}
               placeholder={`Kosong = harga tema (${groupThousands(String(themes.find((t) => t.id === themeId)?.price ?? 0))})`}
             />
             <p className="text-muted-foreground text-xs">

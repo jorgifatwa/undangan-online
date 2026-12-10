@@ -14,7 +14,14 @@ export type LinkKind = "maps" | "liveStream" | "wishlist";
  */
 const RULES: Record<LinkKind, { hosts: string[]; paths?: Record<string, RegExp> }> = {
   maps: {
-    hosts: ["maps.google.com", "maps.app.goo.gl", "goo.gl", "google.com", "google.co.id"],
+    hosts: [
+      "maps.google.com",
+      "maps.google.co.id",
+      "maps.app.goo.gl",
+      "goo.gl",
+      "google.com",
+      "google.co.id",
+    ],
     // google.com / google.co.id / goo.gl hanya untuk jalur peta
     paths: {
       "google.com": /^\/maps(\/|$|\?)/,

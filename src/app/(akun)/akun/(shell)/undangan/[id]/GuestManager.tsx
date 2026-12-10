@@ -367,7 +367,13 @@ export function GuestManager({
       const r = await addGuestsBulkAction(invitationId, text, group, k);
       if (!r.ok) return void toast.error(r.error);
       toast.success(`${r.added} tamu ditambahkan`, {
-        description: r.errors.slice(0, 3).join("\n") || undefined,
+        description:
+          [
+            r.skipped ? `${r.skipped} tamu dilewati karena sudah ada di daftar.` : "",
+            ...r.errors.slice(0, 3),
+          ]
+            .filter(Boolean)
+            .join("\n") || undefined,
       });
       if (!r.errors.length) {
         setBulk("");

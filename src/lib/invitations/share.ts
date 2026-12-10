@@ -143,8 +143,12 @@ export function normalizeWaNumber(raw: string): string | null {
   let d = raw.replace(/[^\d+]/g, "");
   if (!d) return null;
   if (d.startsWith("+")) d = d.slice(1);
+  else if (d.startsWith("00"))
+    d = d.slice(2); // awalan internasional 00
   else if (d.startsWith("0")) d = `62${d.slice(1)}`;
   else if (d.startsWith("8")) d = `62${d}`;
+  // "+62 (0)812…" / "62 0812…" → buang 0 setelah kode negara
+  if (d.startsWith("620")) d = `62${d.slice(3)}`;
   return /^\d{8,15}$/.test(d) ? d : null;
 }
 

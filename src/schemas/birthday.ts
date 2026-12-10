@@ -34,7 +34,12 @@ export const birthdayDataSchema = z.object({
     name: z.string().trim().min(1, "Nama wajib diisi").max(120),
     nickname: optionalText(40),
     /** Usia ke- (mis. 7 → "Ulang Tahun ke-7"). */
-    age: z.number().int().min(0).max(150).optional(),
+    age: z
+      .number()
+      .int("Usia harus bilangan bulat")
+      .min(0, "Usia minimal 0")
+      .max(150, "Usia maksimal 150")
+      .optional(),
     photo: photoSchema.optional(),
     /** Foto masa kecil untuk cover/pembuka (tema yang mendukung); PNG tanpa latar → efek stiker. */
     childPhoto: photoSchema.optional(),

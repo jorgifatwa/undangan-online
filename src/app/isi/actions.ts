@@ -12,6 +12,7 @@ import { db } from "@/lib/db";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { plainMessageEmail } from "@/lib/email-templates";
 import { publishChecklist } from "@/lib/invitations/publish";
+import { systemSlugPrefix } from "@/lib/invitations/reserved";
 import { isValidSlug, RESERVED_SLUGS } from "@/lib/invitations/slug";
 import { getSettings } from "@/lib/settings";
 import { invitationUrl } from "@/lib/site";
@@ -48,10 +49,11 @@ export async function saveClaimStepAction(invitationId: string, step: number): P
 }
 
 function slugProblem(slug: string): string | null {
-  if (slug.startsWith("draf-")) return "Alamat tidak boleh diawali “draf-”.";
+  const prefix = systemSlugPrefix(slug);
+  if (prefix) return `Alamat tidak boleh diawali “${prefix}”.`;
   if (RESERVED_SLUGS.has(slug)) return "Alamat ini dicadangkan sistem. Pilih yang lain.";
   if (!isValidSlug(slug))
-    return "3–40 karakter: huruf kecil, angka, dan tanda hubung (tidak di awal/akhir).";
+    return "3–40 karakter: huruf kecil, angka, dan tanda hubung (tidak di awal/akhir, tidak dobel).";
   return null;
 }
 

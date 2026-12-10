@@ -9,8 +9,9 @@ import { db } from "@/lib/db";
 import "@/lib/env"; // validasi env saat server start
 
 const credentialsSchema = z.object({
-  email: z.email().transform((v) => v.toLowerCase().trim()),
-  password: z.string().min(8),
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+  // kata sandi sering disalin dari WA/email beserta spasi/baris baru di ujung
+  password: z.string().trim().min(8),
 });
 
 export const { handlers, auth, signIn, signOut } = NextAuth({

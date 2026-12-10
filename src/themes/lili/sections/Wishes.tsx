@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { useInvitation } from "../../_shared/runtime/context";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
@@ -103,6 +103,14 @@ export function LiliWishes() {
   const [name, setName] = useState(wishName ?? "");
   const [attendance, setAttendance] = useState<Attendance | "">("");
   const [message, setMessage] = useState("");
+  // kotak ucapan satu baris (desain) yang memanjang mengikuti isi, maks ±5 baris
+  const msgRef = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = msgRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + 3}px`;
+  }, [message]);
   const [error, setError] = useState<string | null>(null);
   const [soft, setSoft] = useState(false);
   const { wishes, stats } = guestbook;
@@ -247,7 +255,16 @@ export function LiliWishes() {
           </label>
           <textarea
             id="li-msg"
-            style={{ ...field, height: u(32), padding: `${u(6)} ${u(10)}`, resize: "none" }}
+            ref={msgRef}
+            style={{
+              ...field,
+              height: undefined,
+              minHeight: u(32),
+              maxHeight: u(120),
+              overflowY: "auto",
+              padding: `${u(6)} ${u(10)}`,
+              resize: "none",
+            }}
             rows={1}
             value={message}
             onChange={(e) => setMessage(e.target.value.slice(0, MAX_MSG))}

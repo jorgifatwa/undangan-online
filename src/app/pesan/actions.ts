@@ -17,7 +17,7 @@ type R<T> = ({ ok: true } & T) | { ok: false; error: string };
 
 const buyerSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 huruf").max(80),
-  email: z.email("Email tidak valid").transform((v) => v.trim().toLowerCase()),
+  email: z.string().trim().toLowerCase().pipe(z.email("Email tidak valid")),
   phone: z.string().trim().max(30).optional(),
 });
 

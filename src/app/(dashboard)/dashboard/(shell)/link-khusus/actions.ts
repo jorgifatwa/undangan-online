@@ -42,7 +42,7 @@ const createSchema = z.object({
   /** Nominal bersih diterima (opsional; kosong = harga tema). */
   receivedAmount: z.preprocess(
     (v) => (v === "" || v === null || v === undefined ? undefined : String(v).replace(/\D/g, "")),
-    z.coerce.number().int().min(0).max(100_000_000).optional(),
+    z.coerce.number().int().min(0).max(100_000_000, "Nominal maksimal Rp100.000.000").optional(),
   ),
 });
 

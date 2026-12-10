@@ -118,7 +118,7 @@ export type BankAccount = z.infer<typeof bankAccountSchema>;
 
 export const contactSchema = z.object({
   name: z.string().trim().min(1).max(80),
-  phone: z.string().trim().min(6).max(20),
+  phone: z.string().trim().min(6).max(30),
 });
 
 export const giftSchema = z.object({
@@ -130,7 +130,7 @@ export const giftSchema = z.object({
     .object({
       recipient: optionalText(120),
       address: z.string().trim().min(1).max(400),
-      phone: optionalText(20),
+      phone: optionalText(30),
     })
     .optional(),
   /** Nomor yang bisa dihubungi untuk konfirmasi kiriman hadiah. */

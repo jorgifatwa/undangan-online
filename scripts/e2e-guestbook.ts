@@ -405,7 +405,11 @@ async function main() {
   );
   await ed.evaluate(`document.querySelector('[aria-label="Rekap kehadiran"]')?.scrollIntoView()`);
   if (shots) await ed.screenshot({ path: `${shots}/3-editor-rekap.png` });
-  const target = await db.wish.findFirst({ where: { invitationId: inv.id, name: "Bu Siti" } });
+  // terbaru: panel ber-pagination (10 per halaman, terbaru dulu)
+  const target = await db.wish.findFirst({
+    where: { invitationId: inv.id, name: "Bu Siti" },
+    orderBy: { createdAt: "desc" },
+  });
   await ed.waitForSelector(`[data-wish-id="${target!.id}"] button:not([disabled])`);
   await ed.evaluate(
     `[...document.querySelectorAll('[data-wish-id="${target!.id}"] button')].find((b) => b.textContent === "Sembunyikan").click()`,

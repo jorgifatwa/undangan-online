@@ -51,6 +51,8 @@ export interface GuestInput {
   group?: string | null;
   /** Bawaan PERSONAL. GROUP = satu link untuk grup WA; PAPER = undangan cetak. */
   kind?: GuestKindInput;
+  /** Nomor baris di teks tempel massal (untuk pesan galat). */
+  line?: number;
 }
 
 function slugBase(name: string) {
@@ -121,7 +123,13 @@ export async function listGuests(userId: string, invitationId: string) {
 }
 
 /** Tambah satu / banyak tamu. Baris yang gagal dilaporkan, sisanya tetap masuk. */
-export async function addGuests(userId: string, invitationId: string, inputs: GuestInput[]) {
+export async function addGuests(
+  userId: string,
+  invitationId: string,
+  inputs: GuestInput[],
+  /** Tempel massal: lewati tamu yang sudah ada (nama + nomor sama). */
+  skipExisting = false,
+) {
   await owned(userId, invitationId);
   if (inputs.length === 0) throw new GuestError("Tidak ada tamu untuk ditambahkan.");
   if (inputs.length > MAX_BULK) throw new GuestError(`Maksimal ${MAX_BULK} tamu sekali tambah.`);
@@ -137,9 +145,27 @@ export async function addGuests(userId: string, invitationId: string, inputs: Gu
     kind: GuestKindInput;
     slug: string;
   }[] = [];
+  // tamu yang sama (nama + nomor) tidak dimasukkan dua kali — mis. daftar ditempel ulang
+  const key = (name: string, phone: string | null) => `${name.toLowerCase()}|${phone ?? ""}`;
+  const seen = new Set(
+    (skipExisting
+      ? await db.guest.findMany({
+          where: { invitationId },
+          select: { name: true, phone: true },
+          take: MAX_GUESTS,
+        })
+      : []
+    ).map((g) => key(g.name, g.phone)),
+  );
+  let skipped = 0;
   for (const [i, input] of inputs.entries()) {
     try {
       const c = clean(input);
+      if (skipExisting && seen.has(key(c.name, c.phone))) {
+        skipped++;
+        continue;
+      }
+      seen.add(key(c.name, c.phone));
       rows.push({ ...c, slug: `${slugBase(c.name)}-${randomBytes(3).toString("hex")}` });
     } catch (e) {
       const msg =
@@ -148,7 +174,7 @@ export async function addGuests(userId: string, invitationId: string, inputs: Gu
           : e instanceof z.ZodError
             ? e.issues[0].message
             : "tidak valid";
-      errors.push(`Baris ${i + 1}: ${msg}`);
+      errors.push(`Baris ${input.line ?? i + 1}: ${msg}`);
     }
   }
   if (rows.length)
@@ -156,7 +182,7 @@ export async function addGuests(userId: string, invitationId: string, inputs: Gu
       data: rows.map((r) => ({ ...r, invitationId })),
       skipDuplicates: true,
     });
-  return { added: rows.length, errors };
+  return { added: rows.length, skipped, errors };
 }
 
 export async function updateGuest(
@@ -286,12 +312,22 @@ export async function recordGuestResponse(
  * "Nama, 08xx, Grup". Baris kosong diabaikan.
  */
 export function parseBulk(text: string): GuestInput[] {
-  return text
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const [name = "", phone = "", ...rest] = line.split(/[,;\t]/).map((x) => x.trim());
-      return { name, phone: phone || null, group: rest.join(" ").trim() || null };
-    });
+  const out: GuestInput[] = [];
+  for (const [i, raw] of text.split(/\r?\n/).entries()) {
+    const line = raw.trim();
+    if (!line) continue;
+    const parts = line.split(/[,;\t]/).map((x) => x.trim());
+    // gelar setelah koma ("Budi, S.Kom", "Dr. Ani, S.T., M.T.") tetap bagian nama
+    let n = 1;
+    while (n < parts.length && isTitle(parts[n])) n++;
+    const name = parts.slice(0, n).filter(Boolean).join(", ");
+    const [phone = "", ...rest] = parts.slice(n);
+    out.push({ name, phone: phone || null, group: rest.join(" ").trim() || null, line: i + 1 });
+  }
+  return out;
+}
+
+/** Potongan berupa gelar (S.Kom, M.T., S.H., Ph.D) — bukan nomor/grup. */
+function isTitle(part: string) {
+  return /^[A-Za-z][A-Za-z.\s]{0,11}$/.test(part) && part.includes(".");
 }

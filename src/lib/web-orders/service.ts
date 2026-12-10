@@ -26,6 +26,7 @@ import {
   type PaymentOutcome,
 } from "@/lib/midtrans";
 import { themePrice } from "@/lib/pricing";
+import { MAX_EVENTS } from "@/schemas/common";
 import { siteConfig } from "@/lib/site";
 import { parseInvitationData } from "@/schemas";
 import { getManifest } from "@/themes/registry";
@@ -71,6 +72,14 @@ export async function createWebOrder(input: CreateWebOrderInput) {
     null;
   const parsed = parseInvitationData(input.eventType, input.data, { strict: true });
   if (!parsed.ok) throw new WebOrderError("Ada isian undangan yang belum valid.");
+  // batas yang sama dengan editor (agar undangan hasil pesanan tetap bisa disimpan)
+  const events = parsed.value.data.events;
+  if (events.length > MAX_EVENTS) throw new WebOrderError(`Maksimal ${MAX_EVENTS} acara.`);
+  if (new Set(events.map((e) => e.id)).size !== events.length)
+    throw new WebOrderError("Ada isian undangan yang belum valid.");
+  // foto baru bisa diunggah setelah lunas
+  if (parsed.value.data.gallery.length > 0)
+    throw new WebOrderError("Ada isian undangan yang belum valid.");
   const phone = input.buyerPhone?.trim() ? normalizeWaNumber(input.buyerPhone) : null;
   if (input.buyerPhone?.trim() && !phone) throw new WebOrderError("Nomor WhatsApp tidak valid.");
   // pembatas spam: maks. 5 pesanan belum dibayar per email per jam

@@ -8,6 +8,7 @@ import { requireMember } from "@/lib/auth-guard";
 import { customerEditError } from "@/lib/claims/guard";
 import { db } from "@/lib/db";
 import { findOwnedInvitation, type ActionResult } from "@/lib/invitations/access";
+import { systemSlugPrefix } from "@/lib/invitations/reserved";
 import { isValidSlug, RESERVED_SLUGS } from "@/lib/invitations/slug";
 import { formatRupiah } from "@/lib/format";
 import { invitationAddons } from "@/lib/orders/service";
@@ -141,10 +142,13 @@ export async function updateSlug(
     return { ok: true, value: { slug, updatedAt: inv.updatedAt.toISOString() } };
   if (RESERVED_SLUGS.has(slug))
     return { ok: false, error: "Alamat ini dicadangkan sistem. Pilih yang lain." };
+  const prefix = systemSlugPrefix(slug);
+  if (prefix) return { ok: false, error: `Alamat tidak boleh diawali “${prefix}”.` };
   if (!isValidSlug(slug)) {
     return {
       ok: false,
-      error: "3–40 karakter: huruf kecil, angka, dan tanda hubung (tidak di awal/akhir).",
+      error:
+        "3–40 karakter: huruf kecil, angka, dan tanda hubung (tidak di awal/akhir, tidak dobel).",
     };
   }
   let updatedAt: Date;
