@@ -5,13 +5,14 @@ import {
   ChevronsUpDown,
   LayoutDashboard,
   Link2,
+  Loader2,
   LogOut,
   Settings,
   ShoppingBag,
   Sparkles,
   Users,
 } from "lucide-react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 
 import { LogoMark } from "@/components/brand/Logo";
@@ -47,6 +48,12 @@ const NAV = [
   { href: "/dashboard/sistem", label: "Sistem & log", icon: Activity },
   { href: "/dashboard/pengaturan", label: "Pengaturan", icon: Settings },
 ];
+
+/** Ikon menu; berganti putaran selama halaman tujuan link ini dimuat (harus di dalam <Link>). */
+function NavIcon({ icon: Icon }: { icon: React.ComponentType }) {
+  const { pending } = useLinkStatus();
+  return pending ? <Loader2 className="animate-spin" aria-label="Memuat" /> : <Icon />;
+}
 
 /** Sidebar dashboard admin (shadcn Sidebar): navigasi + profil & keluar. */
 export function AdminSidebar({
@@ -92,7 +99,7 @@ export function AdminSidebar({
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton asChild isActive={active} tooltip={item.label}>
                       <Link href={item.href}>
-                        <item.icon />
+                        <NavIcon icon={item.icon} />
                         <span>{item.label}</span>
                       </Link>
                     </SidebarMenuButton>
