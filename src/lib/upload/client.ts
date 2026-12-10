@@ -105,36 +105,69 @@ const PREP_MAX_PIXELS = 64_000_000;
  * PNG/WebP transparan tetap transparan (WebP). Foto kecil dikirim apa adanya.
  */
 async function downscalePhoto(blob: Blob): Promise<Blob> {
-  let bmp: ImageBitmap;
+  // createImageBitmap dulu (orientasi EXIF); sebagian browser Android menolak
+  // opsinya / formatnya → cadangan <img> (orientasi EXIF juga diterapkan).
+  let src: ImageBitmap | HTMLImageElement;
+  let release = () => {};
   try {
-    bmp = await createImageBitmap(blob, { imageOrientation: "from-image" });
+    const bmp = await createImageBitmap(blob, { imageOrientation: "from-image" });
+    src = bmp;
+    release = () => bmp.close();
   } catch {
+    const url = URL.createObjectURL(blob);
+    try {
+      src = await loadImage(url);
+    } catch {
+      throw new ClientUploadError(
+        blob.size > 25 * 1024 * 1024
+          ? "Foto terlalu besar untuk dibuka di perangkat ini. Coba dari laptop, atau kecilkan fotonya dulu."
+          : "File ini bukan foto yang bisa dibuka (JPG, PNG, WebP, atau HEIC).",
+      );
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  const w = src instanceof HTMLImageElement ? src.naturalWidth : src.width;
+  const h = src instanceof HTMLImageElement ? src.naturalHeight : src.height;
+  try {
+    if (w * h > PREP_MAX_PIXELS)
+      throw new ClientUploadError(
+        "Foto terlalu besar (lebih dari 64 megapiksel). Kecilkan dulu fotonya.",
+      );
+    const long = Math.max(w, h);
+    if (long <= PREP_MAX_SIDE && blob.size <= PREP_PASS_BYTES) return blob;
+    // HP bermemori kecil bisa gagal membuat kanvas besar → coba ukuran lebih kecil
+    for (const side of [PREP_MAX_SIDE, 2000, 1400]) {
+      try {
+        return await drawScaled(src, w, h, side);
+      } catch {
+        /* coba ukuran berikutnya */
+      }
+    }
+    // kanvas gagal total: foto yang sudah cukup kecil dikirim apa adanya (server mengompres)
+    if (blob.size <= MAX_PHOTO_BYTES) return blob;
     throw new ClientUploadError(
-      blob.size > 25 * 1024 * 1024
-        ? "Foto terlalu besar untuk dibuka di perangkat ini. Coba dari laptop, atau kecilkan fotonya dulu."
-        : "File ini bukan foto yang bisa dibuka (JPG, PNG, WebP, atau HEIC).",
+      "Foto tidak bisa diproses di perangkat ini. Coba foto lain, atau unggah dari laptop.",
     );
+  } finally {
+    release();
   }
-  const { width: w, height: h } = bmp;
-  if (w * h > PREP_MAX_PIXELS) {
-    bmp.close();
-    throw new ClientUploadError(
-      "Foto terlalu besar (lebih dari 64 megapiksel). Kecilkan dulu fotonya.",
-    );
-  }
-  const long = Math.max(w, h);
-  if (long <= PREP_MAX_SIDE && blob.size <= PREP_PASS_BYTES) {
-    bmp.close();
-    return blob;
-  }
-  const scale = Math.min(1, PREP_MAX_SIDE / long);
+}
+
+async function drawScaled(
+  src: CanvasImageSource,
+  w: number,
+  h: number,
+  maxSide: number,
+): Promise<Blob> {
+  const scale = Math.min(1, maxSide / Math.max(w, h));
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w * scale));
   c.height = Math.max(1, Math.round(h * scale));
-  const ctx = c.getContext("2d")!;
+  const ctx = c.getContext("2d");
+  if (!ctx) throw new Error("kanvas tidak tersedia");
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(bmp, 0, 0, c.width, c.height);
-  bmp.close();
+  ctx.drawImage(src, 0, 0, c.width, c.height);
   if (hasTransparency(c)) return canvasToAlphaBlob(c);
   let out = await canvasToJpeg(c, 0.92);
   if (out.size > MAX_PHOTO_BYTES) out = await canvasToJpeg(c, 0.85);
@@ -145,7 +178,19 @@ async function downscalePhoto(blob: Blob): Promise<Blob> {
  * Siapkan foto sebelum diunggah: HEIC dikonversi, foto besar (mis. hasil edit
  * fotografer) dikecilkan otomatis tanpa pecah — lihat downscalePhoto.
  */
-export async function preparePhoto(file: File): Promise<Blob> {
+export async function preparePhoto(input: File): Promise<Blob> {
+  if (input.size > PREP_MAX_INPUT_BYTES)
+    throw new ClientUploadError(`Foto terlalu besar (maks. ${mb(PREP_MAX_INPUT_BYTES)}).`);
+  // Baca sekali ke memori: foto dari Google Foto / penyimpanan cloud di Android
+  // kadang tidak bisa dibaca (NotReadableError) — beri pesan yang jelas.
+  let file: Blob;
+  try {
+    file = new Blob([await input.arrayBuffer()], { type: input.type });
+  } catch {
+    throw new ClientUploadError(
+      "Foto tidak bisa dibaca dari galeri. Jika foto tersimpan di Google Foto/cloud, unduh dulu ke HP lalu pilih lagi.",
+    );
+  }
   if (await isGif(file)) {
     // GIF bergerak dikirim apa adanya (canvas menghilangkan animasi); server
     // mengubahnya menjadi WebP animasi hitam-putih.
@@ -153,8 +198,6 @@ export async function preparePhoto(file: File): Promise<Blob> {
       throw new ClientUploadError(`GIF maksimal ${mb(MAX_GIF_BYTES)}.`);
     return file;
   }
-  if (file.size > PREP_MAX_INPUT_BYTES)
-    throw new ClientUploadError(`Foto terlalu besar (maks. ${mb(PREP_MAX_INPUT_BYTES)}).`);
   let src: Blob = file;
   if (await isHeic(file)) {
     try {
@@ -214,14 +257,23 @@ function canvasToAlphaBlob(canvas: HTMLCanvasElement): Promise<Blob> {
  */
 export async function cropToBlob(src: string, area: Area, maxSide = 2400): Promise<Blob> {
   const img = await loadImage(src);
-  const scale = Math.min(1, maxSide / Math.max(area.width, area.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(area.width * scale);
-  c.height = Math.round(area.height * scale);
-  const ctx = c.getContext("2d")!;
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(img, area.x, area.y, area.width, area.height, 0, 0, c.width, c.height);
-  return hasTransparency(c) ? canvasToAlphaBlob(c) : canvasToJpeg(c);
+  // HP bermemori kecil bisa gagal membuat kanvas besar → coba ukuran lebih kecil
+  for (const side of [maxSide, 1600, 1200]) {
+    try {
+      const scale = Math.min(1, side / Math.max(area.width, area.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(area.width * scale));
+      c.height = Math.max(1, Math.round(area.height * scale));
+      const ctx = c.getContext("2d");
+      if (!ctx) throw new Error("kanvas tidak tersedia");
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, area.x, area.y, area.width, area.height, 0, 0, c.width, c.height);
+      return await (hasTransparency(c) ? canvasToAlphaBlob(c) : canvasToJpeg(c));
+    } catch {
+      /* coba ukuran berikutnya */
+    }
+  }
+  throw new ClientUploadError("Foto tidak bisa dipotong di perangkat ini. Coba foto lain.");
 }
 
 function put(

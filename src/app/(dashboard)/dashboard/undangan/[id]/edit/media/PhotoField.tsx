@@ -93,7 +93,14 @@ export function PhotoField({
       if (crop && !(await isGif(prepared))) setCropSrc(URL.createObjectURL(prepared));
       else await finish(prepared);
     } catch (e) {
-      setError({ message: e instanceof ClientUploadError ? e.message : "Foto tidak bisa dibuka." });
+      if (!(e instanceof ClientUploadError)) console.error("[foto]", e);
+      setError({
+        message:
+          e instanceof ClientUploadError
+            ? e.message
+            : // nama error (mis. NotReadableError) membantu melacak penyebab dari laporan pengguna
+              `Foto tidak bisa dibuka${e instanceof Error && e.name !== "Error" ? ` (${e.name})` : ""}. Coba foto lain.`,
+      });
     }
   };
 
@@ -223,6 +230,8 @@ export function PhotoField({
             setCropSrc(null);
             try {
               await finish(await cropToBlob(src, area));
+            } catch (e) {
+              setError(uploadErrorMessage(e));
             } finally {
               if (src.startsWith("blob:")) URL.revokeObjectURL(src);
             }
