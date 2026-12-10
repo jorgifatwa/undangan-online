@@ -49,6 +49,22 @@ const thumbs = slugs.flatMap((s) => {
   ];
 });
 
+// Email pembeli memakai sampul JPG (pnpm email:assets) — tema baru yang lupa
+// dibuatkan tampil sebagai gambar rusak di email. Build gagal; dev cukup diingatkan.
+const missingEmail = slugs.filter(
+  (s) =>
+    fs.existsSync(path.join(process.cwd(), "public/theme-thumbs", `${s}.webp`)) &&
+    !fs.existsSync(path.join(process.cwd(), "public/email", `tema-${s}.jpg`)),
+);
+if (missingEmail.length) {
+  const msg = `Sampul email belum ada untuk: ${missingEmail.join(", ")} — jalankan: pnpm email:assets`;
+  if (process.env.npm_lifecycle_event === "prebuild") {
+    console.error(`themes:sync gagal: ${msg}`);
+    process.exit(1);
+  }
+  console.warn(`⚠ ${msg}`);
+}
+
 const registry = `${HEADER}import type { ThemeManifest } from "./types";
 ${slugs.map((s) => `import { manifest as ${ident(s)} } from "./${s}/manifest";`).join("\n")}
 
