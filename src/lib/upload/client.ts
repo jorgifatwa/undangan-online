@@ -183,13 +183,19 @@ export async function preparePhoto(input: File): Promise<Blob> {
     throw new ClientUploadError(`Foto terlalu besar (maks. ${mb(PREP_MAX_INPUT_BYTES)}).`);
   // Baca sekali ke memori: foto dari Google Foto / penyimpanan cloud di Android
   // kadang tidak bisa dibaca (NotReadableError) — beri pesan yang jelas.
+  // Gagal pertama sering sementara (file masih diunduh dari cloud) → coba lagi sekali.
   let file: Blob;
   try {
     file = new Blob([await input.arrayBuffer()], { type: input.type });
   } catch {
-    throw new ClientUploadError(
-      "Foto tidak bisa dibaca dari galeri. Jika foto tersimpan di Google Foto/cloud, unduh dulu ke HP lalu pilih lagi.",
-    );
+    await new Promise((r) => setTimeout(r, 1200));
+    try {
+      file = new Blob([await input.arrayBuffer()], { type: input.type });
+    } catch {
+      throw new ClientUploadError(
+        "Foto tidak bisa dibaca dari galeri. Jika foto tersimpan di Google Foto/cloud, unduh dulu ke HP lalu pilih lagi.",
+      );
+    }
   }
   if (await isGif(file)) {
     // GIF bergerak dikirim apa adanya (canvas menghilangkan animasi); server
