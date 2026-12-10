@@ -164,3 +164,12 @@
     radial-gradient(120% 80% at 50% 110%, rgb(20 10 5 / 0.55), transparent 60%),
     linear-gradient(180deg, rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.25));
 }
+
+/* Tabel diredupkan selama pencarian / filter / pindah halaman dimuat (useBusyCard). */
+[data-slot="table-container"] {
+  transition: opacity 0.2s;
+}
+[data-slot="card"][data-busy] [data-slot="table-container"] {
+  opacity: 0.45;
+  pointer-events: none;
+}

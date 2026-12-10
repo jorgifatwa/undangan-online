@@ -104,140 +104,145 @@ export default async function DashboardPage({
           </Button>
         }
       />
-      <PeriodPicker period={period} base="/dashboard" />
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kpis.map((k) => (
-          <Card key={k.label} className="gap-2">
-            <CardHeader>
-              <CardDescription>{k.label}</CardDescription>
-              <CardAction>
-                <k.icon className="text-gold size-4" />
-              </CardAction>
-              <CardTitle className="font-heading text-3xl font-normal tabular-nums">
-                {k.value}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-muted-foreground text-xs">{k.hint}</CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-heading text-xl font-normal">
-            Pendapatan per {m.bucket}
-          </CardTitle>
-          <CardDescription>
-            Website = pembayaran Midtrans lunas · Marketplace = nominal diterima saat link khusus
-            dibuat.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <RevenueChart data={m.series} bucket={m.bucket} />
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle className="font-heading text-xl font-normal">Corong konversi</CardTitle>
-            <CardDescription>Dari pengunjung sampai akun pembeli.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ol className="space-y-3">
-              {m.funnel.map((f, i) => (
-                <li key={f.label}>
-                  <div className="flex items-baseline justify-between gap-2 text-sm">
-                    <span>
-                      {f.label}
-                      {f.note && <span className="text-muted-foreground text-xs"> · {f.note}</span>}
-                    </span>
-                    <span className="font-medium tabular-nums">
-                      {f.value}
-                      {i > 0 && (
-                        <span className="text-muted-foreground ml-1.5 text-xs font-normal">
-                          {pct(f.value, m.funnel[i - 1].value)}
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                  <div className="bg-muted mt-1 h-1.5 overflow-hidden rounded-full">
-                    <div
-                      className="bg-primary h-full rounded-full"
-                      style={{ width: `${(f.value / funnelTop) * 100}%` }}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </CardContent>
-        </Card>
+      <PeriodPicker
+        period={{ preset: period.preset, fromYmd: period.fromYmd, toYmd: period.toYmd }}
+        base="/dashboard"
+      >
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {kpis.map((k) => (
+            <Card key={k.label} className="gap-2">
+              <CardHeader>
+                <CardDescription>{k.label}</CardDescription>
+                <CardAction>
+                  <k.icon className="text-gold size-4" />
+                </CardAction>
+                <CardTitle className="font-heading text-3xl font-normal tabular-nums">
+                  {k.value}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-muted-foreground text-xs">{k.hint}</CardContent>
+            </Card>
+          ))}
+        </div>
 
         <Card>
           <CardHeader>
-            <CardTitle className="font-heading text-xl font-normal">Tema terlaris</CardTitle>
-            <CardDescription>Menurut pendapatan dalam periode.</CardDescription>
+            <CardTitle className="font-heading text-xl font-normal">
+              Pendapatan per {m.bucket}
+            </CardTitle>
+            <CardDescription>
+              Website = pembayaran Midtrans lunas · Marketplace = nominal diterima saat link khusus
+              dibuat.
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            {m.topThemes.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Belum ada penjualan.</p>
-            ) : (
-              <ul className="space-y-3">
-                {m.topThemes.map((t) => (
-                  <li key={t.id}>
+            <RevenueChart data={m.series} bucket={m.bucket} />
+          </CardContent>
+        </Card>
+
+        <div className="grid gap-4 lg:grid-cols-3">
+          <Card className="lg:col-span-1">
+            <CardHeader>
+              <CardTitle className="font-heading text-xl font-normal">Corong konversi</CardTitle>
+              <CardDescription>Dari pengunjung sampai akun pembeli.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ol className="space-y-3">
+                {m.funnel.map((f, i) => (
+                  <li key={f.label}>
                     <div className="flex items-baseline justify-between gap-2 text-sm">
                       <span>
-                        {t.name}{" "}
-                        <span className="text-muted-foreground text-xs">· {t.count} pesanan</span>
+                        {f.label}
+                        {f.note && (
+                          <span className="text-muted-foreground text-xs"> · {f.note}</span>
+                        )}
                       </span>
-                      <span className="font-medium tabular-nums">{formatRupiah(t.revenue)}</span>
+                      <span className="font-medium tabular-nums">
+                        {f.value}
+                        {i > 0 && (
+                          <span className="text-muted-foreground ml-1.5 text-xs font-normal">
+                            {pct(f.value, m.funnel[i - 1].value)}
+                          </span>
+                        )}
+                      </span>
                     </div>
                     <div className="bg-muted mt-1 h-1.5 overflow-hidden rounded-full">
                       <div
                         className="bg-primary h-full rounded-full"
-                        style={{ width: `${(t.revenue / themeTop) * 100}%` }}
+                        style={{ width: `${(f.value / funnelTop) * 100}%` }}
                       />
                     </div>
                   </li>
                 ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
+              </ol>
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-heading text-xl font-normal">Sumber pesanan</CardTitle>
-            <CardDescription>Website dan tiap marketplace.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {m.sources.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Belum ada pesanan.</p>
-            ) : (
-              <ul className="space-y-3">
-                {m.sources.map((s) => (
-                  <li key={s.label}>
-                    <div className="flex items-baseline justify-between gap-2 text-sm">
-                      <span>
-                        {s.label}{" "}
-                        <span className="text-muted-foreground text-xs">· {s.count} pesanan</span>
-                      </span>
-                      <span className="font-medium tabular-nums">{formatRupiah(s.revenue)}</span>
-                    </div>
-                    <div className="bg-muted mt-1 h-1.5 overflow-hidden rounded-full">
-                      <div
-                        className={`h-full rounded-full ${s.label === "Website" ? "bg-primary" : "bg-gold"}`}
-                        style={{ width: `${(s.revenue / sourceTop) * 100}%` }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-heading text-xl font-normal">Tema terlaris</CardTitle>
+              <CardDescription>Menurut pendapatan dalam periode.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {m.topThemes.length === 0 ? (
+                <p className="text-muted-foreground text-sm">Belum ada penjualan.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {m.topThemes.map((t) => (
+                    <li key={t.id}>
+                      <div className="flex items-baseline justify-between gap-2 text-sm">
+                        <span>
+                          {t.name}{" "}
+                          <span className="text-muted-foreground text-xs">· {t.count} pesanan</span>
+                        </span>
+                        <span className="font-medium tabular-nums">{formatRupiah(t.revenue)}</span>
+                      </div>
+                      <div className="bg-muted mt-1 h-1.5 overflow-hidden rounded-full">
+                        <div
+                          className="bg-primary h-full rounded-full"
+                          style={{ width: `${(t.revenue / themeTop) * 100}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-heading text-xl font-normal">Sumber pesanan</CardTitle>
+              <CardDescription>Website dan tiap marketplace.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {m.sources.length === 0 ? (
+                <p className="text-muted-foreground text-sm">Belum ada pesanan.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {m.sources.map((s) => (
+                    <li key={s.label}>
+                      <div className="flex items-baseline justify-between gap-2 text-sm">
+                        <span>
+                          {s.label}{" "}
+                          <span className="text-muted-foreground text-xs">· {s.count} pesanan</span>
+                        </span>
+                        <span className="font-medium tabular-nums">{formatRupiah(s.revenue)}</span>
+                      </div>
+                      <div className="bg-muted mt-1 h-1.5 overflow-hidden rounded-full">
+                        <div
+                          className={`h-full rounded-full ${s.label === "Website" ? "bg-primary" : "bg-gold"}`}
+                          style={{ width: `${(s.revenue / sourceTop) * 100}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </PeriodPicker>
 
       {/* Perlu tindakan */}
       <Card id="perlu-tindakan">

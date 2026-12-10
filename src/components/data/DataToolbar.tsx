@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, X } from "lucide-react";
+import { Loader2, Search, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useBusyCard } from "./use-busy-card";
 import { cn } from "@/lib/utils";
 
 export interface ToolbarFilter {
@@ -45,6 +46,8 @@ export function DataToolbar({
   const [pending, start] = useTransition();
   const [q, setQ] = useState(params.get("q") ?? "");
   const first = useRef(true);
+  const root = useRef<HTMLDivElement>(null);
+  useBusyCard(root, pending);
 
   const push = (patch: Record<string, string>) => {
     const next = new URLSearchParams(params.toString());
@@ -72,9 +75,20 @@ export function DataToolbar({
 
   const active = !!params.get("q") || filters.some((f) => params.get(f.key));
   return (
-    <div className={cn("flex flex-wrap items-center gap-2", className)} aria-busy={pending}>
+    <div
+      ref={root}
+      className={cn("flex flex-wrap items-center gap-2", className)}
+      aria-busy={pending}
+    >
       <div className="relative min-w-52 flex-1">
-        <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+        {pending ? (
+          <Loader2
+            className="text-primary absolute top-1/2 left-2.5 size-4 -translate-y-1/2 animate-spin"
+            aria-label="Memuat"
+          />
+        ) : (
+          <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+        )}
         <Input
           type="search"
           value={q}
