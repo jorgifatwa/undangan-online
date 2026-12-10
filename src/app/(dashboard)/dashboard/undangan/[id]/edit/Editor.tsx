@@ -1351,55 +1351,66 @@ export function Editor(p: EditorProps) {
                     </div>
                   </form>
 
-                  <div className="flex flex-wrap items-center gap-2 border-t px-4 py-3 sm:px-8">
-                    {!isFinal && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => void saveAndClose()}
-                      >
-                        <Save /> Simpan &amp; tutup
-                      </Button>
-                    )}
-                    {!wide && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setPreviewSheet(true)}
-                      >
-                        <Smartphone /> Lihat pratinjau
-                      </Button>
+                  {/* HP: baris aksi tambahan (simpan & tutup, pratinjau) di atas, lalu
+                      navigasi langkah selebar layar; sm+: satu baris seperti biasa. */}
+                  <div className="flex flex-col gap-2 border-t px-4 py-3 sm:flex-row sm:items-center sm:px-8">
+                    {(!isFinal || !wide) && (
+                      <div className="grid auto-cols-fr grid-flow-col gap-2 sm:flex sm:shrink-0">
+                        {!isFinal && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => void saveAndClose()}
+                          >
+                            <Save /> Simpan &amp; tutup
+                          </Button>
+                        )}
+                        {!wide && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setPreviewSheet(true)}
+                          >
+                            <Smartphone /> Pratinjau
+                          </Button>
+                        )}
+                      </div>
                     )}
                     <span
                       role={stepError ? "alert" : "status"}
                       className={cn(
-                        "min-w-0 flex-1 text-xs",
+                        "min-w-0 text-xs empty:hidden sm:flex-1 sm:empty:block",
                         stepError ? "text-destructive" : "text-muted-foreground",
                       )}
                     >
                       {stepError ?? savedNote}
                     </span>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={step === 0 || stepBusy}
-                      onClick={() => void goStep(step - 1)}
-                    >
-                      <ChevronLeft /> Kembali
-                    </Button>
-                    {step < stepCount - 1 && (
+                    <div className="flex gap-2 sm:shrink-0">
                       <Button
                         type="button"
-                        size="sm"
-                        disabled={stepBusy}
-                        onClick={() => void goStep(step + 1)}
+                        variant="outline"
+                        className={cn(
+                          "sm:h-8 sm:px-3",
+                          step === stepCount - 1 && "flex-1 sm:flex-none",
+                        )}
+                        disabled={step === 0 || stepBusy}
+                        onClick={() => void goStep(step - 1)}
                       >
-                        {stepBusy ? "Menyimpan…" : "Simpan & lanjut"} <ChevronRight />
+                        <ChevronLeft /> Kembali
                       </Button>
-                    )}
+                      {step < stepCount - 1 && (
+                        <Button
+                          type="button"
+                          className="flex-1 sm:h-8 sm:flex-none sm:px-3"
+                          disabled={stepBusy}
+                          onClick={() => void goStep(step + 1)}
+                        >
+                          {stepBusy ? "Menyimpan…" : "Simpan & lanjut"} <ChevronRight />
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
