@@ -2,7 +2,7 @@ import { business } from "@/config/business";
 import { formatRupiah } from "@/lib/format";
 import { MAX_AUDIO_SECONDS, MAX_PHOTO_BYTES } from "@/lib/media/limits";
 import { LIMITS, PAID_ACTIVE } from "@/lib/pricing";
-import { ADDONS } from "@/lib/pricing/addons";
+import { ADDONS, CHECKIN_ADDON_ID, getAddon } from "@/lib/pricing/addons";
 import { THEME_MANIFESTS } from "@/themes/registry";
 
 /**
@@ -30,10 +30,14 @@ export const INCLUDED: string[] = [
 /** Belum tersedia: fitur yang direncanakan + add-on yang belum dijual. */
 export const COMING_SOON: string[] = [
   "Impor tamu dari Excel",
-  "QR check-in di lokasi",
   "Mode privat dengan kata sandi",
   ...ADDONS.filter((a) => a.price === null).map((a) => `${a.label} (add-on)`),
 ];
+
+/** Add-on yang sudah dijual (opsional, per undangan). */
+export const ADDONS_FOR_SALE = ADDONS.filter(
+  (a): a is (typeof ADDONS)[number] & { price: number } => a.price !== null,
+);
 
 /** Kalimat cara bayar (tergantung ada/tidaknya nomor WhatsApp). */
 export const PAYMENT_TEXT = business.whatsapp
@@ -79,6 +83,10 @@ export const FAQ: { q: string; a: string }[] = [
   {
     q: "Bisakah keluarga melihat dulu sebelum ditayangkan?",
     a: "Bisa. Pratinjau tampil langsung di samping form selama Anda mengisi, dan undangan baru bisa dibuka tamu setelah Anda sendiri mengonfirmasi & menayangkannya. Setelah tayang, isi undangan masih bisa diubah selama masa aktif.",
+  },
+  {
+    q: "Apakah ada buku tamu digital / QR check-in?",
+    a: `Ada, sebagai tambahan opsional: Buku Tamu Digital ${formatRupiah(getAddon(CHECKIN_ADDON_ID)?.price ?? 0)} sekali bayar per undangan, untuk semua tema. Tiap tamu mendapat QR pribadi di undangannya, panitia memindainya dengan HP (tanpa aplikasi, masuk dengan PIN), tamu tanpa QR cukup dicari namanya, dan rekap kedatangan bisa diunduh. Bisa diaktifkan kapan saja sebelum acara dari menu Check-in di akun Anda.`,
   },
   { q: "Bisakah dana dikembalikan?", a: REFUND_TEXT },
 ];

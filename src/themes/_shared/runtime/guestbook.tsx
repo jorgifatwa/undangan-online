@@ -128,6 +128,7 @@ export function GuestbookProvider({
             },
             ...w,
           ]);
+        if (p.attendance === "HADIR") onAttend?.(p.name.trim());
         return { ok: true };
       }
       try {

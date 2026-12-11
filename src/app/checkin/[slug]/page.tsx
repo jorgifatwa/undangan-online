@@ -4,7 +4,8 @@ import { deskPageState, publicCheckinInvitation } from "@/lib/checkin/service";
 import { shareInfo } from "@/lib/invitations/share";
 import { parseInvitationData } from "@/schemas";
 import { THEME_FONT_CLASS } from "@/themes/fonts.generated";
-import { getManifest } from "@/themes/registry";
+import { dummyFor } from "@/themes/_shared/dummy";
+import { getManifest, THEME_MANIFESTS } from "@/themes/registry";
 import "@/themes/_shared/runtime/runtime.css";
 
 import { DeskApp } from "./DeskApp";
@@ -21,8 +22,37 @@ export const metadata: Metadata = {
  * undangan (token warna varian + font tema). Masuk dengan PIN 6 angka dari
  * pemilik; pemilik & admin yang sedang login langsung masuk.
  */
-export default async function CheckinDeskPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function CheckinDeskPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ tema?: string; warna?: string }>;
+}) {
   const { slug } = await params;
+  // /checkin/demo?tema=lili&warna=…: demo dengan data contoh ("demo" slug terlarang → tak bentrok)
+  if (slug === "demo") {
+    const { tema, warna } = await searchParams;
+    const manifest = THEME_MANIFESTS.find((m) => m.id === tema) ?? THEME_MANIFESTS[0];
+    const variant = manifest.variants.find((v) => v.id === warna) ?? manifest.variants[0];
+    const info = shareInfo(dummyFor(manifest.eventTypes[0]));
+    return (
+      <div
+        data-inv-root
+        data-theme={manifest.id}
+        className={THEME_FONT_CLASS[manifest.id]}
+        style={variant.tokens as React.CSSProperties}
+      >
+        <DeskApp
+          slug="demo"
+          names={info.names}
+          heading={info.heading}
+          initial={{ authorized: true, viaAccount: true, pinSet: true }}
+          demo
+        />
+      </div>
+    );
+  }
   const inv = await publicCheckinInvitation(slug);
   if (!inv) return <Inactive />;
 

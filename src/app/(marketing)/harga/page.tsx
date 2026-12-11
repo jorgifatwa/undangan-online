@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ThemePricing } from "@/components/marketing/ThemePricing";
 import { formatRupiah } from "@/lib/format";
 import {
+  ADDONS_FOR_SALE,
   COMING_SOON,
   INCLUDED,
   PAYMENT_TEXT,
@@ -41,6 +42,56 @@ export default function HargaPage() {
       <div className="mt-12">
         <ThemePricing themes={[...THEME_MANIFESTS]} included={INCLUDED} />
       </div>
+
+      {ADDONS_FOR_SALE.length > 0 && (
+        <section className="mt-20" aria-labelledby="tambahan">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 id="tambahan" className="font-heading text-3xl leading-tight tracking-tight">
+              Tambahan (opsional)
+            </h2>
+            <p className="text-muted-foreground mt-2">
+              Dibeli terpisah per undangan, kapan saja sebelum acara — untuk semua tema.
+            </p>
+          </div>
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {ADDONS_FOR_SALE.map((a) => (
+              <Card key={a.id} className="rounded-3xl shadow-none" data-addon={a.id}>
+                <CardHeader>
+                  <CardTitle className="font-heading text-2xl font-normal">{a.label}</CardTitle>
+                </CardHeader>
+                <CardContent className="grid gap-4">
+                  <p className="text-muted-foreground text-sm">{a.description}</p>
+                  <p>
+                    <span className="font-heading text-3xl tabular-nums">
+                      {formatRupiah(a.price)}
+                    </span>{" "}
+                    <span className="text-muted-foreground text-sm">
+                      {a.once ? "sekali bayar " : ""}
+                      {a.unit}
+                    </span>
+                  </p>
+                  {a.id === "checkin" && (
+                    <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                      <Link
+                        href="/preview/lili?checkin=1&to=Budi%20Santoso"
+                        className="text-primary underline underline-offset-4"
+                      >
+                        Lihat QR tamu di undangan
+                      </Link>
+                      <Link
+                        href="/checkin/demo?tema=lili"
+                        className="text-primary underline underline-offset-4"
+                      >
+                        Coba halaman penerima tamu
+                      </Link>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="mt-20 grid gap-6 md:grid-cols-2" aria-label="Ketentuan">
         <Card className="bg-sand rounded-3xl shadow-none">

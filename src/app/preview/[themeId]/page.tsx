@@ -117,6 +117,7 @@ export async function generateMetadata({
  *        &ref=1 (tanpa section yang tidak ada di desain referensi → urutan sama dengan desain)
  *        &demo=1 (demo landing page: tanpa toolbar, nama diganti lewat postMessage)
  *        &umur=N (usia ulang tahun) &bahasa=id (teks hiasan berbahasa Indonesia)
+ *        &checkin=1 (demo Buku Tamu Digital: tombol QR dengan tamu contoh)
  */
 export default async function PreviewPage({
   params,
@@ -177,6 +178,7 @@ export default async function PreviewPage({
         startOpened={one("open") === "1"}
         wishes={DUMMY_WISHES[eventType]}
         preview
+        checkinDemo={one("checkin") === "1"}
       />
       {one("focus") && <PreviewFocus section={one("focus")!} />}
       {one("bare") !== "1" && <VisitBeacon k="preview" />}

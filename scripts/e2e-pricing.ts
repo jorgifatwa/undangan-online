@@ -27,7 +27,7 @@ import {
   STORAGE_QUOTA_MB,
   themePrice,
 } from "../src/lib/pricing";
-import { ADDONS } from "../src/lib/pricing/addons";
+import { ADDONS, getAddon } from "../src/lib/pricing/addons";
 import { assertSafeDatabase } from "./lib/guard";
 
 const db = new PrismaClient();
@@ -125,8 +125,24 @@ async function main() {
     "add-on Foto galeri tambahan menaikkan batas (12 → 24)",
   );
   check(
-    ADDONS.every((a) => a.price === null) && ADDONS.some((a) => a.id === "extra-gallery"),
-    "add-on disiapkan (harga null = Segera hadir)",
+    ADDONS.filter((a) => a.id !== "checkin").every((a) => a.price === null) &&
+      ADDONS.some((a) => a.id === "extra-gallery"),
+    "add-on lain disiapkan (harga null = Segera hadir)",
+  );
+  check(
+    getAddon("checkin")?.price === 49_000 && getAddon("checkin")?.once === true,
+    "add-on Buku Tamu Digital dijual Rp49.000, sekali per undangan",
+  );
+  check(
+    getEntitlements(bought, [{ addonId: "checkin", quantity: 1 }]).checkin &&
+      !getEntitlements(bought).checkin,
+    "add-on Buku Tamu Digital membuka hak check-in",
+  );
+  check(
+    buildOrderLines(bought, { addons: [{ addonId: "checkin", qty: 3 }] }).find(
+      (l) => l.refId === "checkin",
+    )?.qty === 1,
+    "add-on sekali beli: jumlah selalu 1",
   );
   check(
     throws(() =>

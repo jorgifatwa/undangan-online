@@ -121,6 +121,8 @@ export interface ThemeProps {
   startOpened?: boolean;
   /** Ucapan yang sudah ada (dari DB, atau dummy saat preview). */
   wishes?: WishItem[];
+  /** Pratinjau tema: tampilkan tombol QR check-in dengan tamu contoh (demo add-on). */
+  checkinDemo?: boolean;
   /** Halaman publik: slug untuk API buku tamu + rekap awal. Tanpa ini = mode lokal. */
   guestbook?: {
     slug: string;

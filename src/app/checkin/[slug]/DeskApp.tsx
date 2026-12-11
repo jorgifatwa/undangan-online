@@ -63,7 +63,10 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 /** Isi QR → kunci tamu undangan ini; `other` = QR undangan lain. */
-export function keyFromQr(text: string, slug: string): { key: string } | { other: true } | null {
+export function keyFromQr(
+  text: string,
+  slug: string,
+): { key: string; name: string | null } | { other: true } | null {
   let u: URL;
   try {
     u = new URL(text);
@@ -74,7 +77,7 @@ export function keyFromQr(text: string, slug: string): { key: string } | { other
   const s = segs[0] === "u" ? segs[1] : segs[0];
   const g = u.searchParams.get("g");
   if (!s || !g) return null;
-  return s === slug ? { key: g } : { other: true };
+  return s === slug ? { key: g, name: u.searchParams.get("to") } : { other: true };
 }
 
 function sourceLabel(g: DeskGuest) {
@@ -82,6 +85,104 @@ function sourceLabel(g: DeskGuest) {
   if (g.group) return g.group;
   if (g.kind === "PAPER") return "Undangan cetak";
   return null;
+}
+
+// ── sumber data: API sungguhan / demo dengan data contoh ────────────────────
+
+interface Backend {
+  list(): Promise<DeskGuest[]>;
+  checkIn(
+    body: { key: string; name?: string | null } | { name: string },
+  ): Promise<{ already: boolean; guest: DeskGuest }>;
+  undo(key: string): Promise<void>;
+  logout(): Promise<void>;
+}
+
+function apiBackend(slug: string): Backend {
+  const base = `/api/checkin/${encodeURIComponent(slug)}`;
+  return {
+    list: async () => (await api<{ guests: DeskGuest[] }>(base)).guests,
+    checkIn: (body) =>
+      api(base, {
+        method: "POST",
+        body: JSON.stringify("key" in body ? { key: body.key } : { name: body.name }),
+      }),
+    undo: async (key) => {
+      await api(`${base}?key=${encodeURIComponent(key)}`, { method: "DELETE" });
+    },
+    logout: async () => {
+      await api(`${base}/session`, { method: "DELETE" }).catch(() => {});
+    },
+  };
+}
+
+/** Slug undangan contoh: QR tombol demo di /preview/{tema}?checkin=1 memakai slug ini. */
+export const DEMO_SLUG = "contoh";
+
+function demoGuest(name: string, group: string | null, minutesAgo?: number): DeskGuest {
+  return {
+    key: `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-demo`,
+    name,
+    group,
+    kind: "PERSONAL",
+    self: false,
+    desk: false,
+    checkedInAt:
+      minutesAgo === undefined ? null : new Date(Date.now() - minutesAgo * 60_000).toISOString(),
+  };
+}
+
+/** Demo: data contoh di memori — tidak ada yang tersimpan. */
+function demoBackend(): Backend {
+  const guests: DeskGuest[] = [
+    demoGuest("Budi Santoso", null),
+    demoGuest("Tamu Contoh", null),
+    demoGuest("Dewi Lestari", "Keluarga Mempelai Wanita", 12),
+    demoGuest("Ahmad Fauzi", "Teman Kantor", 7),
+    demoGuest("Rina Wulandari", "Teman Kantor"),
+    demoGuest("Hendra Gunawan", "Alumni SMA 3", 3),
+    demoGuest("Sri Rahayu", "Alumni SMA 3"),
+    demoGuest("Bapak & Ibu Suryono", "Keluarga Mempelai Pria"),
+    demoGuest("Putri Anggraini", null),
+    demoGuest("Yoga Pratama", "Teman Kuliah"),
+  ];
+  const find = (key: string) => guests.find((g) => g.key === key);
+  const wait = () => new Promise((r) => setTimeout(r, 250));
+  return {
+    list: async () => guests.map((g) => ({ ...g })),
+    checkIn: async (body) => {
+      await wait();
+      if ("key" in body) {
+        let g = find(body.key);
+        // QR dari tombol demo di pratinjau tema: tamu baru dengan nama di QR
+        if (!g && body.name) {
+          g = { ...demoGuest(body.name, null), key: body.key };
+          guests.push(g);
+        }
+        if (!g) throw new ApiError("QR tidak dikenal: tamu tidak ada di daftar.", 404);
+        if (g.checkedInAt) return { already: true, guest: { ...g } };
+        g.checkedInAt = new Date().toISOString();
+        return { already: false, guest: { ...g } };
+      }
+      const name = body.name.trim().replace(/\s+/g, " ");
+      if (name.length < 2) throw new ApiError("Nama tamu minimal 2 huruf.", 400);
+      if (guests.some((g) => norm(g.name) === norm(name)))
+        throw new ApiError(`"${name}" sudah ada di daftar. Cari namanya.`, 409);
+      const g: DeskGuest = {
+        ...demoGuest(name, null),
+        desk: true,
+        checkedInAt: new Date().toISOString(),
+      };
+      guests.push(g);
+      return { already: false, guest: { ...g } };
+    },
+    undo: async (key) => {
+      await wait();
+      const g = find(key);
+      if (g) g.checkedInAt = null;
+    },
+    logout: async () => {},
+  };
 }
 
 // ── tampilan dasar bertema ───────────────────────────────────────────────────
@@ -169,19 +270,25 @@ export function DeskApp({
   names,
   heading,
   initial,
+  demo = false,
 }: {
   slug: string;
   names: string;
   heading: string;
   initial: { authorized: boolean; viaAccount: boolean; pinSet: boolean };
+  /** Demo dengan data contoh (/checkin/demo): tanpa PIN, tidak menyimpan apa pun. */
+  demo?: boolean;
 }) {
   const [state, setState] = useState(initial);
-  return state.authorized ? (
+  const [backend] = useState(() => (demo ? demoBackend() : apiBackend(slug)));
+  return demo || state.authorized ? (
     <Desk
-      slug={slug}
+      slug={demo ? DEMO_SLUG : slug}
       names={names}
       heading={heading}
-      viaAccount={state.viaAccount}
+      backend={backend}
+      demo={demo}
+      viaAccount={demo || state.viaAccount}
       onLoggedOut={() => setState({ authorized: false, viaAccount: false, pinSet: true })}
     />
   ) : (
@@ -467,16 +574,19 @@ function Desk({
   slug,
   names,
   heading,
+  backend,
+  demo,
   viaAccount,
   onLoggedOut,
 }: {
   slug: string;
   names: string;
   heading: string;
+  backend: Backend;
+  demo: boolean;
   viaAccount: boolean;
   onLoggedOut: () => void;
 }) {
-  const base = `/api/checkin/${encodeURIComponent(slug)}`;
   const [guests, setGuests] = useState<DeskGuest[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -508,15 +618,14 @@ function Desk({
   const load = useCallback(async () => {
     if (document.hidden) return;
     try {
-      const j = await api<{ guests: DeskGuest[] }>(base);
-      setGuests(j.guests);
+      setGuests(await backend.list());
       setLoadError(null);
     } catch (err) {
       setLoadError(handleError(err));
     } finally {
       setLoaded(true);
     }
-  }, [base, handleError]);
+  }, [backend, handleError]);
 
   useEffect(() => {
     const first = window.setTimeout(load, 0);
@@ -535,13 +644,10 @@ function Desk({
       cur.some((x) => x.key === g.key) ? cur.map((x) => (x.key === g.key ? g : x)) : [...cur, g],
     );
 
-  const checkIn = async (body: { key: string } | { name: string }) => {
+  const checkIn = async (body: { key: string; name?: string | null } | { name: string }) => {
     setBusyKey("key" in body ? body.key : "__new");
     try {
-      const j = await api<{ already: boolean; guest: DeskGuest }>(base, {
-        method: "POST",
-        body: JSON.stringify(body),
-      });
+      const j = await backend.checkIn(body);
       remember(j.guest);
       navigator.vibrate?.(j.already ? [70, 60, 70] : 70);
       setResult(
@@ -555,14 +661,13 @@ function Desk({
           : {
               kind: "ok",
               title: j.guest.name,
-              detail:
-                "name" in body
-                  ? "Tamu dadakan ditambahkan & tercatat hadir."
-                  : "Check-in berhasil. Selamat datang!",
+              detail: !("key" in body)
+                ? "Tamu dadakan ditambahkan & tercatat hadir."
+                : "Check-in berhasil. Selamat datang!",
               guest: j.guest,
             },
       );
-      if ("name" in body) setQuery("");
+      if (!("key" in body)) setQuery("");
     } catch (err) {
       navigator.vibrate?.([120, 60, 120]);
       setResult({ kind: "error", title: "Check-in gagal", detail: handleError(err) });
@@ -583,7 +688,8 @@ function Desk({
       lastScan.current = { key: text, at: now };
       resultOpen.current = true;
       const parsed = keyFromQr(text, slug);
-      if (parsed && "key" in parsed) void checkInRef.current({ key: parsed.key });
+      if (parsed && "key" in parsed)
+        void checkInRef.current({ key: parsed.key, name: parsed.name });
       else {
         navigator.vibrate?.([120, 60, 120]);
         setResult({
@@ -600,7 +706,7 @@ function Desk({
 
   const undo = async (g: DeskGuest) => {
     try {
-      await api(`${base}?key=${encodeURIComponent(g.key)}`, { method: "DELETE" });
+      await backend.undo(g.key);
       remember({ ...g, checkedInAt: null });
       setResult({
         kind: "already",
@@ -614,7 +720,7 @@ function Desk({
   };
 
   const logout = async () => {
-    await api(`${base}/session`, { method: "DELETE" }).catch(() => {});
+    await backend.logout();
     onLoggedOut();
   };
 
@@ -677,6 +783,17 @@ function Desk({
         className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-4 pb-16"
         style={{ color: CK.text }}
       >
+        {demo && (
+          <p
+            className="rounded-lg border border-dashed p-3 text-sm"
+            style={{ borderColor: CK.accent }}
+            data-desk-demo
+          >
+            <strong>Demo dengan data contoh</strong> — tidak ada yang tersimpan. Coba cari
+            &ldquo;Budi&rdquo;, tambah tamu dadakan, atau pindai QR dari tombol QR di pratinjau
+            tema.
+          </p>
+        )}
         {loadError && (
           <p role="alert" className="rounded-lg bg-[#fdf1f1] p-3 text-sm text-[#9b1c1c]">
             {loadError}

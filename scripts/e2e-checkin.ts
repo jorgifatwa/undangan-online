@@ -10,6 +10,9 @@
  *  - link grup → form nama → QR baru (tercatat sebagai anggota grup);
  *    dibuka lagi → QR yang sama diingat HP ini
  *  - dialog muat di layar 320px, tanpa error JS
+ *  - halaman panitia bertema; alur lengkap dengan kamera palsu berisi QR
+ * Demo (--only=demo untuk bagian ini saja): pratinjau ?checkin=1, QR ditawarkan
+ * setelah RSVP Hadir, /checkin/demo (data contoh), add-on di /harga.
  */
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -474,6 +477,159 @@ async function deskFlow(slug: string, invitationId: string, guestKey: string) {
   }
 }
 
+/** Isi form RSVP "Hadir" (#inv-rsvp, atau form ucapan yang memuat kehadiran) — pola e2e-themes. */
+async function rsvpHadir(p: Page, name: string) {
+  // RSVP bisa menyatu dengan form ucapan (mis. Lili)
+  const sec = (await p.$("#inv-rsvp")) ?? (await p.$("#inv-ucapan"));
+  if (!sec) return false;
+  await sec.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await sleep(800);
+  for (const el of await sec.$$("input")) {
+    const ok = await el.evaluate((i) => {
+      const inp = i as HTMLInputElement;
+      const r = inp.getBoundingClientRect();
+      return (
+        ["text", "", "search"].includes(inp.type) &&
+        inp.name !== "website" &&
+        r.width > 0 &&
+        !inp.value
+      );
+    });
+    if (ok) await el.type(name);
+  }
+  await sec.evaluate((s) => {
+    const c = [...s.querySelectorAll<HTMLElement>("button, label, [role=radio]")].find((b) => {
+      const t = (b.textContent || "").trim();
+      return /hadir|datang/i.test(t) && !/tidak|belum|ragu|maaf|absen/i.test(t) && t.length < 40;
+    });
+    c?.click();
+    const sel = s.querySelector("select");
+    const opt = sel && [...sel.options].find((o) => o.value === "HADIR");
+    if (sel && opt) {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(
+        sel,
+        opt.value,
+      );
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+  const ta = await sec.$("textarea");
+  if (ta) await ta.type("Selamat & semoga bahagia selalu.");
+  // anti-bot: kiriman < 3 dtk sejak form tampil ditolak
+  await sleep(3500);
+  return sec.evaluate((s) => {
+    const b = [...s.querySelectorAll("button")].find((b) => /kirim/i.test(b.textContent || ""));
+    b?.click();
+    return !!b;
+  });
+}
+
+const deskCount = async (p: Page) =>
+  String(await p.evaluate(`document.querySelector("[data-desk-count]")?.textContent ?? ""`)).trim();
+
+/** Demo: tombol QR di pratinjau, tawaran QR setelah RSVP Hadir, /checkin/demo, /harga. */
+async function demoCase(browser: Browser) {
+  console.log("\n■ Demo & halaman harga");
+  {
+    const { ctx, p, errors } = await open(
+      browser,
+      `${base}/preview/lili?checkin=1&to=Budi%20Santoso`,
+    );
+    await openCover(p);
+    check(await p.$("[data-inv-checkin-button]"), "demo: pratinjau ?checkin=1 → tombol QR");
+    await p.click("[data-inv-checkin-button]");
+    const s = await waitDialog(p, "qr");
+    check(s?.name === "Budi Santoso" && s.qr, "demo: QR tamu contoh");
+    await injectDecoder(p);
+    const t = await qrText(p);
+    check(
+      t &&
+        new URL(t).pathname === "/contoh" &&
+        new URL(t).searchParams.get("g") === "budi-santoso-demo",
+      `demo: isi QR → undangan contoh (${t})`,
+    );
+    await p.keyboard.press("Escape");
+    check(await rsvpHadir(p, "Rina Wulandari"), "demo: RSVP Hadir dikirim");
+    const offered = await waitDialog(p, "qr");
+    const intro = await p.evaluate(
+      `document.querySelector("[data-inv-checkin]")?.textContent ?? ""`,
+    );
+    check(
+      offered?.qr && /mengonfirmasi kehadiran/.test(String(intro)),
+      "demo: setelah RSVP Hadir → QR ditawarkan",
+    );
+    await shot(p, "demo-rsvp-qr");
+    check(
+      errors.length === 0,
+      `demo pratinjau: tanpa error JS${errors.length ? ` — ${errors.join(" | ")}` : ""}`,
+    );
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await open(browser, `${base}/preview/lili`);
+    await openCover(p);
+    check(!(await p.$("[data-inv-checkin-button]")), "pratinjau biasa: tanpa tombol QR");
+    await ctx.close();
+  }
+  // halaman panitia contoh + pindai QR dari pratinjau (kamera palsu)
+  const video = fakeCamera(`${base}/contoh?to=Tamu+Contoh&g=tamu-contoh-demo`);
+  const cam = await launchBrowser([
+    "--use-fake-ui-for-media-stream",
+    "--use-fake-device-for-media-stream",
+    `--use-file-for-fake-video-capture=${video}`,
+  ]);
+  try {
+    const p = await cam.newPage();
+    await p.setViewport(MOBILE);
+    const errors: string[] = [];
+    p.on("pageerror", (e) => errors.push((e as Error).message));
+    await p.goto(`${base}/checkin/demo?tema=kayon-jawi`, {
+      waitUntil: "networkidle2",
+      timeout: 180000,
+    });
+    check(await p.$("[data-desk-demo]"), "demo panitia: tanpa PIN + keterangan data contoh");
+    await p.waitForSelector("[data-desk-count] span", { timeout: 30000 }).catch(() => {});
+    const c0 = await deskCount(p);
+    check(/^3\s*\/\s*10$/.test(c0), `demo panitia: 3 / 10 hadir (${c0})`);
+    await clickText(p, /Scan QR Tamu/);
+    const r = await waitResult(p);
+    check(
+      r?.kind === "ok" && /Tamu Contoh/.test(r.text),
+      "demo panitia: pindai QR pratinjau → berhasil",
+    );
+    await clickText(p, /Tamu berikutnya/);
+    await clickText(p, /Tutup kamera/);
+    await p.type("#desk-search", "Pak Demo Dadakan");
+    await sleep(300);
+    await clickText(p, /sebagai tamu dadakan/);
+    check((await waitResult(p))?.kind === "ok", "demo panitia: tamu dadakan");
+    await clickText(p, /Tamu berikutnya/);
+    await sleep(300);
+    const c1 = await deskCount(p);
+    check(/^5\s*\/\s*11$/.test(c1), `demo panitia: 5 / 11 hadir (${c1})`);
+    await shot(p, "demo-panitia");
+    check(
+      errors.length === 0,
+      `demo panitia: tanpa error JS${errors.length ? ` — ${errors.join(" | ")}` : ""}`,
+    );
+    await p.goto(`${base}/harga`, { waitUntil: "networkidle2" });
+    const card = String(
+      await p.evaluate(`document.querySelector('[data-addon="checkin"]')?.textContent ?? ""`),
+    );
+    check(
+      /Rp\s?49\.000/.test(card) && /penerima tamu/i.test(card),
+      "/harga: add-on Buku Tamu Digital Rp49.000 + tautan demo",
+    );
+    check(
+      !/QR check-in di lokasi/.test(String(await p.evaluate(`document.body.textContent`))),
+      "/harga: QR check-in tidak lagi 'Segera hadir'",
+    );
+  } finally {
+    await cam.close();
+    fs.rmSync(video, { force: true });
+  }
+}
+
 async function main() {
   assertSafeDatabase("e2e-checkin");
   if (shots) fs.mkdirSync(shots, { recursive: true });
@@ -485,6 +641,7 @@ async function main() {
       console.log(`\n■ ${t.name} (${t.id})`);
       await themeCase(browser, t.id, t.eventTypes[0], i === 0);
     }
+    if (!only || only.includes("demo")) await demoCase(browser);
   } finally {
     await browser.close();
     await db.user.deleteMany({ where: { email: OWNER_EMAIL } });

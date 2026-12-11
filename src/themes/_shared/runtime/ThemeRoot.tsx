@@ -55,6 +55,7 @@ function ThemeRootInner({
   startOpened = false,
   wishes = [],
   guestbook,
+  checkinDemo = false,
 }: ThemeRootProps) {
   const { manifest } = theme;
   const audio = useAudio();
@@ -165,7 +166,17 @@ function ThemeRootInner({
   }, []);
 
   // Buku Tamu Digital (add-on): QR check-in tamu, hanya di halaman publik.
-  const checkin = !preview && guestbook?.checkin ? guestbook.checkin : null;
+  //  Pratinjau ?checkin=1: tamu contoh, QR berisi link undangan contoh (/checkin/demo memindainya).
+  const checkin = useMemo(() => {
+    if (!preview && guestbook?.checkin) return { slug: guestbook.slug, info: guestbook.checkin };
+    if (!preview || !checkinDemo) return null;
+    const name = guestName ?? "Tamu Contoh";
+    const key = `${name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")}-demo`;
+    return { slug: "contoh", info: { pass: { name, key }, groupKey: null } };
+  }, [preview, guestbook, checkinDemo, guestName]);
   const checkinDialog = useCheckinDialog();
   const openCheckin = checkinDialog.open;
   const offerCheckin = useCallback(
@@ -281,10 +292,10 @@ function ThemeRootInner({
                 </AnimatePresence>
               </div>
 
-              {checkin && checkinDialog.state && guestbook && (
+              {checkin && checkinDialog.state && (
                 <CheckinPassDialog
-                  slug={guestbook.slug}
-                  info={checkin}
+                  slug={checkin.slug}
+                  info={checkin.info}
                   intro={checkinDialog.state.intro}
                   suggestedName={checkinDialog.state.name}
                   onClose={checkinDialog.close}
