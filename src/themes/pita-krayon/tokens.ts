@@ -19,6 +19,8 @@ export const VARIANTS = [
     name: "Merah Pita",
     swatch: ["#9e0e00", "#f5f2f0", "#ae5351"],
     tokens: {
+      // dialog QR check-in & halaman panitia: font tema
+      "--inv-ck-font-body": "var(--pk-hand), cursive",
       "--inv-bg": "#f5f2f0",
       "--inv-bg-alt": "#efe9e5",
       "--inv-surface": "#fffdfb",
@@ -48,6 +50,7 @@ export const VARIANTS = [
     name: "Biru Denim",
     swatch: ["#1f3f8f", "#f1f3f6", "#6d86c4"],
     tokens: {
+      "--inv-ck-font-body": "var(--pk-hand), cursive",
       "--inv-bg": "#f1f3f6",
       "--inv-bg-alt": "#e7ebf2",
       "--inv-surface": "#fcfdff",
@@ -77,6 +80,7 @@ export const VARIANTS = [
     name: "Pink Stroberi",
     swatch: ["#c2185b", "#fbf1f2", "#e58aa8"],
     tokens: {
+      "--inv-ck-font-body": "var(--pk-hand), cursive",
       "--inv-bg": "#fbf1f2",
       "--inv-bg-alt": "#f7e6ea",
       "--inv-surface": "#fffafb",

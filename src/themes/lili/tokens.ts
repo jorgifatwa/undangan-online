@@ -22,6 +22,9 @@ export const VARIANTS: readonly ColorVariant[] = [
     name: "Sage",
     swatch: ["#6f744d", "#f8c1d6", "#ebe4d7"],
     tokens: {
+      // dialog QR check-in & halaman panitia: font tema
+      "--inv-ck-font-title": "var(--li-serif), Georgia, serif",
+      "--inv-ck-font-body": "var(--li-serif), Georgia, serif",
       ...shared,
       "--inv-sage": "#6f744d",
       "--inv-sage-dark": "#5c6140",
@@ -54,6 +57,8 @@ export const VARIANTS: readonly ColorVariant[] = [
     name: "Biru Kabut",
     swatch: ["#5f7482", "#f3c9cf", "#e9e6e0"],
     tokens: {
+      "--inv-ck-font-title": "var(--li-serif), Georgia, serif",
+      "--inv-ck-font-body": "var(--li-serif), Georgia, serif",
       ...shared,
       "--inv-sage": "#5f7482",
       "--inv-sage-dark": "#4e616e",
@@ -86,6 +91,8 @@ export const VARIANTS: readonly ColorVariant[] = [
     name: "Mauve",
     swatch: ["#8a6a72", "#f6d0d6", "#eee5df"],
     tokens: {
+      "--inv-ck-font-title": "var(--li-serif), Georgia, serif",
+      "--inv-ck-font-body": "var(--li-serif), Georgia, serif",
       ...shared,
       "--inv-sage": "#8a6a72",
       "--inv-sage-dark": "#74575e",

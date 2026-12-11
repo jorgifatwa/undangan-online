@@ -303,3 +303,16 @@ export async function deskUndo(invitationId: string, key: string) {
   });
   if (!r.count) throw new CheckinError("Tamu tidak ditemukan.", 404);
 }
+
+/** Status awal halaman panitia: sudah boleh masuk? PIN sudah diatur? */
+export async function deskPageState(inv: { id: string; userId: string }) {
+  const st = await pinState(inv.id);
+  const viaSession = await hasDeskSession(inv.id, st.checkinPinVersion);
+  const authorized = viaSession || (await deskAuthorized(inv));
+  return {
+    authorized,
+    /** Masuk lewat akun pemilik/admin (bukan PIN): tidak ada tombol "Keluar". */
+    viaAccount: authorized && !viaSession,
+    pinSet: !!st.checkinPinHash,
+  };
+}

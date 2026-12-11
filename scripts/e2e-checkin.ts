@@ -13,9 +13,13 @@
  */
 import fs from "node:fs";
 import { createRequire } from "node:module";
+import os from "node:os";
+import path from "node:path";
 
 import { PrismaClient, type Prisma } from "@prisma/client";
+import bcrypt from "bcryptjs";
 import type { Browser, Page } from "puppeteer-core";
+import QRCode from "qrcode";
 
 import { dummyFor } from "../src/themes/_shared/dummy";
 import { THEME_MANIFESTS as THEMES } from "../src/themes/registry";
@@ -282,8 +286,191 @@ async function themeCase(
       );
       await ctx.close();
     }
+
+    // halaman panitia: tampil bertema (PIN & meja tamu)
+    await db.invitation.update({
+      where: { id: inv.id },
+      data: { checkinPinHash: await bcrypt.hash(PIN, 10), checkinPinVersion: 1 },
+    });
+    {
+      const ctx = await browser.createBrowserContext();
+      const p = await ctx.newPage();
+      await p.setViewport(MOBILE);
+      const errors: string[] = [];
+      p.on("pageerror", (e) => errors.push((e as Error).message));
+      await p.goto(`${base}/checkin/${slug}`, { waitUntil: "networkidle2", timeout: 180000 });
+      check(await p.$("#desk-pin"), `${themeId}: halaman panitia → layar PIN`);
+      await shot(p, `${themeId}-panitia-pin`);
+      await p.type("#desk-pin", PIN);
+      await p.click('button[type="submit"]');
+      await p.waitForSelector("[data-desk-count] span", { timeout: 60000 }).catch(() => {});
+      const count = await p.evaluate(
+        `document.querySelector("[data-desk-count]")?.textContent ?? ""`,
+      );
+      check(
+        /^0\s*\/\s*2$/.test(String(count).trim()),
+        `${themeId}: meja tamu: 0 / 2 hadir (${count})`,
+      );
+      await p.type("#desk-search", "budi");
+      await sleep(300);
+      await shot(p, `${themeId}-panitia`);
+      check(
+        errors.length === 0,
+        `${themeId} (panitia): tanpa error JS${errors.length ? ` — ${errors.join(" | ")}` : ""}`,
+      );
+      await ctx.close();
+    }
+    if (first) await deskFlow(slug, inv.id, personal.slug);
   } finally {
     await db.invitation.delete({ where: { id: inv.id } }).catch(() => {});
+  }
+}
+
+const PIN = "246810";
+
+/** Video kamera palsu (.y4m) berisi QR — Chrome memutarnya sebagai kamera. */
+function fakeCamera(text: string) {
+  const W = 640;
+  const H = 480;
+  const m = QRCode.create(text, { errorCorrectionLevel: "M" }).modules;
+  const size = m.size + 8; // + zona sepi 4 modul
+  const scale = Math.floor(400 / size);
+  const ox = Math.floor((W - size * scale) / 2);
+  const oy = Math.floor((H - size * scale) / 2);
+  const y = Buffer.alloc(W * H, 235);
+  for (let r = 0; r < m.size; r++)
+    for (let c = 0; c < m.size; c++)
+      if (m.get(r, c))
+        for (let dy = 0; dy < scale; dy++)
+          y.fill(
+            16,
+            (oy + (r + 4) * scale + dy) * W + ox + (c + 4) * scale,
+            (oy + (r + 4) * scale + dy) * W + ox + (c + 5) * scale,
+          );
+  const uv = Buffer.alloc((W / 2) * (H / 2) * 2, 128);
+  const frame = Buffer.concat([Buffer.from("FRAME\n"), y, uv]);
+  const file = path.join(os.tmpdir(), `e2e-checkin-${Date.now()}.y4m`);
+  fs.writeFileSync(
+    file,
+    Buffer.concat([Buffer.from(`YUV4MPEG2 W${W} H${H} F10:1 Ip A1:1 C420jpeg\n`), frame, frame]),
+  );
+  return file;
+}
+
+async function waitResult(p: Page, timeout = 20000) {
+  await p.waitForSelector("[data-desk-result]", { timeout }).catch(() => {});
+  return (await p.evaluate(`(() => {
+    const d = document.querySelector("[data-desk-result]");
+    return d ? { kind: d.getAttribute("data-desk-result"), text: d.textContent } : null;
+  })()`)) as { kind: string; text: string } | null;
+}
+
+async function clickText(p: Page, re: RegExp) {
+  return p.evaluate((src: string) => {
+    const r = new RegExp(src, "i");
+    const b = [...document.querySelectorAll("button")].find((x) => r.test(x.textContent ?? ""));
+    b?.click();
+    return !!b;
+  }, re.source);
+}
+
+/** Alur panitia lengkap: PIN salah/benar, scan QR (kamera palsu), sudah check-in, batal, cari, tamu dadakan, keluar. */
+async function deskFlow(slug: string, invitationId: string, guestKey: string) {
+  console.log("  — alur panitia (kamera palsu)");
+  const video = fakeCamera(`${base}/${slug}?to=Budi+Santoso&g=${guestKey}`);
+  const browser = await launchBrowser([
+    "--use-fake-ui-for-media-stream",
+    "--use-fake-device-for-media-stream",
+    `--use-file-for-fake-video-capture=${video}`,
+  ]);
+  try {
+    const p = await browser.newPage();
+    await p.setViewport(MOBILE);
+    const errors: string[] = [];
+    p.on("pageerror", (e) => errors.push((e as Error).message));
+    await p.goto(`${base}/checkin/${slug}`, { waitUntil: "networkidle2", timeout: 180000 });
+    const guestsApi = `fetch("/api/checkin/${slug}").then((r) => r.status)`;
+    check((await p.evaluate(guestsApi)) === 401, "panitia: API daftar tamu tanpa PIN → 401");
+
+    await p.type("#desk-pin", "111111");
+    await p.click('button[type="submit"]');
+    await p.waitForSelector("[role=alert]", { timeout: 20000 }).catch(() => {});
+    const alert = await p.evaluate(`document.querySelector("[role=alert]")?.textContent ?? ""`);
+    check(/PIN salah/.test(String(alert)), `panitia: PIN salah ditolak (${alert})`);
+    await p.type("#desk-pin", PIN);
+    await p.click('button[type="submit"]');
+    await p.waitForSelector("[data-desk-count] span", { timeout: 60000 });
+    check((await p.evaluate(guestsApi)) === 200, "panitia: PIN benar → masuk");
+
+    // scan QR lewat kamera
+    await clickText(p, /Scan QR Tamu/);
+    const r1 = await waitResult(p);
+    check(
+      r1?.kind === "ok" && /Budi Santoso/.test(r1.text),
+      `panitia: scan QR → berhasil (${r1?.text})`,
+    );
+    const g1 = await db.guest.findFirst({ where: { invitationId, slug: guestKey } });
+    check(g1?.checkedInAt, "panitia: hadir tercatat di database");
+    await shot(p, "panitia-scan-berhasil");
+    await clickText(p, /Tamu berikutnya/);
+    // QR yang sama masih di depan kamera: diabaikan 5 dtk, lalu "sudah check-in"
+    await sleep(2500);
+    check(!(await p.$("[data-desk-result]")), "panitia: QR sama segera setelahnya diabaikan");
+    const r2 = await waitResult(p, 15000);
+    check(
+      r2?.kind === "already" && /Sudah check-in pukul/.test(r2.text),
+      `panitia: scan ulang → sudah check-in (${r2?.text})`,
+    );
+    await shot(p, "panitia-scan-sudah");
+    await clickText(p, /Batalkan check-in/);
+    await sleep(1200);
+    const g2 = await db.guest.findFirst({ where: { invitationId, slug: guestKey } });
+    check(g2 && !g2.checkedInAt, "panitia: batalkan check-in");
+    await clickText(p, /^Tutup$/);
+    await clickText(p, /Tutup kamera/);
+    await sleep(500);
+
+    // cari nama
+    await p.type("#desk-search", "siti");
+    await sleep(300);
+    await clickText(p, /^\s*Check-in\s*$/);
+    const r3 = await waitResult(p);
+    check(r3?.kind === "ok" && /Siti Aminah/.test(r3.text), "panitia: cari nama → check-in");
+    await clickText(p, /Tamu berikutnya/);
+
+    // tamu dadakan
+    await p.click("#desk-search", { count: 3 });
+    await p.keyboard.press("Backspace");
+    await p.type("#desk-search", "Pak Dadakan Sekali");
+    await sleep(300);
+    await clickText(p, /sebagai tamu dadakan/);
+    const r4 = await waitResult(p);
+    check(r4?.kind === "ok", "panitia: tamu dadakan ditambahkan & hadir");
+    const walk = await db.guest.findFirst({ where: { invitationId, name: "Pak Dadakan Sekali" } });
+    check(walk?.addedAtDesk && walk.checkedInAt, "panitia: tamu dadakan tercatat (addedAtDesk)");
+    await clickText(p, /Tamu berikutnya/);
+    await sleep(400);
+    const count = await p.evaluate(
+      `document.querySelector("[data-desk-count]")?.textContent ?? ""`,
+    );
+    check(/^2\s*\/\s*3$/.test(String(count).trim()), `panitia: penghitung 2 / 3 (${count})`);
+    await shot(p, "panitia-meja");
+
+    // PIN diganti pemilik → HP panitia lama keluar
+    await db.invitation.update({
+      where: { id: invitationId },
+      data: { checkinPinVersion: { increment: 1 } },
+    });
+    check((await p.evaluate(guestsApi)) === 401, "panitia: PIN diganti → sesi lama ditolak");
+    await p.reload({ waitUntil: "networkidle2" });
+    check(await p.$("#desk-pin"), "panitia: kembali ke layar PIN");
+    check(
+      errors.length === 0,
+      `panitia: tanpa error JS${errors.length ? ` — ${errors.join(" | ")}` : ""}`,
+    );
+  } finally {
+    await browser.close();
+    fs.rmSync(video, { force: true });
   }
 }
 

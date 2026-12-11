@@ -20,6 +20,9 @@ export const VARIANTS: readonly ColorVariant[] = [
     name: "Marun",
     swatch: ["#45171a", "#14301c", "#eae7e2"],
     tokens: {
+      // dialog QR check-in & halaman panitia: font tema
+      "--inv-ck-font-title": "var(--sm-serif), Georgia, serif",
+      "--inv-ck-font-body": "var(--sm-sans), system-ui, sans-serif",
       ...shared,
       "--inv-maroon": "#45171a",
       "--inv-maroon-light": "#5e2328",
@@ -38,6 +41,8 @@ export const VARIANTS: readonly ColorVariant[] = [
     name: "Navy",
     swatch: ["#1b2640", "#3a2a1c", "#ece8e1"],
     tokens: {
+      "--inv-ck-font-title": "var(--sm-serif), Georgia, serif",
+      "--inv-ck-font-body": "var(--sm-sans), system-ui, sans-serif",
       ...shared,
       "--inv-paper": "#ece8e1",
       "--inv-maroon": "#1b2640",
@@ -57,6 +62,8 @@ export const VARIANTS: readonly ColorVariant[] = [
     name: "Zaitun",
     swatch: ["#3d4527", "#5a2a1e", "#ebe6da"],
     tokens: {
+      "--inv-ck-font-title": "var(--sm-serif), Georgia, serif",
+      "--inv-ck-font-body": "var(--sm-sans), system-ui, sans-serif",
       ...shared,
       "--inv-paper": "#ebe6da",
       "--inv-maroon": "#3d4527",

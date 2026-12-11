@@ -6,6 +6,7 @@
  * (folder berawalan "_" dilewati) lalu menulis:
  *   - src/themes/registry.generated.ts      → daftar manifest (ringan, untuk listing)
  *   - src/themes/components.generated.tsx   → komponen tema via next/dynamic (lazy)
+ *   - src/themes/fonts.generated.ts         → kelas font tiap tema (halaman panitia)
  *
  * Dijalankan otomatis oleh predev / prebuild / theme:new. Manual: pnpm themes:sync
  */
@@ -89,6 +90,16 @@ ${slugs.map((s) => `  "${s}": dynamic(() => import("./${s}")),`).join("\n")}
 };
 `;
 
+// Kelas font tiap tema untuk halaman di luar undangan (mis. halaman panitia
+// /checkin). Semua font tema `preload: false` → hanya @font-face yang ikut,
+// file font diunduh bila dipakai.
+const fonts = `${HEADER}${slugs.map((s, i) => `import { fontClassName as f${i} } from "./${s}/fonts";`).join("\n")}
+
+export const THEME_FONT_CLASS: Record<string, string> = {
+${slugs.map((s, i) => `  "${s}": f${i},`).join("\n")}
+};
+`;
+
 const write = (file: string, content: string) => {
   const target = path.join(THEMES_DIR, file);
   if (fs.existsSync(target) && fs.readFileSync(target, "utf8") === content) return;
@@ -96,4 +107,5 @@ const write = (file: string, content: string) => {
 };
 write("registry.generated.ts", registry);
 write("components.generated.tsx", components);
+write("fonts.generated.ts", fonts);
 console.log(`themes:sync → ${slugs.length} tema: ${slugs.join(", ")}`);

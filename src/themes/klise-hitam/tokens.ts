@@ -25,6 +25,9 @@ export const VARIANTS: readonly ColorVariant[] = [
     name: "Hitam",
     swatch: ["#000000", "#efede4", "#7a7a7a"],
     tokens: {
+      // dialog QR check-in & halaman panitia: font tema
+      "--inv-ck-font-title": "var(--kh-serif), Georgia, serif",
+      "--inv-ck-font-body": "var(--kh-sans), system-ui, sans-serif",
       ...shared,
       "--inv-dark": "#000000",
       "--inv-bg": "#000000",
@@ -36,6 +39,8 @@ export const VARIANTS: readonly ColorVariant[] = [
     name: "Cokelat Kopi",
     swatch: ["#1d1510", "#efe6d6", "#8a6f55"],
     tokens: {
+      "--inv-ck-font-title": "var(--kh-serif), Georgia, serif",
+      "--inv-ck-font-body": "var(--kh-sans), system-ui, sans-serif",
       ...shared,
       "--inv-paper": "#efe6d6",
       "--inv-paper-2": "#e3d7c2",
@@ -49,6 +54,8 @@ export const VARIANTS: readonly ColorVariant[] = [
     name: "Biru Malam",
     swatch: ["#0c1220", "#eceae4", "#5b6b86"],
     tokens: {
+      "--inv-ck-font-title": "var(--kh-serif), Georgia, serif",
+      "--inv-ck-font-body": "var(--kh-sans), system-ui, sans-serif",
       ...shared,
       "--inv-dark": "#0c1220",
       "--inv-bg": "#0c1220",

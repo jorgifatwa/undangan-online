@@ -30,6 +30,9 @@ export const RENDA_VARIANTS: readonly ColorVariant[] = [
     name: "Rimba",
     swatch: ["#1d3a22", "#8b1a2b", "#e9cf86"],
     tokens: {
+      // dialog QR check-in & halaman panitia: font tema
+      "--inv-ck-font-title": "var(--rr-serif), Georgia, serif",
+      "--inv-ck-font-body": "var(--rr-body), Georgia, serif",
       ...shared,
       "--inv-filter-leaf": "saturate(1)",
       "--inv-filter-drape": "saturate(1)",
@@ -59,6 +62,8 @@ export const RENDA_VARIANTS: readonly ColorVariant[] = [
     name: "Sage",
     swatch: ["#56705c", "#9a4b57", "#ecd9a4"],
     tokens: {
+      "--inv-ck-font-title": "var(--rr-serif), Georgia, serif",
+      "--inv-ck-font-body": "var(--rr-body), Georgia, serif",
       ...shared,
       "--inv-filter-leaf": "saturate(0.45) brightness(1.3) hue-rotate(-6deg)",
       "--inv-filter-drape": "saturate(0.4) brightness(1.75) hue-rotate(-6deg)",
@@ -88,6 +93,8 @@ export const RENDA_VARIANTS: readonly ColorVariant[] = [
     name: "Kenari",
     swatch: ["#5a3f2a", "#7d3b22", "#e8c27a"],
     tokens: {
+      "--inv-ck-font-title": "var(--rr-serif), Georgia, serif",
+      "--inv-ck-font-body": "var(--rr-body), Georgia, serif",
       ...shared,
       "--inv-filter-leaf": "sepia(0.55) hue-rotate(-62deg) saturate(0.85) brightness(1.08)",
       "--inv-filter-drape": "sepia(0.55) hue-rotate(-62deg) saturate(0.9) brightness(1.25)",

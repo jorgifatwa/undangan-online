@@ -13,7 +13,7 @@ const CANDIDATES = [
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
 ].filter(Boolean) as string[];
 
-export async function launchBrowser(): Promise<Browser> {
+export async function launchBrowser(args: string[] = []): Promise<Browser> {
   const executablePath = CANDIDATES.find((p) => fs.existsSync(p));
   if (!executablePath) throw new Error("Chrome tidak ditemukan. Set env CHROME_PATH.");
   // CHROME_ARGS: flag tambahan, mis. "--disable-frame-rate-limit" saat laptop
@@ -22,7 +22,7 @@ export async function launchBrowser(): Promise<Browser> {
   return puppeteer.launch({
     executablePath,
     headless: true,
-    args: ["--hide-scrollbars", ...extra],
+    args: ["--hide-scrollbars", ...extra, ...args],
   });
 }
 

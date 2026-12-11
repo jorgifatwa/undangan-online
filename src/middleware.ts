@@ -52,7 +52,11 @@ export default function middleware(req: NextRequest, ev: NextFetchEvent) {
       );
     return res;
   }
-  if (pathname.startsWith("/p/") || pathname.startsWith("/isi/")) {
+  if (
+    pathname.startsWith("/p/") ||
+    pathname.startsWith("/isi/") ||
+    pathname.startsWith("/checkin/")
+  ) {
     // Link pratinjau rahasia: jangan diindeks & jangan bocorkan token lewat Referer.
     const res = NextResponse.next();
     res.headers.set("X-Robots-Tag", NOINDEX);
