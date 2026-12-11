@@ -148,6 +148,14 @@ async function buyer(browser: Browser, ownerId: string) {
     });
     check(await p.$("[data-checkin-offer]"), "pembeli: tab Check-in → tawaran add-on");
     check(/Rp\s?49\.000/.test(await text(p, "[data-checkin-offer]")), "pembeli: harga Rp49.000");
+    const links = await p.$$eval("[data-checkin-demo-links] a", (as) =>
+      as.map((a) => a.getAttribute("href") ?? ""),
+    );
+    check(
+      links.some((h) => h.startsWith("/preview/lili?checkin=1")) &&
+        links.some((h) => h.startsWith("/checkin/demo?tema=lili")),
+      "pembeli: tautan contoh QR & halaman panitia memakai tema undangan",
+    );
     await shot(p, "akun-tawaran");
     await clickText(p, /Aktifkan sekarang/);
     const active = await waitFor(async () => !!(await p.$("[data-checkin-active]")), 60000);

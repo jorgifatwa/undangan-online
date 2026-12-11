@@ -1,0 +1,43 @@
+/* Animasi halaman panitia (mode kiosk). Hormati prefers-reduced-motion. */
+.desk-fade {
+  animation: desk-fade 200ms ease-out;
+}
+@keyframes desk-fade {
+  from {
+    opacity: 0;
+  }
+}
+.desk-pop {
+  animation: desk-pop 380ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes desk-pop {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+.desk-scanline {
+  top: 14%;
+  animation: desk-scan 2.4s ease-in-out infinite alternate;
+}
+@keyframes desk-scan {
+  to {
+    top: 86%;
+  }
+}
+.desk-timer {
+  transform-origin: left;
+  animation: desk-timer linear forwards;
+}
+@keyframes desk-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk-fade,
+  .desk-pop,
+  .desk-scanline {
+    animation: none;
+  }
+}

@@ -82,7 +82,7 @@ export default function HargaPage() {
                         href="/checkin/demo?tema=lili"
                         className="text-primary underline underline-offset-4"
                       >
-                        Coba halaman penerima tamu
+                        Coba halaman penerima tamu &amp; mode kiosk
                       </Link>
                     </div>
                   )}

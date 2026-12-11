@@ -205,7 +205,7 @@ async function themeCase(
         `fetch("/api/u/${slug}/checkin?g=${personal.slug}").then((r) => r.status)`,
       );
       check(api === 404, `${themeId}: tanpa add-on → API QR 404`);
-      await ctx.close();
+      await ctx.close().catch(() => {});
     }
     await db.invitationAddon.create({ data: { invitationId: inv.id, addonId: "checkin" } });
 
@@ -248,7 +248,7 @@ async function themeCase(
         errors.length === 0,
         `${themeId}: tanpa error JS${errors.length ? ` — ${errors.join(" | ")}` : ""}`,
       );
-      await ctx.close();
+      await ctx.close().catch(() => {});
     }
 
     // link grup, HP kecil
@@ -287,7 +287,7 @@ async function themeCase(
         errors.length === 0,
         `${themeId} (grup): tanpa error JS${errors.length ? ` — ${errors.join(" | ")}` : ""}`,
       );
-      await ctx.close();
+      await ctx.close().catch(() => {});
     }
 
     // halaman panitia: tampil bertema (PIN & meja tamu)
@@ -321,7 +321,7 @@ async function themeCase(
         errors.length === 0,
         `${themeId} (panitia): tanpa error JS${errors.length ? ` — ${errors.join(" | ")}` : ""}`,
       );
-      await ctx.close();
+      await ctx.close().catch(() => {});
     }
     if (first) await deskFlow(slug, inv.id, personal.slug);
   } finally {
@@ -458,6 +458,41 @@ async function deskFlow(slug: string, invitationId: string, guestKey: string) {
     );
     check(/^2\s*\/\s*3$/.test(String(count).trim()), `panitia: penghitung 2 / 3 (${count})`);
     await shot(p, "panitia-meja");
+    check(await p.$("[data-desk-fullscreen]"), "panitia: tombol layar penuh di header");
+
+    // mode kiosk: tamu memindai sendiri (kamera palsu = QR Budi, belum check-in setelah dibatalkan)
+    await clickText(p, /Mulai mode kiosk/);
+    await p.waitForSelector("[data-kiosk]", { timeout: 10000 }).catch(() => {});
+    check(await p.$("[data-kiosk]"), "kiosk: tampil");
+    await p.waitForSelector("[data-kiosk-result]", { timeout: 20000 }).catch(() => {});
+    const k1 = (await p.evaluate(`(() => {
+      const d = document.querySelector("[data-kiosk-result]");
+      return d ? { kind: d.getAttribute("data-kiosk-result"), text: d.textContent } : null;
+    })()`)) as { kind: string; text: string } | null;
+    check(
+      k1?.kind === "ok" &&
+        /Selamat datang,/.test(k1.text) &&
+        /Budi Santoso/.test(k1.text) &&
+        /souvenir/.test(k1.text),
+      `kiosk: scan → "Selamat datang, Budi Santoso" + souvenir`,
+    );
+    await shot(p, "kiosk-berhasil");
+    // tutup sendiri, lalu QR yang sama (masih di depan kamera) → "sudah check-in"
+    await p.waitForSelector('[data-kiosk-result="already"]', { timeout: 20000 }).catch(() => {});
+    check(await p.$('[data-kiosk-result="already"]'), "kiosk: QR sama lagi → sudah check-in");
+    await p.reload({ waitUntil: "networkidle2" });
+    check(await p.$("[data-kiosk]"), "kiosk: tetap kiosk setelah dimuat ulang");
+    await shot(p, "kiosk");
+    await p.$eval('[aria-label="Keluar dari mode kiosk"]', (b) => (b as HTMLButtonElement).click());
+    await p.type('[data-kiosk-exit] input[aria-label="PIN panitia"]', "999999");
+    await p.waitForSelector("[data-kiosk-exit] [role=alert]", { timeout: 15000 }).catch(() => {});
+    check(await p.$("[data-kiosk]"), "kiosk: PIN salah → tetap kiosk");
+    await p.type('[data-kiosk-exit] input[aria-label="PIN panitia"]', PIN);
+    await p.waitForSelector("[data-desk-kiosk]", { timeout: 15000 }).catch(() => {});
+    check(
+      (await p.$("[data-desk-kiosk]")) && !(await p.$("[data-kiosk]")),
+      "kiosk: PIN benar → kembali ke meja tamu",
+    );
 
     // PIN diganti pemilik → HP panitia lama keluar
     await db.invitation.update({
@@ -563,13 +598,13 @@ async function demoCase(browser: Browser) {
       errors.length === 0,
       `demo pratinjau: tanpa error JS${errors.length ? ` — ${errors.join(" | ")}` : ""}`,
     );
-    await ctx.close();
+    await ctx.close().catch(() => {});
   }
   {
     const { ctx, p } = await open(browser, `${base}/preview/lili`);
     await openCover(p);
     check(!(await p.$("[data-inv-checkin-button]")), "pratinjau biasa: tanpa tombol QR");
-    await ctx.close();
+    await ctx.close().catch(() => {});
   }
   // halaman panitia contoh + pindai QR dari pratinjau (kamera palsu)
   const video = fakeCamera(`${base}/contoh?to=Tamu+Contoh&g=tamu-contoh-demo`);
@@ -608,6 +643,20 @@ async function demoCase(browser: Browser) {
     const c1 = await deskCount(p);
     check(/^5\s*\/\s*11$/.test(c1), `demo panitia: 5 / 11 hadir (${c1})`);
     await shot(p, "demo-panitia");
+    await clickText(p, /Mulai mode kiosk/);
+    await p.waitForSelector("[data-kiosk]", { timeout: 10000 }).catch(() => {});
+    check(await p.$("[data-kiosk]"), "demo kiosk: tampil");
+    await p.waitForSelector("[data-kiosk-result]", { timeout: 20000 }).catch(() => {});
+    check(
+      await p.$('[data-kiosk-result="already"]'),
+      "demo kiosk: QR tamu yang sudah hadir → sudah check-in",
+    );
+    await shot(p, "demo-kiosk");
+    await sleep(5500);
+    await p.$eval('[aria-label="Keluar dari mode kiosk"]', (b) => (b as HTMLButtonElement).click());
+    await clickText(p, /^Keluar$/);
+    await p.waitForSelector("[data-desk-kiosk]", { timeout: 10000 }).catch(() => {});
+    check(await p.$("[data-desk-kiosk]"), "demo kiosk: keluar tanpa PIN");
     check(
       errors.length === 0,
       `demo panitia: tanpa error JS${errors.length ? ` — ${errors.join(" | ")}` : ""}`,

@@ -86,7 +86,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Apakah ada buku tamu digital / QR check-in?",
-    a: `Ada, sebagai tambahan opsional: Buku Tamu Digital ${formatRupiah(getAddon(CHECKIN_ADDON_ID)?.price ?? 0)} sekali bayar per undangan, untuk semua tema. Tiap tamu mendapat QR pribadi di undangannya, panitia memindainya dengan HP (tanpa aplikasi, masuk dengan PIN), tamu tanpa QR cukup dicari namanya, dan rekap kedatangan bisa diunduh. Bisa diaktifkan kapan saja sebelum acara dari menu Check-in di akun Anda.`,
+    a: `Ada, sebagai tambahan opsional: Buku Tamu Digital ${formatRupiah(getAddon(CHECKIN_ADDON_ID)?.price ?? 0)} sekali bayar per undangan, untuk semua tema. Tiap tamu mendapat QR pribadi di undangannya, panitia memindainya dengan HP (tanpa aplikasi, masuk dengan PIN), tamu tanpa QR cukup dicari namanya, ada mode kiosk (tablet di meja, tamu memindai sendiri), dan rekap kedatangan bisa diunduh. Bisa diaktifkan kapan saja sebelum acara dari menu Check-in di akun Anda.`,
   },
   { q: "Bisakah dana dikembalikan?", a: REFUND_TEXT },
 ];

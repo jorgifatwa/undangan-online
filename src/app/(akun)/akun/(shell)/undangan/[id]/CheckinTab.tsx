@@ -12,6 +12,7 @@ import {
   ScanLine,
   Search,
   Send,
+  Tablet,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -98,6 +99,9 @@ export function CheckinTab(props: {
   /** Pembayaran yang belum selesai (lanjutkan, bukan tagihan baru). */
   pendingPayUrl: string | null;
   names: string;
+  /** Tema & warna undangan ini: tautan contoh memakai tampilannya. */
+  themeId: string;
+  variantId: string | null;
 }) {
   return props.enabled ? <Active {...props} /> : <Offer {...props} />;
 }
@@ -107,7 +111,11 @@ function Offer({
   live,
   priceLabel,
   pendingPayUrl,
+  themeId,
+  variantId,
 }: Parameters<typeof CheckinTab>[0]) {
+  const v = variantId ? `&variant=${encodeURIComponent(variantId)}` : "";
+  const w = variantId ? `&warna=${encodeURIComponent(variantId)}` : "";
   const router = useRouter();
   const [busy, start] = useTransition();
   const buy = () =>
@@ -124,6 +132,10 @@ function Offer({
     { icon: QrCode, text: "Tiap tamu mendapat QR pribadi di undangannya — di semua tema." },
     { icon: ScanLine, text: "Panitia memindai QR dengan HP sendiri, tanpa aplikasi tambahan." },
     { icon: UserPlus, text: "Tamu tanpa QR? Cari namanya, atau catat sebagai tamu dadakan." },
+    {
+      icon: Tablet,
+      text: "Mode kiosk: tablet di meja, tamu memindai sendiri & disambut namanya.",
+    },
     { icon: Users, text: "Rekap kedatangan langsung terlihat di sini & bisa diunduh (CSV)." },
   ];
   return (
@@ -150,6 +162,26 @@ function Offer({
               <span className="pt-1.5">{p.text}</span>
             </li>
           ))}
+          <li className="text-muted-foreground pt-1 text-sm" data-checkin-demo-links>
+            Lihat contohnya dengan tema undangan Anda:{" "}
+            <a
+              href={`/preview/${themeId}?checkin=1&to=Budi%20Santoso${v}`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-primary underline underline-offset-4"
+            >
+              QR di undangan
+            </a>{" "}
+            ·{" "}
+            <a
+              href={`/checkin/demo?tema=${themeId}${w}`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-primary underline underline-offset-4"
+            >
+              halaman penerima tamu &amp; mode kiosk
+            </a>
+          </li>
         </ul>
         <div className="bg-sand/60 grid gap-3 rounded-2xl border p-5 text-center md:min-w-64">
           <p className="font-heading text-3xl tabular-nums">{priceLabel}</p>

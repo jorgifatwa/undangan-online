@@ -281,6 +281,8 @@ export default async function AkunInvitationPage({
               deskUrl={`${siteConfig.appUrl}/checkin/${inv.slug}`}
               pendingPayUrl={pendingCheckin?.redirectUrl ?? null}
               names={info.names}
+              themeId={inv.themeId}
+              variantId={inv.colorVariant}
             />
           </TabsContent>
         </div>

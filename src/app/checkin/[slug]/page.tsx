@@ -7,15 +7,26 @@ import { THEME_FONT_CLASS } from "@/themes/fonts.generated";
 import { dummyFor } from "@/themes/_shared/dummy";
 import { getManifest, THEME_MANIFESTS } from "@/themes/registry";
 import "@/themes/_shared/runtime/runtime.css";
+import "./checkin.css";
 
 import { DeskApp } from "./DeskApp";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Penerima Tamu",
-  robots: { index: false, follow: false, nocache: true },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return {
+    title: "Penerima Tamu",
+    robots: { index: false, follow: false, nocache: true },
+    // "Tambahkan ke Layar Utama" → terbuka tanpa bar browser (layar penuh di iPhone)
+    manifest: `/checkin/${encodeURIComponent(slug)}/manifest.webmanifest`,
+    appleWebApp: { capable: true, title: "Penerima Tamu", statusBarStyle: "default" },
+  };
+}
 
 /**
  * Halaman panitia Buku Tamu Digital: /checkin/{slug}. Tampilan mengikuti tema
