@@ -12,10 +12,25 @@ export interface AddonDefinition {
   /** Satuan yang dibeli, mis. "12 foto", "100 pesan". */
   unit: string;
   /** Efek pada hak pakai per unit yang dibeli. */
-  effect?: { galleryPhotos?: number };
+  effect?: { galleryPhotos?: number; checkin?: boolean };
+  /** Hanya bisa dibeli sekali per undangan (fitur, bukan kapasitas). */
+  once?: boolean;
 }
 
+/** Id add-on Buku Tamu Digital (QR check-in di lokasi). */
+export const CHECKIN_ADDON_ID = "checkin";
+
 export const ADDONS: readonly AddonDefinition[] = [
+  {
+    id: CHECKIN_ADDON_ID,
+    label: "Buku Tamu Digital (QR Check-in)",
+    description:
+      "QR pribadi untuk setiap tamu, halaman panitia untuk scan di lokasi (bisa beberapa HP), dan rekap kedatangan yang bisa diunduh.",
+    price: 49_000,
+    unit: "per undangan",
+    effect: { checkin: true },
+    once: true,
+  },
   {
     id: "extra-gallery",
     label: "Foto galeri tambahan",

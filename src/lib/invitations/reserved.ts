@@ -43,6 +43,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "register",
   "auth",
   "akun",
+  "checkin",
   "profil",
   "pengaturan",
   "settings",

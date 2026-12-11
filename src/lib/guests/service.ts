@@ -25,7 +25,7 @@ async function owned(userId: string, invitationId: string) {
   return inv;
 }
 
-const nameSchema = z
+export const guestNameSchema = z
   .string()
   .transform((v) =>
     v
@@ -55,7 +55,7 @@ export interface GuestInput {
   line?: number;
 }
 
-function slugBase(name: string) {
+export function slugBase(name: string) {
   return (
     name
       .normalize("NFKD")
@@ -68,7 +68,7 @@ function slugBase(name: string) {
 }
 
 function clean(input: GuestInput) {
-  const name = nameSchema.parse(input.name);
+  const name = guestNameSchema.parse(input.name);
   const phoneRaw = input.phone?.trim();
   const phone = phoneRaw ? normalizeWaNumber(phoneRaw) : null;
   if (phoneRaw && !phone) throw new GuestError(`Nomor WA "${phoneRaw}" tidak valid.`);
@@ -280,7 +280,7 @@ export async function recordGuestResponse(
   }
   // anggota grup: hanya dicatat saat mengisi kehadiran (ucapan saja tidak menambah tamu)
   if (!input.attendance) return null;
-  const name = nameSchema.safeParse(input.name);
+  const name = guestNameSchema.safeParse(input.name);
   if (!name.success) return null;
   const existing = await db.guest.findFirst({
     where: { invitationId, parentId: g.id, name: { equals: name.data, mode: "insensitive" } },

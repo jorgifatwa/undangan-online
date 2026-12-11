@@ -170,51 +170,58 @@ model VerificationToken {
 // -----------------------------------------------------------------------------
 
 model Invitation {
-  id            String           @id @default(cuid())
-  userId        String
+  id                String           @id @default(cuid())
+  userId            String
   /// Dipakai untuk subdomain {slug}.domain.id dan fallback /u/{slug}.
-  slug          String           @unique
-  eventType     EventType
+  slug              String           @unique
+  eventType         EventType
   /// Merujuk ke manifest.id di src/themes/{theme-slug}.
-  themeId       String
+  themeId           String
   /// Kunci palet dari manifest tema (mis. "sage", "navy").
-  colorVariant  String?
+  colorVariant      String?
   /// Data undangan; bentuknya ditentukan Zod schema sesuai eventType.
-  data          Json             @default("{}")
-  status        InvitationStatus @default(DRAFT)
+  data              Json             @default("{}")
+  status            InvitationStatus @default(DRAFT)
   /// Null = masa uji (3 hari sejak terbit pertama + watermark). Diisi saat tema
   /// pertama kali dibeli; harga per tema, berlaku PER UNDANGAN.
-  purchasedAt   DateTime?
+  purchasedAt       DateTime?
   /// Total rupiah yang sudah dibayar untuk tema undangan ini. Pindah ke tema
   /// dengan harga ≤ kredit gratis; lebih mahal → bayar selisih.
-  themeCredit   Int              @default(0)
+  themeCredit       Int              @default(0)
   /// Tema yang sudah pernah dibayar untuk undangan ini (boleh kembali gratis).
-  ownedThemeIds String[]         @default([])
+  ownedThemeIds     String[]         @default([])
   /// Mode privat (segera hadir): hanya tamu dengan link personal yang bisa membuka.
-  isPrivate     Boolean          @default(false)
+  isPrivate         Boolean          @default(false)
   /// Counter denormalisasi agar dashboard cepat; detail ada di InvitationView.
-  viewCount     Int              @default(0)
-  publishedAt   DateTime?
+  viewCount         Int              @default(0)
+  publishedAt       DateTime?
   /// Perubahan terakhir OLEH PENGGUNA di editor (autosave, alamat, template).
   /// Dasar retensi draf; proses sistem (cron, migrasi, skrip admin) tidak
   /// mengubahnya — berbeda dengan updatedAt.
-  lastEditedAt  DateTime         @default(now())
+  lastEditedAt      DateTime         @default(now())
   /// Retensi draf: foto & musik draf yang belum pernah dibeli dan tidak diubah
   /// 90 hari dihapus otomatis (teks tetap). Null = media masih ada / belum dibersihkan.
-  mediaPurgedAt DateTime?
+  mediaPurgedAt     DateTime?
   /// Ditangguhkan admin (pelanggaran syarat). Selama terisi: halaman tamu, link
   /// pratinjau, gambar OG & API tamu → 404; pemilik tidak bisa menerbitkan.
-  suspendedAt   DateTime?
+  suspendedAt       DateTime?
   /// Alasan singkat yang ditampilkan ke pemilik.
-  suspendReason String?
+  suspendReason     String?
   /// Template pesan WhatsApp milik pemilik (null = template bawaan). Kolom
   /// terpisah dari `data` agar autosave editor tidak menimpanya.
-  shareTemplate String?
+  shareTemplate     String?
   /// Masa aktif setelah tayang lewat link khusus (pengaturan global super admin
   /// saat konfirmasi). Selama belum lewat, pembeli bebas mengubah data.
-  activeUntil   DateTime?
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  activeUntil       DateTime?
+  /// Buku Tamu Digital (add-on "checkin"): PIN panitia 6 angka (hash bcrypt).
+  checkinPinHash    String?
+  /// Naik setiap PIN diganti → semua sesi HP panitia sebelumnya tidak berlaku.
+  checkinPinVersion Int              @default(0)
+  /// Pengaman tebak PIN: jumlah salah berturut-turut & waktu salah terakhir.
+  checkinPinFails   Int              @default(0)
+  checkinPinFailAt  DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
 
   user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   guests       Guest[]
@@ -267,6 +274,8 @@ model Guest {
   sentAt          DateTime?
   /// Diisi saat QR check-in dipindai di lokasi acara.
   checkedInAt     DateTime?
+  /// Tamu dadakan yang ditambahkan panitia di meja penerima tamu.
+  addedAtDesk     Boolean     @default(false)
   /// PERSONAL = link per tamu; GROUP = satu link untuk grup WA (yang mengisi
   /// RSVP tercatat sebagai anggota); PAPER = tamu undangan cetak (tanpa kirim WA).
   kind            GuestKind   @default(PERSONAL)
@@ -378,6 +387,8 @@ model Order {
   /// Mis. "qris", "gopay", "bank_transfer", "credit_card".
   paymentType     String?
   snapToken       String?
+  /// Halaman bayar Midtrans Snap (lanjutkan pembayaran yang belum selesai).
+  redirectUrl     String?
   /// Payload notifikasi terakhir dari webhook Midtrans (audit).
   rawNotification Json?
   paidAt          DateTime?

@@ -86,6 +86,8 @@ export interface Entitlements {
   customMusicTracks: number;
   /** Pengaman server, tidak ditampilkan. */
   storageQuotaMb: number;
+  /** Buku Tamu Digital (add-on): QR check-in tamu & halaman panitia. */
+  checkin: boolean;
 }
 
 /** Hak pakai undangan ini (dipakai server: halaman publik, upload, editor). */
@@ -109,6 +111,7 @@ export function getEntitlements(
     galleryLimit: LIMITS.galleryPhotos + extraGallery,
     customMusicTracks: LIMITS.customMusicTracks,
     storageQuotaMb: purchased ? STORAGE_QUOTA_MB.paid : STORAGE_QUOTA_MB.draft,
+    checkin: addons.some((a) => a.quantity > 0 && getAddon(a.addonId)?.effect?.checkin),
   };
 }
 
@@ -124,6 +127,7 @@ export const PREVIEW_ENTITLEMENTS: Entitlements = {
   galleryLimit: LIMITS.galleryPhotos,
   customMusicTracks: LIMITS.customMusicTracks,
   storageQuotaMb: STORAGE_QUOTA_MB.paid,
+  checkin: false,
 };
 
 /**
@@ -204,7 +208,7 @@ export function buildOrderLines(
     const def = getAddon(a.addonId);
     if (!def) throw new PricingError("Add-on tidak ditemukan.");
     if (def.price === null) throw new PricingError(`${def.label} belum tersedia.`);
-    const qty = Math.max(1, Math.floor(a.qty));
+    const qty = def.once ? 1 : Math.max(1, Math.floor(a.qty));
     lines.push({
       kind: "ADDON",
       refId: def.id,
