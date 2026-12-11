@@ -5,6 +5,7 @@ import {
   Link2,
   MessagesSquare,
   PenLine,
+  QrCode,
   Send,
   UserCheck,
   Users,
@@ -23,15 +24,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { requireCustomer } from "@/lib/auth-guard";
 import { claimPhase } from "@/lib/claims/guard";
 import { db } from "@/lib/db";
-import { formatTanggal } from "@/lib/format";
+import { formatRupiah, formatTanggal } from "@/lib/format";
 import { guestbookStats } from "@/lib/guestbook/service";
 import { isActive } from "@/lib/invitations/publish";
 import { shareInfo } from "@/lib/invitations/share";
 import { summarize } from "@/lib/invitations/summary";
-import { invitationUrl } from "@/lib/site";
+import { checkinEnabled } from "@/lib/checkin/service";
+import { refreshPendingOrders } from "@/lib/orders/addon-checkout";
+import { CHECKIN_ADDON_ID, getAddon } from "@/lib/pricing/addons";
+import { invitationUrl, siteConfig } from "@/lib/site";
 import { parseInvitationData } from "@/schemas";
 import { getManifest, themeThumb } from "@/themes/registry";
 
+import { CheckinTab } from "./CheckinTab";
 import { GuestManager } from "./GuestManager";
 import { GuestbookTab } from "./GuestbookTab";
 import { SharePreview } from "./SharePreview";
@@ -48,11 +53,11 @@ export default async function AkunInvitationPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; bayar?: string }>;
 }) {
   const { id } = await params;
-  const { tab: rawTab } = await searchParams;
-  const tab = rawTab === "ucapan" ? "ucapan" : "tamu";
+  const { tab: rawTab, bayar } = await searchParams;
+  const tab = rawTab === "ucapan" || rawTab === "checkin" ? rawTab : "tamu";
   const user = await requireCustomer();
   const inv = await db.invitation.findFirst({
     where: { id: String(id).slice(0, 40), userId: user.id },
@@ -62,17 +67,32 @@ export default async function AkunInvitationPage({
   const parsed = parseInvitationData(inv.eventType, inv.data);
   if (!parsed.ok) notFound();
 
+  // kembali dari halaman bayar add-on: cek status ke Midtrans (webhook bisa terlambat)
+  if (bayar) await refreshPendingOrders(inv.id).catch(() => {});
   const phase = claimPhase(inv.claim, inv);
   const live = isActive(inv);
   const s = summarize(inv.eventType, inv.data);
   const info = shareInfo(parsed.value);
   const manifest = getManifest(inv.themeId);
   const thumb = themeThumb(inv.themeId);
-  const [many, guestTotal, guestSent, stats] = await Promise.all([
+  const checkinAddon = getAddon(CHECKIN_ADDON_ID);
+  const [many, guestTotal, guestSent, stats, checkin, pendingCheckin] = await Promise.all([
     db.invitation.count({ where: { userId: user.id } }).then((n) => n > 1),
     db.guest.count({ where: { invitationId: inv.id, kind: { not: "GROUP" } } }),
     db.guest.count({ where: { invitationId: inv.id, NOT: { sentAt: null } } }),
     guestbookStats(inv.id),
+    checkinEnabled(inv.id),
+    db.order.findFirst({
+      where: {
+        invitationId: inv.id,
+        status: "PENDING",
+        midtransOrderId: { startsWith: "UO-" },
+        redirectUrl: { not: null },
+        createdAt: { gte: new Date(Date.now() - 25 * 60_000) },
+        items: { some: { kind: "ADDON", refId: CHECKIN_ADDON_ID } },
+      },
+      select: { redirectUrl: true },
+    }),
   ]);
 
   const tiles = [
@@ -228,6 +248,11 @@ export default async function AkunInvitationPage({
               <MessagesSquare /> Ucapan &amp; RSVP
             </Link>
           </TabsTrigger>
+          <TabsTrigger value="checkin" asChild className={radixTabItemClass}>
+            <Link href={`/akun/undangan/${inv.id}?tab=checkin`} scroll={false}>
+              <QrCode /> Check-in
+            </Link>
+          </TabsTrigger>
         </TabsList>
         {/* Kedua tab tetap terpasang & ditumpuk di sel grid yang sama: yang tidak aktif
             tak terlihat (visibility) tapi tetap memakai tempat → tinggi area = tab
@@ -244,6 +269,19 @@ export default async function AkunInvitationPage({
           </TabsContent>
           <TabsContent value="ucapan" forceMount className={STACKED}>
             <GuestbookTab invitationId={inv.id} slug={inv.slug} />
+          </TabsContent>
+          <TabsContent value="checkin" forceMount className={STACKED}>
+            <CheckinTab
+              invitationId={inv.id}
+              slug={inv.slug}
+              enabled={checkin}
+              live={live}
+              pinSet={!!inv.checkinPinHash}
+              priceLabel={formatRupiah(checkinAddon?.price ?? 0)}
+              deskUrl={`${siteConfig.appUrl}/checkin/${inv.slug}`}
+              pendingPayUrl={pendingCheckin?.redirectUrl ?? null}
+              names={info.names}
+            />
           </TabsContent>
         </div>
       </Tabs>

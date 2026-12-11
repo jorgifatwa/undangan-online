@@ -46,6 +46,7 @@
     "e2e:web-login": "tsx --env-file=.env --conditions=react-server scripts/e2e-web-login.ts",
     "e2e:themes": "tsx --env-file=.env --conditions=react-server scripts/e2e-themes.ts",
     "e2e:checkin": "tsx --env-file=.env scripts/e2e-checkin.ts",
+    "e2e:checkin-akun": "tsx --env-file=.env scripts/e2e-checkin-akun.ts",
     "admin:create": "tsx --env-file=.env scripts/admin-create.ts",
     "e2e:admin": "tsx --env-file=.env --conditions=react-server scripts/e2e-admin.ts",
     "e2e:web-order": "tsx --env-file=.env --conditions=react-server scripts/e2e-web-order.ts",

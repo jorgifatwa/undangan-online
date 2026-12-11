@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, Ellipsis, KeyRound, Link2, Timer, XCircle } from "lucide-react";
+import { CalendarPlus, Ellipsis, KeyRound, Link2, QrCode, Timer, XCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -36,6 +36,7 @@ import { Label } from "@/components/ui/label";
 
 import {
   extendActiveAction,
+  grantCheckinAction,
   extendClaimAction,
   issueLoginAction,
   revokeClaimAction,
@@ -54,6 +55,7 @@ export function ClaimRowActions({
   defaultEmail,
   hasLogin,
   emailEnabled,
+  hasCheckin = false,
 }: {
   claimId: string;
   customerName: string;
@@ -62,12 +64,15 @@ export function ClaimRowActions({
   defaultEmail: string;
   hasLogin: boolean;
   emailEnabled: boolean;
+  /** Buku Tamu Digital (add-on check-in) sudah aktif. */
+  hasCheckin?: boolean;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [issued, setIssued] = useState<IssuedMessage | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [confirmCheckin, setConfirmCheckin] = useState(false);
   const [loginEmail, setLoginEmail] = useState(defaultEmail);
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, done: string) =>
@@ -128,6 +133,14 @@ export function ClaimRowActions({
               </DropdownMenuItem>
             </>
           )}
+          {!hasCheckin && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setConfirmCheckin(true)}>
+                <QrCode /> Aktifkan Buku Tamu Digital
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -160,6 +173,26 @@ export function ClaimRowActions({
               }}
             >
               {confirm === "revoke" ? "Cabut" : "Buat link baru"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={confirmCheckin} onOpenChange={setConfirmCheckin}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Aktifkan Buku Tamu Digital?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Untuk {customerName} — mis. add-on sudah dibayar di marketplace. Tercatat sebagai
+              pesanan lunas (manual). Pembeli lalu mengatur PIN panitia di menu Check-in akunnya.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => run(() => grantCheckinAction(claimId), "Buku Tamu Digital diaktifkan")}
+            >
+              Aktifkan
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

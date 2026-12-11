@@ -91,6 +91,7 @@ export default async function ClaimLinksPage({
             themeId: true,
             activeUntil: true,
             user: { select: { email: true } },
+            addons: { where: { addonId: "checkin" }, select: { id: true }, take: 1 },
           },
         },
       },
@@ -211,6 +212,11 @@ export default async function ClaimLinksPage({
                           · {c.source === "WEBSITE" ? "Website" : (c.marketplace ?? "Marketplace")}
                           {c.marketplaceOrder && ` #${c.marketplaceOrder}`}
                         </p>
+                        {c.invitation.addons.length > 0 && (
+                          <p className="text-xs font-medium text-emerald-700">
+                            + Buku Tamu Digital
+                          </p>
+                        )}
                       </TableCell>
                       <TableCell className="text-muted-foreground hidden align-top text-xs whitespace-normal lg:table-cell">
                         <p>Dibuat {formatTanggal(c.createdAt)}</p>
@@ -233,6 +239,7 @@ export default async function ClaimLinksPage({
                           defaultEmail={c.invitation.user.email ?? c.customerEmail ?? ""}
                           hasLogin={!!c.invitation.user.email}
                           emailEnabled={emailEnabled}
+                          hasCheckin={c.invitation.addons.length > 0}
                         />
                       </TableCell>
                     </TableRow>

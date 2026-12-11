@@ -13,6 +13,9 @@ import { createClaim, hashClaimToken } from "@/lib/claims/service";
 import { claimLinkMessage, claimUrl, loginMessage } from "@/lib/claims/messages";
 import { db } from "@/lib/db";
 import { isEndedSlug } from "@/lib/invitations/ended";
+import { grantAddonByAdmin } from "@/lib/orders/addon-checkout";
+import { PricingError } from "@/lib/orders/service";
+import { CHECKIN_ADDON_ID } from "@/lib/pricing/addons";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { plainMessageEmail } from "@/lib/email-templates";
 import { normalizeWaNumber } from "@/lib/invitations/share";
@@ -181,6 +184,27 @@ export async function extendActiveAction(claimId: string, days: number): Promise
     data: { activeUntil: new Date(base + d.data * 86400_000) },
   });
   await audit(admin.email ?? admin.id, "claim.extendActive", claim.invitationId, { days: d.data });
+  revalidatePath(PATH);
+  return { ok: true };
+}
+
+/**
+ * Aktifkan Buku Tamu Digital (add-on check-in) untuk pembeli — mis. dibayar
+ * di marketplace. Tercatat sebagai pesanan LUNAS "manual" + AdminAudit.
+ */
+export async function grantCheckinAction(claimId: string): Promise<R<object>> {
+  const admin = await requireAdmin();
+  const claim = await db.claimLink.findUnique({
+    where: { id: claimId },
+    select: { invitationId: true, status: true },
+  });
+  if (!claim || claim.status === "REVOKED") return { ok: false, error: "Link tidak ditemukan." };
+  try {
+    await grantAddonByAdmin(claim.invitationId, CHECKIN_ADDON_ID, admin.email ?? admin.id);
+  } catch (e) {
+    if (e instanceof PricingError) return { ok: false, error: e.message };
+    throw e;
+  }
   revalidatePath(PATH);
   return { ok: true };
 }
