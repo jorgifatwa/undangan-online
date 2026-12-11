@@ -22,7 +22,7 @@ const H = 844;
  * tema ASLI; nama dikirim lewat postMessage (lihat DemoPreview). Iframe baru
  * dimuat saat section mendekati layar agar tidak membebani hero.
  */
-export function Demo({ themes }: { themes: DemoTheme[] }) {
+export function Demo({ themes, head }: { themes: DemoTheme[]; head?: React.ReactNode }) {
   const [themeId, setThemeId] = useState(themes[0]?.id);
   const [primary, setPrimary] = useState("");
   const [secondary, setSecondary] = useState("");
@@ -86,74 +86,98 @@ export function Demo({ themes }: { themes: DemoTheme[] }) {
   if (!theme) return null;
   const scale = 0.62;
   return (
-    <div className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
-      <div className="space-y-5" data-reveal>
-        <div>
+    <div className="grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+      <div className="min-w-0 space-y-6">
+        {head}
+        <div data-reveal>
           <p className="text-sm font-medium">Pilih tema</p>
-          <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Tema demo">
-            {themes.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="radio"
-                aria-checked={t.id === themeId}
-                onClick={() => {
-                  if (t.id === themeId) return;
-                  setReady(false);
-                  setThemeId(t.id);
-                }}
-                className={cn(
-                  "rounded-full border px-4 py-2 text-sm transition-colors",
-                  t.id === themeId
-                    ? "bg-foreground text-background border-foreground"
-                    : "hover:bg-sand",
-                )}
-              >
-                {t.name}
-                <span className="ml-1.5 text-xs opacity-70">
-                  {t.eventType === "WEDDING" ? "Pernikahan" : "Ulang tahun"}
-                </span>
-              </button>
-            ))}
+          <div className="relative mt-3">
+            <div
+              className="no-scrollbar -mx-2 flex snap-x scroll-px-2 gap-3 overflow-x-auto px-2 pt-1.5 pb-2"
+              role="radiogroup"
+              aria-label="Tema demo"
+            >
+              {themes.map((t) => {
+                const on = t.id === themeId;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    aria-label={`${t.name} (${t.eventType === "WEDDING" ? "pernikahan" : "ulang tahun"})`}
+                    onClick={() => {
+                      if (on) return;
+                      setReady(false);
+                      setThemeId(t.id);
+                    }}
+                    className="group w-[76px] shrink-0 snap-start text-left"
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "block h-[100px] rounded-xl border bg-cover bg-top transition",
+                        on
+                          ? "ring-foreground ring-offset-background ring-2 ring-offset-2"
+                          : "opacity-80 group-hover:opacity-100",
+                      )}
+                      style={{
+                        background: t.thumb ? `top / cover url(${t.thumb})` : t.background,
+                      }}
+                    />
+                    <span
+                      className={cn(
+                        "mt-2 block truncate text-xs",
+                        on ? "font-medium" : "text-muted-foreground",
+                      )}
+                    >
+                      {t.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
-        <label className="block">
-          <span className="text-sm font-medium">
-            {wedding ? "Namamu" : "Nama yang berulang tahun"}
-          </span>
-          <input
-            id="demo-primary"
-            value={primary}
-            maxLength={24}
-            onChange={(e) => setPrimary(e.target.value)}
-            placeholder={wedding ? "mis. Laras" : "mis. Aira"}
-            autoComplete="off"
-            className="bg-card focus-visible:ring-primary/30 mt-1.5 w-full rounded-2xl border px-4 py-3 text-base outline-none focus-visible:ring-4"
-          />
-        </label>
-        {wedding && (
+        <div className="space-y-5" data-reveal>
           <label className="block">
-            <span className="text-sm font-medium">Nama pasangan</span>
+            <span className="text-sm font-medium">
+              {wedding ? "Namamu" : "Nama yang berulang tahun"}
+            </span>
             <input
-              id="demo-secondary"
-              value={secondary}
+              id="demo-primary"
+              value={primary}
               maxLength={24}
-              onChange={(e) => setSecondary(e.target.value)}
-              placeholder="mis. Bima"
+              onChange={(e) => setPrimary(e.target.value)}
+              placeholder={wedding ? "mis. Laras" : "mis. Aira"}
               autoComplete="off"
               className="bg-card focus-visible:ring-primary/30 mt-1.5 w-full rounded-2xl border px-4 py-3 text-base outline-none focus-visible:ring-4"
             />
           </label>
-        )}
-        <p className="text-muted-foreground text-sm">
-          Ini tema yang sama persis dengan undangan sungguhan. Ketuk tombol di cover untuk membuka
-          isinya.
-        </p>
+          {wedding && (
+            <label className="block">
+              <span className="text-sm font-medium">Nama pasangan</span>
+              <input
+                id="demo-secondary"
+                value={secondary}
+                maxLength={24}
+                onChange={(e) => setSecondary(e.target.value)}
+                placeholder="mis. Bima"
+                autoComplete="off"
+                className="bg-card focus-visible:ring-primary/30 mt-1.5 w-full rounded-2xl border px-4 py-3 text-base outline-none focus-visible:ring-4"
+              />
+            </label>
+          )}
+          <p className="text-muted-foreground text-sm">
+            Ini tema yang sama persis dengan undangan sungguhan. Ketuk tombol di cover untuk membuka
+            isinya.
+          </p>
+        </div>
       </div>
 
       <div
         ref={box}
-        className="mx-auto"
+        className="mx-auto md:sticky md:top-24"
         data-reveal
         style={{ ["--reveal-delay" as string]: "120ms" }}
       >

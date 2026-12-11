@@ -8,7 +8,6 @@ import { business, waLink } from "@/config/business";
 import { INCLUDED, PAYMENT_TEXT } from "@/lib/marketing/content";
 import { landingJsonLd } from "@/lib/marketing/jsonld";
 import { priceRange } from "@/lib/pricing";
-import { formatRupiah } from "@/lib/format";
 import { siteConfig } from "@/lib/site";
 import { THEME_MANIFESTS, themeThumb } from "@/themes/registry";
 
@@ -179,23 +178,29 @@ export default function HomePage() {
 
       <section id="demo" className="bg-sand paper scroll-mt-16 border-y">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-          <SectionHead
-            center={false}
-            eyebrow="Coba sekarang"
-            title="Ketik namamu, lihat undanganmu"
-            lead="Tanpa daftar dulu. Nama yang kamu ketik langsung tampil di cover undangan digital sungguhan."
+          <Demo
+            themes={demoThemes}
+            head={
+              <SectionHead
+                center={false}
+                eyebrow="Coba sekarang"
+                title="Ketik namamu, lihat undanganmu"
+                lead="Tanpa daftar dulu. Nama yang kamu ketik langsung tampil di cover undangan digital sungguhan."
+              />
+            }
           />
-          <div className="mt-10">
-            <Demo themes={demoThemes} />
-          </div>
         </div>
       </section>
 
       <section id="harga" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-20 sm:px-6 sm:py-28">
         <SectionHead
           eyebrow="Harga"
-          title="Harga per tema, semua fitur termasuk"
-          lead={`Mulai ${formatRupiah(priceRange().min)}, sekali bayar per undangan — tanpa paket, tanpa langganan.`}
+          title={
+            priceRange().min === priceRange().max
+              ? "Satu harga, semua fitur termasuk"
+              : "Harga per tema, semua fitur termasuk"
+          }
+          lead="Tanpa paket, tanpa langganan — pilih tema, isi undangannya, bayar sekali."
         />
         <div className="mt-12">
           <PriceList themes={[...THEME_MANIFESTS]} included={INCLUDED} />

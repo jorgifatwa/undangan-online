@@ -216,17 +216,27 @@ async function main() {
   check(!!(await m.$('#tema a[href="/preview/pita-krayon"]')), "tombol Coba ke /preview");
   check(!!(await m.$('#tema a[href^="/pesan/tirai-beludru"]')), "tombol Pesan ke /pesan");
 
-  // Harga: daftar per tema dari manifest
+  // Harga: satu kartu ringkas (harga/rentang dari manifest) + add-on Buku Tamu
   await m.evaluate(`document.getElementById("harga").scrollIntoView()`);
   await sleep(400);
   const priceText = await m.$eval("#harga", (e) => (e as HTMLElement).innerText);
-  const prices = [...new Set(THEME_MANIFESTS.map((t) => `Rp${t.price.toLocaleString("id-ID")}`))];
+  const allPrices = THEME_MANIFESTS.map((t) => t.price);
+  const prices = [...new Set([Math.min(...allPrices), Math.max(...allPrices)])].map(
+    (n) => `Rp${n.toLocaleString("id-ID")}`,
+  );
   check(
     prices.every((p) => priceText.includes(p)) &&
       priceText.includes("Sudah termasuk di setiap tema") &&
-      priceText.includes("Aktif 12 bulan setelah acara") &&
+      /Aktif 12 bulan/.test(priceText) &&
       !/Basic|Premium|Exclusive|paket Gratis/.test(priceText),
-    `harga per tema dari manifest (${prices.join(", ")}) + yang termasuk (tanpa paket)`,
+    `harga dari manifest (${prices.join(", ")}) + yang termasuk (tanpa paket)`,
+  );
+  check(
+    (await m.$$("[data-price-card]")).length === 1 &&
+      !!(await m.$('[data-price-addon][href="/buku-tamu"]')) &&
+      !!(await m.$('#harga a[href="/tema"]')) &&
+      !!(await m.$('#harga a[href="/harga"]')),
+    "harga: satu kartu ringkas + add-on Buku Tamu + Pilih tema / Detail harga",
   );
   if (shots) await m.screenshot({ path: `${shots}/m-3-harga.png` });
 
