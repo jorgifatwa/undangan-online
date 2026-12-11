@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -153,6 +154,27 @@ export default function HomePage() {
           lead="Dari mengisi undangan, mengelola tamu, sampai memantau siapa yang hadir."
         />
         <Numbered />
+        <Link
+          href="/buku-tamu"
+          className="bg-sand paper group mt-10 flex flex-col gap-4 rounded-3xl border p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8"
+          data-landing-checkin
+          data-reveal
+        >
+          <div>
+            <p className="text-gold-ink text-[11px] font-semibold tracking-[0.24em] uppercase">
+              Add-on · Buku Tamu Digital
+            </p>
+            <p className="font-heading mt-2 text-2xl tracking-tight sm:text-3xl">
+              Di hari H, tamu cukup tunjukkan QR dari undangannya
+            </p>
+            <p className="text-muted-foreground mt-2 max-w-xl text-sm leading-relaxed">
+              Panitia memindai dengan HP atau tablet mode kiosk, kehadiran tercatat otomatis.
+            </p>
+          </div>
+          <span className="bg-background inline-flex shrink-0 items-center gap-2 self-start rounded-full border px-5 py-2.5 text-sm font-medium transition-transform group-hover:translate-x-1 sm:self-center">
+            Lihat cara kerjanya <ArrowRight className="size-4" />
+          </span>
+        </Link>
       </section>
 
       <section id="demo" className="bg-sand paper scroll-mt-16 border-y">

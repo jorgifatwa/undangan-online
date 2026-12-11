@@ -84,6 +84,12 @@ export default function HargaPage() {
                       >
                         Coba halaman penerima tamu &amp; mode kiosk
                       </Link>
+                      <Link
+                        href="/buku-tamu"
+                        className="text-primary underline underline-offset-4"
+                      >
+                        Cara kerjanya
+                      </Link>
                     </div>
                   )}
                 </CardContent>

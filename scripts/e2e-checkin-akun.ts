@@ -153,8 +153,9 @@ async function buyer(browser: Browser, ownerId: string) {
     );
     check(
       links.some((h) => h.startsWith("/preview/lili?checkin=1")) &&
-        links.some((h) => h.startsWith("/checkin/demo?tema=lili")),
-      "pembeli: tautan contoh QR & halaman panitia memakai tema undangan",
+        links.some((h) => h.startsWith("/checkin/demo?tema=lili")) &&
+        links.includes("/buku-tamu"),
+      "pembeli: tautan contoh QR & halaman panitia memakai tema undangan + cara kerja",
     );
     await shot(p, "akun-tawaran");
     await clickText(p, /Aktifkan sekarang/);

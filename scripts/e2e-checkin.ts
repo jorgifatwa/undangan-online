@@ -673,6 +673,41 @@ async function demoCase(browser: Browser) {
       !/QR check-in di lokasi/.test(String(await p.evaluate(`document.body.textContent`))),
       "/harga: QR check-in tidak lagi 'Segera hadir'",
     );
+    check(
+      await p.$('[data-addon="checkin"] a[href="/buku-tamu"]'),
+      "/harga: tautan 'Cara kerjanya' → /buku-tamu",
+    );
+
+    // Halaman penjelasan /buku-tamu
+    const res = await p.goto(`${base}/buku-tamu`, { waitUntil: "networkidle2" });
+    check(res?.status() === 200, "/buku-tamu: 200");
+    const bt = (await p.evaluate(`(() => ({
+      steps: document.querySelectorAll("[data-buku-tamu-steps] > li").length,
+      modes: document.querySelectorAll("[data-buku-tamu-modes] > article").length,
+      themes: document.querySelectorAll("[data-buku-tamu-themes] > li").length,
+      desk: document.querySelectorAll('[data-buku-tamu-themes] a[href^="/checkin/demo?tema="]').length,
+      qr: document.querySelectorAll('[data-buku-tamu-themes] a[href*="?checkin=1"]').length,
+      price: /Rp\\s?49\\.000/.test(document.body.textContent ?? ""),
+    }))()`)) as Record<string, number | boolean>;
+    check(
+      bt.steps === 4 && bt.modes === 2 && bt.price,
+      `/buku-tamu: 4 langkah, 2 cara (HP & kiosk), harga (${JSON.stringify(bt)})`,
+    );
+    check(
+      bt.themes === THEMES.length && bt.desk === THEMES.length && bt.qr === THEMES.length,
+      `/buku-tamu: demo per tema (${bt.themes}/${THEMES.length})`,
+    );
+    const heroDemo = await p.$eval("[data-hero-demo]", (a) => (a as HTMLAnchorElement).href);
+    const demo = await p.goto(heroDemo, { waitUntil: "networkidle2" });
+    check(
+      demo?.status() === 200 && (await p.waitForSelector("[data-desk-count]").catch(() => null)),
+      "/buku-tamu: tombol demo → halaman penerima tamu contoh",
+    );
+    await p.goto(base, { waitUntil: "networkidle2" });
+    check(
+      await p.$('[data-landing-checkin][href="/buku-tamu"]'),
+      "beranda: pita Buku Tamu Digital → /buku-tamu",
+    );
   } finally {
     await cam.close();
     fs.rmSync(video, { force: true });

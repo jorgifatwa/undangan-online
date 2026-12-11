@@ -180,6 +180,16 @@ function Offer({
               className="text-primary underline underline-offset-4"
             >
               halaman penerima tamu &amp; mode kiosk
+            </a>{" "}
+            ·{" "}
+            <a
+              href="/buku-tamu"
+              target="_blank"
+              rel="noreferrer"
+              className="text-primary underline underline-offset-4"
+              data-checkin-guide
+            >
+              cara kerjanya
             </a>
           </li>
         </ul>

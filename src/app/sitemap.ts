@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "", priority: 1, freq: "weekly" },
     { path: "/tema", priority: 0.9, freq: "weekly" },
     { path: "/harga", priority: 0.8, freq: "monthly" },
+    { path: "/buku-tamu", priority: 0.7, freq: "monthly" },
     { path: "/tentang", priority: 0.5, freq: "yearly" },
     { path: "/syarat", priority: 0.3, freq: "yearly" },
     { path: "/privasi", priority: 0.3, freq: "yearly" },

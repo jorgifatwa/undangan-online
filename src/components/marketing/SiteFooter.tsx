@@ -11,6 +11,7 @@ import { InstagramIcon, WhatsAppIcon } from "./BrandIcons";
 const LINKS = [
   { href: "/tema", label: "Tema" },
   { href: "/harga", label: "Harga" },
+  { href: "/buku-tamu", label: "Buku Tamu Digital" },
   { href: "/tentang", label: "Tentang kami" },
   { href: "/syarat", label: "Syarat & Ketentuan" },
   { href: "/privasi", label: "Kebijakan Privasi" },

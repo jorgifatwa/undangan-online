@@ -65,6 +65,8 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "terms",
   "privacy",
   "tentang",
+  "buku-tamu",
+  "bukutamu",
   "about",
   "kontak",
   "contact",
