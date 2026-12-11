@@ -25,6 +25,15 @@ const shared = {
   "--inv-surface": "#ffffff",
   "--inv-surface-text": "#3f8f4a",
   "--inv-backdrop": "#e4e2dd",
+  // dialog QR check-in (runtime CheckinPass): kertas catatan + aksen merah varian
+  "--inv-ck-card": "var(--inv-paper-note)",
+  "--inv-ck-text": "var(--inv-ink)",
+  "--inv-ck-accent": "var(--inv-red)",
+  "--inv-ck-accent-text": "var(--inv-cream)",
+  "--inv-ck-line": "var(--inv-red)",
+  "--inv-ck-border": "rgb(0 0 0 / 0.12)",
+  "--inv-ck-font-title": "var(--km-hand), cursive",
+  "--inv-ck-font-body": "var(--km-type), monospace",
 } as const;
 export const VARIANTS: readonly ColorVariant[] = [
   {

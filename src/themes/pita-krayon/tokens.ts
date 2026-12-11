@@ -28,6 +28,8 @@ export const VARIANTS = [
       "--inv-primary": "#9e0e00",
       "--inv-primary-text": "#ffffff",
       "--inv-title": "#9e0e00",
+      // dialog QR check-in: judul huruf krayon
+      "--inv-ck-font-title": "var(--pk-hand), cursive",
       "--inv-accent": "#ae5351",
       "--inv-backdrop": "linear-gradient(160deg, #efe6e1 0%, #f5f2f0 50%, #ead9d4 100%)",
       "--inv-red": "#9e0e00",
@@ -55,6 +57,8 @@ export const VARIANTS = [
       "--inv-primary": "#1f3f8f",
       "--inv-primary-text": "#ffffff",
       "--inv-title": "#1f3f8f",
+      // dialog QR check-in: judul huruf krayon
+      "--inv-ck-font-title": "var(--pk-hand), cursive",
       "--inv-accent": "#6d86c4",
       "--inv-backdrop": "linear-gradient(160deg, #e2e8f2 0%, #f1f3f6 50%, #d9e1ef 100%)",
       "--inv-red": "#1f3f8f",
@@ -82,6 +86,8 @@ export const VARIANTS = [
       "--inv-primary": "#c2185b",
       "--inv-primary-text": "#ffffff",
       "--inv-title": "#c2185b",
+      // dialog QR check-in: judul huruf krayon
+      "--inv-ck-font-title": "var(--pk-hand), cursive",
       "--inv-accent": "#e58aa8",
       "--inv-backdrop": "linear-gradient(160deg, #f8dfe6 0%, #fbf1f2 50%, #f3d3dd 100%)",
       "--inv-red": "#c2185b",

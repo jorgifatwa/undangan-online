@@ -6,6 +6,7 @@ import { sanitizeGuestName } from "@/lib/guest";
 import { guestbookStats } from "@/lib/guestbook/service";
 import { getPublicInvitation } from "@/lib/invitations/public";
 import { metaDescription, metaTitle, shareInfo } from "@/lib/invitations/share";
+import { invitationAddons } from "@/lib/orders/service";
 import { getEntitlements } from "@/lib/pricing";
 import { invitationUrl, siteConfig } from "@/lib/site";
 import { parseInvitationData } from "@/schemas";
@@ -88,7 +89,7 @@ export default async function InvitationPage({ params, searchParams }: Props) {
   const parsed = parseInvitationData(invitation.eventType, invitation.data);
   if (!manifest || !Theme || !parsed.ok) notFound();
 
-  const features = getEntitlements(invitation);
+  const features = getEntitlements(invitation, await invitationAddons(invitation.id));
   const [wishes, stats] = await Promise.all([
     features.wishes
       ? db.wish.findMany({
@@ -105,7 +106,7 @@ export default async function InvitationPage({ params, searchParams }: Props) {
   const guest = gKey
     ? await db.guest.findUnique({
         where: { invitationId_slug: { invitationId: invitation.id, slug: gKey } },
-        select: { kind: true },
+        select: { kind: true, name: true, slug: true },
       })
     : null;
   const guestName = sanitizeGuestName(to);
@@ -123,7 +124,18 @@ export default async function InvitationPage({ params, searchParams }: Props) {
         attendance: w.attendance ?? undefined,
         createdAt: w.createdAt.toISOString(),
       }))}
-      guestbook={{ slug, stats, guestKey: guest ? gKey : null }}
+      guestbook={{
+        slug,
+        stats,
+        guestKey: guest ? gKey : null,
+        // Buku Tamu Digital: link pribadi → QR langsung; link grup → tamu mengetik nama
+        checkin: features.checkin
+          ? {
+              pass: guest && guest.kind !== "GROUP" ? { name: guest.name, key: guest.slug } : null,
+              groupKey: guest?.kind === "GROUP" ? guest.slug : null,
+            }
+          : undefined,
+      }}
     />
   );
 }

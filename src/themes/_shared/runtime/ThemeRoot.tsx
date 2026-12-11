@@ -9,6 +9,7 @@ import type { ThemeDefinition, ThemeProps } from "../../types";
 import { ThemeAssetsProvider } from "../assets";
 import { DEFAULT_SECTIONS, DefaultCover } from "../sections";
 import { AudioProvider, useAudio } from "./audio";
+import { CheckinButton, CheckinPassDialog, useCheckinDialog } from "./CheckinPass";
 import { GuestbookProvider } from "./guestbook";
 import { InvitationContext, type InvitationContextValue } from "./context";
 import { FloatingMusicButton } from "./FloatingMusicButton";
@@ -163,6 +164,27 @@ function ThemeRootInner({
     window.setTimeout(() => setToast((t) => (t?.id === id ? null : t)), 2600);
   }, []);
 
+  // Buku Tamu Digital (add-on): QR check-in tamu, hanya di halaman publik.
+  const checkin = !preview && guestbook?.checkin ? guestbook.checkin : null;
+  const checkinDialog = useCheckinDialog();
+  const openCheckin = checkinDialog.open;
+  const offerCheckin = useCallback(
+    (name: string) => {
+      if (!checkin) return;
+      // beri waktu ucapan terima kasih tema tampil dulu
+      window.setTimeout(
+        () =>
+          openCheckin({
+            intro:
+              "Terima kasih sudah mengonfirmasi kehadiran. Simpan QR ini untuk check-in di lokasi acara.",
+            name,
+          }),
+        1200,
+      );
+    },
+    [checkin, openCheckin],
+  );
+
   const ctx = useMemo<InvitationContextValue>(
     () => ({
       inv: invitation,
@@ -205,6 +227,7 @@ function ThemeRootInner({
           initialWishes={wishes}
           initialStats={guestbook?.stats}
           guestKey={guestbook?.guestKey ?? null}
+          onAttend={checkin ? offerCheckin : undefined}
         >
           <MotionConfig reducedMotion="user">
             <div
@@ -243,6 +266,7 @@ function ThemeRootInner({
               <div className="inv-fixed-column pointer-events-none z-40">
                 {Ambient && <Ambient opened={opened} />}
                 {opened && <MusicControl />}
+                {opened && checkin && <CheckinButton onClick={() => openCheckin()} />}
                 <AnimatePresence>
                   {toast && (
                     <div
@@ -256,6 +280,16 @@ function ThemeRootInner({
                   )}
                 </AnimatePresence>
               </div>
+
+              {checkin && checkinDialog.state && guestbook && (
+                <CheckinPassDialog
+                  slug={guestbook.slug}
+                  info={checkin}
+                  intro={checkinDialog.state.intro}
+                  suggestedName={checkinDialog.state.name}
+                  onClose={checkinDialog.close}
+                />
+              )}
 
               <AnimatePresence>
                 {!opened && (

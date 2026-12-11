@@ -127,7 +127,16 @@ export interface ThemeProps {
     stats: GuestbookStats;
     /** Kunci link tamu (?g=) — kehadiran tercatat di daftar tamu pemilik. */
     guestKey?: string | null;
+    /** Buku Tamu Digital aktif (add-on): QR check-in tamu. */
+    checkin?: CheckinPassInfo;
   };
+}
+
+export interface CheckinPassInfo {
+  /** Link pribadi (?g= tamu/keluarga) → QR langsung. */
+  pass: { name: string; key: string } | null;
+  /** Link grup (?g= grup) → QR baru tercatat sebagai anggota grup. */
+  groupKey: string | null;
 }
 
 export interface CoverProps {

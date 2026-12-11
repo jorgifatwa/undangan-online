@@ -18,6 +18,16 @@ const shared = {
   "--inv-petal-vein": "#e7a3b3",
   "--inv-pearl": "#f4efe6",
   "--inv-cream": "#faf3ed",
+  // dialog QR check-in (runtime CheckinPass): kartu renda + tombol marun
+  "--inv-ck-card": "var(--inv-lace)",
+  "--inv-ck-text": "var(--inv-ink)",
+  "--inv-ck-accent": "var(--inv-button)",
+  "--inv-ck-accent-text": "var(--inv-cream)",
+  "--inv-ck-line": "var(--inv-gold)",
+  "--inv-ck-border": "rgb(45 17 14 / 0.14)",
+  "--inv-ck-font-title": "var(--tb-script), cursive",
+  "--inv-ck-font-body": "var(--tb-body), serif",
+  "--inv-ck-font-name": "var(--tb-cormorant), serif",
 } as const;
 
 export const TIRAI_VARIANTS: readonly ColorVariant[] = [

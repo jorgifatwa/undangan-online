@@ -53,6 +53,7 @@ export function GuestbookProvider({
   initialWishes,
   initialStats,
   guestKey = null,
+  onAttend,
   children,
 }: {
   slug: string | null;
@@ -61,6 +62,8 @@ export function GuestbookProvider({
   initialStats?: GuestbookStats;
   /** Kunci link tamu (?g=) yang ikut dikirim agar kehadiran tercatat di daftar tamu. */
   guestKey?: string | null;
+  /** RSVP "Hadir" terkirim (mis. tawarkan QR check-in). */
+  onAttend?: (name: string) => void;
   children: React.ReactNode;
 }) {
   const [wishes, setWishes] = useState<WishItem[]>(initialWishes);
@@ -151,12 +154,13 @@ export function GuestbookProvider({
           };
         if (j.wish) merge([j.wish]);
         if (j.stats) setServerStats(j.stats);
+        if (p.attendance === "HADIR") onAttend?.(p.name.trim());
         return { ok: true };
       } catch {
         return { ok: false, error: "Koneksi terputus. Periksa internet lalu coba lagi." };
       }
     },
-    [live, slug, merge, guestKey],
+    [live, slug, merge, guestKey, onAttend],
   );
 
   const value = useMemo<GuestbookCtx>(
