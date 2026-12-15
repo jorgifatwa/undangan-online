@@ -284,6 +284,8 @@ function Group({
 export function Editor(p: EditorProps) {
   const mode = p.mode ?? "admin";
   const isAdmin = mode === "admin";
+  // claim/local/customer: form bertahap untuk pelanggan (lebih ringkas dari editor admin)
+  const stepped = mode === "claim" || mode === "local" || mode === "customer";
   const previewBase = p.previewBase ?? `/dashboard/undangan/${p.id}/pratinjau`;
   // schema + aturan saat-simpan (sama dengan server: tanggal nyata, jam selesai, nomor)
   const schema = useMemo(
@@ -911,7 +913,7 @@ export function Editor(p: EditorProps) {
       body: (
         <div className="space-y-5">
           {wedding && manifest.editorFields?.includes("venueArt") && <VenueArtField />}
-          <EventsForm defaultName={wedding ? "Resepsi" : "Pesta Ulang Tahun"} />
+          <EventsForm defaultName={wedding ? "Resepsi" : "Pesta Ulang Tahun"} compact={stepped} />
         </div>
       ),
     },
@@ -1031,7 +1033,6 @@ export function Editor(p: EditorProps) {
 
   // ── Mode claim/local: form bertahap — ±6 langkah, tiap langkah berisi
   //    beberapa grup; langkah terakhir = finalStep (konfirmasi / pesan & bayar) ──
-  const stepped = mode === "claim" || mode === "local" || mode === "customer";
   const cardTitle =
     mode === "claim" ? "Isi undangan" : mode === "local" ? "Pesan undangan" : "Ubah undangan";
   const stepDefs = [

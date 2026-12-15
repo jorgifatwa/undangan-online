@@ -133,6 +133,20 @@ async function main() {
         (await db.invitation.count()) === before.invitations,
       "belum ada data di database sebelum memesan",
     );
+    // langkah Acara ringkas: satu zona waktu, acara kedua "tempat sama"
+    check(
+      (await bodyText(page)).includes("Waktu, lokasi") &&
+        !!(await page.$("#f-events-timezone")) &&
+        !(await page.$("select[name='events.0.timezone']")),
+      "langkah Acara: satu pilihan zona waktu untuk semua acara",
+    );
+    check(
+      await page
+        .$eval("[data-testid=same-venue-toggle]", (e) => (e as HTMLInputElement).checked)
+        .catch(() => false),
+      "acara kedua langsung “tempat sama dengan Akad”",
+    );
+    await shot(page, "01c-acara");
     await page.reload({ waitUntil: "networkidle0" });
     await waitText(page, `Langkah ${profilIdx + 2}/`);
     check(true, "muat ulang → lanjut dari langkah terakhir");

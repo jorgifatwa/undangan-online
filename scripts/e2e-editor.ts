@@ -255,6 +255,49 @@ async function main() {
     "Isi dari nama orang tua → “Keluarga Bapak Hendra & Ibu Ratna”",
   );
 
+  console.log("Acara ringkas");
+  await clickText(page, "Acara");
+  await sleep(400);
+  await page.evaluate(() => {
+    const el = document.querySelector("input[name='events.0.date']") as HTMLInputElement;
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    set.call(el, "2027-03-20");
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await sleep(400);
+  check(
+    (await page.$eval("input[name='events.1.date']", (e) => (e as HTMLInputElement).value)) ===
+      "2027-03-20",
+    "tanggal acara kedua ikut tanggal acara pertama",
+  );
+  await page.click("[data-testid=until-finished-btn]");
+  await sleep(300);
+  check(
+    !!(await page.$("[data-testid=until-finished]")) &&
+      !(await page.$("input[name='events.0.endTime']")),
+    "“Sampai selesai” menggantikan isian jam selesai",
+  );
+  check(await waitStatus(page, "Tersimpan"), "acara tersimpan");
+  {
+    const ev = (
+      (await db.invitation.findUnique({ where: { id: invA.id } }))?.data as {
+        events: { date: string; untilFinished?: boolean; sameVenueAsFirst?: boolean }[];
+      }
+    ).events;
+    check(
+      ev[0].untilFinished === true &&
+        ev[1].date === "2027-03-20" &&
+        ev[1].sameVenueAsFirst === true,
+      "database: untilFinished, tanggal ikut, resepsi tempat sama",
+    );
+  }
+  check(
+    !!(await page.$("select[name='events.0.timezone']")),
+    "editor admin tetap punya zona waktu per acara",
+  );
+  await clickText(page, "Acara");
+  await sleep(300);
+
   console.log("Kutipan siap pakai");
   await clickText(page, "Ayat / kutipan");
   await sleep(400);

@@ -271,7 +271,12 @@ async function main() {
       };
       const mempelai = await groupText("Mempelai");
       const penutup = await groupText("Penutup");
-      if (theme === "tirai-beludru") {
+      if (theme === "lili") {
+        check(
+          mempelai.includes("Foto") && !mempelai.includes("Photo strip"),
+          "Lili: Mempelai berisi foto mempelai, tanpa photo strip",
+        );
+      } else if (theme === "tirai-beludru") {
         check(
           !titles.includes("Foto sampul (cover)"),
           "Tirai: tanpa grup Foto sampul (tidak dipakai)",
