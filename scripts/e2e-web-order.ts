@@ -146,6 +146,10 @@ async function main() {
         .catch(() => false),
       "acara kedua langsung “tempat sama dengan Akad”",
     );
+    check(
+      !(await bodyText(page)).includes("Tampilkan bagian ini"),
+      "form bertahap tanpa sakelar “Tampilkan bagian ini” per bagian",
+    );
     await shot(page, "01c-acara");
     await page.reload({ waitUntil: "networkidle0" });
     await waitText(page, `Langkah ${profilIdx + 2}/`);

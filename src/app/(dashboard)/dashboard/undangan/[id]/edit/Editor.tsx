@@ -1062,7 +1062,11 @@ export function Editor(p: EditorProps) {
       groups: ["galeri", "stripFoto", "musik", "amplop", "urutan"],
     },
   ]
-    .map((d) => ({ ...d, items: shownGroups.filter((g) => d.groups.includes(g.key)) }))
+    // urutan grup dalam langkah = urutan di groups (mis. Urutan & tampilan paling akhir)
+    .map((d) => ({
+      ...d,
+      items: d.groups.flatMap((k) => shownGroups.filter((g) => g.key === k)),
+    }))
     .filter((d) => d.items.length > 0);
   const finalTitle = p.finalStepTitle ?? "Konfirmasi";
   const stepTitles = [...stepDefs.map((d) => d.title), ...(p.finalStep ? [finalTitle] : [])];
@@ -1362,23 +1366,19 @@ export function Editor(p: EditorProps) {
                                       {c.text}
                                     </Badge>
                                   ))}
+                                  {/* sakelar tampil/sembunyi ada di grup Urutan (langkah
+                                      Pelengkap); di sini cukup jalan pintas memulihkan */}
+                                  {vis?.visible === false && (
+                                    <button
+                                      type="button"
+                                      onClick={() => vis.onChange(true)}
+                                      className="text-primary text-xs font-medium"
+                                      data-testid={`show-${g.key}`}
+                                    >
+                                      Tampilkan lagi
+                                    </button>
+                                  )}
                                 </div>
-                              )}
-                              {vis && (
-                                <label className="bg-muted/60 flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm">
-                                  <span>
-                                    Tampilkan bagian ini di undangan
-                                    {!vis.visible && (
-                                      <span className="text-muted-foreground block text-xs">
-                                        Disembunyikan — tamu tidak melihat bagian ini.
-                                      </span>
-                                    )}
-                                  </span>
-                                  <Switch
-                                    checked={vis.visible}
-                                    onChange={(e) => vis.onChange(e.target.checked)}
-                                  />
-                                </label>
                               )}
                               {g.body}
                             </section>
