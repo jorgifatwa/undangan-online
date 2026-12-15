@@ -509,7 +509,7 @@ async function main() {
       timeout: 8000,
     });
     const fileIn = await page.$('[data-testid="share-settings"] input[type=file]');
-    await fileIn!.uploadFile("public/placeholders/photos/wedding-cover.webp");
+    await fileIn!.uploadFile("public/placeholders/foto/wedding-cover.webp");
     await page.waitForFunction(
       `[...document.querySelectorAll("button")].some((b) => b.textContent.includes("Simpan potongan"))`,
       { timeout: 20000 },

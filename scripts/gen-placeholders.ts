@@ -17,7 +17,7 @@ interface PhotoSource {
   id?: string;
   page?: string;
   photographer?: string;
-  /** Berkas lokal relatif ke JORGI_PHOTOS (foto milik pemilik). */
+  /** Berkas lokal relatif ke SOURCE_PHOTOS (foto milik pemilik). */
   local?: string;
   /** Potong bagian tertentu (fraksi 0–1) sebelum resize, mis. memisahkan satu orang dari foto berdua. */
   crop?: { left: number; top: number; width: number; height: number };
@@ -26,124 +26,62 @@ interface PhotoSource {
   usage: string;
 }
 
+/** Perempuan (duduk) dari foto pasangan kasual — dipakai juga untuk stiker Pita Krayon. */
+const CELEBRANT_CROP = { left: 0.54, top: 0.34, width: 0.42, height: 0.49 };
+
 const PHOTOS: PhotoSource[] = [
-  // --- Wedding: foto pernikahan MILIK PEMILIK (undangan-jorgi-estetik) --------
-  // Izin: pemilik, pasangan & fotografer setuju dipakai sebagai contoh publik
-  // (dikonfirmasi 2026-11-27). Foto galeri/strip memakai foto ASLI utuh (tanpa potongan); tema yang memotong
-  // tampilannya lewat object-fit. Potret mempelai = bingkai dekat dari foto resolusi penuh.
-  {
-    file: "wedding-cover",
-    local: "gallery/web/0K0A0785-Edit.webp",
-    usage: "Foto cover pasangan",
-  },
-  {
-    file: "wedding-bride",
-    // foto asli resolusi penuh (3648×5472); dipotong SAMA dengan catin-wanita-oval.webp
-    // (bingkai dicocokkan piksel), tapi resolusinya jauh lebih tinggi
-    local: "../../_unused-assets/public/images/catin-wanita.jpg",
-    crop: { left: 0.0877, top: 0.4306, width: 0.3838, height: 0.3054 },
-    maxSide: 1600,
-    usage: "Potret mempelai wanita",
-  },
-  {
-    file: "wedding-groom",
-    // foto asli resolusi penuh; bingkai sama dengan catin-pria-oval.webp
-    local: "../../_unused-assets/public/images/catin-pria.jpg",
-    crop: { left: 0.0713, top: 0.2595, width: 0.7171, height: 0.5707 },
-    maxSide: 1600,
-    usage: "Potret mempelai pria",
-  },
-  {
-    file: "wedding-g1",
-    local: "gallery/web/0K0A0739-Edit.webp",
-    usage: "Galeri",
-  },
-  {
-    file: "wedding-g2",
-    local: "gallery/web/0K0A0741-Edit.webp",
-    usage: "Galeri",
-  },
-  {
-    file: "wedding-g3",
-    local: "gallery/web/0K0A0763-Edit.webp",
-    usage: "Galeri",
-  },
-  {
-    file: "wedding-g4",
-    local: "gallery/web/0K0A0757-Edit.webp",
-    usage: "Galeri",
-  },
-  {
-    file: "wedding-g5",
-    local: "gallery/web/0K0A0771-Edit.webp",
-    usage: "Galeri",
-  },
+  // Pernikahan — potret & cover
+  { file: "wedding-cover", local: "pasangan-adat.png", usage: "Foto cover pasangan" },
+  { file: "wedding-bride", local: "wanita-adat.png", usage: "Potret mempelai wanita" },
+  { file: "wedding-groom", local: "pria-adat.png", usage: "Potret mempelai pria" },
+  { file: "wedding-penutup", local: "pasangan-malam.png", usage: "Foto penutup / polaroid" },
+  // Galeri: 5 foto + 3 potongan dekat agar tidak terlihat berulang
+  { file: "wedding-g1", local: "pasangan-adat.png", usage: "Galeri" },
+  { file: "wedding-g2", local: "pasangan-kasual.png", usage: "Galeri" },
+  { file: "wedding-g3", local: "pasangan-malam.png", usage: "Galeri" },
+  { file: "wedding-g4", local: "wanita-adat.png", usage: "Galeri" },
+  { file: "wedding-g5", local: "pria-adat.png", usage: "Galeri" },
   {
     file: "wedding-g6",
-    local: "gallery/web/0K0A0776-Edit.webp",
-    usage: "Galeri",
+    local: "pasangan-kasual.png",
+    crop: { left: 0.25, top: 0.12, width: 0.65, height: 0.55 },
+    usage: "Galeri (potongan dekat)",
   },
   {
     file: "wedding-g7",
-    local: "gallery/web/0K0A0777-Edit.webp",
-    usage: "Galeri",
+    local: "pasangan-malam.png",
+    crop: { left: 0.12, top: 0.25, width: 0.75, height: 0.55 },
+    usage: "Galeri (potongan dekat)",
   },
   {
     file: "wedding-g8",
-    local: "gallery/web/0K0A0790-Edit.webp",
-    usage: "Galeri",
+    local: "pasangan-adat.png",
+    crop: { left: 0.05, top: 0.05, width: 0.85, height: 0.6 },
+    usage: "Galeri (potongan dekat)",
   },
-  {
-    file: "wedding-strip1",
-    local: "gallery/web/0K0A0758-Edit.webp",
-    usage: "Photo strip",
-  },
-  {
-    file: "wedding-strip2",
-    local: "gallery/web/0K0A0775-Edit.webp",
-    usage: "Photo strip",
-  },
-  {
-    file: "wedding-strip3",
-    local: "gallery/web/0K0A0779-Edit.webp",
-    usage: "Photo strip",
-  },
-  {
-    file: "wedding-penutup",
-    local: "gallery/web/0K0A0797-Edit.webp",
-    usage: "Foto penutup / polaroid",
-  },
-  // --- Ulang tahun (Pita Krayon): juga foto MILIK PEMILIK agar seragam ---------
-  // (keputusan pemilik 2026-12-03 — menggantikan foto Unsplash). Potret solo
-  // Nadia sebagai "yang berulang tahun"; galeri memakai foto yang menonjolkannya.
+  { file: "wedding-strip1", local: "pasangan-kasual.png", usage: "Photo strip" },
+  { file: "wedding-strip2", local: "pasangan-malam.png", usage: "Photo strip" },
+  { file: "wedding-strip3", local: "pasangan-adat.png", usage: "Photo strip" },
+  // Ulang tahun (Pita Krayon) — dari foto yang sama agar seragam
   {
     file: "ultah-celebrant",
-    local: "catin-wanita-oval.webp",
+    local: "pasangan-kasual.png",
+    crop: CELEBRANT_CROP,
     usage: "Foto yang berulang tahun (Pita Krayon)",
   },
-  {
-    file: "ultah-g1",
-    local: "gallery/web/0K0A0764-Edit.webp",
-    usage: "Galeri / foto musik / strip (Pita Krayon)",
-  },
-  {
-    file: "ultah-g2",
-    local: "gallery/web/0K0A0785-Edit.webp",
-    usage: "Galeri (Pita Krayon)",
-  },
+  { file: "ultah-g1", local: "pasangan-kasual.png", usage: "Galeri / foto musik / strip (Pita Krayon)" },
+  { file: "ultah-g2", local: "pasangan-malam.png", usage: "Galeri (Pita Krayon)" },
   {
     file: "ultah-g3",
-    local: "gallery/web/0K0A0758-Edit.webp",
+    local: "pasangan-kasual.png",
+    crop: CELEBRANT_CROP,
     usage: "Galeri / strip (Pita Krayon)",
   },
-  {
-    file: "ultah-g4",
-    local: "gallery/web/0K0A0797-Edit.webp",
-    usage: "Galeri / strip (Pita Krayon)",
-  },
+  { file: "ultah-g4", local: "pasangan-adat.png", usage: "Galeri / strip (Pita Krayon)" },
   {
     file: "ultah-g5",
-    local: "gallery/web/0K0A0741-Edit.webp",
+    local: "pasangan-malam.png",
+    crop: { left: 0.12, top: 0.25, width: 0.75, height: 0.55 },
     usage: "Galeri (Pita Krayon)",
   },
 ];
@@ -174,16 +112,16 @@ const MUSIC = [
 ];
 
 const OUT = path.join(process.cwd(), "public/placeholders");
-/** Foto pernikahan milik pemilik (proyek undangan-jorgi-estetik). */
-const JORGI_PHOTOS =
-  process.env.JORGI_PHOTOS ?? path.join(process.cwd(), "../undangan-jorgi-estetik/public/images");
+/** Foto sumber milik pemilik (tidak ikut repo, di luar public/). */
+const SOURCE_PHOTOS =
+  process.env.PLACEHOLDER_PHOTOS ?? path.join(process.cwd(), ".reference/foto-contoh");
 const MAX_SIDE = 1200;
 
 async function processPhoto(p: PhotoSource): Promise<void> {
-  const target = path.join(OUT, "photos", `${p.file}.webp`);
+  const target = path.join(OUT, "foto", `${p.file}.webp`);
   let input: Buffer;
   if (p.local) {
-    input = await fs.readFile(path.join(JORGI_PHOTOS, p.local));
+    input = await fs.readFile(path.join(SOURCE_PHOTOS, p.local));
   } else {
     const res = await fetch(`https://images.unsplash.com/photo-${p.id}?w=1600&q=85&fm=jpg`);
     if (!res.ok) throw new Error(`Gagal unduh ${p.file}: HTTP ${res.status}`);
@@ -217,12 +155,12 @@ async function processPhoto(p: PhotoSource): Promise<void> {
 function credits(): string {
   const own = PHOTOS.filter((p) => p.local);
   const ownRows = own
-    .map((p) => `| \`photos/${p.file}.webp\` | ${p.usage} | \`${p.local}\` |`)
+    .map((p) => `| \`foto/${p.file}.webp\` | ${p.usage} | \`${p.local}\` |`)
     .join("\n");
   const photoRows = PHOTOS.filter((p) => !p.local)
     .map(
       (p) =>
-        `| \`photos/${p.file}.webp\` | ${p.usage} | ${p.photographer} | [Unsplash](${p.page}) |`,
+        `| \`foto/${p.file}.webp\` | ${p.usage} | ${p.photographer} | [Unsplash](${p.page}) |`,
     )
     .join("\n");
   const musicRows = MUSIC.map(
@@ -235,15 +173,14 @@ File ini DIBUAT OTOMATIS oleh \`scripts/gen-placeholders.ts\` — ubah daftarnya
 
 ## Foto contoh — milik pemilik (semua tema)
 
-Foto pernikahan pribadi pemilik (proyek undangan-jorgi-estetik). Pemilik, pasangan,
-dan fotografer telah mengizinkan dipakai sebagai foto contoh publik di website ini
-(dikonfirmasi 2026-11-27). Sejak 2026-12-03 tema ulang tahun juga memakainya agar
-seragam. Jangan dipakai di luar website ini.
+Foto contoh disediakan pemilik website (2026-12-15) untuk dipakai di semua tema
+(pernikahan & ulang tahun). Berkas sumber disimpan di luar repo
+(\`.reference/foto-contoh/\`, atau \`PLACEHOLDER_PHOTOS\`). Jangan dipakai di luar website ini.
 
-| File | Dipakai untuk | Sumber (undangan-jorgi-estetik/public/images) |
+| File | Dipakai untuk | Sumber (.reference/foto-contoh) |
 |---|---|---|
 ${ownRows}
-| \`photos/ultah-child-cutout.webp\` | Foto stiker tanpa latar (Pita Krayon) | turunan \`catin-wanita-oval.webp\`, latar dihapus di perangkat (Apple Vision) — \`pnpm placeholders:cutout\` |
+| \`foto/ultah-child-cutout.webp\` | Foto stiker tanpa latar (Pita Krayon) | turunan \`ultah-celebrant\` (dari \`pasangan-kasual.png\`), latar dihapus di perangkat (Apple Vision) — \`pnpm placeholders:cutout\` |
 ${
   photoRows
     ? `
@@ -273,7 +210,7 @@ ${musicRows}
 }
 
 async function main() {
-  await fs.mkdir(path.join(OUT, "photos"), { recursive: true });
+  await fs.mkdir(path.join(OUT, "foto"), { recursive: true });
   await fs.mkdir(path.join(OUT, "music"), { recursive: true });
   // --only=wedding-groom,wedding-bride → hanya unduh ulang foto tertentu
   const only = process.argv

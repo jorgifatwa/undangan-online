@@ -9,7 +9,7 @@ import { weddingDataSchema, type WeddingInput } from "@/schemas/wedding";
  * hari ini supaya hitung mundur selalu berjalan.
  */
 
-const P = "/placeholders/photos";
+const P = "/placeholders/foto";
 
 function futureDate(daysAhead: number): string {
   const d = new Date(Date.now() + daysAhead * 86400000);
@@ -87,12 +87,23 @@ const weddingInput: WeddingInput = {
       text: "Kami memutuskan untuk melangkah bersama ke jenjang pernikahan.",
     },
   ],
-  // foto ASLI utuh (potret 800×1200); ukuran dicantumkan agar tema bisa memilih sesuai kotak
-  gallery: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
-    url: `${P}/wedding-g${n}.webp`,
-    alt: `Galeri ${n}`,
-    width: 800,
-    height: 1200,
+  // ukuran asli tiap foto dicantumkan agar tema bisa memilih sesuai kotak
+  gallery: (
+    [
+      [800, 1200],
+      [800, 1200],
+      [800, 1200],
+      [864, 1152],
+      [864, 1152],
+      [541, 686],
+      [624, 686],
+      [870, 922],
+    ] as const
+  ).map(([width, height], i) => ({
+    url: `${P}/wedding-g${i + 1}.webp`,
+    alt: `Galeri ${i + 1}`,
+    width,
+    height,
   })),
   photos: {
     cover: { url: `${P}/wedding-cover.webp`, alt: "Foto pasangan", focusY: 35 },
@@ -139,16 +150,16 @@ const birthdayInput: BirthdayInput = {
     photo: {
       url: `${P}/ultah-celebrant.webp`,
       alt: "Kirana",
-      focusY: 35,
-      width: 801,
-      height: 1200,
+      focusY: 20,
+      width: 349,
+      height: 612,
     },
     // foto tanpa latar (efek stiker) untuk tema yang mendukung, mis. Pita Krayon
     childPhoto: {
       url: `${P}/ultah-child-cutout.webp`,
       alt: "Kirana",
-      width: 735,
-      height: 1100,
+      width: 259,
+      height: 552,
       alpha: true,
     },
     father: { name: "Dimas Prakoso" },

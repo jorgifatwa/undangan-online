@@ -229,7 +229,7 @@ async function main() {
       const key = `invitations/${created.id}/photos/og-uji.webp`;
       await fs.mkdir(path.join(process.cwd(), ".uploads", path.dirname(key)), { recursive: true });
       await fs.copyFile(
-        path.join(process.cwd(), "public/placeholders/photos", src),
+        path.join(process.cwd(), "public/placeholders/foto", src),
         path.join(process.cwd(), ".uploads", key),
       );
       const photo = { url: `/media/${key}`, focusX: 50, focusY: 35 };

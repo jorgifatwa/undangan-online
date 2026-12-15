@@ -113,7 +113,7 @@ const ITEMS: { group: string; items: Item[] }[] = [
         name: "<CapsuleFrame />",
         render: () => (
           <CapsuleFrame className="w-28">
-            {photo("/placeholders/photos/wedding-bride.webp")}
+            {photo("/placeholders/foto/wedding-bride.webp")}
           </CapsuleFrame>
         ),
       },
@@ -121,7 +121,7 @@ const ITEMS: { group: string; items: Item[] }[] = [
         name: "<OvalBaroqueFrame />",
         render: () => (
           <OvalBaroqueFrame className="w-32">
-            {photo("/placeholders/photos/wedding-cover.webp")}
+            {photo("/placeholders/foto/wedding-cover.webp")}
           </OvalBaroqueFrame>
         ),
       },
@@ -156,7 +156,7 @@ const ITEMS: { group: string; items: Item[] }[] = [
       {
         name: "<Polaroid />",
         render: () => (
-          <Polaroid className="w-28">{photo("/placeholders/photos/wedding-penutup.webp")}</Polaroid>
+          <Polaroid className="w-28">{photo("/placeholders/foto/wedding-penutup.webp")}</Polaroid>
         ),
       },
     ],

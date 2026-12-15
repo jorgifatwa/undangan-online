@@ -17,14 +17,14 @@ export type ThemeId = "kayon-jawi" | "kliping-merah" | "klise-hitam" | "lili" | 
 
 /** Thumbnail screenshot cover (pnpm themes:thumbs); tema tanpa file memakai gradien manifest. */
 export const THEME_THUMBS: Record<string, string> = {
-  "kayon-jawi": "/theme-thumbs/kayon-jawi.webp?v=mx7mcfj6",
-  "kliping-merah": "/theme-thumbs/kliping-merah.webp?v=mx771yhc",
-  "klise-hitam": "/theme-thumbs/klise-hitam.webp?v=mx7bamtq",
-  "lili": "/theme-thumbs/lili.webp?v=mwxx9kbb",
-  "nampan-sangjit": "/theme-thumbs/nampan-sangjit.webp?v=mx7ppupz",
-  "pita-krayon": "/theme-thumbs/pita-krayon.webp?v=mx6zbs1q",
-  "renda-rimba": "/theme-thumbs/renda-rimba.webp?v=mwxx9ax3",
-  "suntiang-gadang": "/theme-thumbs/suntiang-gadang.webp?v=mx8tx5gq",
-  "surat-marun": "/theme-thumbs/surat-marun.webp?v=mwxx8ovx",
-  "tirai-beludru": "/theme-thumbs/tirai-beludru.webp?v=mwxx9mij",
+  "kayon-jawi": "/theme-thumbs/kayon-jawi.webp?v=mxobovsk",
+  "kliping-merah": "/theme-thumbs/kliping-merah.webp?v=mxobocl7",
+  "klise-hitam": "/theme-thumbs/klise-hitam.webp?v=mxoboqlv",
+  "lili": "/theme-thumbs/lili.webp?v=mxobptla",
+  "nampan-sangjit": "/theme-thumbs/nampan-sangjit.webp?v=mxobph3l",
+  "pita-krayon": "/theme-thumbs/pita-krayon.webp?v=mxobovzd",
+  "renda-rimba": "/theme-thumbs/renda-rimba.webp?v=mxobppre",
+  "suntiang-gadang": "/theme-thumbs/suntiang-gadang.webp?v=mxobpruv",
+  "surat-marun": "/theme-thumbs/surat-marun.webp?v=mxobp6r5",
+  "tirai-beludru": "/theme-thumbs/tirai-beludru.webp?v=mxobq12j",
 };

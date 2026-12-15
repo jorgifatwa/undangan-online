@@ -37,12 +37,13 @@ const check = (ok: boolean, label: string) => {
 };
 const MOBILE = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
 const SLUG = "uji-pk-topi";
-const P = "/placeholders/photos";
+const P = "/placeholders/foto";
 const PHOTOS = {
-  tegak: { url: `${P}/ultah-g3.webp`, width: 1200, height: 675 },
-  miring: { url: `${P}/ultah-celebrant.webp`, width: 801, height: 1200 },
+  tegak: { url: `${P}/ultah-g3.webp`, width: 349, height: 612 },
+  miring: { url: `${P}/wedding-g7.webp`, width: 624, height: 686 },
   dua: { url: `${P}/wedding-g6.webp`, width: 0, height: 0 },
-  tanpa: { url: `${P}/wedding-penutup.webp`, width: 0, height: 0 },
+  // gambar tanpa wajah manusia (sampul teks Kliping Merah)
+  tanpa: { url: "/theme-thumbs/kliping-merah.webp", width: 0, height: 0 },
 };
 type Data = Record<string, unknown> & {
   celebrant: Record<string, unknown>;

@@ -1,6 +1,7 @@
 /**
  * Foto stiker tanpa latar untuk Pita Krayon (ultah-child-cutout.webp) dari
- * potret pemilik (undangan-jorgi-estetik/catin-wanita-oval.webp). Latar dihapus
+ * foto yang berulang tahun (ultah-celebrant.webp — jalankan `pnpm placeholders`
+ * dulu). Latar dihapus
  * DI PERANGKAT dengan Apple Vision (scripts/cutout-vision.swift, macOS 14+).
  *
  *   pnpm placeholders:cutout
@@ -12,10 +13,8 @@ import path from "node:path";
 
 import sharp from "sharp";
 
-const JORGI_PHOTOS =
-  process.env.JORGI_PHOTOS ?? path.join(process.cwd(), "../undangan-jorgi-estetik/public/images");
-const SRC = path.join(JORGI_PHOTOS, "catin-wanita-oval.webp");
-const OUT = path.join(process.cwd(), "public/placeholders/photos/ultah-child-cutout.webp");
+const SRC = path.join(process.cwd(), "public/placeholders/foto/ultah-celebrant.webp");
+const OUT = path.join(process.cwd(), "public/placeholders/foto/ultah-child-cutout.webp");
 
 async function main() {
   const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "cutout-")), "cutout.png");
