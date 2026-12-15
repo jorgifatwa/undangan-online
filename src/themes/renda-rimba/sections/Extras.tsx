@@ -2,20 +2,17 @@
 
 import Image from "next/image";
 
-import { Anthurium, DriedBouquet, Lily, PearlStrands } from "../../_shared/ornaments";
+import { Anthurium, DriedBouquet, Lily } from "../../_shared/ornaments";
 import { useInvitation } from "../../_shared/runtime/context";
 import { LeafPattern } from "../../_shared/textures";
 import { Art, F, Fleuron, Pic, Section, txt, u } from "../canvas";
 import { useLaceBorder } from "./Couple";
-import { MapButton, MaroonCard } from "./Event";
-import { safeHref } from "@/lib/links";
 
 /**
  * Section tambahan (tidak ada di desain referensi) dengan bahasa visual Renda
  * Rimba — memakai elemen yang sama dengan section asli:
  *  - Love Story  → kartu renda (seperti kartu mempelai) + anthurium & lili
  *  - Dress Code  → pita daun (seperti Save The Date) + buket gantung
- *  - Live Stream → kartu marun bertekstur (seperti kartu acara) + mutiara
  * dan animasi masuk yang sama (data-a di theme.css).
  */
 
@@ -230,54 +227,3 @@ export function RendaDressCode() {
   );
 }
 
-export function RendaLiveStream() {
-  const { inv } = useInvitation();
-  const ls = inv.data.liveStream;
-  if (!ls) return null;
-  return (
-    <Section
-      id="liveStream"
-      minHeight={360}
-      z={1}
-      threshold={0.2}
-      style={{ padding: `${u(56)} 0 ${u(54)}` }}
-    >
-      <Pic
-        slot="pearls"
-        l={-30}
-        t={0}
-        w={150}
-        ratio={799 / 461}
-        a="pearls"
-        d={0.3}
-        sway="hang"
-        z={3}
-        fallback={<PearlStrands slot={false} className="h-full w-full" />}
-      />
-      <MaroonCard
-        style={{
-          position: "relative",
-          margin: `0 ${u(38)}`,
-          padding: `${u(22)} ${u(26)} ${u(26)}`,
-          textAlign: "center",
-        }}
-      >
-        <h2 style={txt(F.casual, 44, 1.15)}>Live Streaming</h2>
-        <Fleuron
-          color="var(--inv-gold)"
-          line="color-mix(in srgb, var(--inv-gold) 50%, transparent)"
-        />
-        <p style={txt(F.body, 13, 1.6)}>
-          {ls.note ?? "Bagi yang berhalangan hadir, saksikan momen bahagia kami secara daring."}
-        </p>
-        {safeHref(ls.url, "liveStream") && (
-          <MapButton
-            href={safeHref(ls.url, "liveStream")!}
-            label={`Tonton di ${ls.platform ?? "sini"}`}
-            icon="play"
-          />
-        )}
-      </MaroonCard>
-    </Section>
-  );
-}

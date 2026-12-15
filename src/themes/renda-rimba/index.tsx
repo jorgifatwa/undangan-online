@@ -10,7 +10,7 @@ import { RendaClosing } from "./sections/Closing";
 import { RendaCouple } from "./sections/Couple";
 import { RendaCover } from "./sections/Cover";
 import { RendaEvent } from "./sections/Event";
-import { RendaDressCode, RendaLiveStream, RendaLoveStory } from "./sections/Extras";
+import { RendaDressCode, RendaLoveStory } from "./sections/Extras";
 import { RendaGallery } from "./sections/Gallery";
 import { RendaGift } from "./sections/Gift";
 import { RendaIntro } from "./sections/Intro";
@@ -37,7 +37,6 @@ const definition: ThemeDefinition = {
     acara: RendaEvent,
     loveStory: RendaLoveStory,
     dressCode: RendaDressCode,
-    liveStream: RendaLiveStream,
     galeri: RendaGallery,
     amplop: RendaGift,
     ucapan: RendaWishes,

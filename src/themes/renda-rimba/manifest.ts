@@ -27,7 +27,6 @@ export const manifest = {
     "acara",
     "loveStory",
     "dressCode",
-    "liveStream",
     "galeri",
     "amplop",
     "ucapan",

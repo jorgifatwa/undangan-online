@@ -7,7 +7,7 @@ import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { PitaKrayonCover } from "./sections/Cover";
 import { PhotoStrips } from "./sections/Gallery";
-import { Closing, DressCode, Gift, LiveStream } from "./sections/Extras";
+import { Closing, DressCode, Gift } from "./sections/Extras";
 import { Hero } from "./sections/Hero";
 import { QuoteMusic } from "./sections/Music";
 import { Profile } from "./sections/Profile";
@@ -33,7 +33,6 @@ const definition: ThemeDefinition = {
     profil: Profile,
     acara: SaveTheDate,
     dressCode: DressCode,
-    liveStream: LiveStream,
     ucapan: WishCard,
     cerita: Story,
     hitungMundur: Countdown,

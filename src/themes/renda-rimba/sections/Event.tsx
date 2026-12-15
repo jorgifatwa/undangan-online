@@ -47,7 +47,7 @@ function week(event: InvitationEvent) {
   });
 }
 
-/** Kartu bertekstur marun (dipakai juga oleh section live streaming). */
+/** Kartu bertekstur marun. */
 export function MaroonCard({
   style,
   children,

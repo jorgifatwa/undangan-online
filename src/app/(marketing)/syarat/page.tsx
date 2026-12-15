@@ -161,8 +161,7 @@ const SECTIONS: LegalSection[] = [
         </ul>
         <p>
           Untuk mencegah penipuan: tautan di undangan hanya diterima dari layanan tepercaya (Google
-          Maps untuk lokasi; YouTube, Zoom, Google Meet, atau Instagram untuk siaran langsung;
-          Instagram untuk akun mempelai), teks bebas tidak pernah dijadikan tautan, dan hanya foto
+          Maps untuk lokasi; Instagram untuk akun mempelai; toko daring untuk daftar kado), teks bebas tidak pernah dijadikan tautan, dan hanya foto
           serta musik yang dapat diunggah.
         </p>
         <p>

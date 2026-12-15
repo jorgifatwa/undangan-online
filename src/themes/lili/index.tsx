@@ -9,7 +9,7 @@ import { LiliCover } from "./sections/Cover";
 import { LiliClosing } from "./sections/Closing";
 import { LiliCouple } from "./sections/Couple";
 import { LiliEvent } from "./sections/Event";
-import { LiliDressCode, LiliLiveStream } from "./sections/Extras";
+import { LiliDressCode } from "./sections/Extras";
 import { LiliGallery } from "./sections/Gallery";
 import { LiliGift } from "./sections/Gift";
 import { LiliLoveStory } from "./sections/LoveStory";
@@ -42,7 +42,6 @@ const definition: ThemeDefinition = {
     loveStory: LiliLoveStory,
     ucapan: LiliWishes,
     dressCode: LiliDressCode,
-    liveStream: LiliLiveStream,
     penutup: LiliClosing,
   },
 };

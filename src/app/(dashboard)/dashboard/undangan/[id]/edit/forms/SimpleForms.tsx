@@ -39,21 +39,6 @@ export function DressCodeForm() {
   );
 }
 
-export function LiveStreamForm() {
-  return (
-    <div className="space-y-3">
-      <TextField
-        name="liveStream.url"
-        label="Link siaran"
-        type="url"
-        placeholder="https://youtube.com/…"
-        hint="YouTube, Zoom, Google Meet, atau Instagram."
-      />
-      <TextField name="liveStream.platform" label="Platform" placeholder="YouTube" maxLength={40} />
-      <TextField name="liveStream.note" label="Catatan" rows={2} maxLength={200} />
-    </div>
-  );
-}
 
 export function ClosingForm({ eventType }: { eventType: "WEDDING" | "BIRTHDAY" }) {
   return (

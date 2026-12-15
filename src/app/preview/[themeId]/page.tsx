@@ -87,12 +87,12 @@ function minimalData(
       });
 }
 
-/** Data contoh tanpa love story, dress code & live streaming (tidak ada di desain referensi). */
+/** Data contoh tanpa love story & dress code (tidak ada di desain referensi). */
 function referenceLike(inv: AnyInvitationData): AnyInvitationData {
   if (inv.eventType !== "WEDDING") return inv;
   return {
     ...inv,
-    data: { ...inv.data, loveStory: [], dressCode: undefined, liveStream: undefined },
+    data: { ...inv.data, loveStory: [], dressCode: undefined },
   };
 }
 

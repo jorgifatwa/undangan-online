@@ -8,14 +8,13 @@ import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
 import { Lightbox } from "../../_shared/sections";
 import { firstEvent } from "@/lib/datetime";
-import { safeHref } from "@/lib/links";
 import type { Photo } from "@/schemas/common";
 import { Paperclip, paperCard } from "../art/Ornaments";
 import { EnterGroup, F, Section, txt, u } from "../canvas";
 
 /**
  * Dress code, galeri (polaroid dalam amplop + slider berbingkai pigura),
- * love story & live streaming — latar hijau botol seperti desain.
+ * love story — latar hijau botol seperti desain.
  */
 const GREEN = "var(--inv-bottle)";
 
@@ -662,72 +661,3 @@ export function SuratMarunLoveStory() {
   );
 }
 
-/** Live Streaming: kartu marun bersudut membulat seperti kartu "Send Here". */
-export function SuratMarunLiveStream() {
-  const { inv } = useInvitation();
-  const ls = inv.data.liveStream;
-  const href = safeHref(ls?.url, "liveStream");
-  if (!ls || !href) return null;
-  return (
-    <Section id="liveStream" bg={GREEN} style={{ padding: `${u(10)} ${u(10)} ${u(56)}` }}>
-      <div
-        data-a
-        style={{
-          background: "var(--inv-maroon)",
-          borderRadius: u(10),
-          padding: `${u(30)} ${u(28)} ${u(32)}`,
-          textAlign: "center",
-          boxShadow: "0 4px 12px rgb(0 0 0 / 0.35)",
-        }}
-      >
-        <p className="sm-write" style={txt(F.script, 34, 1.2, { color: "#f1e6e1" })}>
-          Live Streaming
-        </p>
-        {/* ikon kamera garis */}
-        <svg
-          viewBox="0 0 48 32"
-          style={{ display: "block", width: u(46), height: u(31), margin: `${u(14)} auto 0` }}
-          aria-hidden
-        >
-          <rect
-            x={2}
-            y={6}
-            width={30}
-            height={22}
-            rx={3}
-            fill="none"
-            stroke="#f1e6e1"
-            strokeWidth={1.4}
-          />
-          <path d="M32 14 L44 8 V26 L32 20Z" fill="none" stroke="#f1e6e1" strokeWidth={1.4} />
-          <circle cx={9} cy={12} r={2} fill="#e0716f" />
-        </svg>
-        <p
-          style={{
-            ...txt(F.sans, 10.5, 1.7, { color: "#f1e6e1" }),
-            marginTop: u(16),
-          }}
-        >
-          {ls.note ?? "For family and friends who can't be with us, join our special moment live."}
-        </p>
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: "inline-block",
-            marginTop: u(18),
-            padding: `${u(8)} ${u(22)}`,
-            borderRadius: 999,
-            background: "#f1e6e1",
-            ...txt(F.sans, 9.5, 1, { color: "var(--inv-maroon)", ls: 0.6 }),
-            textDecoration: "none",
-            pointerEvents: "auto",
-          }}
-        >
-          Watch {ls.platform ? `on ${ls.platform}` : "live"}
-        </a>
-      </div>
-    </Section>
-  );
-}

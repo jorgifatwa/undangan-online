@@ -232,21 +232,3 @@ export function DefaultDressCode() {
   );
 }
 
-export function DefaultLiveStream() {
-  const { inv } = useInvitation();
-  const ls = inv.data.liveStream;
-  if (!ls) return null;
-  return (
-    <SectionShell
-      id="liveStream"
-      className={`${SECTION_PAD} text-center`}
-      style={{ background: "var(--inv-bg-alt)" }}
-    >
-      <SectionTitle kicker="Live Streaming" title="Saksikan Secara Daring" />
-      {ls.note && <p className="mx-auto mb-6 max-w-xs text-sm opacity-85">{ls.note}</p>}
-      <a href={safeHref(ls.url, "liveStream")} target="_blank" rel="noopener" className="inv-btn">
-        <Icon name="play" /> Tonton di {ls.platform ?? "sini"}
-      </a>
-    </SectionShell>
-  );
-}

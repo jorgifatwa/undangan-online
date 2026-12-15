@@ -147,11 +147,6 @@ export const dressCodeSchema = z.object({
 });
 export type DressCode = z.infer<typeof dressCodeSchema>;
 
-export const liveStreamSchema = z.object({
-  url: trustedUrl("liveStream"),
-  platform: optionalText(40),
-  note: optionalText(200),
-});
 
 export const sectionConfigSchema = z.object({
   id: z.string().min(1),
@@ -185,7 +180,6 @@ export const baseInvitationShape = {
   music: musicSchema.optional(),
   gift: giftSchema.optional(),
   dressCode: dressCodeSchema.optional(),
-  liveStream: liveStreamSchema.optional(),
   /** Urutan & visibilitas section; kosong = urutan default tema. */
   sections: z.array(sectionConfigSchema).default([]),
   /** Pratinjau link saat dibagikan (og:title/description/image) — kosong = otomatis. */

@@ -3,9 +3,7 @@
 import Image, { type StaticImageData } from "next/image";
 
 import { useInvitation } from "../../_shared/runtime/context";
-import { safeHref } from "@/lib/links";
 import { smoke } from "../art/FloralColumn";
-import orchid from "../art/orchid.webp";
 import { TornCard } from "../art/TornCard";
 import wishesLily from "../art/wishes-lily.webp";
 import { F, Section, txt, u } from "../canvas";
@@ -26,12 +24,8 @@ type Deco = {
   flip?: boolean;
   rot?: number;
 };
-const DECOS: Record<"dressCode" | "liveStream", Deco[]> = {
+const DECOS: Record<"dressCode", Deco[]> = {
   dressCode: [{ src: wishesLily, at: "tr", w: 112 }],
-  liveStream: [
-    // anggrek menghadap kiri → menyatu dengan rangkaian pink kanan atas Ucapan
-    { src: orchid, at: "br", w: 118, flip: true, rot: 28 },
-  ],
 };
 
 function Corner({ d, i }: { d: Deco; i: number }) {
@@ -73,7 +67,7 @@ function Shell({
   title,
   children,
 }: {
-  id: "dressCode" | "liveStream";
+  id: "dressCode";
   title: string;
   children: React.ReactNode;
 }) {
@@ -145,34 +139,3 @@ export function LiliDressCode() {
   );
 }
 
-export function LiliLiveStream() {
-  const { inv } = useInvitation();
-  const ls = inv.data.liveStream;
-  const href = safeHref(ls?.url, "liveStream");
-  if (!ls || !href) return null;
-  return (
-    <Shell id="liveStream" title="Live Streaming">
-      <p style={txt(F.serif, 13.5, 1.5, { color: "var(--inv-ink)" })}>
-        {ls.note ?? "Bagi yang berhalangan hadir, saksikan momen bahagia kami secara langsung."}
-      </p>
-      <div style={{ textAlign: "center", marginTop: u(16) }}>
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: "inline-block",
-            padding: `${u(5)} ${u(14)}`,
-            borderRadius: 999,
-            background: "#2b2c22",
-            ...txt(F.serif, 13, 1.3, { weight: 600, color: "#f4efe3" }),
-            textDecoration: "none",
-            pointerEvents: "auto",
-          }}
-        >
-          Tonton {ls.platform ? `di ${ls.platform}` : "Siaran"}
-        </a>
-      </div>
-    </Shell>
-  );
-}

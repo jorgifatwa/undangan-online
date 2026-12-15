@@ -61,7 +61,6 @@ import {
   ClosingForm,
   DecorLangField,
   DressCodeForm,
-  LiveStreamForm,
   SalamForm,
   VenueArtField,
 } from "./forms/SimpleForms";
@@ -983,7 +982,6 @@ export function Editor(p: EditorProps) {
       ),
     },
     { key: "dressCode", section: "dressCode", title: "Dress code", body: <DressCodeForm /> },
-    { key: "liveStream", section: "liveStream", title: "Live streaming", body: <LiveStreamForm /> },
     {
       key: "penutup",
       section: "penutup",
@@ -1044,8 +1042,8 @@ export function Editor(p: EditorProps) {
     {
       key: "acara",
       title: "Acara",
-      hint: "Waktu, lokasi, dress code, dan siaran langsung.",
-      groups: ["acara", "dressCode", "liveStream"],
+      hint: "Waktu, lokasi, dan dress code.",
+      groups: ["acara", "dressCode"],
     },
     {
       key: "kata",

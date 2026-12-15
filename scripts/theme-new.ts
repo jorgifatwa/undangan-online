@@ -74,7 +74,6 @@ const sections = birthday
       "hitungMundur",
       "maps",
       "dressCode",
-      "liveStream",
       "galeri",
       "rsvp",
       "ucapan",

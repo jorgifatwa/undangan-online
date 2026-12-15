@@ -17,7 +17,6 @@ export const SECTION_IDS = [
   "hitungMundur",
   "maps",
   "dressCode",
-  "liveStream",
   "galeri",
   "rsvp",
   "ucapan",
@@ -39,7 +38,6 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   hitungMundur: "Hitung Mundur",
   maps: "Peta Lokasi",
   dressCode: "Dress Code",
-  liveStream: "Live Streaming",
   galeri: "Galeri",
   rsvp: "RSVP",
   ucapan: "Ucapan & Doa",
@@ -59,7 +57,6 @@ export const DEFAULT_SECTION_ORDER: Record<"WEDDING" | "BIRTHDAY", SectionId[]> 
     "hitungMundur",
     "maps",
     "dressCode",
-    "liveStream",
     "amplop",
     "rsvp",
     "ucapan",
@@ -118,8 +115,6 @@ export function isSectionEmpty(id: SectionId, inv: AnyInvitationData): boolean {
       return !d.events.some((e) => e.mapsUrl || e.address);
     case "dressCode":
       return !d.dressCode?.text && !(d.dressCode?.colors.length ?? 0);
-    case "liveStream":
-      return !d.liveStream?.url;
     case "galeri":
       return d.gallery.length === 0;
     case "amplop": {

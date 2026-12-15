@@ -168,7 +168,7 @@ Pola Tirai Beludru dan Renda Rimba untuk desain Canva/HTML milik pemilik:
    - Tab Font membandingkan font asli dengan font pengganti.
    - Iframe memakai `/preview/{tema}?bare=1&open=1&ref=1&focus={section}`.
      `ref=1` membuang section yang tidak ada di desain asli.
-6. **Section tambahan** (love story, dress code, live streaming, dan
+6. **Section tambahan** (love story, dress code, dan
    sebagainya) yang tidak ada di desain asli tetap **wajib bergaya tema**:
    pakai latar, ornamen, judul, dan animasi yang sama. Jangan memakai kotak
    polos.

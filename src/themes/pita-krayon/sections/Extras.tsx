@@ -122,26 +122,6 @@ export function DressCode() {
   );
 }
 
-export function LiveStream() {
-  const { inv } = useInvitation();
-  const { t } = useDecor();
-  const ls = inv.data.liveStream;
-  const href = safeHref(ls?.url, "liveStream");
-  if (!ls || !href) return null;
-  return (
-    <Section id="liveStream" style={{ padding: `${u(30)} ${u(34)} ${u(40)}` }}>
-      <Title text={t.live} />
-      <Note tilt={1.2} d={0.3} style={{ marginTop: u(24) }}>
-        {ls.note && <p style={small()}>{ls.note}</p>}
-        <div style={{ textAlign: "center" }}>
-          <a href={href} target="_blank" rel="noopener" className="pk-btn" style={btnStyle}>
-            ▶ Tonton di {ls.platform ?? "sini"}
-          </a>
-        </div>
-      </Note>
-    </Section>
-  );
-}
 
 export function Gift() {
   const { inv } = useInvitation();

@@ -12,7 +12,6 @@ import { SuratMarunEvent } from "./sections/Event";
 import {
   SuratMarunDressCode,
   SuratMarunGallery,
-  SuratMarunLiveStream,
   SuratMarunLoveStory,
 } from "./sections/Extras";
 import { SuratMarunGift } from "./sections/Gift";
@@ -39,7 +38,6 @@ const definition: ThemeDefinition = {
     dressCode: SuratMarunDressCode,
     galeri: SuratMarunGallery,
     loveStory: SuratMarunLoveStory,
-    liveStream: SuratMarunLiveStream,
     amplop: SuratMarunGift,
     ucapan: SuratMarunWishes,
     penutup: SuratMarunClosing,

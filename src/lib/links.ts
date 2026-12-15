@@ -6,7 +6,7 @@
  * Teks bebas (pembuka, love story, penutup, dll.) TIDAK pernah dijadikan link:
  * tema merender teks apa adanya (tanpa linkify / HTML).
  */
-export type LinkKind = "maps" | "liveStream" | "wishlist";
+export type LinkKind = "maps" | "wishlist";
 
 /**
  * host persis ATAU subdomainnya (mis. "zoom.us" → "us02web.zoom.us"); host
@@ -29,9 +29,6 @@ const RULES: Record<LinkKind, { hosts: string[]; paths?: Record<string, RegExp> 
       "goo.gl": /^\/maps\//,
     },
   },
-  liveStream: {
-    hosts: ["youtube.com", "youtu.be", "zoom.us", "meet.google.com", "instagram.com"],
-  },
   wishlist: {
     hosts: [
       "tokopedia.com",
@@ -47,7 +44,6 @@ const RULES: Record<LinkKind, { hosts: string[]; paths?: Record<string, RegExp> 
 
 export const TRUSTED_LABEL: Record<LinkKind, string> = {
   maps: "Google Maps",
-  liveStream: "YouTube, Zoom, Google Meet, atau Instagram",
   wishlist: "Tokopedia, Shopee, Lazada, Blibli, atau TikTok Shop",
 };
 

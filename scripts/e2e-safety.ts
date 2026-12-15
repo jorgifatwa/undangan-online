@@ -6,8 +6,8 @@
  *
  *  1. Teks bebas (pembuka, love story, penutup, dress code, …) TIDAK pernah
  *     dirender sebagai link — URL tampil sebagai teks biasa (3 tema)
- *  2. Kolom link hanya domain tepercaya: Google Maps (lokasi); YouTube, Zoom,
- *     Google Meet, Instagram (siaran); Instagram (akun mempelai). Ditolak di
+ *  2. Kolom link hanya domain tepercaya: Google Maps (lokasi); Instagram
+ *     (akun mempelai); toko daring (wishlist). Ditolak di
  *     browser (editor) DAN server; data lama dengan link asing tetap tampil
  *     tanpa link tersebut
  *  3. Hanya foto & musik yang bisa diunggah
@@ -77,7 +77,6 @@ function weddingData(themeId: string) {
     loveStory: [{ date: "2020", title: "Pertama bertemu", text: SCAM.story }],
     dressCode: { text: SCAM.dress, colors: [] },
     bride: { ...(d.bride as object), instagram: "laras.ayu" },
-    liveStream: { url: "https://www.youtube.com/live/uji123", platform: "YouTube" },
   };
 }
 
@@ -140,9 +139,8 @@ async function main() {
     );
     check(
       hrefs.some((h) => h.startsWith("https://maps.app.goo.gl/")) &&
-        hrefs.some((h) => h.startsWith("https://www.youtube.com/live/")) &&
         hrefs.some((h) => h === "https://instagram.com/laras.ayu"),
-      `${themeId}: link tepercaya (Maps, YouTube, Instagram) tetap berfungsi`,
+      `${themeId}: link tepercaya (Maps, Instagram) tetap berfungsi`,
     );
     if (shots && themeId === "renda-rimba") {
       await p.evaluate(
@@ -230,19 +228,6 @@ async function main() {
         "https://sites.google.com/view/transfer"),
   );
   check(!sites.ok, "sites.google.com (bukan peta) → ditolak");
-  const ls = bad((d) => (d.liveStream = { url: "https://wa.me/628123456789" }));
-  check(
-    !ls.ok && JSON.stringify(ls.error).includes("YouTube, Zoom, Google Meet, atau Instagram"),
-    "siaran langsung bukan YouTube/Zoom/Meet/Instagram → ditolak",
-  );
-  for (const okUrl of [
-    "https://zoom.us/j/123",
-    "https://meet.google.com/abc-defg-hij",
-    "https://www.instagram.com/laras.ayu/live",
-  ]) {
-    const r = bad((d) => (d.liveStream = { url: okUrl }));
-    check(r.ok, `siaran ${new URL(okUrl).hostname} → diterima`);
-  }
   const ig = bad(
     (d) => ((d.bride as Record<string, unknown>).instagram = "https://evil.example/x"),
   );
@@ -268,8 +253,8 @@ async function main() {
     lenient.ok &&
       lenient.value.eventType === "WEDDING" &&
       !lenient.value.data.events[0].mapsUrl &&
-      !lenient.value.data.liveStream,
-    "server: link asing dibuang, data lain utuh",
+      !("liveStream" in lenient.value.data),
+    "server: link asing & siaran langsung (fitur dihapus) dibuang, data lain utuh",
   );
   {
     const ctx = await browser.createBrowserContext();

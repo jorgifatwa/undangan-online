@@ -5,7 +5,7 @@ import { TIRAI_VARIANTS } from "./tokens";
  * Tirai Beludru — adaptasi desain "Undangan Jorgi Estetik" milik pemilik.
  * Section `salam` menyatu di profil, `rsvp` menyatu di ucapan, dan tombol
  * peta ada di section acara (sesuai desain asli) — jadi ketiganya tidak
- * tercantum. Love story, dress code & live streaming memakai section
+ * tercantum. Love story & dress code memakai section
  * default yang di-styling tema.
  */
 export const manifest = {
@@ -29,7 +29,6 @@ export const manifest = {
     "acara",
     "hitungMundur",
     "dressCode",
-    "liveStream",
     "amplop",
     "ucapan",
     "galeri",
@@ -46,7 +45,6 @@ export const manifest = {
     "hitungMundur",
     "maps",
     "dressCode",
-    "liveStream",
     "amplop",
     "rsvp",
     "loveStory",

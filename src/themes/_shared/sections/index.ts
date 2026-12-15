@@ -7,7 +7,6 @@ import {
   DefaultAcara,
   DefaultDressCode,
   DefaultHitungMundur,
-  DefaultLiveStream,
   DefaultMaps,
 } from "./Event";
 import { DefaultGaleri } from "./Gallery";
@@ -30,7 +29,6 @@ export const DEFAULT_SECTIONS: Record<Exclude<SectionId, "cover">, ComponentType
   hitungMundur: DefaultHitungMundur,
   maps: DefaultMaps,
   dressCode: DefaultDressCode,
-  liveStream: DefaultLiveStream,
   galeri: DefaultGaleri,
   rsvp: DefaultRsvp,
   ucapan: DefaultUcapan,

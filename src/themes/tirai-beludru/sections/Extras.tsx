@@ -11,7 +11,6 @@ import { SuedeTexture, VelvetTexture } from "../../_shared/textures";
 import { Art } from "../art";
 import { CText, F, Placed, canvasText, u } from "../canvas";
 import { AccentBouquet, HangingBouquet } from "../scene";
-import { safeHref } from "@/lib/links";
 
 /**
  * Section tambahan (tidak ada di desain referensi) dengan bahasa visual Tirai
@@ -229,36 +228,3 @@ export function TiraiDressCode() {
   );
 }
 
-export function TiraiLiveStream() {
-  const { inv } = useInvitation();
-  const ls = inv.data.liveStream;
-  if (!ls) return null;
-  return (
-    <Shell id="liveStream" bg="suede" title="Live Streaming">
-      <Reveal variant="fade">
-        <p style={text(16.3, 24.2)}>
-          {ls.note ?? "Bagi yang berhalangan hadir, saksikan momen bahagia kami secara daring."}
-        </p>
-      </Reveal>
-      <Reveal variant="pop" style={{ display: "flex", justifyContent: "center", marginTop: u(22) }}>
-        <a
-          href={safeHref(ls.url, "liveStream")}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: "block",
-            minWidth: u(172.15),
-            padding: `0 ${u(16)}`,
-            height: u(32.45),
-            background: "var(--inv-button)",
-            borderRadius: u(4),
-            textDecoration: "none",
-            ...text(16.32, 32.45, { font: F.body }),
-          }}
-        >
-          Tonton di {ls.platform ?? "sini"}
-        </a>
-      </Reveal>
-    </Shell>
-  );
-}

@@ -43,8 +43,6 @@ function dropUntrustedLinks(json: unknown): unknown {
   if (Array.isArray(d.events))
     for (const e of d.events as Record<string, unknown>[])
       if (e && e.mapsUrl !== undefined && !ok(e.mapsUrl, "maps")) delete e.mapsUrl;
-  const ls = d.liveStream as Record<string, unknown> | undefined;
-  if (ls && !ok(ls.url, "liveStream")) delete d.liveStream;
   for (const key of ["bride", "groom"]) {
     const p = d[key] as Record<string, unknown> | undefined;
     if (p && typeof p.instagram === "string" && !INSTAGRAM_RE.test(normalizeInstagram(p.instagram)))

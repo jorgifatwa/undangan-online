@@ -11,7 +11,7 @@ import { TiraiClosing } from "./sections/Closing";
 import { TiraiCouple } from "./sections/Couple";
 import { TiraiCover } from "./sections/Cover";
 import { TiraiCountdown, TiraiEvent } from "./sections/Event";
-import { TiraiDressCode, TiraiLiveStream, TiraiLoveStory } from "./sections/Extras";
+import { TiraiDressCode, TiraiLoveStory } from "./sections/Extras";
 import { TiraiGallery } from "./sections/Gallery";
 import { TiraiGift } from "./sections/Gift";
 import { TiraiIntro } from "./sections/Intro";
@@ -43,7 +43,6 @@ const definition: ThemeDefinition = {
     penutup: TiraiClosing,
     loveStory: TiraiLoveStory,
     dressCode: TiraiDressCode,
-    liveStream: TiraiLiveStream,
   },
 };
 

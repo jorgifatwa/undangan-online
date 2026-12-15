@@ -27,7 +27,7 @@
   box-shadow: 0 0 50px rgb(0 0 0 / 0.9);
 }
 
-/* Section default (love story, dress code, live streaming) di atas suede */
+/* Section default (love story, dress code) di atas suede */
 [data-theme="tirai-beludru"] .inv-section:not(.tb-canvas) {
   background: var(--inv-suede) !important;
   color: var(--inv-cream);
