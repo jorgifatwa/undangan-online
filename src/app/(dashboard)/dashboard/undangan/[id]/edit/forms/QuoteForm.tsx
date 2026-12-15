@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import {
   QUOTE_GROUP_LABELS,
   QUOTE_PRESETS,
+  defaultQuoteId,
   getQuotePreset,
   matchPreset,
   quoteGroupsFor,
@@ -16,7 +18,9 @@ import { FieldShell, TextField, inputClass } from "./fields";
 /**
  * Ayat / kutipan: pilih dari kutipan siap pakai (src/lib/quotes.ts — teks dari
  * sumber resmi) atau tulis sendiri. Memilih preset mengisi teks Arab,
- * terjemahan, dan sumber; mengubah teksnya menjadikan kutipan "tulis sendiri".
+ * terjemahan, dan sumber, lalu tampil sebagai kartu (tanpa kotak isian);
+ * "Tulis sendiri…" membuka isian (berisi kutipan saat itu untuk disunting).
+ * Kutipan bawaan ikut berganti bersama gaya salam: useQuoteFollowsStyle.
  */
 export function QuoteForm({ eventType }: { eventType: "WEDDING" | "BIRTHDAY" }) {
   const { control, setValue } = useFormContext();
@@ -27,11 +31,14 @@ export function QuoteForm({ eventType }: { eventType: "WEDDING" | "BIRTHDAY" }) 
   const nonIslamicWithBasmalah =
     eventType === "WEDDING" && greeting === "islami" && preset && preset.group !== "islami";
   const empty = !quote?.translation && !quote?.arabic;
-  const current = preset ? preset.id : empty ? "" : "custom";
+  const [writing, setWriting] = useState(false);
+  const custom = writing || (!preset && !empty);
+  const current = custom ? "custom" : preset ? preset.id : "";
 
   const apply = (id: string) => {
     const opts = { shouldDirty: true, shouldValidate: true } as const;
-    if (id === "custom") return;
+    if (id === "custom") return setWriting(true);
+    setWriting(false);
     const p = id ? getQuotePreset(id) : undefined;
     setValue("quote.arabic", p?.arabic ?? "", opts);
     setValue("quote.translation", p?.translation ?? "", opts);
@@ -42,8 +49,12 @@ export function QuoteForm({ eventType }: { eventType: "WEDDING" | "BIRTHDAY" }) 
     <div className="space-y-3">
       <FieldShell
         name="quote.preset"
-        label="Pilih kutipan"
-        hint="Teks Al-Qur'an: Terjemahan Kemenag RI · Alkitab: Terjemahan Baru LAI."
+        label="Kutipan"
+        hint={
+          eventType === "WEDDING"
+            ? "Teks Al-Qur'an: Terjemahan Kemenag RI · Alkitab: Terjemahan Baru LAI."
+            : undefined
+        }
       >
         <select
           id="f-quote-preset"
@@ -70,16 +81,67 @@ export function QuoteForm({ eventType }: { eventType: "WEDDING" | "BIRTHDAY" }) 
           &ldquo;Umum&rdquo; di bagian Salam &amp; pembuka bila tidak diinginkan.
         </p>
       )}
-      <TextField
-        name="quote.arabic"
-        label="Teks Arab"
-        hint="Opsional — hanya untuk ayat Al-Qur'an / doa berbahasa Arab."
-        rows={3}
-        dir="rtl"
-        maxLength={2000}
-      />
-      <TextField name="quote.translation" label="Teks / terjemahan" rows={5} maxLength={1500} />
-      <TextField name="quote.source" label="Sumber" placeholder="QS. Ar-Rum: 21" maxLength={120} />
+      {custom ? (
+        <>
+          <TextField
+            name="quote.arabic"
+            label="Teks Arab"
+            hint="Opsional — hanya untuk ayat Al-Qur'an / doa berbahasa Arab."
+            rows={3}
+            dir="rtl"
+            maxLength={2000}
+          />
+          <TextField name="quote.translation" label="Teks / terjemahan" rows={5} maxLength={1500} />
+          <TextField
+            name="quote.source"
+            label="Sumber"
+            placeholder="QS. Ar-Rum: 21"
+            maxLength={120}
+          />
+        </>
+      ) : (
+        preset && (
+          <figure
+            className="bg-muted/50 space-y-1.5 rounded-lg border px-3 py-2.5"
+            data-testid="quote-card"
+          >
+            {preset.arabic && (
+              <p dir="rtl" className="line-clamp-2 text-base leading-loose">
+                {preset.arabic}
+              </p>
+            )}
+            <blockquote className="text-muted-foreground line-clamp-4 text-sm leading-relaxed">
+              {preset.translation}
+            </blockquote>
+            {preset.source && (
+              <figcaption className="text-xs font-medium">— {preset.source}</figcaption>
+            )}
+          </figure>
+        )
+      )}
     </div>
   );
+}
+
+/**
+ * Dipasang di form Salam (tempat pilihan gaya salam): bila gaya salam diganti
+ * (Islami ↔ Umum) dan kutipan masih bawaan gaya lama, ganti ke bawaan gaya baru.
+ */
+export function useQuoteFollowsStyle(eventType: "WEDDING" | "BIRTHDAY") {
+  const { control, getValues, setValue } = useFormContext();
+  const greeting = useWatch({ control, name: "greeting.style" }) as string | undefined;
+  const prevStyle = useRef(greeting);
+  useEffect(() => {
+    const prev = prevStyle.current;
+    prevStyle.current = greeting;
+    if (eventType !== "WEDDING" || !prev || prev === greeting) return;
+    const style = (v?: string) => (v === "islami" ? "islami" : "umum");
+    const preset = matchPreset(getValues("quote"));
+    if (preset?.id !== defaultQuoteId("WEDDING", style(prev))) return;
+    const next = getQuotePreset(defaultQuoteId("WEDDING", style(greeting)));
+    const opts = { shouldDirty: true, shouldValidate: true } as const;
+    setValue("quote.arabic", next?.arabic ?? "", opts);
+    setValue("quote.translation", next?.translation ?? "", opts);
+    setValue("quote.source", next?.source ?? "", opts);
+  }, [eventType, greeting, getValues, setValue]);
 }

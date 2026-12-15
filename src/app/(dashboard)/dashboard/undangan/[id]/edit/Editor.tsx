@@ -203,6 +203,9 @@ function StatusPill({ state }: { state: SaveState }) {
   );
 }
 
+/** Grup opsional yang dilipat di form bertahap selagi kosong. */
+const OPTIONAL_GROUPS: ReadonlySet<string> = new Set(["dressCode", "loveStory", "cerita"]);
+
 function Group({
   title,
   open,
@@ -871,7 +874,7 @@ export function Editor(p: EditorProps) {
       key: "salam",
       focus: "profil",
       title: "Salam & pembuka",
-      body: <SalamForm eventType={p.eventType} />,
+      body: <SalamForm eventType={p.eventType} manifest={manifest} />,
     },
     {
       key: "musik",
@@ -988,13 +991,13 @@ export function Editor(p: EditorProps) {
       title: "Penutup",
       body: wedding ? (
         <div className="space-y-5">
-          <ClosingForm eventType={p.eventType} />
+          <ClosingForm eventType={p.eventType} manifest={manifest} />
           {photoShown.closing && weddingClosing}
         </div>
       ) : (
         // foto penutup tampil di bagian penutup → isiannya di grup yang sama
         <div className="space-y-5">
-          <ClosingForm eventType={p.eventType} />
+          <ClosingForm eventType={p.eventType} manifest={manifest} />
           <PhotoField
             name="closingPhoto"
             slot="closing"
@@ -1070,6 +1073,14 @@ export function Editor(p: EditorProps) {
   const [stepError, setStepError] = useState<string | null>(null);
   const [savedNote, setSavedNote] = useState<string | null>(null);
   const [stepsSheet, setStepsSheet] = useState(false);
+  // Bagian opsional yang masih kosong dilipat jadi satu tombol "+ Tambah …"
+  // agar form bertahap terasa ringkas; terbuka bila sudah berisi atau diketuk.
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const collapsed = (g: { key: string; section?: SectionId }) =>
+    OPTIONAL_GROUPS.has(g.key) &&
+    !!g.section &&
+    !expanded.has(g.key) &&
+    isSectionEmpty(g.section, lastValid);
   const [previewSheet, setPreviewSheet] = useState(false);
   /** Layar lebar (≥1280px): pratinjau HP tampil di samping kartu form. */
   const [wide, setWide] = useState(true);
@@ -1309,6 +1320,23 @@ export function Editor(p: EditorProps) {
                               ? [{ text: "disembunyikan", tone: "neutral" as const }]
                               : []),
                           ];
+                          if (collapsed(g))
+                            return (
+                              <section key={g.key} className="space-y-4">
+                                {idx > 0 && <Separator />}
+                                <button
+                                  type="button"
+                                  data-testid={`add-${g.key}`}
+                                  onClick={() => setExpanded((s) => new Set(s).add(g.key))}
+                                  className="hover:border-primary/60 hover:bg-muted/40 flex w-full items-center justify-between gap-3 rounded-xl border border-dashed px-4 py-3 text-left transition-colors"
+                                >
+                                  <span className="text-sm font-medium">
+                                    + Tambah {g.title.toLowerCase()}
+                                  </span>
+                                  <span className="text-muted-foreground text-xs">Opsional</span>
+                                </button>
+                              </section>
+                            );
                           return (
                             <section
                               key={g.key}

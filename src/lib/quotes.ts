@@ -198,6 +198,15 @@ export function wizardQuoteGroups(
   return greeting === "islami" ? ["islami"] : ["kristen", "umum"];
 }
 
+/** Kutipan bawaan per gaya salam (dipakai form & data awal; bisa diganti pengguna). */
+export function defaultQuoteId(
+  eventType: "WEDDING" | "BIRTHDAY",
+  greeting: "islami" | "umum" = "umum",
+): string {
+  if (eventType === "BIRTHDAY") return "ultah-doa";
+  return greeting === "islami" ? "ar-rum-21" : "umum-arah-yang-sama";
+}
+
 /** Preset yang isinya sama persis dengan kutipan tersimpan (untuk menandai dropdown). */
 export function matchPreset(
   q: { arabic?: string; translation?: string; source?: string } | undefined,

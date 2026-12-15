@@ -1,12 +1,24 @@
 "use client";
 
+import { useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import { cn } from "@/lib/utils";
+import type { ThemeManifest } from "@/themes/types";
 
+import { DefaultTextField, useDefaultCopy } from "./DefaultText";
 import { SelectField, StringList, TextField } from "./fields";
+import { useQuoteFollowsStyle } from "./QuoteForm";
 
-export function SalamForm({ eventType }: { eventType: "WEDDING" | "BIRTHDAY" }) {
+export function SalamForm({
+  eventType,
+  manifest,
+}: {
+  eventType: "WEDDING" | "BIRTHDAY";
+  manifest: Pick<ThemeManifest, "copy">;
+}) {
+  const opening = useDefaultCopy(manifest, "opening", eventType);
+  useQuoteFollowsStyle(eventType);
   return (
     <div className="space-y-3">
       {eventType === "WEDDING" && (
@@ -19,12 +31,11 @@ export function SalamForm({ eventType }: { eventType: "WEDDING" | "BIRTHDAY" }) 
           ]}
         />
       )}
-      <TextField
+      <DefaultTextField
         name="greeting.openingText"
         label="Teks pembuka"
-        rows={3}
-        maxLength={800}
-        hint="Kosongkan untuk memakai teks bawaan tema."
+        defaultText={opening}
+        emptyNote="Tema ini tidak memakai teks pembuka. Boleh ditambahkan bila ingin."
       />
     </div>
   );
@@ -39,17 +50,17 @@ export function DressCodeForm() {
   );
 }
 
-
-export function ClosingForm({ eventType }: { eventType: "WEDDING" | "BIRTHDAY" }) {
+export function ClosingForm({
+  eventType,
+  manifest,
+}: {
+  eventType: "WEDDING" | "BIRTHDAY";
+  manifest: Pick<ThemeManifest, "copy">;
+}) {
+  const closing = useDefaultCopy(manifest, "closing", eventType);
   return (
     <div className="space-y-3">
-      <TextField
-        name="greeting.closingText"
-        label="Teks penutup"
-        rows={3}
-        maxLength={800}
-        hint="Kosongkan untuk memakai teks bawaan tema."
-      />
+      <DefaultTextField name="greeting.closingText" label="Teks penutup" defaultText={closing} />
       {eventType === "WEDDING" && (
         <>
           <TextField
@@ -58,20 +69,88 @@ export function ClosingForm({ eventType }: { eventType: "WEDDING" | "BIRTHDAY" }
             placeholder="Kami yang berbahagia"
             maxLength={80}
           />
-          <StringList
-            name="signature.families"
-            label="Nama keluarga"
-            max={4}
-            addLabel="Tambah keluarga"
-            placeholder="Keluarga Bapak … & Ibu …"
-          />
+          <FamiliesField />
         </>
       )}
     </div>
   );
 }
 
-/** Cerita ulang tahun (section "cerita"). Teks polos; baris kosong = paragraf baru. */
+/** "Keluarga Bapak X & Ibu Y" dari orang tua yang sudah diisi di langkah Mempelai. */
+function familyLine(p?: { father?: { name?: string }; mother?: { name?: string } }) {
+  const f = p?.father?.name?.trim();
+  const m = p?.mother?.name?.trim();
+  if (f && m) return `Keluarga Bapak ${f} & Ibu ${m}`;
+  if (f) return `Keluarga Bapak ${f}`;
+  if (m) return `Keluarga Ibu ${m}`;
+  return "";
+}
+
+/**
+ * Nama keluarga di bawah salam penutup (opsional). Selagi kosong cukup satu
+ * baris tombol: isi otomatis dari nama orang tua, atau tambah manual.
+ */
+function FamiliesField() {
+  const { control, setValue } = useFormContext();
+  const [families, order, bride, groom] = useWatch({
+    control,
+    name: ["signature.families", "order", "bride", "groom"],
+  }) as [
+    string[] | undefined,
+    string | undefined,
+    Parameters<typeof familyLine>[0],
+    Parameters<typeof familyLine>[0],
+  ];
+  const [open, setOpen] = useState(false);
+  const fromParents = (order === "groom-first" ? [groom, bride] : [bride, groom])
+    .map(familyLine)
+    .filter(Boolean);
+  if (open || (families?.length ?? 0) > 0)
+    return (
+      <StringList
+        name="signature.families"
+        label="Nama keluarga"
+        max={4}
+        addLabel="Tambah keluarga"
+        placeholder="Keluarga Bapak … & Ibu …"
+      />
+    );
+  return (
+    <div className="space-y-1">
+      <p className="text-sm font-medium">
+        Nama keluarga <span className="text-muted-foreground font-normal">(opsional)</span>
+      </p>
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        {fromParents.length > 0 && (
+          <button
+            type="button"
+            className="text-primary text-sm font-medium"
+            data-testid="families-from-parents"
+            onClick={() =>
+              setValue("signature.families", fromParents, {
+                shouldDirty: true,
+                shouldValidate: true,
+              })
+            }
+          >
+            Isi dari nama orang tua
+          </button>
+        )}
+        <button
+          type="button"
+          className="text-primary text-sm font-medium"
+          onClick={() => {
+            setValue("signature.families", [""], { shouldDirty: true });
+            setOpen(true);
+          }}
+        >
+          + Tambah keluarga
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function CeritaForm() {
   return (
     <div className="space-y-3">

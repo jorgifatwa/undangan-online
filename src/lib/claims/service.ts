@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { buildInitialData, wizardSchema } from "@/lib/invitations/initial-data";
 import { deleteMediaFiles } from "@/lib/media/delete";
 import { themePrice } from "@/lib/pricing";
+import { defaultQuoteId } from "@/lib/quotes";
 import { getSettings } from "@/lib/settings";
 import { isEndedSlug } from "@/lib/invitations/ended";
 import { getManifest } from "@/themes/registry";
@@ -58,6 +59,7 @@ export function placeholderData(
             timezone: "WIB",
             city: "Kota",
             greeting: "islami",
+            quoteId: defaultQuoteId("WEDDING", "islami"),
             themeId,
           }
         : {
@@ -66,6 +68,7 @@ export function placeholderData(
             date: defaultDate(now),
             timezone: "WIB",
             city: "Kota",
+            quoteId: defaultQuoteId("BIRTHDAY"),
             themeId,
           },
     ),

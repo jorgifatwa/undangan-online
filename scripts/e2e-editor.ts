@@ -61,7 +61,9 @@ async function makeInvitation(userId: string, slug: string, themeId: string) {
     greeting: "islami",
     quoteId: "ar-rum-21",
     themeId,
-  }).data;
+  }).data as Record<string, unknown> & { bride: Record<string, unknown> };
+  data.bride.father = { name: "Hendra" };
+  data.bride.mother = { name: "Ratna" };
   return db.invitation.create({
     data: {
       userId,
@@ -190,9 +192,78 @@ async function main() {
     "draf lokal dihapus setelah tersimpan",
   );
 
+  console.log("Teks bawaan (Kata-kata ringkas)");
+  const dataOf = async () =>
+    (await db.invitation.findUnique({ where: { id: invA.id } }))?.data as {
+      greeting?: { style?: string; openingText?: string };
+      quote?: { source?: string; translation?: string };
+      signature?: { families?: string[] };
+    };
+  await clickText(page, "Salam & pembuka");
+  await sleep(400);
+  const card = () =>
+    page
+      .$eval("[data-testid=f-greeting-openingText-default]", (e) => e.textContent ?? "")
+      .catch(() => "");
+  check(
+    (await card()).includes("kami mengundang Bapak/Ibu/Saudara/i") &&
+      !(await page.$("textarea[name='greeting.openingText']")),
+    "teks pembuka bawaan tema tampil sebagai kartu (tanpa kotak isian)",
+  );
+  await page.click("[data-testid=f-greeting-openingText-edit]");
+  await sleep(300);
+  const pre = await page.$eval(
+    "textarea[name='greeting.openingText']",
+    (e) => (e as HTMLTextAreaElement).value,
+  );
+  check(
+    pre.includes("kami mengundang Bapak/Ibu/Saudara/i"),
+    "Ubah teks → kotak berisi teks bawaan",
+  );
+  await page.type("textarea[name='greeting.openingText']", " Sampai jumpa!");
+  await page.keyboard.press("Tab");
+  check(await waitStatus(page, "Tersimpan"), "teks pembuka sendiri tersimpan");
+  check(
+    (await dataOf()).greeting?.openingText?.endsWith("Sampai jumpa!") === true,
+    "openingText tersimpan ke database",
+  );
+  await page.click("[data-testid=f-greeting-openingText-reset]");
+  await sleep(600);
+  check(await waitStatus(page, "Tersimpan"), "kembali ke teks bawaan tersimpan");
+  check(!(await dataOf()).greeting?.openingText, "openingText dikosongkan (tema yang mengisi)");
+  check((await card()).length > 0, "kartu teks bawaan tampil lagi");
+
+  await page.select("select[name='greeting.style']", "umum");
+  await sleep(800);
+  check(await waitStatus(page, "Tersimpan"), "gaya salam umum tersimpan");
+  check(
+    (await dataOf()).quote?.source === "Antoine de Saint-Exupéry",
+    "gaya salam → Umum: kutipan bawaan ikut berganti",
+  );
+  check(
+    (await card()).includes("Dengan penuh sukacita"),
+    "teks pembuka bawaan ikut gaya salam Umum",
+  );
+
+  await clickText(page, "Penutup");
+  await sleep(400);
+  await page.click("[data-testid=families-from-parents]");
+  await sleep(600);
+  check(await waitStatus(page, "Tersimpan"), "nama keluarga tersimpan");
+  check(
+    (await dataOf()).signature?.families?.[0] === "Keluarga Bapak Hendra & Ibu Ratna",
+    "Isi dari nama orang tua → “Keluarga Bapak Hendra & Ibu Ratna”",
+  );
+
   console.log("Kutipan siap pakai");
   await clickText(page, "Ayat / kutipan");
   await sleep(400);
+  check(
+    (
+      await page.$eval("[data-testid=quote-card]", (e) => e.textContent ?? "").catch(() => "")
+    ).includes("Saint-Exupéry"),
+    "kutipan bawaan (gaya Umum) tampil sebagai kartu",
+  );
   await page.select("#f-quote-preset", "matius-19-6");
   await sleep(800);
   check(
