@@ -17,20 +17,20 @@ Foto contoh disediakan pemilik website (2026-12-15) untuk dipakai di semua tema
 | `foto/wedding-g1.webp` | Galeri | `pasangan-adat.png` |
 | `foto/wedding-g2.webp` | Galeri | `pasangan-kasual.png` |
 | `foto/wedding-g3.webp` | Galeri | `pasangan-malam.png` |
-| `foto/wedding-g4.webp` | Galeri | `wanita-adat.png` |
-| `foto/wedding-g5.webp` | Galeri | `pria-adat.png` |
+| `foto/wedding-g4.webp` | Galeri | `putih-kotak.png` |
+| `foto/wedding-g5.webp` | Galeri | `krem-jalan.png` |
 | `foto/wedding-g6.webp` | Galeri (potongan dekat) | `pasangan-kasual.png` |
 | `foto/wedding-g7.webp` | Galeri (potongan dekat) | `pasangan-malam.png` |
-| `foto/wedding-g8.webp` | Galeri (potongan dekat) | `pasangan-adat.png` |
-| `foto/wedding-strip1.webp` | Photo strip | `pasangan-kasual.png` |
-| `foto/wedding-strip2.webp` | Photo strip | `pasangan-malam.png` |
-| `foto/wedding-strip3.webp` | Photo strip | `pasangan-adat.png` |
+| `foto/wedding-g8.webp` | Galeri (potongan dekat) | `studio-duduk.png` |
+| `foto/wedding-strip1.webp` | Photo strip | `putih-kotak.png` |
+| `foto/wedding-strip2.webp` | Photo strip | `putih-bawah.png` |
+| `foto/wedding-strip3.webp` | Photo strip | `krem-jalan.png` |
 | `foto/ultah-celebrant.webp` | Foto yang berulang tahun (Pita Krayon) | `pasangan-kasual.png` |
 | `foto/ultah-g1.webp` | Galeri / foto musik / strip (Pita Krayon) | `pasangan-kasual.png` |
-| `foto/ultah-g2.webp` | Galeri (Pita Krayon) | `pasangan-malam.png` |
+| `foto/ultah-g2.webp` | Galeri (Pita Krayon) | `putih-kotak.png` |
 | `foto/ultah-g3.webp` | Galeri / strip (Pita Krayon) | `pasangan-kasual.png` |
-| `foto/ultah-g4.webp` | Galeri / strip (Pita Krayon) | `pasangan-adat.png` |
-| `foto/ultah-g5.webp` | Galeri (Pita Krayon) | `pasangan-malam.png` |
+| `foto/ultah-g4.webp` | Galeri / strip (Pita Krayon) | `krem-jalan.png` |
+| `foto/ultah-g5.webp` | Galeri (Pita Krayon) | `studio-duduk.png` |
 | `foto/ultah-child-cutout.webp` | Foto stiker tanpa latar (Pita Krayon) | turunan `ultah-celebrant` (dari `pasangan-kasual.png`), latar dihapus di perangkat (Apple Vision) — `pnpm placeholders:cutout` |
 
 ## Musik (Pixabay Content License)

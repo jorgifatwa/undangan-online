@@ -93,11 +93,11 @@ const weddingInput: WeddingInput = {
       [800, 1200],
       [800, 1200],
       [800, 1200],
-      [864, 1152],
-      [864, 1152],
+      [1024, 1024],
+      [864, 1151],
       [541, 686],
       [624, 686],
-      [870, 922],
+      [737, 614],
     ] as const
   ).map(([width, height], i) => ({
     url: `${P}/wedding-g${i + 1}.webp`,
@@ -107,7 +107,13 @@ const weddingInput: WeddingInput = {
   })),
   photos: {
     cover: { url: `${P}/wedding-cover.webp`, alt: "Foto pasangan", focusY: 35 },
-    strip: [1, 2, 3].map((n) => ({ url: `${P}/wedding-strip${n}.webp`, width: 800, height: 1200 })),
+    strip: (
+      [
+        [1024, 1024],
+        [800, 1200],
+        [864, 1151],
+      ] as const
+    ).map(([width, height], i) => ({ url: `${P}/wedding-strip${i + 1}.webp`, width, height })),
     closing: { url: `${P}/wedding-penutup.webp`, alt: "Foto penutup" },
   },
   gift: {

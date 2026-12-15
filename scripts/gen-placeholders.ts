@@ -29,18 +29,21 @@ interface PhotoSource {
 /** Perempuan (duduk) dari foto pasangan kasual — dipakai juga untuk stiker Pita Krayon. */
 const CELEBRANT_CROP = { left: 0.54, top: 0.34, width: 0.42, height: 0.49 };
 
+/** Pasangan duduk di studio, tanpa lampu & payung di tepi. */
+const STUDIO_CROP = { left: 0.14, top: 0.32, width: 0.72, height: 0.6 };
+
 const PHOTOS: PhotoSource[] = [
   // Pernikahan — potret & cover
   { file: "wedding-cover", local: "pasangan-adat.png", usage: "Foto cover pasangan" },
   { file: "wedding-bride", local: "wanita-adat.png", usage: "Potret mempelai wanita" },
   { file: "wedding-groom", local: "pria-adat.png", usage: "Potret mempelai pria" },
   { file: "wedding-penutup", local: "pasangan-malam.png", usage: "Foto penutup / polaroid" },
-  // Galeri: 5 foto + 3 potongan dekat agar tidak terlihat berulang
+  // Galeri: 7 foto berbeda + 2 potongan dekat agar tidak terlihat berulang
   { file: "wedding-g1", local: "pasangan-adat.png", usage: "Galeri" },
   { file: "wedding-g2", local: "pasangan-kasual.png", usage: "Galeri" },
   { file: "wedding-g3", local: "pasangan-malam.png", usage: "Galeri" },
-  { file: "wedding-g4", local: "wanita-adat.png", usage: "Galeri" },
-  { file: "wedding-g5", local: "pria-adat.png", usage: "Galeri" },
+  { file: "wedding-g4", local: "putih-kotak.png", usage: "Galeri" },
+  { file: "wedding-g5", local: "krem-jalan.png", usage: "Galeri" },
   {
     file: "wedding-g6",
     local: "pasangan-kasual.png",
@@ -55,13 +58,13 @@ const PHOTOS: PhotoSource[] = [
   },
   {
     file: "wedding-g8",
-    local: "pasangan-adat.png",
-    crop: { left: 0.05, top: 0.05, width: 0.85, height: 0.6 },
+    local: "studio-duduk.png",
+    crop: STUDIO_CROP,
     usage: "Galeri (potongan dekat)",
   },
-  { file: "wedding-strip1", local: "pasangan-kasual.png", usage: "Photo strip" },
-  { file: "wedding-strip2", local: "pasangan-malam.png", usage: "Photo strip" },
-  { file: "wedding-strip3", local: "pasangan-adat.png", usage: "Photo strip" },
+  { file: "wedding-strip1", local: "putih-kotak.png", usage: "Photo strip" },
+  { file: "wedding-strip2", local: "putih-bawah.png", usage: "Photo strip" },
+  { file: "wedding-strip3", local: "krem-jalan.png", usage: "Photo strip" },
   // Ulang tahun (Pita Krayon) — dari foto yang sama agar seragam
   {
     file: "ultah-celebrant",
@@ -70,18 +73,18 @@ const PHOTOS: PhotoSource[] = [
     usage: "Foto yang berulang tahun (Pita Krayon)",
   },
   { file: "ultah-g1", local: "pasangan-kasual.png", usage: "Galeri / foto musik / strip (Pita Krayon)" },
-  { file: "ultah-g2", local: "pasangan-malam.png", usage: "Galeri (Pita Krayon)" },
+  { file: "ultah-g2", local: "putih-kotak.png", usage: "Galeri (Pita Krayon)" },
   {
     file: "ultah-g3",
     local: "pasangan-kasual.png",
     crop: CELEBRANT_CROP,
     usage: "Galeri / strip (Pita Krayon)",
   },
-  { file: "ultah-g4", local: "pasangan-adat.png", usage: "Galeri / strip (Pita Krayon)" },
+  { file: "ultah-g4", local: "krem-jalan.png", usage: "Galeri / strip (Pita Krayon)" },
   {
     file: "ultah-g5",
-    local: "pasangan-malam.png",
-    crop: { left: 0.12, top: 0.25, width: 0.75, height: 0.55 },
+    local: "studio-duduk.png",
+    crop: STUDIO_CROP,
     usage: "Galeri (Pita Krayon)",
   },
 ];
