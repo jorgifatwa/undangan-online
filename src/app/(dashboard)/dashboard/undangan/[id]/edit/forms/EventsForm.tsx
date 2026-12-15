@@ -128,12 +128,19 @@ function EventItem({ index, perEventZone }: { index: number; perEventZone: boole
   const p = (k: string) => `events.${index}.${k}`;
   return (
     <>
-      <TextField name={p("name")} label="Nama acara" placeholder="Akad Nikah" maxLength={60} />
+      <TextField
+        name={p("name")}
+        label="Nama acara"
+        placeholder="Akad Nikah"
+        maxLength={60}
+        required
+      />
       <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3">
         <TextField
           name={p("date")}
           label="Tanggal"
           type="date"
+          required
           className="col-span-2 sm:col-span-1"
         />
         <TextField name={p("startTime")} label="Jam mulai" type="time" />

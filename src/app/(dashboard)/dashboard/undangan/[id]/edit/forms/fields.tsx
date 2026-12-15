@@ -28,6 +28,7 @@ export function FieldShell({
   hint,
   error,
   className,
+  required,
   children,
 }: {
   name: string;
@@ -35,12 +36,19 @@ export function FieldShell({
   hint?: string;
   error?: string;
   className?: string;
+  /** Tampilkan tanda * (isian wajib). */
+  required?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div className={cn("space-y-1", className)}>
       <label htmlFor={fieldId(name)} className="text-sm font-medium">
         {label}
+        {required && (
+          <span className="text-destructive ml-0.5" aria-hidden>
+            *
+          </span>
+        )}
       </label>
       {children}
       {error ? (
@@ -66,6 +74,7 @@ export function TextField({
   className,
   inputMode,
   number,
+  required,
 }: {
   name: string;
   label: string;
@@ -80,6 +89,8 @@ export function TextField({
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   /** Simpan sebagai angka (kosong → undefined). */
   number?: boolean;
+  /** Isian wajib: label diberi tanda *. */
+  required?: boolean;
 }) {
   const {
     register,
@@ -89,6 +100,7 @@ export function TextField({
   const common = {
     id: fieldId(name),
     "aria-invalid": !!error,
+    "aria-required": required || undefined,
     "aria-describedby": error ? `${fieldId(name)}-error` : undefined,
     placeholder,
     maxLength,
@@ -96,7 +108,14 @@ export function TextField({
     className: inputClass,
   };
   return (
-    <FieldShell name={name} label={label} hint={hint} error={error} className={className}>
+    <FieldShell
+      name={name}
+      label={label}
+      hint={hint}
+      error={error}
+      className={className}
+      required={required}
+    >
       {rows ? (
         <textarea {...common} rows={rows} {...register(name)} />
       ) : (

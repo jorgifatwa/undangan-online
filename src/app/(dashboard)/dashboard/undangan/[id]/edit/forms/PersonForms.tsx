@@ -31,7 +31,7 @@ function PersonFields({
         </p>
       )}
       <div className={grid2}>
-        <TextField name={`${prefix}.fullName`} label="Nama lengkap" maxLength={120} />
+        <TextField name={`${prefix}.fullName`} label="Nama lengkap" maxLength={120} required />
         <TextField
           name={`${prefix}.nickname`}
           label="Nama panggilan"
@@ -117,7 +117,7 @@ export function CoupleForm({
 export function CelebrantForm({ compact = false }: { compact?: boolean } = {}) {
   return (
     <div className="space-y-3">
-      <TextField name="celebrant.name" label="Nama lengkap" maxLength={120} />
+      <TextField name="celebrant.name" label="Nama lengkap" maxLength={120} required />
       <div className={grid2}>
         <TextField name="celebrant.nickname" label="Nama panggilan" maxLength={40} />
         <TextField

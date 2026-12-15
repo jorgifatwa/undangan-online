@@ -186,6 +186,35 @@ async function main() {
     console.log("3. Pesan & bayar");
     await clickText(page, "ol[aria-label='Langkah pengisian'] button", "Pesan & bayar");
     await page.waitForSelector("[data-testid=order-price]");
+    {
+      const sum = await page
+        .$eval("[data-testid=missing-summary]", (e) => (e as HTMLElement).innerText)
+        .catch(() => "");
+      check(
+        sum.includes("Jam mulai Akad belum diisi") && sum.includes("Tempat Akad belum diisi"),
+        "ringkasan “Hampir selesai”: jam & tempat yang kosong",
+      );
+      check(
+        !sum.includes("Tempat Resepsi"),
+        "ringkasan: resepsi “tempat sama” tidak ditagih tempat",
+      );
+      // "Isi" → langkah Acara, kursor di jam mulai; lalu kembali ke Pesan & bayar
+      await page.evaluate(() =>
+        [...document.querySelectorAll("[data-testid=missing-summary] li")]
+          .find((li) => li.textContent?.includes("Jam mulai Akad"))
+          ?.querySelector("button")
+          ?.click(),
+      );
+      await waitText(page, `Langkah ${profilIdx + 2}/`);
+      await new Promise((r) => setTimeout(r, 600));
+      check(
+        (await page.evaluate(() => document.activeElement?.getAttribute("name"))) ===
+          "events.0.startTime",
+        "“Isi” membuka langkah Acara dan fokus ke jam mulai",
+      );
+      await clickText(page, "ol[aria-label='Langkah pengisian'] button", "Pesan & bayar");
+      await page.waitForSelector("[data-testid=order-price]");
+    }
     const price = await page.$eval("[data-testid=order-price]", (e) => e.textContent ?? "");
     check(/Rp\s?99\.000/.test(price), `harga tema tampil (${price})`);
     await shot(page, "02-bayar");

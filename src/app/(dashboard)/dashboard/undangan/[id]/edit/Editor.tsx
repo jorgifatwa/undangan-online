@@ -56,6 +56,7 @@ import { EventsForm } from "./forms/EventsForm";
 import { GiftForm, LoveStoryForm, WishlistForm } from "./forms/ListForms";
 import { CelebrantForm, CoupleForm } from "./forms/PersonForms";
 import { GiftIntroField } from "./forms/DefaultText";
+import { MissingSummary } from "./forms/MissingSummary";
 import { QuoteForm } from "./forms/QuoteForm";
 import {
   CeritaForm,
@@ -1320,6 +1321,26 @@ export function Editor(p: EditorProps) {
                                 : stepDefs.findIndex((d) => d.key === key),
                             ),
                         })}
+                        {isFinal && (
+                          <MissingSummary
+                            eventType={p.eventType}
+                            goTo={(it) => {
+                              const n = stepDefs.findIndex((d) => d.key === it.step);
+                              if (n < 0) return;
+                              void goStep(n).then(() =>
+                                window.setTimeout(
+                                  () =>
+                                    (
+                                      document.querySelector(
+                                        `[name="${it.field}"]`,
+                                      ) as HTMLElement | null
+                                    )?.focus(),
+                                  300,
+                                ),
+                              );
+                            }}
+                          />
+                        )}
                         {isFinal && p.finalStep?.({ flushSave })}
                         {current?.items.map((g, idx) => {
                           const vis = visibilityOf(g);
