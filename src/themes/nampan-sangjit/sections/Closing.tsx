@@ -4,6 +4,7 @@ import { siteConfig } from "@/lib/site";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { IMG } from "../art/img";
 import { Deco, Tassel } from "../art/Ornaments";
 import { Nampan, Reveal, TrayHeading } from "../canvas";
@@ -15,12 +16,11 @@ import { Nampan, Reveal, TrayHeading } from "../canvas";
  * kedua keluarga". Di bawah nampan: jumbai merah bergoyang & kredit
  * "Undangan digital dibuat di …" (nama & alamat situs dari siteConfig).
  */
-const FALLBACK =
-  "Terima kasih sudah membuka nampan ini satu per satu. Kehadiran dan doa baikmu sangat berarti bagi kami.";
 const SHADOW = "0 1px 8px rgb(42 15 18 / 0.95)";
 
 export function NampanSangjitClosing() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("closing");
   if (inv.eventType !== "WEDDING") return null;
   const [a, b] = couple(inv.data);
   return (
@@ -77,7 +77,7 @@ export function NampanSangjitClosing() {
                   textShadow: SHADOW,
                 }}
               >
-                {inv.data.greeting?.closingText ?? FALLBACK}
+                {inv.data.greeting?.closingText ?? fallback}
               </p>
               <p
                 className="ns-font-body"

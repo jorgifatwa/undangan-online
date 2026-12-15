@@ -49,6 +49,12 @@ export const manifest = {
       hint: "Foto hitam-putih di atas kartu Thank You (bagian penutup).",
     },
   },
+  copy: {
+    closing: {
+      wedding:
+        "for celebrating our wedding day with us. It was truly the most wonderful day of our lives and it wouldn't have been the same without you!\n\nWe are incredibly grateful for your generosity, love and presence on such a special occasion.",
+    },
+  },
   thumbnail: {
     background: "linear-gradient(160deg, #5e2328 0%, #2a0d10 100%)",
     foreground: "#eae7e2",

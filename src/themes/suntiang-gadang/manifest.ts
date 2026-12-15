@@ -53,6 +53,16 @@ export const manifest = {
     cover: { aspect: 4 / 5, hint: "Tampil dalam bingkai lengkung di sampul" },
     closing: { aspect: 4 / 5, hint: "Tampil dalam bingkai lengkung di penutup" },
   },
+  copy: {
+    opening: {
+      wedding:
+        "Sejauh apa pun merantau, kami pulang juga ke kampung halaman. Dengan memohon rahmat dan ridha Allah SWT, kami pulang untuk melangsungkan pernikahan dan mengundangmu hadir.",
+    },
+    closing: {
+      wedding:
+        "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Sampai jumpa di hari baralek kami!",
+    },
+  },
   thumbnail: {
     background: "linear-gradient(160deg, #9e1b22 0%, #1e1612 100%)",
     foreground: "#f1d98a",

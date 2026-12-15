@@ -7,6 +7,7 @@ import { VelvetTexture } from "../../_shared/textures";
 import { couple, displayFullName, parentNames } from "../../_shared/format";
 import { Reveal, type RevealVariant } from "../../_shared/motion/Reveal";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { SectionShell } from "../../_shared/runtime/SectionShell";
 import type { Person } from "@/schemas/wedding";
 import { Art } from "../art";
@@ -18,16 +19,6 @@ import { instagramUrl } from "@/lib/links";
 const CANVAS_H = 820.04;
 /** Jendela foto berbentuk kapsul di dalam bingkai emas. */
 const PHOTO_CLIP = `inset(2.425% 11.126% 2.355% 11.045% round ${u(59.71)})`;
-const GREETING_ISLAMI = [
-  "Dengan memohon rahmat & ridho Allah SWT,",
-  "kami mengundang bapak/ibu/saudara/i",
-  "untuk hadir pada pernikahan:",
-];
-const GREETING_UMUM = [
-  "Dengan penuh sukacita,",
-  "kami mengundang bapak/ibu/saudara/i",
-  "untuk hadir pada pernikahan:",
-];
 
 const text = (
   box: readonly [number, number, number],
@@ -173,6 +164,7 @@ function Instagram({
 
 export function TiraiCouple() {
   const { inv } = useInvitation();
+  const greeting = useThemeCopy("opening");
   if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
   const [a, b] = couple(d);
@@ -228,7 +220,7 @@ export function TiraiCouple() {
           {custom}
         </CText>
       ) : (
-        (islami ? GREETING_ISLAMI : GREETING_UMUM).map((line, i) => (
+        greeting.split("\n").map((line, i) => (
           <CText
             key={i}
             style={text(

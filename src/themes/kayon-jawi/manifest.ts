@@ -48,6 +48,17 @@ export const manifest = {
   photoSlots: {
     closing: { aspect: 0.77, hint: "Foto berdua di layar kelir penutup (potret)." },
   },
+  copy: {
+    opening: {
+      islami:
+        "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan acara pernikahan putra-putri kami.",
+      umum: "Dengan penuh sukacita, kami bermaksud menyelenggarakan acara pernikahan putra-putri kami.",
+    },
+    closing: {
+      wedding:
+        "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada putra-putri kami.",
+    },
+  },
   thumbnail: {
     background: "linear-gradient(160deg, #5a222a 0%, #1a0b0d 100%)",
     foreground: "#fdf8ee",

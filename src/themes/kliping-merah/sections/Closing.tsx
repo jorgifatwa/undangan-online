@@ -5,6 +5,7 @@ import Image from "next/image";
 import type { Photo } from "@/schemas/common";
 
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { HandOval } from "../art/Ornaments";
 import { Anim, F, Section, Typed, txt, u } from "../canvas";
 
@@ -15,8 +16,6 @@ import { Anim, F, Section, Typed, txt, u } from "../canvas";
  * "See you!". Animasi: foto meluncur keluar satu per satu seperti dari mesin photobox,
  * THANK/YOU muncul, oval digoreskan spidol, pesan diketik mesin ketik.
  */
-const FALLBACK =
-  "for being part of our lives and supporting us through our journey.\n\nWe were so blessed to have you celebrate and be a part of our wedding day.";
 const cream = "var(--inv-cream, #e8e0d0)";
 const PER = 0.02;
 
@@ -61,9 +60,10 @@ function StripPhoto({ p, d }: { p?: Photo; d: number }) {
 
 export function KlipingMerahClosing() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("closing");
   if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
-  const text = d.greeting?.closingText ?? FALLBACK;
+  const text = d.greeting?.closingText ?? fallback;
   const paras = text.split(/\n\s*\n/).filter(Boolean);
   // strip: foto strip ke-3, foto penutup, galeri ke-5; tanpa duplikat bila bisa
   const pool: Photo[] = [];

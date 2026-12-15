@@ -35,6 +35,17 @@ export const manifest = {
   // foto sampul di cover, photo strip di mempelai, foto penutup; tanpa foto
   // mempelai perorangan (kartu mempelai hanya nama + photo strip)
   weddingPhotos: ["cover", "strip", "closing", "loveStory"],
+  copy: {
+    opening: {
+      islami:
+        "Dengan memohon rahmat dan ridho Allah SWT,\nkami mengundang Bapak/Ibu/Saudara/i\nuntuk hadir di hari bahagia kami.",
+      umum: "Dengan penuh sukacita,\nkami mengundang Bapak/Ibu/Saudara/i\nuntuk hadir di hari bahagia kami.",
+    },
+    closing: {
+      wedding:
+        "Suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa dan restu kepada kedua mempelai.",
+    },
+  },
   thumbnail: {
     background: "radial-gradient(ellipse at 50% 35%, #3e6340 0%, #1d3a22 45%, #05170a 100%)",
     foreground: "#f6efe4",

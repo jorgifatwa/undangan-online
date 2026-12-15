@@ -1,6 +1,7 @@
 "use client";
 
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { FloralColumn, smoke } from "../art/FloralColumn";
 import { F, Section, txt, u } from "../canvas";
 
@@ -13,11 +14,9 @@ export const SALAM_H = 215;
 /** Tinggi blok sage: salam + mempelai wanita + "&". */
 export const SAGE_BLOCK = 803;
 
-const FALLBACK =
-  "Dengan segala kerendahan hati, kami mengundang Bapak/Ibu/Saudara/i untuk berkenan hadir dan menjadi bagian dari hari istimewa kami.";
-
 export function LiliSalam() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("opening");
   const islami = inv.data.greeting?.style === "islami";
   return (
     <Section
@@ -70,7 +69,7 @@ export function LiliSalam() {
             ["--d" as string]: "0.8s",
           }}
         >
-          {inv.data.greeting?.openingText ?? FALLBACK}
+          {inv.data.greeting?.openingText ?? fallback}
         </p>
       </div>
     </Section>

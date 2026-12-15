@@ -12,6 +12,7 @@ import {
 } from "../../_shared/ornaments";
 import { couple, parentNames, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { LeafPattern } from "../../_shared/textures";
 import type { Person } from "@/schemas/wedding";
 import { Art, F, Pic, Section, box, fitSize, txt, u, useFit } from "../canvas";
@@ -25,9 +26,6 @@ const H = 900;
 const NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .32 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E\")";
 
-const DEFAULT_TEXT =
-  "Suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa dan restu kepada kedua mempelai.";
-
 function family(p: Person) {
   const names = parentNames(p.father, p.mother);
   return names.length ? `Keluarga ${names.join(" & ")}` : null;
@@ -35,6 +33,7 @@ function family(p: Person) {
 
 export function RendaClosing() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("closing");
   const d = inv.eventType === "WEDDING" ? inv.data : null;
   const names = d ? `${shortName(couple(d)[0])} & ${shortName(couple(d)[1])}` : "";
   const namesRef = useFit<HTMLParagraphElement>(names, 1);
@@ -225,7 +224,7 @@ export function RendaClosing() {
             whiteSpace: "pre-line",
           }}
         >
-          {d.greeting?.closingText ?? DEFAULT_TEXT}
+          {d.greeting?.closingText ?? fallback}
         </p>
         <p style={{ ...txt(F.body, 12, 1.6, { color: "#3a2814" }), marginBottom: u(10) }}>
           Atas kehadiran serta doa restunya, kami ucapkan terima kasih.

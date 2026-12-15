@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { Divider, Shuangxi } from "../art/Ornaments";
 import { Reveal, Section, T, useNampanList } from "../canvas";
 import { BarongsaiScene, FINAL, Rod } from "./Scene";
@@ -67,14 +67,9 @@ function Cue() {
 export function NampanSangjitSalam() {
   const { inv } = useInvitation();
   const list = useNampanList();
+  const fallback = useThemeCopy("opening");
   const n = list.findIndex((x) => x.id === "salam") + 1 || 1;
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
-  const [a, b] = d ? couple(d) : [null, null];
-  const opening =
-    inv.data.greeting?.openingText ??
-    (a && b
-      ? `Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan merayakan pernikahan ${shortName(a)} dan ${shortName(b)} bersama kami.`
-      : "Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan merayakan hari bahagia ini bersama kami.");
+  const opening = inv.data.greeting?.openingText ?? fallback;
   const quote =
     inv.data.quote?.translation ??
     "Hari ini, keluarga dan sahabat berkumpul untuk menyaksikan kami memulai hidup bersama.";

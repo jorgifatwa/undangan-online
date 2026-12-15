@@ -4,6 +4,7 @@ import { Butterfly, Petal, Tassel } from "../../_shared/ornaments";
 import { couple, shortName } from "../../_shared/format";
 import { Reveal } from "../../_shared/motion/Reveal";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { SectionShell } from "../../_shared/runtime/SectionShell";
 import { Art } from "../art";
 import { CText, F, Placed, canvasSectionStyle, canvasText, u } from "../canvas";
@@ -18,13 +19,6 @@ import {
 
 /** Penutup desain: 440 × 836.5 — amplop terbuka, kartu marun berornamen, nama miring −7,33°. */
 const CANVAS_H = 836.5;
-const DEFAULT_MESSAGE = [
-  "Menjadi sebuah kebahagiaan",
-  "bagi kami apabila Bapak/Ibu/Saudara/i",
-  "berkenan hadir dalam hari bahagia kami.",
-  "Terimakasih atas segala ucapan, doa, dan",
-  "perhatian yang diberikan.",
-];
 const SEE_YOU = "Sampai jumpa di hari pernikahan kami!";
 const msg = (y: number, wrap = false) =>
   canvasText([98.97, y, 242.05], F.body, 11.3, 16.887, { renderScale: 0.31272, wrap });
@@ -70,6 +64,7 @@ function NameLine({ text, center }: { text: string; center: [number, number] }) 
 
 export function TiraiClosing() {
   const { inv, lite } = useInvitation();
+  const message = useThemeCopy("closing");
   if (inv.eventType !== "WEDDING") return null;
   const [a, b] = couple(inv.data);
   const custom = inv.data.greeting?.closingText;
@@ -156,7 +151,7 @@ export function TiraiClosing() {
           {custom}
         </CText>
       ) : (
-        DEFAULT_MESSAGE.map((t, i) => (
+        message.split("\n").map((t, i) => (
           <CText key={i} style={msg(202.82 + i * 16.887)} reveal="blur">
             {t}
           </CText>

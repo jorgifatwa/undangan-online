@@ -2,6 +2,7 @@
 
 import { Reveal } from "../motion/Reveal";
 import { useInvitation } from "../runtime/context";
+import { useThemeCopy } from "../runtime/useThemeCopy";
 import { SectionShell } from "../runtime/SectionShell";
 import { useInvitationTitle } from "./Cover";
 import { FillPhoto } from "./ui";
@@ -13,10 +14,7 @@ export function DefaultPenutup() {
   const photo = inv.eventType === "WEDDING" ? inv.data.photos.closing : inv.data.closingPhoto;
   const signature = inv.eventType === "WEDDING" ? inv.data.signature : undefined;
 
-  const fallback =
-    inv.eventType === "WEDDING"
-      ? "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kami."
-      : "Kehadiranmu akan membuat hari spesial ini semakin meriah. Sampai jumpa di pesta!";
+  const fallback = useThemeCopy("closing");
 
   return (
     <SectionShell id="penutup" className="px-7 pt-20 pb-28 text-center">

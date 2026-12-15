@@ -6,6 +6,7 @@ import { useSlotAsset } from "../../_shared/assets";
 import { Anthurium, Lily } from "../../_shared/ornaments";
 import { couple, displayFullName, parentNames } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import type { Person } from "@/schemas/wedding";
 import { F, Pic, Section, box, fitSize, txt, u, useFit } from "../canvas";
 import { instagramUrl } from "@/lib/links";
@@ -124,16 +125,13 @@ function PersonBlock({ person, lead, d }: { person: Person; lead: string; d: num
 export function RendaCouple() {
   const { inv } = useInvitation();
   const lace = useLaceBorder(48);
+  const fallback = useThemeCopy("opening");
   if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
   const [a, b] = couple(d);
   const lead = (p: Person) => (p === d.bride ? "Putri dari" : "Putra dari");
   const islami = d.greeting?.style === "islami";
-  const opening =
-    d.greeting?.openingText ??
-    (islami
-      ? "Dengan memohon rahmat dan ridho Allah SWT,\nkami mengundang Bapak/Ibu/Saudara/i\nuntuk hadir di hari bahagia kami."
-      : "Dengan penuh sukacita,\nkami mengundang Bapak/Ibu/Saudara/i\nuntuk hadir di hari bahagia kami.");
+  const opening = d.greeting?.openingText ?? fallback;
   const strip = d.photos.strip.slice(0, 3);
 
   return (

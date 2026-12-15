@@ -56,6 +56,17 @@ export const manifest = {
   lockedSections: ["ayat"],
   // cover amplop & penutup kartu marun tanpa foto; foto hanya mempelai & galeri
   weddingPhotos: ["couple", "loveStory"],
+  copy: {
+    opening: {
+      islami:
+        "Dengan memohon rahmat & ridho Allah SWT,\nkami mengundang bapak/ibu/saudara/i\nuntuk hadir pada pernikahan:",
+      umum: "Dengan penuh sukacita,\nkami mengundang bapak/ibu/saudara/i\nuntuk hadir pada pernikahan:",
+    },
+    closing: {
+      wedding:
+        "Menjadi sebuah kebahagiaan\nbagi kami apabila Bapak/Ibu/Saudara/i\nberkenan hadir dalam hari bahagia kami.\nTerimakasih atas segala ucapan, doa, dan\nperhatian yang diberikan.",
+    },
+  },
   thumbnail: {
     background: "radial-gradient(ellipse at 50% 40%, #2f6347 0%, #123524 45%, #05130c 100%)",
     foreground: "#faf3ed",

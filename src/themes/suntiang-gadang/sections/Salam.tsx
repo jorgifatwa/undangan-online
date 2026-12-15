@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef } from "react";
 import { firstEvent } from "@/lib/datetime";
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { IMG } from "../art/img";
 import {
   Deco,
@@ -239,10 +240,9 @@ function Hero() {
 
 export function SuntiangGadangSalam() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("opening");
   const islami = inv.data.greeting?.style === "islami";
-  const opening =
-    inv.data.greeting?.openingText ??
-    "Sejauh apa pun merantau, kami pulang juga ke kampung halaman. Dengan memohon rahmat dan ridha Allah SWT, kami pulang untuk melangsungkan pernikahan dan mengundangmu hadir.";
+  const opening = inv.data.greeting?.openingText ?? fallback;
   const quote =
     inv.data.quote?.translation ??
     "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.";

@@ -6,6 +6,7 @@ import { siteConfig } from "@/lib/site";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { IMG } from "../art/img";
 import {
   clamp01,
@@ -30,8 +31,6 @@ import { ArchPhoto } from "./parts";
  * Kasih", ucapan, nama pasangan & foto dalam bingkai lengkung songket.
  * Ditutup kredit di atas pita songket.
  */
-const FALLBACK =
-  "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Sampai jumpa di hari baralek kami!";
 
 const GLINTS: [number, number, number, number, number][] = [
   [88.36, 18.82, 4.59, 4.76, -3.16],
@@ -78,6 +77,7 @@ const FLIES_SHORE: [number, number, number, number, number][] = [
 
 export function SuntiangGadangClosing() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("closing");
   const walk = useRef<HTMLDivElement>(null);
   // pengantin menjauh: translateY 24 → −24 px, skala 1,05 → 0,82 (referensi)
   const sec = useScrollFx<HTMLDivElement>((top, h, vh) => {
@@ -162,7 +162,7 @@ export function SuntiangGadangClosing() {
           />
           <Rv v="up" d={0.2}>
             <p className="sg-font-body mx-auto mt-5 max-w-xs text-[13.5px] leading-relaxed whitespace-pre-line text-[rgb(var(--sg-paper-rgb)/0.92)] [text-shadow:0_1px_10px_rgba(30,0,20,0.8)]">
-              {d.greeting?.closingText ?? FALLBACK}
+              {d.greeting?.closingText ?? fallback}
             </p>
           </Rv>
           <RvDivider light d={0.2} className="mt-5" />

@@ -6,6 +6,7 @@ import { firstEvent } from "@/lib/datetime";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { toAksara } from "../aksara";
 import { IMG } from "../art/img";
 import { Deco, Divider } from "../art/Ornaments";
@@ -31,8 +32,6 @@ const FIREFLIES = [
   [15.4, 85, 6, 5.6, -6.3, 3, -22],
   [88.8, 36.3, 6, 5.1, -1.1, 20, -17],
 ];
-const FALLBACK =
-  "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada putra-putri kami.";
 const grad = (dir: string, size: string, edge: React.CSSProperties): React.CSSProperties => ({
   position: "absolute",
   pointerEvents: "none",
@@ -45,6 +44,7 @@ const grad = (dir: string, size: string, edge: React.CSSProperties): React.CSSPr
 
 export function KayonJawiClosing() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("closing");
   if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
   const [a, b] = couple(d);
@@ -96,7 +96,7 @@ export function KayonJawiClosing() {
               ["--d" as string]: "0.35s",
             }}
           >
-            {d.greeting?.closingText ?? FALLBACK}
+            {d.greeting?.closingText ?? fallback}
           </p>
           <div className="kj-grow" style={{ marginTop: u(32), ["--d" as string]: "0.5s" }}>
             <Divider style={{ fontSize: u(16) }} />

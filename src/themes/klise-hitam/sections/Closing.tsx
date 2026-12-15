@@ -2,6 +2,7 @@
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { PaperClip } from "../art/Ornaments";
 import { paperBg } from "../art/textures";
 import { Anim, F, Section, txt, u } from "../canvas";
@@ -14,15 +15,13 @@ import { Anim, F, Section, txt, u } from "../canvas";
  * menjepit, "Thank You" ditulis, pesan muncul per paragraf, lalu nama
  * pasangan muncul terakhir dengan kilat kecil.
  */
-const FALLBACK =
-  "for celebrating our wedding day with us. It was truly the most wonderful day of our lives and it wouldn't have been the same without you!\n\nWe are incredibly grateful for your generosity, love and presence on such a special occasion.";
-
 export function KliseHitamClosing() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("closing");
   if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
   const [a, b] = couple(d);
-  const text = d.greeting?.closingText ?? FALLBACK;
+  const text = d.greeting?.closingText ?? fallback;
   const paras = text.split(/\n\s*\n/).filter(Boolean);
   const ink = "var(--inv-ink)";
   const sig = d.signature;

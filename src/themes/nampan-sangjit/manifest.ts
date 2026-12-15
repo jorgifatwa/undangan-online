@@ -48,6 +48,16 @@ export const manifest = {
   // pembuka barongsai + gulungan nama ada di section salam → selalu tepat setelah cover
   lockedSections: ["salam"],
   weddingPhotos: ["couple"],
+  copy: {
+    opening: {
+      wedding:
+        "Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan merayakan pernikahan {pasangan} bersama kami.",
+    },
+    closing: {
+      wedding:
+        "Terima kasih sudah membuka nampan ini satu per satu. Kehadiran dan doa baikmu sangat berarti bagi kami.",
+    },
+  },
   thumbnail: {
     background: "linear-gradient(160deg, #a5152a 0%, #2a0f12 100%)",
     foreground: "#ecd09a",

@@ -53,6 +53,17 @@ export const manifest = {
   // teks salam di bagian profil; foto cover & pembuka → bagian pembuka; pemutar di kartu kutipan
   editorFocus: { salam: "profil", foto: "salam", musik: "ayat" },
   editorFields: ["childPhoto", "decorLanguage", "photoDecor", "countdownStrip", "musicPhoto"],
+  copy: {
+    opening: {
+      birthday:
+        "Dengan penuh rasa syukur,\naku akan sangat senang kalau kamu bisa ikut merayakan ulang tahunku. Kehadiranmu berarti banyak dan akan membuat hari spesial ini makin berkesan.\n\nTerima kasih atas waktu dan perhatianmu ✨",
+      birthday_en:
+        "With heartfelt gratitude,\nI would be truly honored to have you join me in celebrating my birthday. Your presence would mean so much to me and make this special day even more memorable.\n\nThank you for your time and kind attention ✨",
+    },
+    closing: {
+      birthday: "Terima kasih sudah jadi bagian dari hari spesial ini. Sampai jumpa di pesta! 🤍",
+    },
+  },
   thumbnail: {
     background: "linear-gradient(160deg, #f5f2f0 0%, #ead9d4 100%)",
     foreground: "#9e0e00",

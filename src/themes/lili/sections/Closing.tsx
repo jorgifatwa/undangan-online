@@ -4,6 +4,7 @@ import Image from "next/image";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { HERO_FRAME } from "../art/hero-frame";
 import { HeroFrame } from "../art/HeroFrame";
 import { paperBg } from "../art/textures";
@@ -19,8 +20,6 @@ import { F, Section, box, txt, u, useFit } from "../canvas";
 const FRAME = { l: 75, t: -8 };
 const FRAME_W = 278;
 const FRAME_H = Math.round(FRAME_W * HERO_FRAME.ratio);
-const FALLBACK =
-  "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir serta memberikan doa restu untuk mengiringi langkah baru kami. Atas kehadiran dan doa yang diberikan, kami ucapkan terima kasih.";
 
 /**
  * Hamparan bunga bawah: gambar milik pemilik yang sudah penuh selebar layar,
@@ -44,6 +43,7 @@ function FloralBed() {
 
 export function LiliClosing() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("closing");
   const d = inv.eventType === "WEDDING" ? inv.data : null;
   const [a, b] = d ? couple(d) : [null, null];
   const names = `${a ? shortName(a) : ""}|${b ? shortName(b) : ""}`;
@@ -79,7 +79,7 @@ export function LiliClosing() {
             ["--d" as string]: "0.2s",
           }}
         >
-          {inv.data.greeting?.closingText ?? FALLBACK}
+          {inv.data.greeting?.closingText ?? fallback}
         </p>
         {islami && (
           <p

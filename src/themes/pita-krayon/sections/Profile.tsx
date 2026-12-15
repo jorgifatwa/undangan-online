@@ -3,7 +3,8 @@
 import Image from "next/image";
 
 import { useInvitation } from "../../_shared/runtime/context";
-import { box, fitSize, Orn, Section, txt, u, useDecor, useFit } from "../canvas";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
+import { box, fitSize, Orn, Section, txt, u, useFit } from "../canvas";
 import { Sparkle, WavyFrame } from "../ornaments";
 
 /**
@@ -11,21 +12,16 @@ import { Sparkle, WavyFrame } from "../ornaments";
  * sesuai bahasa hiasan), nama lengkap merah berjarak, foto dalam bingkai
  * bergelombang berpita + kilau. Nama orang tua (bila diisi) sebagai baris kecil.
  */
-const DEFAULT_TEXT = {
-  en: "With heartfelt gratitude,\nI would be truly honored to have you join me in celebrating my birthday. Your presence would mean so much to me and make this special day even more memorable.\n\nThank you for your time and kind attention ✨",
-  id: "Dengan penuh rasa syukur,\naku akan sangat senang kalau kamu bisa ikut merayakan ulang tahunku. Kehadiranmu berarti banyak dan akan membuat hari spesial ini makin berkesan.\n\nTerima kasih atas waktu dan perhatianmu ✨",
-} as const;
-
 export function Profile() {
   const { inv } = useInvitation();
-  const { lang } = useDecor();
+  const fallback = useThemeCopy("opening");
   const fit = useFit<HTMLHeadingElement>(
     inv.eventType === "BIRTHDAY" ? inv.data.celebrant.name : "",
     0.92,
   );
   if (inv.eventType !== "BIRTHDAY") return null;
   const c = inv.data.celebrant;
-  const text = inv.data.greeting?.openingText?.trim() || DEFAULT_TEXT[lang];
+  const text = inv.data.greeting?.openingText?.trim() || fallback;
   const parents = [
     c.father?.name && `Bapak ${c.father.name}`,
     c.mother?.name && `Ibu ${c.mother.name}`,

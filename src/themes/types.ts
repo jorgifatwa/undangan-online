@@ -27,6 +27,16 @@ export const CATEGORY_LABELS: Record<ThemeCategory, string> = {
  */
 export type ThemeTokens = Record<`--inv-${string}`, string>;
 
+/**
+ * Satu teks bawaan per konteks. Kunci dicoba berurutan oleh themeCopy():
+ * pernikahan → gaya salam ("islami" / "umum") lalu "wedding"; ulang tahun →
+ * "birthday_en" (bahasa dekor Inggris) lalu "birthday". Token {pasangan}
+ * diganti "Sekar dan Raka" (nama panggilan). Baris baru dipertahankan.
+ */
+export type ThemeCopyText = Partial<
+  Record<"islami" | "umum" | "wedding" | "birthday" | "birthday_en", string>
+>;
+
 export interface ColorVariant {
   id: string;
   name: string;
@@ -93,6 +103,13 @@ export interface ThemeManifest {
    * keterangan letak foto. Tidak diisi = bawaan (sampul 4:5, penutup 1:1).
    */
   photoSlots?: Partial<Record<"cover" | "closing", { aspect?: number; hint?: string }>>;
+  /**
+   * Teks bawaan pembuka & penutup (dipakai bila pengguna tidak menulis sendiri).
+   * Dibaca tema DAN form editor (ditampilkan & jadi isi awal "Ubah teks"), jadi
+   * cukup ditulis di sini. Kunci dipilih lewat themeCopy() (src/themes/copy.ts).
+   * Tidak diisi = teks bawaan umum.
+   */
+  copy?: { opening?: ThemeCopyText; closing?: ThemeCopyText };
   /** Thumbnail galeri tema: path gambar, atau gradien CSS sementara. */
   thumbnail: { image?: string; background: string; foreground: string };
   /** Musik bawaan tema bila user belum memilih lagu. */

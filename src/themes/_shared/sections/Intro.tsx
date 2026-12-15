@@ -3,6 +3,7 @@
 import { displayFullName, parentsLines, couple } from "../format";
 import { Reveal } from "../motion/Reveal";
 import { useInvitation } from "../runtime/context";
+import { useThemeCopy } from "../runtime/useThemeCopy";
 import { SectionShell } from "../runtime/SectionShell";
 import type { Person } from "@/schemas/wedding";
 import { FillPhoto, Icon, SectionTitle } from "./ui";
@@ -14,12 +15,7 @@ const SECTION_PAD = "px-7 py-20";
 export function DefaultSalam() {
   const { inv } = useInvitation();
   const islami = inv.data.greeting?.style === "islami";
-  const fallback =
-    inv.eventType === "WEDDING"
-      ? islami
-        ? "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada pernikahan kami."
-        : "Dengan penuh sukacita, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada hari bahagia kami."
-      : "Dengan penuh sukacita, kami mengundang kamu untuk hadir dan merayakan hari spesial ini bersama kami!";
+  const fallback = useThemeCopy("opening");
 
   return (
     <SectionShell id="salam" className={`${SECTION_PAD} text-center`}>

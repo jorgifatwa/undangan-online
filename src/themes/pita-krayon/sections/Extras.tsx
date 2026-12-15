@@ -6,6 +6,7 @@ import { safeHref } from "@/lib/links";
 
 import { useCopy, whatsappLink } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { Orn, Section, txt, Typewriter, u, useDecor, useNick } from "../canvas";
 import { Ribbon, Sparkle } from "../ornaments";
 
@@ -121,7 +122,6 @@ export function DressCode() {
     </Section>
   );
 }
-
 
 export function Gift() {
   const { inv } = useInvitation();
@@ -301,12 +301,11 @@ export function Gift() {
 
 export function Closing() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("closing");
   const { t } = useDecor();
   const nick = useNick();
   if (inv.eventType !== "BIRTHDAY") return null;
-  const text =
-    inv.data.greeting?.closingText?.trim() ||
-    "Terima kasih sudah jadi bagian dari hari spesial ini. Sampai jumpa di pesta! 🤍";
+  const text = inv.data.greeting?.closingText?.trim() || fallback;
   const photo = inv.data.closingPhoto;
   return (
     <Section id="penutup" style={{ padding: `${u(34)} ${u(34)} ${u(70)}` }}>

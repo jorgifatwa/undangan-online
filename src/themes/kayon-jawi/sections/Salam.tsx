@@ -1,6 +1,7 @@
 "use client";
 
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { IMG } from "../art/img";
 import { Deco, Divider } from "../art/Ornaments";
 import { Anim, Batik, F, Fade, IVORY2, Section, txt, u, Words } from "../canvas";
@@ -19,12 +20,7 @@ const MIST = [
 export function KayonJawiSalam() {
   const { inv } = useInvitation();
   const islami = inv.data.greeting?.style === "islami";
-  const fallback =
-    inv.eventType === "WEDDING"
-      ? islami
-        ? "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan acara pernikahan putra-putri kami."
-        : "Dengan penuh sukacita, kami bermaksud menyelenggarakan acara pernikahan putra-putri kami."
-      : "Dengan penuh sukacita, kami mengundang Anda untuk hadir di hari bahagia ini.";
+  const fallback = useThemeCopy("opening");
   return (
     <Section
       id="salam"

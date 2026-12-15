@@ -4,6 +4,7 @@ import Image from "next/image";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { Monogram, Paperclip, paperCard } from "../art/Ornaments";
 import { EnterGroup, F, Section, txt, u } from "../canvas";
 
@@ -13,14 +14,13 @@ import { EnterGroup, F, Section, txt, u } from "../canvas";
  * FRIENDS", "Thank You" skrip, kotak bergaris berisi kalimat penutup; lalu
  * "WITH LOVE," dan monogram inisial bergaya bordir (otomatis dari nama).
  */
-const FALLBACK =
-  "for celebrating our wedding day with us. It was truly the most wonderful day of our lives and it wouldn't have been the same without you!\n\nWe are incredibly grateful for your generosity, love and presence on such a special occasion.";
 
 export function SuratMarunClosing() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("closing");
   const d = inv.eventType === "WEDDING" ? inv.data : null;
   const [a, b] = d ? couple(d) : [null, null];
-  const text = inv.data.greeting?.closingText ?? FALLBACK;
+  const text = inv.data.greeting?.closingText ?? fallback;
   const photo = d ? (d.photos.closing ?? d.photos.cover) : undefined;
   return (
     <Section id="penutup" groups style={{ padding: `${u(44)} 0 ${u(90)}` }}>

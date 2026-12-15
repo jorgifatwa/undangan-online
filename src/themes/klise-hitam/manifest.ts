@@ -50,6 +50,15 @@ export const manifest = {
     cover: { aspect: 0.7, hint: "Foto di bingkai cover (ditampilkan hitam-putih)." },
     closing: { aspect: 1.5, hint: "Foto kecil di tulisan “We are Getting Married”." },
   },
+  copy: {
+    opening: {
+      wedding: "",
+    },
+    closing: {
+      wedding:
+        "for celebrating our wedding day with us. It was truly the most wonderful day of our lives and it wouldn't have been the same without you!\n\nWe are incredibly grateful for your generosity, love and presence on such a special occasion.",
+    },
+  },
   thumbnail: {
     background: "linear-gradient(160deg, #1c1c1c 0%, #000000 100%)",
     foreground: "#efede4",

@@ -45,6 +45,12 @@ export const manifest = {
     "penutup",
   ],
   weddingPhotos: ["cover", "couple", "strip", "closing"],
+  copy: {
+    closing: {
+      wedding:
+        "for being part of our lives and supporting us through our journey.\n\nWe were so blessed to have you celebrate and be a part of our wedding day.",
+    },
+  },
   thumbnail: {
     background: "linear-gradient(160deg, #a8140e 0%, #7a0b07 100%)",
     foreground: "#e8e0d0",

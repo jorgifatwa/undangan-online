@@ -53,6 +53,16 @@ export const manifest = {
     cover: { aspect: 3 / 4, hint: "Bingkai oval di bagian pembuka, setelah amplop dibuka." },
     closing: { aspect: 3 / 4, hint: "Bingkai oval di bagian penutup." },
   },
+  copy: {
+    opening: {
+      wedding:
+        "Dengan segala kerendahan hati, kami mengundang Bapak/Ibu/Saudara/i untuk berkenan hadir dan menjadi bagian dari hari istimewa kami.",
+    },
+    closing: {
+      wedding:
+        "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir serta memberikan doa restu untuk mengiringi langkah baru kami. Atas kehadiran dan doa yang diberikan, kami ucapkan terima kasih.",
+    },
+  },
   thumbnail: {
     background: "linear-gradient(160deg, #878d6c 0%, #5b6243 100%)",
     foreground: "#f1cdd5",
