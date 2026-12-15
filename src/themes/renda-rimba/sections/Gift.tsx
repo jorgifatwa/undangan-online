@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useCopy, whatsappLink } from "../../_shared/hooks";
 import { DriedBouquet, GiftBox, Sparkles } from "../../_shared/ornaments";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { Art, F, Pic, Section, txt, u } from "../canvas";
 
 /**
@@ -12,8 +13,6 @@ import { Art, F, Pic, Section, txt, u } from "../canvas";
  * sketsa kotak kado dengan kilau berkedip, teks, dan kartu rekening kaca
  * hijau-abu dengan tombol Copy gelap.
  */
-const DEFAULT_TEXT =
-  "Kehadiran dan doa Anda merupakan hadiah terindah bagi kami. Namun, apabila Anda ingin memberikan tanda kasih, kami akan menerimanya dengan tulus dan penuh rasa syukur.";
 
 const CARD: React.CSSProperties = {
   position: "relative",
@@ -60,6 +59,7 @@ function CopyButton({ onClick, label = "Copy" }: { onClick: () => void; label?: 
 
 export function RendaGift() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("gift");
   const copy = useCopy();
   const g = inv.data.gift;
   if (!g) return null;
@@ -141,7 +141,7 @@ export function RendaGift() {
             ["--d" as string]: "0.3s",
           }}
         >
-          {g.intro ?? DEFAULT_TEXT}
+          {g.intro ?? fallback}
         </p>
       </div>
 

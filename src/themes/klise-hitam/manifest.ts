@@ -58,6 +58,10 @@ export const manifest = {
       wedding:
         "for celebrating our wedding day with us. It was truly the most wonderful day of our lives and it wouldn't have been the same without you!\n\nWe are incredibly grateful for your generosity, love and presence on such a special occasion.",
     },
+    gift: {
+      wedding:
+        "Kehadiran dan doa restu Anda adalah hadiah terindah bagi kami. Namun, bila Anda ingin memberikan tanda kasih, dapat melalui rekening berikut.",
+    },
   },
   thumbnail: {
     background: "linear-gradient(160deg, #1c1c1c 0%, #000000 100%)",

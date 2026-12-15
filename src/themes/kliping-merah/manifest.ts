@@ -50,6 +50,10 @@ export const manifest = {
       wedding:
         "for being part of our lives and supporting us through our journey.\n\nWe were so blessed to have you celebrate and be a part of our wedding day.",
     },
+    gift: {
+      wedding:
+        "your presence at our wedding is the greatest gift of all. However, if you wish to honor us with a gift, a monetary gift would be greatly appreciated.",
+    },
   },
   thumbnail: {
     background: "linear-gradient(160deg, #a8140e 0%, #7a0b07 100%)",

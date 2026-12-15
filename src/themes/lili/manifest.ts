@@ -62,6 +62,10 @@ export const manifest = {
       wedding:
         "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir serta memberikan doa restu untuk mengiringi langkah baru kami. Atas kehadiran dan doa yang diberikan, kami ucapkan terima kasih.",
     },
+    gift: {
+      wedding:
+        "Doa restu Anda adalah anugerah yang sangat berarti bagi kami. Jika memberi merupakan ungkapan kasih, kami menerimanya dengan penuh rasa syukur dan terima kasih.",
+    },
   },
   thumbnail: {
     background: "linear-gradient(160deg, #878d6c 0%, #5b6243 100%)",

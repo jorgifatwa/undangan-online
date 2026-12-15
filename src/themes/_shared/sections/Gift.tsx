@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useCopy, whatsappLink } from "../hooks";
 import { Reveal } from "../motion/Reveal";
 import { useInvitation } from "../runtime/context";
+import { useThemeCopy } from "../runtime/useThemeCopy";
 import { SectionShell } from "../runtime/SectionShell";
 import { Icon, SectionTitle } from "./ui";
 import { safeHref } from "@/lib/links";
@@ -15,9 +16,8 @@ export function DefaultAmplop() {
   const copy = useCopy();
   const gift = inv.data.gift;
   const wishlist = inv.eventType === "BIRTHDAY" ? inv.data.wishlist : [];
-  const intro =
-    gift?.intro ??
-    "Doa restu dan kehadiran Anda adalah hadiah terindah bagi kami. Namun, jika memberi adalah ungkapan tanda kasih, Anda dapat memberi melalui:";
+  const fallback = useThemeCopy("gift");
+  const intro = gift?.intro ?? fallback;
 
   return (
     <SectionShell

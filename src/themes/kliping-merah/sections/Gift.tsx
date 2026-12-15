@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { useCopy } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { HeadingNote } from "../art/HeadingNote";
 import { paperBg } from "../art/textures";
 import { Anim, F, Section, txt, u } from "../canvas";
@@ -16,8 +17,6 @@ import { Anim, F, Section, txt, u } from "../canvas";
  * kasir (meluncur turun); menekan SALIN menstempel cap
  * merah "TERSALIN" miring di atas struk.
  */
-const FALLBACK =
-  "your presence at our wedding is the greatest gift of all. However, if you wish to honor us with a gift, a monetary gift would be greatly appreciated.";
 
 /** Tepi atas & bawah bergerigi seperti struk yang disobek (gigi tinggi 6 px kanvas). */
 const RECEIPT_CLIP = (() => {
@@ -159,6 +158,7 @@ function Receipt({
 
 export function KlipingMerahGift() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("gift");
   const copy = useCopy();
   const g = inv.data.gift;
   if (!g) return null;
@@ -191,7 +191,7 @@ export function KlipingMerahGift() {
           whiteSpace: "pre-line",
         }}
       >
-        {g.intro ?? FALLBACK}
+        {g.intro ?? fallback}
       </p>
 
       {g.accounts.length > 0 && (

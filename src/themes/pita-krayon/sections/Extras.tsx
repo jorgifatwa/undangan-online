@@ -125,13 +125,12 @@ export function DressCode() {
 
 export function Gift() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("gift");
   const { t } = useDecor();
   const copy = useCopy();
   const gift = inv.data.gift;
   const wishlist = inv.eventType === "BIRTHDAY" ? inv.data.wishlist : [];
-  const intro =
-    gift?.intro ??
-    "Doa dan kehadiranmu sudah jadi kado terbaik. Tapi kalau ingin memberi tanda kasih, bisa lewat:";
+  const intro = gift?.intro ?? fallback;
   return (
     <Section id="amplop" style={{ padding: `${u(30)} ${u(34)} ${u(44)}` }}>
       <Orn

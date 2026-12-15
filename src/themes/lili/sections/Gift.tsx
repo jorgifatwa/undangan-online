@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { useCopy, whatsappLink } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import type { BankAccount } from "@/schemas/common";
 import { F, Section, txt, u } from "../canvas";
 
@@ -14,8 +15,6 @@ import { F, Section, txt, u } from "../canvas";
  * "Salin Rekening"). QRIS & alamat kado fisik memakai kartu sage yang sama;
  * kontak konfirmasi berupa tautan WhatsApp kecil.
  */
-const FALLBACK_INTRO =
-  "Doa restu Anda adalah anugerah yang sangat berarti bagi kami. Jika memberi merupakan ungkapan kasih, kami menerimanya dengan penuh rasa syukur dan terima kasih.";
 
 /** Latar krem hangat + awan lembut (dipakai juga galeri). */
 export const warmBg: React.CSSProperties = {
@@ -187,6 +186,7 @@ function BankCard({ a, i }: { a: BankAccount; i: number }) {
 
 export function LiliGift() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("gift");
   const copy = useCopy();
   const g = inv.data.gift;
   if (!g) return null;
@@ -209,7 +209,7 @@ export function LiliGift() {
             ["--d" as string]: "0.15s",
           }}
         >
-          {g.intro ?? FALLBACK_INTRO}
+          {g.intro ?? fallback}
         </p>
 
         {g.accounts.map((a, i) => (

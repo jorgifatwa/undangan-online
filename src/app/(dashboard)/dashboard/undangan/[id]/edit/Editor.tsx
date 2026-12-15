@@ -55,6 +55,7 @@ import { PhotoField } from "./media/PhotoField";
 import { EventsForm } from "./forms/EventsForm";
 import { GiftForm, LoveStoryForm, WishlistForm } from "./forms/ListForms";
 import { CelebrantForm, CoupleForm } from "./forms/PersonForms";
+import { GiftIntroField } from "./forms/DefaultText";
 import { QuoteForm } from "./forms/QuoteForm";
 import {
   CeritaForm,
@@ -982,7 +983,11 @@ export function Editor(p: EditorProps) {
       body: (
         <div className="space-y-6">
           {!wedding && <WishlistForm />}
-          <GiftForm featureNote="Amplop digital & hadiah tampil di halaman tamu setelah undangan diterbitkan (tema sudah dibeli). Di link pratinjau, bagian ini disembunyikan." />
+          <GiftForm
+            featureNote="Amplop digital & hadiah tampil di halaman tamu setelah undangan diterbitkan (tema sudah dibeli). Di link pratinjau, bagian ini disembunyikan."
+            compact={stepped}
+            intro={<GiftIntroField manifest={manifest} eventType={p.eventType} />}
+          />
         </div>
       ),
     },

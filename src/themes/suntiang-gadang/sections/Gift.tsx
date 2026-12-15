@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 import { useCopy } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { IMG } from "../art/img";
 import { CaranoMark, Caps, Deco, Fade, IconCopy, IconGift, Rv, Section, Words } from "../canvas";
 import { Flag } from "./parts";
@@ -17,8 +18,6 @@ import { Flag } from "./parts";
  * tiap rekening = kartu songket merah berlapis gradasi (bank, nomor,
  * pemilik, "Salin Nomor"); kado fisik = kartu kertas dengan "Salin Alamat".
  */
-const FALLBACK =
-  "Doa restu kamu sudah jadi hadiah terindah. Tapi kalau ingin memberi tanda kasih, bisa lewat sini ya 🤍";
 
 function CopyBtn({ label, onCopy, light }: { label: string; onCopy: () => void; light?: boolean }) {
   const [on, setOn] = useState(false);
@@ -45,6 +44,7 @@ function CopyBtn({ label, onCopy, light }: { label: string; onCopy: () => void; 
 
 export function SuntiangGadangGift() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("gift");
   const copy = useCopy();
   const g = inv.data.gift;
   if (!g || (g.accounts.length === 0 && !g.physical && !g.qris)) return null;
@@ -86,7 +86,7 @@ export function SuntiangGadangGift() {
         </div>
         <Rv v="up" d={0.2}>
           <p className="sg-font-body mx-auto mt-4 max-w-[320px] rounded-2xl bg-[rgb(var(--sg-paper-rgb)/0.85)] px-5 py-3.5 text-center text-[13px] leading-relaxed font-medium whitespace-pre-line text-[var(--sg-ink)] shadow-[0_12px_24px_-16px_rgba(40,20,10,0.6)]">
-            {g.intro ?? FALLBACK}
+            {g.intro ?? fallback}
           </p>
         </Rv>
         <Rv v="zoom" d={0.3} t={1.7}>

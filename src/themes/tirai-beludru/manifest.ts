@@ -66,6 +66,10 @@ export const manifest = {
       wedding:
         "Menjadi sebuah kebahagiaan\nbagi kami apabila Bapak/Ibu/Saudara/i\nberkenan hadir dalam hari bahagia kami.\nTerimakasih atas segala ucapan, doa, dan\nperhatian yang diberikan.",
     },
+    gift: {
+      wedding:
+        "Doa restu dan kehadiran Anda merupakan\nkarunia yang sangat berarti bagi kami.\n\nNamun, jika memberi adalah ungkapan tanda kasih,\nAnda dapat memberi melalui dibawah ini.",
+    },
   },
   thumbnail: {
     background: "radial-gradient(ellipse at 50% 40%, #2f6347 0%, #123524 45%, #05130c 100%)",

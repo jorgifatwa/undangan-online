@@ -3,7 +3,7 @@
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import { PhotoField } from "../media/PhotoField";
-import { AddButton, ItemCard, TextField, grid2 } from "./fields";
+import { AddButton, Expandable, ItemCard, TextField, grid2 } from "./fields";
 
 /**
  * Foto cerita: tampil bila tema memakainya (manifest.weddingPhotos "loveStory").
@@ -71,7 +71,17 @@ export function LoveStoryForm({ photos = true }: { photos?: boolean }) {
   );
 }
 
-export function GiftForm({ featureNote }: { featureNote?: string }) {
+export function GiftForm({
+  featureNote,
+  compact = false,
+  intro,
+}: {
+  featureNote?: string;
+  /** Form bertahap pelanggan: kirim hadiah fisik & kontak konfirmasi dilipat. */
+  compact?: boolean;
+  /** Isian teks pengantar (kartu teks bawaan tema dari Editor). */
+  intro?: React.ReactNode;
+}) {
   const { control } = useFormContext();
   const accounts = useFieldArray({ control, name: "gift.accounts" });
   const contacts = useFieldArray({ control, name: "gift.confirmContacts" });
@@ -80,13 +90,15 @@ export function GiftForm({ featureNote }: { featureNote?: string }) {
       {featureNote && (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">{featureNote}</p>
       )}
-      <TextField
-        name="gift.intro"
-        label="Teks pengantar"
-        rows={3}
-        maxLength={600}
-        hint="Kosongkan untuk memakai teks bawaan tema."
-      />
+      {intro ?? (
+        <TextField
+          name="gift.intro"
+          label="Teks pengantar"
+          rows={3}
+          maxLength={600}
+          hint="Kosongkan untuk memakai teks bawaan tema."
+        />
+      )}
       <PhotoField
         name="gift.qris"
         slot="qris"
@@ -124,43 +136,59 @@ export function GiftForm({ featureNote }: { featureNote?: string }) {
           Tambah rekening
         </AddButton>
       )}
-      <fieldset className="space-y-3">
-        <legend className="text-sm font-medium">Kirim hadiah fisik (opsional)</legend>
-        <div className={grid2}>
-          <TextField name="gift.physical.recipient" label="Penerima" maxLength={120} />
-          <TextField
-            name="gift.physical.phone"
-            label="No. HP penerima"
-            inputMode="tel"
-            maxLength={20}
-          />
-        </div>
-        <TextField
-          name="gift.physical.address"
-          label="Alamat pengiriman"
-          rows={2}
-          maxLength={400}
-        />
-      </fieldset>
-      <p className="text-sm font-medium">Kontak konfirmasi (WhatsApp)</p>
-      {contacts.fields.map((f, i) => (
-        <ItemCard key={f.id} title={`Kontak ${i + 1}`} onRemove={() => contacts.remove(i)}>
+      <Expandable
+        enabled={compact}
+        label="Tambah alamat kirim hadiah"
+        watch={["gift.physical"]}
+        testId="gift-physical"
+      >
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-medium">Kirim hadiah fisik (opsional)</legend>
           <div className={grid2}>
-            <TextField name={`gift.confirmContacts.${i}.name`} label="Nama" maxLength={80} />
+            <TextField name="gift.physical.recipient" label="Penerima" maxLength={120} />
             <TextField
-              name={`gift.confirmContacts.${i}.phone`}
-              label="No. WhatsApp"
+              name="gift.physical.phone"
+              label="No. HP penerima"
               inputMode="tel"
               maxLength={20}
             />
           </div>
-        </ItemCard>
-      ))}
-      {contacts.fields.length < 4 && (
-        <AddButton onClick={() => contacts.append({ name: "", phone: "" }, { shouldFocus: false })}>
-          Tambah kontak
-        </AddButton>
-      )}
+          <TextField
+            name="gift.physical.address"
+            label="Alamat pengiriman"
+            rows={2}
+            maxLength={400}
+          />
+        </fieldset>
+      </Expandable>
+      <Expandable
+        enabled={compact}
+        label="Tambah kontak konfirmasi (WhatsApp)"
+        watch={["gift.confirmContacts"]}
+        testId="gift-contacts"
+      >
+        <p className="text-sm font-medium">Kontak konfirmasi (WhatsApp)</p>
+        {contacts.fields.map((f, i) => (
+          <ItemCard key={f.id} title={`Kontak ${i + 1}`} onRemove={() => contacts.remove(i)}>
+            <div className={grid2}>
+              <TextField name={`gift.confirmContacts.${i}.name`} label="Nama" maxLength={80} />
+              <TextField
+                name={`gift.confirmContacts.${i}.phone`}
+                label="No. WhatsApp"
+                inputMode="tel"
+                maxLength={20}
+              />
+            </div>
+          </ItemCard>
+        ))}
+        {contacts.fields.length < 4 && (
+          <AddButton
+            onClick={() => contacts.append({ name: "", phone: "" }, { shouldFocus: false })}
+          >
+            Tambah kontak
+          </AddButton>
+        )}
+      </Expandable>
     </div>
   );
 }

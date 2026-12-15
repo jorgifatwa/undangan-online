@@ -3,12 +3,7 @@ import type { ComponentType } from "react";
 import type { SectionId } from "@/schemas/sections";
 
 import { DefaultPenutup } from "./Closing";
-import {
-  DefaultAcara,
-  DefaultDressCode,
-  DefaultHitungMundur,
-  DefaultMaps,
-} from "./Event";
+import { DefaultAcara, DefaultDressCode, DefaultHitungMundur, DefaultMaps } from "./Event";
 import { DefaultGaleri } from "./Gallery";
 import { DefaultAmplop } from "./Gift";
 import { DefaultRsvp, DefaultUcapan } from "./Interactive";

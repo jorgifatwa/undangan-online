@@ -8,6 +8,7 @@ import { Reveal } from "../../_shared/motion/Reveal";
 import { GiftBox, Sparkles } from "../../_shared/ornaments";
 import { useSlotAsset, AssetImg } from "../../_shared/assets";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { SectionShell } from "../../_shared/runtime/SectionShell";
 import { VelvetTexture } from "../../_shared/textures";
 import { Art } from "../art";
@@ -16,13 +17,6 @@ import { AccentBouquet, HangingBouquet } from "../scene";
 
 /** Section 4 desain (440 × 760 untuk 2 rekening). Rekening & info lain mengalir. */
 const MIN_H = 760;
-const DEFAULT_INTRO = [
-  "Doa restu dan kehadiran Anda merupakan",
-  "karunia yang sangat berarti bagi kami.",
-  "",
-  "Namun, jika memberi adalah ungkapan tanda kasih,",
-  "Anda dapat memberi melalui dibawah ini.",
-];
 const LID_CLIP =
   "polygon(0 0, 100% 0, 100% 38.2%, 91.6% 38.8%, 82% 43.3%, 71.9% 49%, 42% 46.4%, 24.2% 44.3%, 0 44.5%)";
 const BOX_CLIP =
@@ -126,10 +120,11 @@ function CopyButton({
 export function TiraiGift() {
   const { inv } = useInvitation();
   const copy = useCopy();
+  const fallback = useThemeCopy("gift");
   const [copied, setCopied] = useState<number | null>(null);
   const gift = inv.data.gift;
   if (!gift) return null;
-  const intro = gift.intro ? null : DEFAULT_INTRO;
+  const intro = gift.intro ? null : fallback.split("\n");
 
   const doCopy = (i: number, text: string, label: string) => {
     copy(text.replace(/\s/g, ""), label);

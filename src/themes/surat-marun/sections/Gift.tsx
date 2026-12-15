@@ -2,6 +2,7 @@
 
 import { useCopy } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { House, paperCard } from "../art/Ornaments";
 import { StickyPanel } from "../art/StickyPanel";
 import { EnterGroup, F, Section, txt, u } from "../canvas";
@@ -13,8 +14,6 @@ import { EnterGroup, F, Section, txt, u } from "../canvas";
  * kartu kertas krem (bank, nomor besar, pemilik, tombol salin marun).
  */
 const ink = "#3c2a22";
-const FALLBACK =
-  "Your presence on our big day means the world for us, and we truly appreciate you being part of our special moment. With all due respect, should you wish to send a gift, you may use the bank account below.";
 
 export function ScriptCard({ left, right }: { left: string; right?: string }) {
   return (
@@ -135,6 +134,7 @@ function AccountCard({
 
 export function SuratMarunGift() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("gift");
   const copy = useCopy();
   const g = inv.data.gift;
   if (!g) return null;
@@ -228,7 +228,7 @@ export function SuratMarunGift() {
                 textShadow: "0 1px 6px rgb(0 0 0 / 0.55)",
               }}
             >
-              {g.intro ?? FALLBACK}
+              {g.intro ?? fallback}
             </p>
           </EnterGroup>
           {g.accounts.map((a, i) => (

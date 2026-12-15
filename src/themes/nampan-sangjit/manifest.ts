@@ -57,6 +57,10 @@ export const manifest = {
       wedding:
         "Terima kasih sudah membuka nampan ini satu per satu. Kehadiran dan doa baikmu sangat berarti bagi kami.",
     },
+    gift: {
+      wedding:
+        "Doa dan kehadiran Bapak/Ibu/Saudara/i sudah sangat berarti bagi kami. Jika berkenan mengirim tanda kasih, angpau dapat dititipkan melalui rekening berikut.",
+    },
   },
   thumbnail: {
     background: "linear-gradient(160deg, #a5152a 0%, #2a0f12 100%)",

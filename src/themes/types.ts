@@ -104,12 +104,12 @@ export interface ThemeManifest {
    */
   photoSlots?: Partial<Record<"cover" | "closing", { aspect?: number; hint?: string }>>;
   /**
-   * Teks bawaan pembuka & penutup (dipakai bila pengguna tidak menulis sendiri).
+   * Teks bawaan pembuka, penutup & pengantar amplop (dipakai bila pengguna tidak menulis sendiri).
    * Dibaca tema DAN form editor (ditampilkan & jadi isi awal "Ubah teks"), jadi
    * cukup ditulis di sini. Kunci dipilih lewat themeCopy() (src/themes/copy.ts).
    * Tidak diisi = teks bawaan umum.
    */
-  copy?: { opening?: ThemeCopyText; closing?: ThemeCopyText };
+  copy?: { opening?: ThemeCopyText; closing?: ThemeCopyText; gift?: ThemeCopyText };
   /** Thumbnail galeri tema: path gambar, atau gradien CSS sementara. */
   thumbnail: { image?: string; background: string; foreground: string };
   /** Musik bawaan tema bila user belum memilih lagu. */

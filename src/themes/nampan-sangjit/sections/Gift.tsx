@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { useCopy } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { IMG } from "../art/img";
 import { Deco, IconCopy, Shuangxi } from "../art/Ornaments";
 import { Angpau } from "../art/Svg.generated";
@@ -16,8 +17,6 @@ import { Nampan, ORN, Reveal, TrayHeading } from "../canvas";
  * segel emas 囍, nama bank, nomor, pemilik, tombol "Salin nomor"; kado fisik
  * = kartu gading dengan amplop kecil, alamat, & tombol "Salin alamat".
  */
-const FALLBACK =
-  "Doa dan kehadiran Bapak/Ibu/Saudara/i sudah sangat berarti bagi kami. Jika berkenan mengirim tanda kasih, angpau dapat dititipkan melalui rekening berikut.";
 
 function CopyBtn({ label, onCopy, light }: { label: string; onCopy: () => void; light?: boolean }) {
   const [on, setOn] = useState(false);
@@ -93,6 +92,7 @@ function Flap() {
 
 export function NampanSangjitGift() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("gift");
   const copy = useCopy();
   const g = inv.data.gift;
   if (!g || (g.accounts.length === 0 && !g.physical && !g.qris)) return null;
@@ -126,7 +126,7 @@ export function NampanSangjitGift() {
             color: "var(--ink2)",
           }}
         >
-          {g.intro ?? FALLBACK}
+          {g.intro ?? fallback}
         </p>
       </Reveal>
       <div style={{ marginTop: 32, display: "grid", gap: 28 }}>

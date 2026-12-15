@@ -6,6 +6,7 @@ import type { Photo } from "@/schemas/common";
 
 import { useCopy } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { PaperClip } from "../art/Ornaments";
 import { paperBg } from "../art/textures";
 import { StickyPhoto } from "../art/StickyPhoto";
@@ -22,8 +23,6 @@ import { Anim, Curtain, F, Section, txt, u } from "../canvas";
  * balik kartu di atasnya lalu penjepitnya menjepit; tombol Salin menstempel
  * cap hijau "TERSALIN ✓" di kartu.
  */
-const FALLBACK =
-  "Kehadiran dan doa restu Anda adalah hadiah terindah bagi kami. Namun, bila Anda ingin memberikan tanda kasih, dapat melalui rekening berikut.";
 
 function Card({
   title,
@@ -163,6 +162,7 @@ function Card({
 
 export function KliseHitamGift() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("gift");
   const copy = useCopy();
   const g = inv.data.gift;
   if (!g || (!g.accounts.length && !g.physical)) return null;
@@ -246,7 +246,7 @@ export function KliseHitamGift() {
               ["--d" as string]: "1s",
             }}
           >
-            {g.intro ?? FALLBACK}
+            {g.intro ?? fallback}
           </p>
         </Anim>
         <div style={{ display: "grid", gap: u(40), marginTop: u(56) }}>

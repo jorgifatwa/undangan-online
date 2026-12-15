@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import { themeCopy, type CopyContext } from "@/themes/copy";
+import { themeCopy, type CopyContext, type CopyKind } from "@/themes/copy";
 import type { ThemeManifest } from "@/themes/types";
 
 import { TextField } from "./fields";
@@ -35,7 +35,7 @@ export function useFormCopyContext(eventType: "WEDDING" | "BIRTHDAY"): CopyConte
 /** Teks bawaan tema aktif untuk isian ini. */
 export function useDefaultCopy(
   manifest: Pick<ThemeManifest, "copy">,
-  kind: "opening" | "closing",
+  kind: CopyKind,
   eventType: "WEDDING" | "BIRTHDAY",
 ): string {
   return themeCopy(manifest, kind, useFormCopyContext(eventType));
@@ -127,5 +127,25 @@ export function DefaultTextField({
         </div>
       </div>
     </div>
+  );
+}
+
+/** Teks pengantar amplop: kartu teks bawaan tema + "Ubah teks". */
+export function GiftIntroField({
+  manifest,
+  eventType,
+}: {
+  manifest: Pick<ThemeManifest, "copy">;
+  eventType: "WEDDING" | "BIRTHDAY";
+}) {
+  const text = useDefaultCopy(manifest, "gift", eventType);
+  return (
+    <DefaultTextField
+      name="gift.intro"
+      label="Teks pengantar"
+      defaultText={text}
+      rows={3}
+      maxLength={600}
+    />
   );
 }

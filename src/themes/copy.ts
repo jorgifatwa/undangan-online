@@ -4,9 +4,12 @@ import { couple, shortName } from "./_shared/format";
 import type { ThemeCopyText, ThemeManifest } from "./types";
 
 /**
- * Teks bawaan pembuka & penutup: satu sumber untuk tema (bila pengguna tidak
+ * Teks bawaan pembuka, penutup & pengantar amplop: satu sumber untuk tema (bila pengguna tidak
  * menulis sendiri) dan form editor (ditampilkan + isi awal "Ubah teks").
  */
+const GIFT =
+  "Doa restu dan kehadiran Anda adalah hadiah terindah bagi kami. Namun, jika memberi adalah ungkapan tanda kasih, Anda dapat memberi melalui:";
+
 export const SHARED_COPY: Required<NonNullable<ThemeManifest["copy"]>> = {
   opening: {
     islami:
@@ -20,7 +23,13 @@ export const SHARED_COPY: Required<NonNullable<ThemeManifest["copy"]>> = {
       "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kami.",
     birthday: "Kehadiranmu akan membuat hari spesial ini semakin meriah. Sampai jumpa di pesta!",
   },
+  gift: {
+    wedding: GIFT,
+    birthday: GIFT,
+  },
 };
+
+export type CopyKind = "opening" | "closing" | "gift";
 
 export interface CopyContext {
   eventType: "WEDDING" | "BIRTHDAY";
@@ -57,7 +66,7 @@ export function copyContextOf(inv: AnyInvitationData): CopyContext {
  */
 export function themeCopy(
   manifest: Pick<ThemeManifest, "copy"> | undefined,
-  kind: "opening" | "closing",
+  kind: CopyKind,
   c: CopyContext,
 ): string {
   const raw = pick(manifest?.copy?.[kind], c) ?? pick(SHARED_COPY[kind], c) ?? "";

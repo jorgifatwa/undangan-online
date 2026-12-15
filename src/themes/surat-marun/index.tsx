@@ -9,11 +9,7 @@ import { SuratMarunClosing } from "./sections/Closing";
 import { SuratMarunCouple } from "./sections/Couple";
 import { SuratMarunCover } from "./sections/Cover";
 import { SuratMarunEvent } from "./sections/Event";
-import {
-  SuratMarunDressCode,
-  SuratMarunGallery,
-  SuratMarunLoveStory,
-} from "./sections/Extras";
+import { SuratMarunDressCode, SuratMarunGallery, SuratMarunLoveStory } from "./sections/Extras";
 import { SuratMarunGift } from "./sections/Gift";
 import { SuratMarunOpening } from "./sections/Opening";
 import { SuratMarunWishes } from "./sections/Wishes";

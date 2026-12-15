@@ -159,6 +159,19 @@ async function main() {
       "form bertahap tanpa sakelar “Tampilkan bagian ini” per bagian",
     );
     await shot(page, "01c-acara");
+    {
+      const pel = steps.findIndex((x) => x.includes("Pelengkap"));
+      await clickText(page, "ol[aria-label='Langkah pengisian'] button", "Pelengkap");
+      await waitText(page, `Langkah ${pel + 1}/`);
+      check(
+        !!(await page.$("[data-testid=f-gift-intro-default]")) &&
+          !!(await page.$("[data-testid=gift-physical]")) &&
+          !(await page.$("textarea[name='gift.physical.address']")),
+        "Amplop: teks pengantar bawaan (kartu), kirim hadiah fisik dilipat",
+      );
+      await clickText(page, "ol[aria-label='Langkah pengisian'] button", "Acara");
+      await waitText(page, `Langkah ${profilIdx + 2}/`);
+    }
     await page.reload({ waitUntil: "networkidle0" });
     await waitText(page, `Langkah ${profilIdx + 2}/`);
     check(true, "muat ulang → lanjut dari langkah terakhir");

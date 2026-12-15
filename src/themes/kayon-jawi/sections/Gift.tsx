@@ -2,6 +2,7 @@
 
 import { useCopy } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { IMG } from "../art/img";
 import { Deco, IconCopy, IconGift } from "../art/Ornaments";
 import { Anim, Batik, F, Fade, Heading, IVORY2, Section, txt, u } from "../canvas";
@@ -14,8 +15,6 @@ import { Anim, Batik, F, Fade, Heading, IVORY2, Section, txt, u } from "../canva
  * fisik = kartu putih bergaris emas dengan ikon kado & "Salin Alamat".
  * Kartu rekening terangkat dari bawah (rotateX) saat terlihat.
  */
-const FALLBACK =
-  "Tanpa mengurangi rasa hormat, apabila Bapak/Ibu/Saudara/i hendak memberikan tanda kasih untuk kami, dapat melalui fitur berikut:";
 
 function CopyBtn({ label, onClick, dark }: { label: string; onClick: () => void; dark?: boolean }) {
   return (
@@ -46,6 +45,7 @@ function CopyBtn({ label, onClick, dark }: { label: string; onClick: () => void;
 
 export function KayonJawiGift() {
   const { inv } = useInvitation();
+  const fallback = useThemeCopy("gift");
   const copy = useCopy();
   const g = inv.data.gift;
   if (!g || (!g.accounts.length && !g.physical)) return null;
@@ -69,7 +69,7 @@ export function KayonJawiGift() {
             ["--d" as string]: "0.4s",
           }}
         >
-          {g.intro ?? FALLBACK}
+          {g.intro ?? fallback}
         </p>
       </Anim>
       <div style={{ position: "relative", marginTop: u(40), display: "grid", gap: u(20) }}>

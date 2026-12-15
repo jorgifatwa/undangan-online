@@ -63,6 +63,10 @@ export const manifest = {
     closing: {
       birthday: "Terima kasih sudah jadi bagian dari hari spesial ini. Sampai jumpa di pesta! 🤍",
     },
+    gift: {
+      birthday:
+        "Doa dan kehadiranmu sudah jadi kado terbaik. Tapi kalau ingin memberi tanda kasih, bisa lewat:",
+    },
   },
   thumbnail: {
     background: "linear-gradient(160deg, #f5f2f0 0%, #ead9d4 100%)",
