@@ -804,11 +804,11 @@ export function Editor(p: EditorProps) {
       title: wedding ? "Mempelai" : "Yang berulang tahun",
       body: wedding ? (
         <div className="space-y-6">
-          <CoupleForm photo={couplePhoto} />
+          <CoupleForm photo={couplePhoto} compact={stepped} />
           {photoShown.strip && weddingStrip}
         </div>
       ) : (
-        <CelebrantForm />
+        <CelebrantForm compact={stepped} />
       ),
     },
     {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useFormContext, useWatch, type FieldErrors } from "react-hook-form";
 
 import { cn } from "@/lib/utils";
@@ -298,3 +299,47 @@ export function AddButton({
 }
 
 export const grid2 = "grid gap-3 sm:grid-cols-2";
+
+/** Ada isinya? (string non-kosong, angka, true, larik/objek berisi). */
+function hasValue(v: unknown): boolean {
+  if (v == null || v === false) return false;
+  if (typeof v === "string") return v.trim() !== "";
+  if (Array.isArray(v)) return v.some(hasValue);
+  if (typeof v === "object") return Object.values(v).some(hasValue);
+  return true;
+}
+
+/**
+ * Isian opsional yang dilipat jadi satu tombol "+ …" di form bertahap
+ * pelanggan (enabled). Terbuka sendiri bila salah satu isian (watch) sudah
+ * berisi; sekali terbuka tetap terbuka. enabled=false → isian selalu tampil.
+ */
+export function Expandable({
+  enabled,
+  label,
+  watch,
+  testId,
+  children,
+}: {
+  enabled: boolean;
+  label: string;
+  watch: string[];
+  testId?: string;
+  children: React.ReactNode;
+}) {
+  const { control } = useFormContext();
+  const values = useWatch({ control, name: watch }) as unknown[];
+  const [open, setOpen] = useState(false);
+  if (enabled && !open && values.some(hasValue)) setOpen(true);
+  if (!enabled || open) return <>{children}</>;
+  return (
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      data-testid={testId}
+      className="text-primary hover:bg-muted/40 w-full rounded-lg border border-dashed px-3 py-2 text-left text-sm font-medium transition-colors"
+    >
+      + {label}
+    </button>
+  );
+}

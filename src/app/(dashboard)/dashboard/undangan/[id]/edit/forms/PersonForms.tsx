@@ -1,16 +1,19 @@
 "use client";
 
 import { PhotoField } from "../media/PhotoField";
-import { CheckField, SelectField, TextField, grid2 } from "./fields";
+import { CheckField, Expandable, SelectField, TextField, grid2 } from "./fields";
 
 /** Mempelai (bride / groom). Foto diunggah di tahap 3c. */
 function PersonFields({
   prefix,
   who,
   photo = "show",
+  compact = false,
 }: {
   prefix: "bride" | "groom";
   who: string;
+  /** Form bertahap pelanggan: gelar, anak ke-, Instagram dilipat. */
+  compact?: boolean;
   /** show = dipakai tema; unused = terlanjur diunggah tapi tema tidak memakainya; hide */
   photo?: "show" | "unused" | "hide";
 }) {
@@ -27,39 +30,15 @@ function PersonFields({
           dipakai.
         </p>
       )}
-      <TextField name={`${prefix}.fullName`} label="Nama lengkap" maxLength={120} />
       <div className={grid2}>
+        <TextField name={`${prefix}.fullName`} label="Nama lengkap" maxLength={120} />
         <TextField
           name={`${prefix}.nickname`}
           label="Nama panggilan"
           hint="Dipakai di cover"
           maxLength={40}
         />
-        <TextField
-          name={`${prefix}.instagram`}
-          label="Instagram"
-          hint="Nama akun saja, mis. sekar.ayu"
-          maxLength={40}
-        />
-        <TextField
-          name={`${prefix}.titlePrefix`}
-          label="Gelar depan"
-          placeholder="dr."
-          maxLength={20}
-        />
-        <TextField
-          name={`${prefix}.title`}
-          label="Gelar belakang"
-          placeholder="S.T."
-          maxLength={40}
-        />
       </div>
-      <TextField
-        name={`${prefix}.childOrder`}
-        label="Anak ke-"
-        placeholder={`${lead} pertama`}
-        maxLength={60}
-      />
       <div className={grid2}>
         <div className="space-y-1.5">
           <TextField name={`${prefix}.father.name`} label="Nama ayah" maxLength={120} />
@@ -70,14 +49,54 @@ function PersonFields({
           <CheckField name={`${prefix}.mother.deceased`} label="Almarhumah" />
         </div>
       </div>
+      <Expandable
+        enabled={compact}
+        label="Tambah detail (gelar, anak ke-, Instagram)"
+        watch={[
+          `${prefix}.titlePrefix`,
+          `${prefix}.title`,
+          `${prefix}.childOrder`,
+          `${prefix}.instagram`,
+        ]}
+        testId={`${prefix}-details`}
+      >
+        <div className={grid2}>
+          <TextField
+            name={`${prefix}.titlePrefix`}
+            label="Gelar depan"
+            placeholder="dr."
+            maxLength={20}
+          />
+          <TextField
+            name={`${prefix}.title`}
+            label="Gelar belakang"
+            placeholder="S.T."
+            maxLength={40}
+          />
+          <TextField
+            name={`${prefix}.childOrder`}
+            label="Anak ke-"
+            placeholder={`${lead} pertama`}
+            maxLength={60}
+          />
+          <TextField
+            name={`${prefix}.instagram`}
+            label="Instagram"
+            hint="Nama akun saja, mis. sekar.ayu"
+            maxLength={40}
+          />
+        </div>
+      </Expandable>
     </fieldset>
   );
 }
 
 export function CoupleForm({
   photo,
+  compact = false,
 }: {
   photo?: Record<"bride" | "groom", "show" | "unused" | "hide">;
+  compact?: boolean;
 } = {}) {
   return (
     <div className="space-y-6">
@@ -89,13 +108,13 @@ export function CoupleForm({
           ["groom-first", "Mempelai pria dulu"],
         ]}
       />
-      <PersonFields prefix="bride" who="Mempelai wanita" photo={photo?.bride} />
-      <PersonFields prefix="groom" who="Mempelai pria" photo={photo?.groom} />
+      <PersonFields prefix="bride" who="Mempelai wanita" photo={photo?.bride} compact={compact} />
+      <PersonFields prefix="groom" who="Mempelai pria" photo={photo?.groom} compact={compact} />
     </div>
   );
 }
 
-export function CelebrantForm() {
+export function CelebrantForm({ compact = false }: { compact?: boolean } = {}) {
   return (
     <div className="space-y-3">
       <TextField name="celebrant.name" label="Nama lengkap" maxLength={120} />
@@ -109,12 +128,6 @@ export function CelebrantForm() {
           number
         />
       </div>
-      <TextField
-        name="partyTheme"
-        label="Tema pesta"
-        placeholder="Unicorn & Pelangi"
-        maxLength={80}
-      />
       <div className={grid2}>
         <div className="space-y-1.5">
           <TextField name="celebrant.father.name" label="Nama ayah" maxLength={120} />
@@ -125,6 +138,19 @@ export function CelebrantForm() {
           <CheckField name="celebrant.mother.deceased" label="Almarhumah" />
         </div>
       </div>
+      <Expandable
+        enabled={compact}
+        label="Tambah tema pesta"
+        watch={["partyTheme"]}
+        testId="party-theme"
+      >
+        <TextField
+          name="partyTheme"
+          label="Tema pesta"
+          placeholder="Unicorn & Pelangi"
+          maxLength={80}
+        />
+      </Expandable>
     </div>
   );
 }

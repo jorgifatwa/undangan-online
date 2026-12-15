@@ -119,6 +119,14 @@ async function main() {
       "unggah foto dimatikan (catatan: setelah pembayaran)",
     );
     await shot(page, "01b-mempelai");
+    check(
+      !!(await page.$("[data-testid=bride-details]")) &&
+        !(await page.$("input[name='bride.titlePrefix']")),
+      "Mempelai: gelar, anak ke-, Instagram dilipat",
+    );
+    await page.click("[data-testid=bride-details]");
+    await page.waitForSelector("input[name='bride.titlePrefix']", { timeout: 5000 });
+    check(true, "“+ Tambah detail” membuka isian gelar");
     const names = await page.$$("input[name$='fullName']");
     await fill(page, names[0], "Anindya Kirana");
     await fill(page, names[1], "Dimas Saputra");
