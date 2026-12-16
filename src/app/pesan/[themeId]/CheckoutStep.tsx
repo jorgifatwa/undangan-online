@@ -12,6 +12,8 @@ import type { ThemeManifest } from "@/themes/types";
 
 import { sendVisit } from "@/components/analytics/VisitBeacon";
 
+import { deletePendingMusic, isBlobUrl, tagPendingMusic } from "@/lib/upload/pending-music";
+
 import { createWebOrderAction } from "../actions";
 import { readOrderDraft, rememberOrder } from "./order-storage";
 
@@ -70,11 +72,16 @@ export function CheckoutStep({
       setError("Isian tidak ditemukan di browser. Muat ulang halaman.");
       return;
     }
+    // Lagu sendiri masih di browser (blob URL) → pesanan memakai musik bawaan;
+    // lagunya diunggah otomatis saat link khusus dibuka di browser ini.
+    const music = d.data.music as { tracks?: { url?: string }[] } | undefined;
+    const ownSong = isBlobUrl(music?.tracks?.[0]?.url);
+    const data = ownSong ? { ...d.data, music: undefined } : d.data;
     const r = await createWebOrderAction({
       themeId: d.themeId,
       colorVariant: d.variantId,
       eventType,
-      data: d.data,
+      data,
       buyer: { name, email, phone },
     }).catch(() => null);
     if (!r || !r.ok) {
@@ -83,6 +90,8 @@ export function CheckoutStep({
       return;
     }
     rememberOrder(r.orderId, r.viewKey, eventType);
+    if (ownSong) await tagPendingMusic(eventType, r.orderId);
+    else await deletePendingMusic(eventType);
     sendVisit("pesan_bayar");
     window.location.href = r.redirectUrl;
   };

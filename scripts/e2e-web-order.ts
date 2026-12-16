@@ -76,8 +76,32 @@ async function cleanup() {
   await db.webOrder.deleteMany({ where: { buyerEmail: EMAIL } });
 }
 
+/** MP3 uji 4 detik (ffmpeg-static) di folder sementara. */
+async function makeSong(): Promise<string> {
+  const { execFileSync } = await import("node:child_process");
+  const { mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(`${tmpdir()}/e2e-web-order-`);
+  const out = `${dir}/Lagu Kita.mp3`;
+  const ffmpeg = (await import("ffmpeg-static")).default as unknown as string;
+  execFileSync(
+    ffmpeg,
+    ["-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=4", "-b:a", "128k", out],
+    {
+      stdio: "ignore",
+    },
+  );
+  return out;
+}
+const draftMusicUrl = (page: Page) =>
+  page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem("undangku:pesan:WEDDING") ?? "{}");
+    return (d?.data?.music?.tracks?.[0]?.url as string | undefined) ?? null;
+  });
+
 async function main() {
   assertSafeDatabase("e2e-web-order");
+  const song = await makeSong();
   await cleanup();
   const browser = await launchBrowser();
   try {
@@ -174,6 +198,40 @@ async function main() {
           (await bodyText(page)).split("diunggah setelah pembayaran").length === 2,
         "Pelengkap: urutan bagian dilipat, catatan unggah foto cukup sekali",
       );
+      // musik: pilih lagu sendiri sekarang, diunggah otomatis setelah bayar
+      check(
+        !!(await page.$("[data-testid=music-local]")) &&
+          !!(await page.$("[data-testid=music-change-later]")),
+        "Musik: bisa pilih lagu sendiri sebelum bayar + info bisa diganti nanti",
+      );
+      await page.click("[data-testid=music-local] input[type=checkbox]");
+      const songInput = await page.$("[data-testid=music-local] input[type=file]");
+      await songInput!.uploadFile(song);
+      await waitText(page, "diunggah otomatis setelah bayar");
+      await new Promise((r) => setTimeout(r, 2500)); // simpan draf
+      check(
+        (await draftMusicUrl(page))?.startsWith("blob:"),
+        "lagu dipilih → pratinjau memakai lagu itu",
+      );
+      check(
+        await page.evaluate(
+          () =>
+            new Promise<boolean>((res) => {
+              const r = indexedDB.open("undangku");
+              r.onsuccess = () => {
+                const g = r.result
+                  .transaction("musik-pesan")
+                  .objectStore("musik-pesan")
+                  .get("WEDDING");
+                g.onsuccess = () => res((g.result?.file?.size ?? 0) > 1000);
+                g.onerror = () => res(false);
+              };
+              r.onerror = () => res(false);
+            }),
+        ),
+        "file lagu disimpan di browser (IndexedDB)",
+      );
+      await shot(page, "01d-musik");
       await page.click("[data-testid=sections-open]");
       await new Promise((r) => setTimeout(r, 300));
       check(
@@ -183,6 +241,7 @@ async function main() {
       await clickText(page, "ol[aria-label='Langkah pengisian'] button", "Acara");
       await waitText(page, `Langkah ${profilIdx + 2}/`);
     }
+    const songUrlBefore = await draftMusicUrl(page);
     await page.reload({ waitUntil: "networkidle0" });
     await waitText(page, `Langkah ${profilIdx + 2}/`);
     check(true, "muat ulang → lanjut dari langkah terakhir");
@@ -193,6 +252,16 @@ async function main() {
       (e) => (e as HTMLInputElement).value,
     );
     check(restored === "Anindya Kirana", "isian dipulihkan dari browser");
+    {
+      await clickText(page, "ol[aria-label='Langkah pengisian'] button", "Pelengkap");
+      await waitText(page, "Lagu Kita");
+      await new Promise((r) => setTimeout(r, 2500));
+      const after = await draftMusicUrl(page);
+      check(
+        after?.startsWith("blob:") && after !== songUrlBefore,
+        "muat ulang → lagu pilihan tetap ada (blob URL dibuat ulang)",
+      );
+    }
 
     console.log("3. Pesan & bayar");
     await clickText(page, "ol[aria-label='Langkah pengisian'] button", "Pesan & bayar");
@@ -243,6 +312,10 @@ async function main() {
       "belum ada undangan sebelum lunas",
     );
     check(order.viewKeyHash.length === 64, "kunci halaman hasil disimpan sebagai hash");
+    check(
+      !JSON.stringify(order.data).includes("blob:") && !(order.data as { music?: unknown }).music,
+      "data pesanan tanpa blob URL (lagu masih di browser)",
+    );
     await shot(page, "03-menunggu");
 
     console.log("6. Keamanan");
@@ -341,6 +414,41 @@ async function main() {
     check(label.includes("Pembayaran diterima"), "kotak 'tinggal sedikit lagi' tampil");
     check(label.includes("Unggah foto mempelai"), "daftar menyebut unggah foto mempelai");
     await shot(page, "05-link-khusus");
+    // lagu pilihan saat memesan diunggah otomatis lalu dipasang
+    await page.waitForSelector("[data-testid=pending-music][data-status=READY]", {
+      timeout: 60000,
+    });
+    await shot(page, "05b-lagu-terpasang");
+    await new Promise((r) => setTimeout(r, 2000));
+    {
+      const inv = await db.invitation.findUniqueOrThrow({ where: { id: claim.invitationId } });
+      const url = (inv.data as { music?: { tracks?: { url: string; title: string }[] } }).music
+        ?.tracks?.[0];
+      check(
+        url && !url.url.startsWith("blob:") && url.title === "Lagu Kita",
+        "link khusus: lagu pilihan terunggah otomatis & dipakai undangan",
+      );
+      check(
+        (await db.media.count({ where: { invitationId: claim.invitationId, kind: "AUDIO" } })) ===
+          1,
+        "satu file musik tersimpan",
+      );
+      check(
+        await page.evaluate(
+          () =>
+            new Promise<boolean>((res) => {
+              const r = indexedDB.open("undangku");
+              r.onsuccess = () => {
+                const g = r.result.transaction("musik-pesan").objectStore("musik-pesan").count();
+                g.onsuccess = () => res(g.result === 0);
+                g.onerror = () => res(false);
+              };
+              r.onerror = () => res(false);
+            }),
+        ),
+        "salinan lagu di browser dihapus setelah terunggah",
+      );
+    }
     // butir "Periksa & konfirmasi" → langkah terakhir + pengingat foto contoh
     await clickText(page, "button", "Periksa & konfirmasi");
     await page.waitForSelector("#claim-slug", { timeout: 20000 });

@@ -146,6 +146,15 @@ export default async function ClaimPage({ params }: { params: Promise<{ token: s
   props.themes = props.themes.filter((t) => themePrice(t.id) === claim.price);
   props.title = `${props.title} · ${formatRupiah(claim.price)}`;
   const owner = await db.user.findUnique({ where: { id: inv.userId }, select: { email: true } });
+  // pesanan website: lagu yang dipilih saat memesan (di browser pembeli) diunggah otomatis
+  const webOrder =
+    claim.source === "WEBSITE"
+      ? await db.webOrder.findUnique({
+          where: { claimId: claim.id },
+          select: { midtransOrderId: true },
+        })
+      : null;
+  props.pendingMusicOrderId = webOrder?.midtransOrderId ?? null;
   return (
     <ClaimEditor
       props={props}

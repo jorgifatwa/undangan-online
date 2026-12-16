@@ -21,6 +21,19 @@ export interface MediaCtx {
    * menampilkan pesan ini sekali di atas langkah yang memuat foto.
    */
   uploadsDisabled?: string;
+  /**
+   * Form pemesanan website (belum bayar): lagu sendiri dipilih sekarang,
+   * disimpan di browser per jenis acara ini, diunggah otomatis setelah bayar.
+   */
+  localMusicKey?: string;
+  /** Link khusus: lagu pilihan saat memesan yang sedang diunggah otomatis. */
+  pendingAudio?: {
+    id: string;
+    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+    url: string | null;
+    error: string | null;
+    title: string;
+  } | null;
 }
 
 export const MediaContext = createContext<MediaCtx | null>(null);

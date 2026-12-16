@@ -71,7 +71,7 @@ export function OrderEditor({
       backHref={`/preview/${props.themeId}`}
       previewBase={`/pesan/${props.themeId}/pratinjau${props.eventType === "BIRTHDAY" ? "?acara=ultah" : ""}`}
       persist={persist}
-      uploadsDisabled="Foto & musik sendiri diunggah setelah pembayaran, lewat link khusus yang kami kirim ke email Anda."
+      uploadsDisabled="Foto sendiri diunggah setelah pembayaran, lewat link khusus yang kami kirim ke email Anda."
       steps={{
         initial: draft?.step ?? 0,
         onStep: (n) => {

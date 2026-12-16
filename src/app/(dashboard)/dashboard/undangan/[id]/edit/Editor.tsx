@@ -51,6 +51,7 @@ import { deleteMediaAction } from "./media-actions";
 import { GalleryField } from "./media/GalleryField";
 import { MediaContext, type MediaCtx } from "./media/MediaContext";
 import { MusicPicker, type LibraryTrack, type UploadedAudio } from "./media/MusicPicker";
+import { usePendingMusic } from "./media/usePendingMusic";
 import { PhotoDecorPanel, StickerTip } from "./media/PhotoDecorPanel";
 import { PhotoField } from "./media/PhotoField";
 import { EventsForm } from "./forms/EventsForm";
@@ -126,6 +127,11 @@ export interface EditorProps {
   }) => Promise<SaveResult>;
   /** Diisi = unggah foto/musik dimatikan dengan pesan ini. */
   uploadsDisabled?: string;
+  /**
+   * Link khusus pesanan website: id pesanan (midtransOrderId) — lagu yang
+   * dipilih saat memesan di browser ini diunggah otomatis.
+   */
+  pendingMusicOrderId?: string | null;
   /** URL pratinjau pemilik (bawaan: rute dashboard). */
   previewBase?: string;
   /** Tujuan tombol ← (null = tanpa tombol). */
@@ -522,19 +528,39 @@ export function Editor(p: EditorProps) {
     };
   }, []);
 
+  const saveSoon = useCallback(() => {
+    window.clearTimeout(timers.current.save);
+    timers.current.save = window.setTimeout(() => void save(), 300);
+  }, [save]);
+  const localMusicKey = mode === "local" ? p.eventType : undefined;
+  const pendingAudio = usePendingMusic({
+    form,
+    invitationId: p.id,
+    localKey: localMusicKey,
+    orderId: mode === "claim" ? p.pendingMusicOrderId : null,
+    saveSoon,
+  });
+
   const mediaCtx = useMemo<MediaCtx>(
     () => ({
       invitationId: p.id,
       galleryLimit: features.galleryLimit,
       musicLimit: features.customMusicTracks,
       releaseUrl: (url) => pendingDeletes.current.add(url),
-      saveSoon: () => {
-        window.clearTimeout(timers.current.save);
-        timers.current.save = window.setTimeout(() => void save(), 300);
-      },
+      saveSoon,
       uploadsDisabled: p.uploadsDisabled,
+      localMusicKey,
+      pendingAudio,
     }),
-    [p.id, features.galleryLimit, features.customMusicTracks, save, p.uploadsDisabled],
+    [
+      p.id,
+      features.galleryLimit,
+      features.customMusicTracks,
+      saveSoon,
+      p.uploadsDisabled,
+      localMusicKey,
+      pendingAudio,
+    ],
   );
 
   const previewTheme = (id: string | null) => {
@@ -1320,6 +1346,27 @@ export function Editor(p: EditorProps) {
                       </h2>
                       {current && (
                         <p className="text-muted-foreground mt-1 text-sm">{current.hint}</p>
+                      )}
+                      {pendingAudio && (
+                        <p
+                          className={cn(
+                            "mt-4 rounded-lg px-3 py-2 text-sm",
+                            pendingAudio.status === "FAILED"
+                              ? "bg-destructive/10 text-destructive"
+                              : "bg-muted/60 text-muted-foreground",
+                          )}
+                          role="status"
+                          data-testid="pending-music"
+                          data-status={pendingAudio.status}
+                        >
+                          {pendingAudio.status === "UPLOADING"
+                            ? `🎵 Mengunggah lagu pilihanmu “${pendingAudio.title}”… ${Math.round((pendingAudio.progress ?? 0) * 100)}%`
+                            : pendingAudio.status === "PROCESSING"
+                              ? `🎵 Lagu “${pendingAudio.title}” sedang diproses…`
+                              : pendingAudio.status === "READY"
+                                ? `✓ Lagu pilihanmu “${pendingAudio.title}” sudah dipasang. Bisa diganti kapan saja di bagian Musik.`
+                                : `Lagu “${pendingAudio.title}” gagal diunggah${pendingAudio.error ? `: ${pendingAudio.error}` : ""}. Unggah ulang di bagian Musik.`}
+                        </p>
                       )}
                       {current && p.uploadsDisabled && UPLOAD_STEPS.has(current.key) && (
                         <p

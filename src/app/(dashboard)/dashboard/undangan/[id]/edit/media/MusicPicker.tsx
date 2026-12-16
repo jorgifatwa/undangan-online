@@ -5,6 +5,14 @@ import { useFormContext, useWatch } from "react-hook-form";
 
 import { useConfirm } from "@/components/data/useConfirm";
 import { uploadErrorMessage, uploadMusic } from "@/lib/upload/client";
+import { MAX_AUDIO_BYTES } from "@/lib/media/limits";
+import {
+  deletePendingMusic,
+  isBlobUrl,
+  pendingUrl,
+  readPendingMusic,
+  writePendingMusic,
+} from "@/lib/upload/pending-music";
 import { cn } from "@/lib/utils";
 
 import { mediaStatusAction } from "../media-actions";
@@ -69,6 +77,15 @@ export function MusicPicker({
   const selected = tracks[0]?.url ?? null;
   const { playing, toggle } = usePreview();
   const [uploaded, setUploaded] = useState<UploadedAudio[]>(initialUploaded);
+  // Lagu pilihan saat memesan yang diunggah otomatis (link khusus): begitu siap
+  // masuk daftar "Musik saya" (sekali — bila kemudian dihapus tidak muncul lagi).
+  const pending = media.pendingAudio;
+  const adopted = useRef(new Set<string>());
+  useEffect(() => {
+    if (pending?.status !== "READY" || !pending.id || adopted.current.has(pending.id)) return;
+    adopted.current.add(pending.id);
+    setUploaded((l) => (l.some((x) => x.id === pending.id) ? l : [...l, pending]));
+  }, [pending]);
   const [consent, setConsent] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<{ message: string; code?: string } | null>(null);
@@ -194,6 +211,18 @@ export function MusicPicker({
     </li>
   );
 
+  if (media.localMusicKey)
+    return (
+      <LocalMusicPicker
+        eventType={media.localMusicKey}
+        themeDefault={themeDefault}
+        library={library}
+        selected={selected}
+        choose={choose}
+        row={row}
+      />
+    );
+
   return (
     <div className="space-y-4">
       {confirmDialog}
@@ -252,8 +281,9 @@ export function MusicPicker({
                   </>
                 ) : (
                   <>
-                    Satu lagu per undangan, bisa diganti kapan saja. MP3, M4A, WAV, OGG, atau FLAC,
-                    maks. 10 MB — dikompres otomatis agar ringan diputar tamu.
+                    Satu lagu per undangan, bisa diganti kapan saja — juga setelah undangan tayang.
+                    MP3, M4A, WAV, OGG, atau FLAC, maks. 10 MB — dikompres otomatis agar ringan
+                    diputar tamu.
                   </>
                 )}
               </p>
@@ -291,6 +321,11 @@ export function MusicPicker({
               </button>
             </>
           )}
+          {pending && pending.status !== "READY" && pending.status !== "FAILED" && (
+            <p className="text-muted-foreground text-sm" role="status">
+              ⏳ {pending.title}: lagu pilihanmu saat memesan sedang diunggah…
+            </p>
+          )}
           {processing.map((u) => (
             <p key={u.id} className="text-muted-foreground text-sm" role="status">
               ⏳ {u.title}: sedang diproses…
@@ -313,6 +348,160 @@ export function MusicPicker({
             ))}
         </fieldset>
       )}
+    </div>
+  );
+}
+
+type RowFn = (
+  key: string,
+  label: string,
+  sub: string | null,
+  url: string | null,
+  onPick: () => void,
+  active: boolean,
+  onDelete?: () => void,
+) => React.ReactNode;
+
+/**
+ * Form pemesanan website (belum bayar): lagu sendiri dipilih SEKARANG — disimpan
+ * di browser & diputar di pratinjau — lalu diunggah otomatis saat link khusus
+ * dibuka setelah bayar.
+ */
+function LocalMusicPicker({
+  eventType,
+  themeDefault,
+  library,
+  selected,
+  choose,
+  row,
+}: {
+  eventType: string;
+  themeDefault?: { title: string; artist: string; url: string };
+  library: LibraryTrack[];
+  selected: string | null;
+  choose: (t: Track | null) => void;
+  row: RowFn;
+}) {
+  const [own, setOwn] = useState<{ url: string; title: string } | null>(null);
+  const [consent, setConsent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void readPendingMusic(eventType).then((m) => {
+      if (alive && m) setOwn({ url: pendingUrl(m), title: m.title });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [eventType]);
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    setError(null);
+    if (!consent) return setError("Centang pernyataan hak penggunaan lagu terlebih dahulu.");
+    const audio =
+      file.type.startsWith("audio/") || /\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(file.name);
+    if (!audio) return setError("File harus berupa lagu (MP3, M4A, WAV, OGG, atau FLAC).");
+    if (file.size > MAX_AUDIO_BYTES)
+      return setError("Ukuran lagu maksimal 10 MB. Pilih file yang lebih kecil.");
+    const title = file.name.replace(/\.[^.]+$/, "").slice(0, 80) || "Musik saya";
+    await deletePendingMusic(eventType); // lepas blob URL lama
+    const m = { eventType, file, title, at: Date.now() };
+    if (!(await writePendingMusic(m)))
+      return setError(
+        "Browser ini tidak bisa menyimpan lagu (mode privat?). Unggah setelah bayar.",
+      );
+    const url = pendingUrl(m);
+    setOwn({ url, title });
+    choose({ url, title });
+  };
+
+  const remove = async () => {
+    if (own && selected === own.url) choose(null);
+    setOwn(null);
+    await deletePendingMusic(eventType);
+  };
+
+  return (
+    <div className="space-y-4">
+      <ul className="space-y-2" aria-label="Pilihan musik">
+        {row(
+          "theme",
+          "Musik bawaan tema",
+          themeDefault ? `${themeDefault.title} — ${themeDefault.artist}` : null,
+          themeDefault?.url ?? null,
+          () => choose(null),
+          !selected || (isBlobUrl(selected) && !own),
+        )}
+        {library.map((t) =>
+          row(
+            t.id,
+            t.title,
+            [t.artist, t.category].filter(Boolean).join(" · "),
+            t.url,
+            () => choose({ url: t.url, title: t.title, artist: t.artist ?? undefined }),
+            selected === t.url,
+          ),
+        )}
+        {own &&
+          row(
+            "own",
+            own.title,
+            "Lagu pilihanmu · diunggah otomatis setelah bayar",
+            own.url,
+            () => choose({ url: own.url, title: own.title }),
+            selected === own.url,
+            () => void remove(),
+          )}
+      </ul>
+      <fieldset className="space-y-2 rounded-xl border p-3" data-testid="music-local">
+        <legend className="px-1 text-sm font-medium">
+          {own ? "Ganti lagu sendiri" : "Pakai lagu sendiri"}
+        </legend>
+        <p className="text-muted-foreground text-xs">
+          Pilih lagu sekarang — langsung diputar di pratinjau, lalu diunggah otomatis saat kamu
+          membuka link khusus setelah bayar (di browser ini). MP3, M4A, WAV, OGG, atau FLAC, maks.
+          10 MB.
+        </p>
+        <p className="text-muted-foreground text-xs" data-testid="music-change-later">
+          Musik bisa diganti kapan saja, juga setelah undangan tayang.
+        </p>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+          />
+          <span>Saya bertanggung jawab atas hak penggunaan lagu ini.</span>
+        </label>
+        <input
+          ref={input}
+          type="file"
+          accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac"
+          className="sr-only"
+          aria-label="Pilih file musik"
+          onChange={(e) => {
+            void onFile(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+        <button
+          type="button"
+          disabled={!consent}
+          onClick={() => input.current?.click()}
+          className="hover:bg-muted rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
+        >
+          {own ? "🎵 Ganti lagu" : "🎵 Pilih lagu sendiri"}
+        </button>
+        {error && (
+          <p className="text-destructive text-sm" role="alert">
+            {error}
+          </p>
+        )}
+      </fieldset>
     </div>
   );
 }
