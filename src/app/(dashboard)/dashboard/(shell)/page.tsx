@@ -56,7 +56,16 @@ export default async function DashboardPage({
       where: { userId: user.id },
       orderBy: { updatedAt: "desc" },
       take: 6,
-      select: { id: true, slug: true, eventType: true, data: true, status: true, themeId: true },
+      select: {
+        id: true,
+        slug: true,
+        eventType: true,
+        data: true,
+        status: true,
+        themeId: true,
+        suspendedAt: true,
+        suspendReason: true,
+      },
     }),
   ]);
   const emailEnabled = emailConfigured();
@@ -412,7 +421,15 @@ export default async function DashboardPage({
                     {summarize(inv.eventType, inv.data).title}{" "}
                     <span className="text-muted-foreground text-xs">
                       · {getManifest(inv.themeId)?.name ?? inv.themeId} ·{" "}
-                      {inv.status === "PUBLISHED" ? "Terbit" : "Draf"}
+                      {inv.suspendedAt ? (
+                        <span className="text-destructive">
+                          Ditangguhkan{inv.suspendReason ? `: ${inv.suspendReason}` : ""}
+                        </span>
+                      ) : inv.status === "PUBLISHED" ? (
+                        "Terbit"
+                      ) : (
+                        "Draf"
+                      )}
                     </span>
                   </span>
                   <Button asChild size="sm" variant="outline">

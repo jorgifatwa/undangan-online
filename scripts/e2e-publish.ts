@@ -168,7 +168,7 @@ async function main() {
   await clickText(page, "Terbitkan sekarang");
   check(await waitText(page, "Undangan terbit"), "berhasil terbit");
   t = await text(page);
-  check(t.includes("Aktif minimal 12 bulan setelah tanggal acara"), "info masa aktif 12 bulan");
+  check(t.includes("Aktif 12 bulan sejak undangan tayang"), "info masa aktif 12 bulan");
   await sleep(400);
   await shot(page, "2-sudah-terbit");
   let row = await db.invitation.findUnique({ where: { id: inv.id } });
@@ -365,8 +365,8 @@ async function main() {
   await page.goto(`${base}/dashboard`, { waitUntil: "networkidle0" });
   t = await text(page);
   check(
-    t.includes("Tema sudah dibeli") && t.includes("Terbit"),
-    "dashboard: sudah dibeli & terbit",
+    t.includes("Undangan milik admin") && t.includes("Terbit"),
+    "dashboard: undangan milik admin, status Terbit",
   );
   check(!/masa uji|uji coba/i.test(t), "dashboard tanpa teks masa uji");
   await shot(page, "7-dashboard");
