@@ -296,7 +296,7 @@ async function main() {
       await page.waitForSelector("[data-testid=order-price]");
     }
     const price = await page.$eval("[data-testid=order-price]", (e) => e.textContent ?? "");
-    check(/Rp\s?99\.000/.test(price), `harga tema tampil (${price})`);
+    check(/Rp\s?50\.000/.test(price), `harga tema tampil (${price})`);
     await shot(page, "02-bayar");
     await page.type("input[name=name]", "Anindya Pemesan");
     await page.type("input[name=email]", EMAIL);
@@ -305,7 +305,7 @@ async function main() {
     await page.waitForFunction(() => location.pathname === "/pesan/selesai", { timeout: 30000 });
     await waitText(page, "Menunggu pembayaran");
     const order = await db.webOrder.findFirstOrThrow({ where: { buyerEmail: EMAIL } });
-    check(order.status === "PENDING" && order.amount === 99000, "pesanan PENDING Rp99.000");
+    check(order.status === "PENDING" && order.amount === 50000, "pesanan PENDING Rp50.000");
     check(order.buyerPhone === "6281399998888", "nomor WA dinormalisasi");
     check(
       !order.claimId && (await db.invitation.count()) === before.invitations,
@@ -333,7 +333,7 @@ async function main() {
       body: JSON.stringify({
         order_id: order.midtransOrderId,
         status_code: "200",
-        gross_amount: "99000.00",
+        gross_amount: "50000.00",
         transaction_status: "settlement",
         signature_key: "palsu",
       }),
@@ -345,7 +345,7 @@ async function main() {
     );
     process.env.MIDTRANS_SERVER_KEY = "SB-Mid-server-UJI";
     const { verifySignature, outcomeOf } = await import("../src/lib/midtrans");
-    const n = { order_id: "WEB-X", status_code: "200", gross_amount: "99000.00" };
+    const n = { order_id: "WEB-X", status_code: "200", gross_amount: "50000.00" };
     const sig = createHash("sha512")
       .update(`${n.order_id}${n.status_code}${n.gross_amount}SB-Mid-server-UJI`)
       .digest("hex");
@@ -381,7 +381,7 @@ async function main() {
     });
     const data = claim.invitation.data as { bride: { fullName: string } };
     check(
-      claim.source === "WEBSITE" && claim.price === 99000,
+      claim.source === "WEBSITE" && claim.price === 50000,
       "link khusus source WEBSITE, harga sama",
     );
     check(data.bride.fullName === "Anindya Kirana", "isian dari browser terpasang di undangan");

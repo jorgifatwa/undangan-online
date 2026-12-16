@@ -147,7 +147,7 @@ async function buyer(browser: Browser, ownerId: string) {
       timeout: 180000,
     });
     check(await p.$("[data-checkin-offer]"), "pembeli: tab Check-in → tawaran add-on");
-    check(/Rp\s?49\.000/.test(await text(p, "[data-checkin-offer]")), "pembeli: harga Rp49.000");
+    check(/Rp\s?20\.000/.test(await text(p, "[data-checkin-offer]")), "pembeli: harga Rp20.000");
     const links = await p.$$eval("[data-checkin-demo-links] a", (as) =>
       as.map((a) => a.getAttribute("href") ?? ""),
     );

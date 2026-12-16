@@ -666,8 +666,8 @@ async function demoCase(browser: Browser) {
       await p.evaluate(`document.querySelector('[data-addon="checkin"]')?.textContent ?? ""`),
     );
     check(
-      /Rp\s?49\.000/.test(card) && /penerima tamu/i.test(card),
-      "/harga: add-on Buku Tamu Digital Rp49.000 + tautan demo",
+      /Rp\s?20\.000/.test(card) && /penerima tamu/i.test(card),
+      "/harga: add-on Buku Tamu Digital Rp20.000 + tautan demo",
     );
     check(
       !/QR check-in di lokasi/.test(String(await p.evaluate(`document.body.textContent`))),
@@ -687,7 +687,7 @@ async function demoCase(browser: Browser) {
       themes: document.querySelectorAll("[data-buku-tamu-themes] > li").length,
       desk: document.querySelectorAll('[data-buku-tamu-themes] a[href^="/checkin/demo?tema="]').length,
       qr: document.querySelectorAll('[data-buku-tamu-themes] a[href*="?checkin=1"]').length,
-      price: /Rp\\s?49\\.000/.test(document.body.textContent ?? ""),
+      price: /Rp\\s?20\\.000/.test(document.body.textContent ?? ""),
     }))()`)) as Record<string, number | boolean>;
     check(
       bt.steps === 4 && bt.modes === 2 && bt.price,

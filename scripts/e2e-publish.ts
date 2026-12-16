@@ -20,7 +20,9 @@ import { PrismaClient, type Prisma } from "@prisma/client";
 import { encode } from "next-auth/jwt";
 import type { Page } from "puppeteer-core";
 
+import { formatRupiah } from "../src/lib/format";
 import { buildInitialData } from "../src/lib/invitations/initial-data";
+import { getManifest } from "../src/themes/registry";
 import { launchBrowser } from "./lib/browser";
 import { assertSafeDatabase } from "./lib/guard";
 import { planFields, purchased } from "./lib/purchase";
@@ -325,7 +327,10 @@ async function main() {
   );
 
   console.log("Harga per tema: pindah ke tema lebih mahal setelah membeli");
-  // `tirai` = undangan yang SUDAH membeli Renda Rimba (Rp99.000)
+  // `tirai` = undangan yang SUDAH membeli Renda Rimba. Semua tema kini seharga, jadi
+  // kreditnya diturunkan ke harga LAMA (Rp30.000) untuk menguji "bayar selisih".
+  await db.invitation.update({ where: { id: tirai.id }, data: { themeCredit: 30_000 } });
+  const gap = formatRupiah((getManifest("tirai-beludru")?.price ?? 0) - 30_000);
   await page.goto(`${base}/dashboard/undangan/${tirai.id}/edit`, { waitUntil: "networkidle0" });
   // grup tema terbuka secara bawaan; klik hanya bila tertutup
   if (!(await page.$('[data-theme-option="renda-rimba"]')))
@@ -335,12 +340,13 @@ async function main() {
     page.$eval(`[data-theme-option="${id}"]`, (e) => (e as HTMLElement).innerText);
   check((await opt("renda-rimba")).includes("Dimiliki"), "tema yang dibeli: “Dimiliki”");
   check(
-    (await opt("tirai-beludru")).includes("Bayar selisih Rp50.000"),
-    "Tirai (Rp149.000): bayar selisih Rp50.000",
+    (await opt("tirai-beludru")).includes(`Bayar selisih ${gap}`),
+    `Tirai (kredit harga lama Rp30.000): bayar selisih ${gap}`,
   );
   check(
-    (await opt("lili").catch(() => "")) === "" || (await opt("lili")).includes("Gratis"),
-    "tema seharga yang dibeli (Lili Rp99.000): gratis",
+    (await opt("lili").catch(() => "")) === "" ||
+      (await opt("lili")).includes(`Bayar selisih ${gap}`),
+    `tema lain seharga (Lili): bayar selisih ${gap} juga`,
   );
   await page.click('[data-theme-option="tirai-beludru"] button');
   check(await waitText(page, "Sedang mempratinjau"), "klik tema lebih mahal → hanya pratinjau");

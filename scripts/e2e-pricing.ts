@@ -14,6 +14,7 @@ import { execFileSync } from "node:child_process";
 
 import { PrismaClient, type Prisma } from "@prisma/client";
 
+import { formatRupiah } from "../src/lib/format";
 import { buildInitialData } from "../src/lib/invitations/initial-data";
 import { publishChecklist } from "../src/lib/invitations/publish";
 import { applyPaidOrder, createOrder, invitationAddons } from "../src/lib/orders/service";
@@ -80,18 +81,24 @@ async function main() {
   assertSafeDatabase("e2e-pricing");
 
   console.log("Harga dari manifest");
-  check(themePrice("lili") === 99_000, "Lili Rp99.000");
-  check(themePrice("renda-rimba") === 99_000, "Renda Rimba Rp99.000");
-  check(themePrice("tirai-beludru") === 149_000, "Tirai Beludru Rp149.000");
+  // Semua tema kini seharga; selisih upgrade diuji dengan kredit dari harga LAMA
+  // (undangan yang dibeli sebelum harga berubah).
+  const P = themePrice("renda-rimba")!;
+  const OLD = 30_000;
+  const rp = formatRupiah;
+  check(themePrice("lili") === 50_000, "Lili Rp50.000");
+  check(themePrice("renda-rimba") === 50_000, "Renda Rimba Rp50.000");
+  check(themePrice("tirai-beludru") === 50_000, "Tirai Beludru Rp50.000");
 
   console.log("Hak pakai");
   const draft = { themeId: "renda-rimba", purchasedAt: null, themeCredit: 0, ownedThemeIds: [] };
   const bought = {
     themeId: "renda-rimba",
     purchasedAt: new Date(),
-    themeCredit: 99_000,
+    themeCredit: P,
     ownedThemeIds: ["renda-rimba"],
   };
+  const boughtOld = { ...bought, themeCredit: OLD };
   const et = getEntitlements(draft);
   const eb = getEntitlements(bought);
   check(!et.purchased && eb.purchased, "draf: belum dibeli; dibeli: purchased");
@@ -130,8 +137,8 @@ async function main() {
     "add-on lain disiapkan (harga null = Segera hadir)",
   );
   check(
-    getAddon("checkin")?.price === 49_000 && getAddon("checkin")?.once === true,
-    "add-on Buku Tamu Digital dijual Rp49.000, sekali per undangan",
+    getAddon("checkin")?.price === 20_000 && getAddon("checkin")?.once === true,
+    "add-on Buku Tamu Digital dijual Rp20.000, sekali per undangan",
   );
   check(
     getEntitlements(bought, [{ addonId: "checkin", quantity: 1 }]).checkin &&
@@ -154,12 +161,19 @@ async function main() {
   console.log("Ganti tema");
   check(quoteTheme(draft, "tirai-beludru")?.kind === "buy", "draf: semua tema bebas dicoba");
   check(quoteTheme(bought, "renda-rimba")?.kind === "owned", "tema yang dibeli: dimiliki");
-  const up = quoteTheme(bought, "tirai-beludru");
-  check(up?.kind === "upgrade" && up.amount === 50_000, "ke tema lebih mahal: selisih Rp50.000");
+  check(
+    quoteTheme(bought, "tirai-beludru")?.kind === "owned",
+    "tema lain yang seharga: gratis (sudah tercakup kredit)",
+  );
+  const up = quoteTheme(boughtOld, "tirai-beludru");
+  check(
+    up?.kind === "upgrade" && up.amount === P - OLD,
+    `kredit harga lama ${rp(OLD)} → bayar selisih ${rp(P - OLD)}`,
+  );
   const pricierBought = {
     themeId: "tirai-beludru",
     purchasedAt: new Date(),
-    themeCredit: 149_000,
+    themeCredit: P + 99_000,
     ownedThemeIds: ["tirai-beludru"],
   };
   check(
@@ -176,11 +190,11 @@ async function main() {
   const o1 = await createOrder(inv.id);
   check(
     o1.status === "PENDING" &&
-      o1.amount === 99_000 &&
+      o1.amount === P &&
       o1.items.length === 1 &&
       o1.items[0].kind === "THEME" &&
       o1.items[0].refId === "renda-rimba",
-    "pesanan: 1 item THEME Renda Rimba Rp99.000 (PENDING)",
+    `pesanan: 1 item THEME Renda Rimba ${rp(P)} (PENDING)`,
   );
   check(
     (await applyPaidOrder(o1.id).then(
@@ -195,33 +209,34 @@ async function main() {
   check(
     r1.applied &&
       !!row.purchasedAt &&
-      row.themeCredit === 99_000 &&
+      row.themeCredit === P &&
       row.ownedThemeIds.join() === "renda-rimba" &&
       row.status === "DRAFT",
-    "lunas → dibeli, kredit Rp99.000 (status tidak diubah; pemilik yang menerbitkan)",
+    `lunas → dibeli, kredit ${rp(P)} (status tidak diubah; pemilik yang menerbitkan)`,
   );
   const r1b = await applyPaidOrder(o1.id);
   row = await db.invitation.findUniqueOrThrow({ where: { id: inv.id } });
   check(
-    !r1b.applied && row.themeCredit === 99_000,
+    !r1b.applied && row.themeCredit === P,
     "diterapkan dua kali (webhook ganda) → kredit tidak ganda",
   );
 
-  console.log("Upgrade: bayar selisih");
+  console.log("Upgrade: bayar selisih (kredit harga lama)");
+  await db.invitation.update({ where: { id: inv.id }, data: { themeCredit: OLD } });
   const o2 = await createOrder(inv.id, { themeId: "tirai-beludru" });
   check(
-    o2.amount === 50_000 && o2.items[0].kind === "THEME_UPGRADE",
-    "pesanan upgrade: THEME_UPGRADE Rp50.000",
+    o2.amount === P - OLD && o2.items[0].kind === "THEME_UPGRADE",
+    `pesanan upgrade: THEME_UPGRADE ${rp(P - OLD)}`,
   );
   await db.order.update({ where: { id: o2.id }, data: { status: "PAID", paidAt: new Date() } });
   await applyPaidOrder(o2.id);
   row = await db.invitation.findUniqueOrThrow({ where: { id: inv.id } });
   check(
     row.themeId === "tirai-beludru" &&
-      row.themeCredit === 149_000 &&
+      row.themeCredit === P &&
       row.ownedThemeIds.includes("renda-rimba") &&
       row.ownedThemeIds.includes("tirai-beludru"),
-    "setelah lunas: tema Tirai, kredit Rp149.000, Renda & Tirai dimiliki",
+    `setelah lunas: tema Tirai, kredit ${rp(P)}, Renda & Tirai dimiliki`,
   );
   check(quoteTheme(row, "renda-rimba")?.kind === "owned", "kembali ke Renda: gratis");
   check((await invitationAddons(inv.id)).length === 0, "tanpa add-on");
@@ -232,7 +247,7 @@ async function main() {
     where: { id: inv2.id },
     data: {
       purchasedAt: new Date(),
-      themeCredit: 99_000,
+      themeCredit: OLD,
       ownedThemeIds: ["renda-rimba"],
       // tema diubah langsung di DB (meniru editor yang diakali)
       themeId: "tirai-beludru",
@@ -241,7 +256,7 @@ async function main() {
   const items = publishChecklist(await db.invitation.findUniqueOrThrow({ where: { id: inv2.id } }));
   const theme = items.find((i) => i.key === "theme");
   check(
-    !!theme && !theme.ok && /Bayar selisih Rp50\.000/.test(theme.message ?? ""),
+    !!theme && !theme.ok && (theme.message ?? "").includes(`Bayar selisih ${rp(P - OLD)}`),
     `checklist: "${theme?.message}"`,
   );
 
@@ -323,7 +338,7 @@ async function main() {
   );
   row = await db.invitation.findUniqueOrThrow({ where: { id: inv3.id } });
   check(
-    ok.code === 0 && !!row.purchasedAt && row.themeCredit === 149_000,
+    ok.code === 0 && !!row.purchasedAt && row.themeCredit === P,
     "staging/lokal: tema diaktifkan",
   );
   const order = await db.order.findFirst({
@@ -342,7 +357,7 @@ async function main() {
   check(
     !!audit &&
       audit.actor.startsWith("Admin Uji (os:") &&
-      detail?.amount === 149_000 &&
+      detail?.amount === P &&
       detail.note === "transfer uji" &&
       detail.orderId === order?.id,
     `AdminAudit: ${audit?.actor} · ${audit?.createdAt.toISOString()}`,

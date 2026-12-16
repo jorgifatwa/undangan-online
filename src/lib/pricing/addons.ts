@@ -26,7 +26,7 @@ export const ADDONS: readonly AddonDefinition[] = [
     label: "Buku Tamu Digital (QR Check-in)",
     description:
       "QR pribadi untuk setiap tamu, halaman panitia untuk scan di lokasi (bisa beberapa HP), mode kiosk (tablet di meja, tamu scan sendiri), dan rekap kedatangan yang bisa diunduh.",
-    price: 49_000,
+    price: 20_000,
     unit: "per undangan",
     effect: { checkin: true },
     once: true,

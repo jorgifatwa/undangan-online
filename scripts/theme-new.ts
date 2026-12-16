@@ -95,7 +95,7 @@ export const manifest = {
   description: "TODO: deskripsi singkat untuk galeri tema.",
   category: "${birthday ? "ceria" : "elegan"}",
   eventTypes: ["${birthday ? "BIRTHDAY" : "WEDDING"}"],
-  price: 99_000, // TODO: harga tema (rupiah)
+  price: 50_000, // TODO: harga tema (rupiah)
   variants: VARIANTS,
   sections: ${JSON.stringify(sections, null, 4)
     .replace(/\n\]/, ",\n  ]")

@@ -51,8 +51,11 @@ async function main() {
     const body = await r.text();
     check(r.status === 200, `${path} → ${r.status}`);
     check(
-      !/permanen/i.test(body.replace(/<script[\s\S]*?<\/script>/g, "")),
-      `${path}: tanpa kata "permanen" & tanpa nama paket lama`,
+      // "dihapus permanen" (kebijakan masa aktif) boleh; klaim "undangan permanen" tidak
+      !/permanen/i.test(
+        body.replace(/<script[\s\S]*?<\/script>/g, "").replace(/dihapus permanen/gi, ""),
+      ),
+      `${path}: tanpa klaim "permanen" (selain "dihapus permanen")`,
     );
   }
   const dash = await fetch(`${base}/dashboard`, { redirect: "manual" });
