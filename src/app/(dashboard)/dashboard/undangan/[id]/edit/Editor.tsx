@@ -7,6 +7,7 @@ import {
   ExternalLink,
   ChevronRight,
   CircleDot,
+  ImageIcon,
   ListOrdered,
   Save,
   Smartphone,
@@ -204,6 +205,11 @@ function StatusPill({ state }: { state: SaveState }) {
     </span>
   );
 }
+
+/** Grup yang isinya hanya unggahan foto (disembunyikan bila unggah belum bisa). */
+const PHOTO_ONLY_GROUPS: ReadonlySet<string> = new Set(["foto", "galeri", "stripFoto"]);
+/** Langkah yang memuat isian foto/musik → di sini catatan "unggah setelah bayar" tampil. */
+const UPLOAD_STEPS: ReadonlySet<string> = new Set(["profil", "pelengkap"]);
 
 /** Grup opsional yang dilipat di form bertahap selagi kosong. */
 const OPTIONAL_GROUPS: ReadonlySet<string> = new Set(["dressCode", "loveStory", "cerita"]);
@@ -797,6 +803,7 @@ export function Editor(p: EditorProps) {
           invitation={lastValid}
           config={sectionsCfg}
           onChange={(next) => form.setValue("sections", next, { shouldDirty: true })}
+          compact={stepped}
         />
       ),
     },
@@ -1027,7 +1034,10 @@ export function Editor(p: EditorProps) {
   // Pernikahan: foto sampul tampil di cover (paling awal di pratinjau) → grupnya
   // sebelum Mempelai. Grup yang tidak relevan untuk tema disembunyikan.
   const shownGroups = (() => {
-    const list = groups.filter((g) => !g.hidden);
+    // form pemesanan (unggah belum bisa): grup yang isinya hanya foto disembunyikan,
+    // diganti satu catatan per langkah (UPLOAD_STEPS)
+    const photoOnly = stepped && p.uploadsDisabled ? PHOTO_ONLY_GROUPS : new Set<string>();
+    const list = groups.filter((g) => !g.hidden && !photoOnly.has(g.key));
     if (!wedding) return list;
     const i = list.findIndex((g) => g.key === "foto");
     const j = list.findIndex((g) => g.key === "profil");
@@ -1310,6 +1320,17 @@ export function Editor(p: EditorProps) {
                       </h2>
                       {current && (
                         <p className="text-muted-foreground mt-1 text-sm">{current.hint}</p>
+                      )}
+                      {current && p.uploadsDisabled && UPLOAD_STEPS.has(current.key) && (
+                        <p
+                          className="bg-muted/60 text-muted-foreground mt-4 flex items-start gap-2 rounded-lg px-3 py-2 text-sm"
+                          data-testid="uploads-note"
+                        >
+                          <ImageIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                          <span>
+                            {p.uploadsDisabled} Sementara itu pratinjau memakai foto contoh tema.
+                          </span>
+                        </p>
                       )}
                       <div className="mt-6 space-y-8">
                         {p.stepNotice?.({

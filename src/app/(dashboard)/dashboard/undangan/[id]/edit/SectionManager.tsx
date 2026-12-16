@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import {
   DndContext,
   KeyboardSensor,
@@ -148,7 +150,13 @@ export function SectionManager({
   invitation,
   config,
   onChange,
+  compact = false,
 }: {
+  /**
+   * Form bertahap pelanggan: daftar dilipat jadi satu tombol, dan section yang
+   * tidak dipakai tema tidak ditampilkan.
+   */
+  compact?: boolean;
   eventType: "WEDDING" | "BIRTHDAY";
   manifest: ThemeManifest;
   features: Entitlements;
@@ -159,6 +167,8 @@ export function SectionManager({
 }) {
   const locked = manifest.lockedSections ?? [];
   const rows = effectiveOrder(eventType, config, locked, manifest.sectionOrder);
+  const shown = compact ? rows.filter((r) => manifest.sections.includes(r.id)) : rows;
+  const [open, setOpen] = useState(!compact);
   const sensors = useSensors(
     // jari: tahan sebentar sebelum menyeret agar tetap bisa menggulir daftar
     useSensor(PointerSensor, { activationConstraint: { delay: 150, tolerance: 6 } }),
@@ -175,15 +185,32 @@ export function SectionManager({
     onChange(arrayMove(rows, from, to));
   };
 
+  if (!open) {
+    const hidden = shown.filter((r) => !r.visible).length;
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        data-testid="sections-open"
+        className="hover:bg-muted/40 flex w-full items-center justify-between gap-3 rounded-xl border border-dashed px-4 py-3 text-left transition-colors"
+      >
+        <span className="text-sm font-medium">+ Atur urutan &amp; tampilan bagian</span>
+        <span className="text-muted-foreground text-xs">
+          {hidden ? `${hidden} disembunyikan` : "Opsional"}
+        </span>
+      </button>
+    );
+  }
+
   return (
     <div className="space-y-3">
       <p className="text-muted-foreground text-xs">
         Seret ⠿ untuk mengubah urutan. Cover selalu di awal. Section bertanda 🔒 dikunci tema.
       </p>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-        <SortableContext items={rows.map((r) => r.id)} strategy={verticalListSortingStrategy}>
+        <SortableContext items={shown.map((r) => r.id)} strategy={verticalListSortingStrategy}>
           <ul className="space-y-2">
-            {rows.map((r) => {
+            {shown.map((r) => {
               const isLocked = locked.includes(r.id);
               const badges: { text: string; tone: "amber" | "neutral" | "rose" }[] = [];
               if (!manifest.sections.includes(r.id))

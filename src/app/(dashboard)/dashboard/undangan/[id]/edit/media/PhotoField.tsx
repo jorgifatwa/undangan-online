@@ -17,7 +17,7 @@ import {
 import type { Photo } from "@/schemas";
 
 import { CropDialog } from "./CropDialog";
-import { UploadsDisabledNote, useMedia } from "./MediaContext";
+import { useMedia } from "./MediaContext";
 import { LimitNotice } from "./LimitNotice";
 
 /**
@@ -109,13 +109,9 @@ export function PhotoField({
     setCropSrc(null);
   };
 
-  if (media.uploadsDisabled)
-    return (
-      <div className="space-y-1.5">
-        <p className="text-sm font-medium">{label}</p>
-        <UploadsDisabledNote message={media.uploadsDisabled} />
-      </div>
-    );
+  // unggah belum bisa (form pemesanan): isian disembunyikan, cukup satu catatan
+  // di atas langkah (Editor → uploads-note)
+  if (media.uploadsDisabled) return null;
   const busy = progress !== null;
   return (
     <div className="space-y-1.5">

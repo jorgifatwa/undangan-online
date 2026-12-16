@@ -8,7 +8,7 @@ import { uploadErrorMessage, uploadMusic } from "@/lib/upload/client";
 import { cn } from "@/lib/utils";
 
 import { mediaStatusAction } from "../media-actions";
-import { UploadsDisabledNote, useMedia } from "./MediaContext";
+import { useMedia } from "./MediaContext";
 import { LimitNotice } from "./LimitNotice";
 
 export interface LibraryTrack {
@@ -231,9 +231,7 @@ export function MusicPicker({
           )}
       </ul>
 
-      {media.uploadsDisabled ? (
-        <UploadsDisabledNote message={media.uploadsDisabled} />
-      ) : (
+      {media.uploadsDisabled ? null : (
         <fieldset className="space-y-2 rounded-xl border p-3" data-testid="music-upload">
           <legend className="px-1 text-sm font-medium">
             {current ? "Ganti musik" : "Unggah musik sendiri"}

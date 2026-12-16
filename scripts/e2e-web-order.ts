@@ -169,6 +169,17 @@ async function main() {
           !(await page.$("textarea[name='gift.physical.address']")),
         "Amplop: teks pengantar bawaan (kartu), kirim hadiah fisik dilipat",
       );
+      check(
+        !!(await page.$("[data-testid=sections-open]")) &&
+          (await bodyText(page)).split("diunggah setelah pembayaran").length === 2,
+        "Pelengkap: urutan bagian dilipat, catatan unggah foto cukup sekali",
+      );
+      await page.click("[data-testid=sections-open]");
+      await new Promise((r) => setTimeout(r, 300));
+      check(
+        !(await bodyText(page)).includes("tidak tampil di tema ini"),
+        "urutan bagian (pelanggan): tanpa section yang tidak dipakai tema",
+      );
       await clickText(page, "ol[aria-label='Langkah pengisian'] button", "Acara");
       await waitText(page, `Langkah ${profilIdx + 2}/`);
     }

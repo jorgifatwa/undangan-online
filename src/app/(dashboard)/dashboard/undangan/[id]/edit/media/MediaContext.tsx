@@ -17,18 +17,10 @@ export interface MediaCtx {
   saveSoon: () => void;
   /**
    * Diisi = unggah foto/musik belum bisa (mis. form pemesanan website yang
-   * hanya disimpan di browser); field menampilkan pesan ini.
+   * hanya disimpan di browser); isian foto/musik disembunyikan dan Editor
+   * menampilkan pesan ini sekali di atas langkah yang memuat foto.
    */
   uploadsDisabled?: string;
-}
-
-/** Catatan pengganti tombol unggah saat `uploadsDisabled`. */
-export function UploadsDisabledNote({ message }: { message: string }) {
-  return (
-    <p className="text-muted-foreground rounded-md bg-neutral-100 px-2.5 py-1.5 text-xs">
-      {message}
-    </p>
-  );
 }
 
 export const MediaContext = createContext<MediaCtx | null>(null);
