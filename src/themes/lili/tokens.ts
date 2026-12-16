@@ -14,6 +14,20 @@ const shared = {
   "--inv-cream": "#f2ecdc",
   "--inv-surface": "#f2ecdc",
   "--inv-primary-text": "#f2ecdc",
+  // dialog QR check-in (ornamen di checkin.tsx) & halaman panitia
+  "--inv-ck-card": "var(--inv-paper)",
+  "--inv-ck-text": "var(--inv-ink)",
+  "--inv-ck-title-color": "var(--inv-ink)",
+  "--inv-ck-accent": "#2b2c22",
+  "--inv-ck-accent-text": "#f4efe3",
+  "--inv-ck-line": "var(--inv-pink)",
+  "--inv-ck-border": "rgb(59 63 46 / 0.16)",
+  "--inv-ck-radius": "10px",
+  "--inv-ck-tile": "var(--inv-lace)",
+  "--inv-ck-tile-pad": "3px",
+  "--inv-ck-qr": "var(--inv-ink)",
+  "--inv-ck-backdrop": "color-mix(in srgb, var(--inv-forest) 78%, rgb(0 0 0 / 0.6))",
+  "--inv-ck-font-name": "var(--li-serif), Georgia, serif",
 } as const;
 
 export const VARIANTS: readonly ColorVariant[] = [

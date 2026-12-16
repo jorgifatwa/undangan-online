@@ -6,6 +6,7 @@ import { googleCalendarUrl } from "@/lib/calendar";
 import { useCountdown } from "../../_shared/hooks";
 import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { useInvitation } from "../../_shared/runtime/context";
+import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
 import { useSaveToCalendar } from "../../_shared/sections/Event";
 import { IMG } from "../art/img";
 import { BoxCorner, Deco, IconCalendarPlus } from "../art/Ornaments";
@@ -33,12 +34,26 @@ const MIST = [
 const SMOKE = [0, 1, 2, 3, 4].map((i) => ({ dur: 8 + i * 1.3, delay: -i * 1.9, dx: 18 + i * 7 }));
 const pad = (n: number) => String(n).padStart(2, "0");
 
+const PILL: React.CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: u(8),
+  minHeight: u(44),
+  padding: `0 ${u(20)}`,
+  borderRadius: 9999,
+  border: "none",
+  ...txt(F.sans, 12, 1, { weight: 500 }),
+  textDecoration: "none",
+  boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+};
+
 export function KayonJawiCountdown() {
   const { inv } = useInvitation();
   const { title } = useInvitationTitle();
   const ev = firstEvent(inv.data.events);
   const cd = useCountdown(eventStart(ev));
   const onCalendar = useSaveToCalendar();
+  const openCheckin = useCheckinOpen();
   const cells: [number, string][] = [
     [cd.days, "Dinten"],
     [cd.hours, "Jam"],
@@ -258,30 +273,48 @@ export function KayonJawiCountdown() {
             </div>
           ))}
         </div>
-        {!(cd.ready && cd.done) && (
-          <div className="kj-up" style={{ textAlign: "center", ["--d" as string]: "0.9s" }}>
-            <a
-              href={googleCalendarUrl(`Pernikahan ${title}`, ev)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onCalendar}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: u(8),
-                marginTop: u(28),
-                minHeight: u(44),
-                padding: `0 ${u(20)}`,
-                borderRadius: 9999,
-                background: "var(--inv-accent)",
-                ...txt(F.sans, 12, 1, { color: "var(--inv-paper)", weight: 500 }),
-                textDecoration: "none",
-                boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-              }}
-            >
-              <IconCalendarPlus style={{ width: u(16), height: u(16) }} />
-              Simpan ke Kalender
-            </a>
+        {(!(cd.ready && cd.done) || openCheckin) && (
+          <div
+            className="kj-up"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "center",
+              gap: u(10),
+              marginTop: u(28),
+              ["--d" as string]: "0.9s",
+            }}
+          >
+            {!(cd.ready && cd.done) && (
+              <a
+                href={googleCalendarUrl(`Pernikahan ${title}`, ev)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={onCalendar}
+                style={{ ...PILL, background: "var(--inv-accent)", color: "var(--inv-paper)" }}
+              >
+                <IconCalendarPlus style={{ width: u(16), height: u(16) }} />
+                Simpan ke Kalender
+              </a>
+            )}
+            {/* Buku Tamu Digital: QR untuk penerima tamu (tetap ada di hari acara) */}
+            {openCheckin && (
+              <button
+                type="button"
+                onClick={openCheckin}
+                data-inv-checkin-inline
+                style={{
+                  ...PILL,
+                  cursor: "pointer",
+                  background: "rgb(253 248 238 / 0.9)",
+                  color: "var(--inv-accent)",
+                  border: `${u(1)} solid var(--inv-gold)`,
+                }}
+              >
+                <QrIcon style={{ width: u(16), height: u(16) }} />
+                QR Check-in
+              </button>
+            )}
           </div>
         )}
       </Anim>

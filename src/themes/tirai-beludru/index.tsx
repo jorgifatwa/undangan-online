@@ -4,6 +4,7 @@ import { ThemeRoot } from "../_shared/runtime/ThemeRoot";
 import type { ThemeDefinition, ThemeProps } from "../types";
 import { TiraiAmbient } from "./Ambient";
 import { THEME_ASSETS } from "./assets/index.generated";
+import { TIRAI_CHECKIN } from "./checkin";
 import { TiraiProvider } from "./context";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
@@ -32,6 +33,7 @@ const definition: ThemeDefinition = {
   // Isi undangan dirender di balik amplop saat browser menganggur → transisi
   // amplop tidak berbagi frame dengan render besar.
   prepareBehindCover: true,
+  checkin: TIRAI_CHECKIN,
   sections: {
     ayat: TiraiIntro,
     profil: TiraiCouple,

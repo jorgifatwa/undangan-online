@@ -3,6 +3,7 @@
 import { ThemeRoot } from "../_shared/runtime/ThemeRoot";
 import type { ThemeDefinition, ThemeProps } from "../types";
 import { THEME_ASSETS } from "./assets/index.generated";
+import { KAYON_CHECKIN } from "./checkin";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { KayonJawiAyat } from "./sections/Ayat";
@@ -34,6 +35,7 @@ const definition: ThemeDefinition = {
   Backdrop: KayonJawiBackdrop,
   // isi disiapkan di balik cover → membuka cover hanya menjalankan animasi
   prepareBehindCover: true,
+  checkin: KAYON_CHECKIN,
   sections: {
     salam: KayonJawiSalam,
     ayat: KayonJawiAyat,

@@ -253,7 +253,7 @@ export function Title({ names, heading }: { names: string; heading: string }) {
       <p className="text-[11px] tracking-[0.2em] uppercase opacity-70">Penerima Tamu</p>
       <p
         className="truncate text-xl leading-tight"
-        style={{ fontFamily: CK.title, color: CK.accent }}
+        style={{ fontFamily: CK.title, color: CK.titleColor }}
         title={`${heading} ${names}`}
       >
         {names}

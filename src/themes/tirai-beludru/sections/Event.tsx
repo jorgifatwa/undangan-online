@@ -26,6 +26,7 @@ import {
   StreetTree,
   Tower,
 } from "../../_shared/ornaments";
+import { useCheckinOpen } from "../../_shared/runtime/CheckinPass";
 import { useInvitation } from "../../_shared/runtime/context";
 import { SectionShell } from "../../_shared/runtime/SectionShell";
 import { SuedeTexture } from "../../_shared/textures";
@@ -543,6 +544,9 @@ const BOX_H = 70;
 const BOX_GAP = 12;
 const BOXES_LEFT = (440 - 4 * BOX_W - 3 * BOX_GAP) / 2;
 const COUNT_H = 50 + 162 + 32.45 + 67.84;
+/** Tombol "QR Check-in" di bawah "Simpan ke Kalender" (desain referensi: jarak 14, garis krem). */
+const CHECKIN_GAP = 14;
+const BUTTON_H = 32.45;
 const UNITS = ["Hari", "Jam", "Menit", "Detik"] as const;
 
 /** Hitung mundur + "Simpan ke Kalender" (desain: di bawah tombol peta, latar suede yang sama). */
@@ -579,6 +583,8 @@ function CountdownBody() {
   const values = [c.days, c.hours, c.minutes, c.seconds];
   const title = inv.eventType === "WEDDING" ? `Pernikahan ${coupleNames(inv.data)}` : "Undangan";
   const top = 50;
+  const openCheckin = useCheckinOpen();
+  const height = COUNT_H + (openCheckin ? CHECKIN_GAP + BUTTON_H : 0);
 
   const onCalendar = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!isAppleDevice()) return;
@@ -596,7 +602,7 @@ function CountdownBody() {
   };
 
   return (
-    <div style={{ position: "relative", height: u(COUNT_H) }} data-tb-countdown>
+    <div style={{ position: "relative", height: u(height) }} data-tb-countdown>
       <CText reveal="blur" style={canvasText([20, top, 400], F.script, 34, 48)}>
         Menuju Hari Bahagia
       </CText>
@@ -666,6 +672,37 @@ function CountdownBody() {
           Simpan ke Kalender
         </a>
       </Reveal>
+      {openCheckin && (
+        <Reveal
+          variant="pop"
+          style={{
+            position: "absolute",
+            left: u(120),
+            top: u(top + 162 + BUTTON_H + CHECKIN_GAP),
+            width: u(200),
+            height: u(BUTTON_H),
+          }}
+        >
+          <button
+            type="button"
+            onClick={openCheckin}
+            data-inv-checkin-inline
+            style={{
+              display: "block",
+              width: "100%",
+              height: "100%",
+              padding: 0,
+              background: "transparent",
+              border: `${u(1)} solid rgb(250 243 237 / 0.7)`,
+              borderRadius: u(4),
+              cursor: "pointer",
+              ...flowText(16.32, BUTTON_H - 2),
+            }}
+          >
+            QR Check-in
+          </button>
+        </Reveal>
+      )}
       <Sparkle at={[311.57, top + 150]} />
     </div>
   );

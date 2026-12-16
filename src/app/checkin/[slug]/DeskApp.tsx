@@ -174,7 +174,7 @@ function PinScreen({
           <p className="text-[11px] tracking-[0.2em] uppercase opacity-70">Penerima Tamu</p>
           <h1
             className="mt-1 text-3xl leading-tight"
-            style={{ fontFamily: CK.title, color: CK.accent }}
+            style={{ fontFamily: CK.title, color: CK.titleColor }}
           >
             {names}
           </h1>
@@ -716,8 +716,8 @@ function Desk({
               style={{
                 ...outlineBtn,
                 borderStyle: "dashed",
-                borderColor: CK.accent,
-                color: CK.accent,
+                borderColor: CK.titleColor,
+                color: CK.titleColor,
               }}
             >
               {busyKey === "__new" && <Spinner className="size-3.5" />}

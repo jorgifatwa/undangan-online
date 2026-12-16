@@ -6,6 +6,7 @@ import type { InvitationEvent } from "@/schemas/common";
 
 import { useCountdown } from "../hooks";
 import { Reveal } from "../motion/Reveal";
+import { QrIcon, useCheckinOpen } from "../runtime/CheckinPass";
 import { useInvitation } from "../runtime/context";
 import { SectionShell } from "../runtime/SectionShell";
 import { useInvitationTitle } from "./Cover";
@@ -50,6 +51,22 @@ export function CalendarButton({ className }: { className?: string }) {
     >
       <Icon name="calendar" /> Simpan ke Kalender
     </a>
+  );
+}
+
+/** Tombol "QR Check-in" di dalam undangan (hanya bila Buku Tamu Digital aktif). */
+export function CheckinLinkButton({ className }: { className?: string }) {
+  const open = useCheckinOpen();
+  if (!open) return null;
+  return (
+    <button
+      type="button"
+      onClick={open}
+      data-inv-checkin-inline
+      className={className ?? "inv-btn inv-btn-outline"}
+    >
+      <QrIcon className="size-4" /> QR Check-in
+    </button>
   );
 }
 
@@ -152,8 +169,9 @@ export function DefaultHitungMundur() {
           <CountdownBoxes target={target} />
         </Reveal>
       )}
-      <Reveal variant="fade" className="mt-8">
+      <Reveal variant="fade" className="mt-8 flex flex-wrap justify-center gap-3">
         <CalendarButton />
+        <CheckinLinkButton />
       </Reveal>
     </SectionShell>
   );

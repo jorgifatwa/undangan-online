@@ -149,3 +149,28 @@
     0 1px 2px rgb(0 0 0 / 0.06),
     0 8px 24px rgb(0 0 0 / 0.06);
 }
+
+/* Dialog QR check-in: latar memudar, kartu muncul singkat & mulus */
+@keyframes inv-ck-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes inv-ck-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+.inv-ck-fade {
+  animation: inv-ck-fade 0.22s ease-out both;
+}
+.inv-ck-pop {
+  animation: inv-ck-pop 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .inv-ck-fade,
+  .inv-ck-pop {
+    animation: none;
+  }
+}

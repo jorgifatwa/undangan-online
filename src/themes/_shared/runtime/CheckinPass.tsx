@@ -1,10 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
+import { eventDateLabel, firstEvent } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 
-import type { CheckinPassInfo } from "../../types";
+import type { CheckinPassInfo, CheckinSkin } from "../../types";
+import { coupleNames } from "../format";
+import { useInvitation } from "./context";
 
 /**
  * QR CHECK-IN TAMU (Buku Tamu Digital) untuk SEMUA tema. Tampilan mengikuti
@@ -13,6 +24,8 @@ import type { CheckinPassInfo } from "../../types";
  *  - link pribadi (?g= tamu/keluarga) → QR langsung
  *  - link grup / link umum → tamu mengetik nama → QR pribadi, diingat HP ini
  * Isi QR = link undangan tamu itu sendiri: dibuka kamera biasa → undangannya.
+ * Tema bisa membalut kartu dengan bahan & ornamennya lewat `checkin` (CheckinSkin);
+ * QR selalu di "ubin" terang tersendiri agar kartu boleh gelap/bertekstur.
  */
 interface Pass {
   name: string;
@@ -63,11 +76,32 @@ export const CK = {
   line: "var(--inv-ck-line, var(--inv-accent))",
   border: "var(--inv-ck-border, var(--inv-border))",
   title: "var(--inv-ck-font-title, var(--inv-font-display))",
+  /** Warna judul "QR Check-in" (default: aksen). */
+  titleColor: "var(--inv-ck-title-color, var(--inv-ck-accent, var(--inv-primary)))",
   /** Nama tamu di atas QR: harus mudah dibaca (tema berhuruf sambung bisa menimpanya). */
   name: "var(--inv-ck-font-name, var(--inv-ck-font-title, var(--inv-font-display)))",
   body: "var(--inv-ck-font-body, var(--inv-font-body))",
   radius: "var(--inv-ck-radius, var(--inv-radius))",
+  /** Ubin QR (latar terang di belakang QR); transparan = latar kartu. */
+  tile: "var(--inv-ck-tile, transparent)",
+  tilePad: "var(--inv-ck-tile-pad, 0px)",
+  /** Warna modul QR (harus gelap); bila tidak gelap dipakai warna judul/teks/hitam. */
+  qr: "var(--inv-ck-qr, var(--inv-ck-text, var(--inv-surface-text)))",
+  backdrop: "var(--inv-ck-backdrop, rgb(8 8 8 / 0.72))",
 };
+
+// ── tombol QR di dalam undangan ─────────────────────────────────────────────
+
+const CheckinOpenContext = createContext<(() => void) | null>(null);
+export const CheckinOpenProvider = CheckinOpenContext.Provider;
+
+/**
+ * Membuka dialog QR dari section tema (tombol "QR Check-in" di dalam undangan).
+ * null = Buku Tamu Digital tidak aktif → tema tidak menampilkan tombolnya.
+ */
+export function useCheckinOpen() {
+  return useContext(CheckinOpenContext);
+}
 
 /** rgb(a) yang SUDAH dirender → luminans (null bila transparan). */
 function luminance(color: string): number | null {
@@ -83,8 +117,9 @@ function luminance(color: string): number | null {
 }
 
 /**
- * Warna QR mengikuti dialog (warna aksen di atas latar kartu), tapi tetap
- * modul GELAP di atas latar TERANG agar mudah dipindai kamera mana pun.
+ * Warna QR: modul GELAP di atas latar TERANG agar mudah dipindai kamera mana
+ * pun. Latar = ubin QR (atau latar kartu bila ubin transparan), modul = warna
+ * ubin (--inv-ck-qr) / judul / teks kartu yang cukup gelap.
  */
 function qrColors(card: HTMLElement | null) {
   const fallback = { dark: "#1a1a1a", light: "#ffffff" };
@@ -95,22 +130,37 @@ function qrColors(card: HTMLElement | null) {
       ? "#" + [m[1], m[2], m[3]].map((v) => Math.round(+v).toString(16).padStart(2, "0")).join("")
       : null;
   };
-  const cs = getComputedStyle(card);
-  const title = card.querySelector<HTMLElement>("[data-inv-checkin-title]");
-  const darkCandidates = [title ? getComputedStyle(title).color : "", cs.color];
-  const dark = darkCandidates.find((c) => (luminance(c) ?? 1) < 0.09);
-  const bg = cs.backgroundColor;
+  const style = (sel: string) => {
+    const el = card.querySelector<HTMLElement>(sel);
+    return el ? getComputedStyle(el) : null;
+  };
+  const tile = style("[data-inv-checkin-tile]");
+  const surface = style("[data-inv-checkin-surface]");
+  const title = style("[data-inv-checkin-title]");
+  const dark = [tile?.color, title?.color, getComputedStyle(card).color].find(
+    (c) => c && (luminance(c) ?? 1) < 0.09,
+  );
+  const light = [tile?.backgroundColor, surface?.backgroundColor].find(
+    (c) => c && (luminance(c) ?? 0) > 0.75,
+  );
   return {
     dark: (dark && toHex(dark)) ?? fallback.dark,
-    light: ((luminance(bg) ?? 0) > 0.75 && toHex(bg)) || fallback.light,
+    light: (light && toHex(light)) ?? fallback.light,
   };
 }
 
 // ── tombol melayang ─────────────────────────────────────────────────────────
 
-function QrIcon({ className }: { className?: string }) {
+export function QrIcon({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden fill="none" stroke="currentColor">
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      style={style}
+      aria-hidden
+      fill="none"
+      stroke="currentColor"
+    >
       <rect x="3.5" y="3.5" width="6" height="6" rx="1" strokeWidth="1.6" />
       <rect x="14.5" y="3.5" width="6" height="6" rx="1" strokeWidth="1.6" />
       <rect x="3.5" y="14.5" width="6" height="6" rx="1" strokeWidth="1.6" />
@@ -149,10 +199,12 @@ export function CheckinPassDialog({
   info,
   intro,
   suggestedName = "",
+  skin = {},
   onClose,
 }: {
   slug: string;
   info: CheckinPassInfo;
+  skin?: CheckinSkin;
   /** Dibuka setelah RSVP "Hadir": ucapan terima kasih di atas QR. */
   intro?: string;
   suggestedName?: string;
@@ -167,6 +219,7 @@ export function CheckinPassDialog({
   const [error, setError] = useState<string | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [qrFile, setQrFile] = useState<File | null>(null);
+  const meta = useEventMeta();
 
   // Link grup/umum: QR yang pernah dibuat di HP ini masih berlaku?
   useEffect(() => {
@@ -297,8 +350,10 @@ export function CheckinPassDialog({
     background: CK.accent,
     color: CK.accentText,
     borderRadius: `calc(${CK.radius} * 0.75)`,
+    ...skin.button,
   };
   const note = "text-sm leading-relaxed opacity-80";
+  const { Underlay, Ornaments, Divider, QrFrame } = skin;
 
   return (
     <div
@@ -306,149 +361,236 @@ export function CheckinPassDialog({
       aria-modal="true"
       aria-label="QR Check-in"
       data-inv-checkin
-      className="pointer-events-auto fixed inset-0 z-[60] flex items-center justify-center p-5"
-      style={{ background: "rgb(0 0 0 / 0.55)", backdropFilter: "blur(2px)" }}
+      className="inv-ck-fade pointer-events-auto fixed inset-0 z-[60] flex items-center justify-center overflow-hidden p-5"
+      style={{
+        background: CK.backdrop,
+        backdropFilter: "blur(8px)",
+        WebkitBackdropFilter: "blur(8px)",
+      }}
       onClick={onClose}
     >
       <div
         ref={cardRef}
         tabIndex={-1}
-        className="relative max-h-[92dvh] w-full max-w-[360px] overflow-y-auto px-6 pt-7 pb-6 text-center shadow-2xl outline-none"
-        style={{
-          background: CK.card,
-          color: CK.text,
-          borderRadius: CK.radius,
-          border: `1px solid ${CK.border}`,
-          fontFamily: CK.body,
-        }}
+        className="inv-ck-pop relative w-full max-w-[360px] text-center outline-none"
+        style={{ color: CK.text, fontFamily: CK.body }}
         onClick={(e) => e.stopPropagation()}
       >
+        {/* bahan kartu (+ tekstur tema), terpotong sudut kartu */}
+        <div
+          aria-hidden
+          data-inv-checkin-surface
+          className="absolute inset-0 overflow-hidden"
+          style={{
+            background: CK.card,
+            borderRadius: CK.radius,
+            border: `1px solid ${CK.border}`,
+            boxShadow: "0 24px 60px rgb(0 0 0 / 0.45)",
+            ...skin.card,
+          }}
+        >
+          {Underlay && <Underlay />}
+        </div>
+        {/* ornamen tema: boleh menjorok keluar kartu, di bawah isi */}
+        {Ornaments && (
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <Ornaments />
+          </div>
+        )}
+
+        <div
+          className="relative max-h-[86dvh] overflow-y-auto px-6 pb-6"
+          style={{ paddingTop: 28 + (skin.padTop ?? 0) }}
+        >
+          {skin.kicker && (
+            <p
+              className="mb-1 text-[11px] tracking-[0.28em] uppercase opacity-75"
+              style={skin.kickerStyle}
+            >
+              {skin.kicker}
+            </p>
+          )}
+          <p
+            className="text-[30px] leading-tight"
+            style={{ fontFamily: CK.title, color: CK.titleColor, ...skin.title }}
+            data-inv-checkin-title
+          >
+            QR Check-in
+          </p>
+          {Divider ? (
+            <Divider />
+          ) : (
+            <div
+              aria-hidden
+              className="mx-auto mt-2 mb-3 h-px w-16"
+              style={{ background: CK.line }}
+            />
+          )}
+          {meta && (
+            <p
+              className="mb-3 text-[12.5px] leading-snug tracking-[0.04em] opacity-80"
+              data-inv-checkin-meta
+            >
+              {meta.title}
+              {meta.date && (
+                <>
+                  <br />
+                  {meta.date}
+                </>
+              )}
+            </p>
+          )}
+          {intro && <p className={cn(note, "mb-3")}>{intro}</p>}
+
+          {view === "loading" && <p className={note}>Memuat…</p>}
+
+          {view === "offline" && (
+            <>
+              <p className={note}>
+                QR belum bisa dimuat. Periksa koneksi internet, lalu coba lagi.
+              </p>
+              <button
+                type="button"
+                className="mt-4 w-full py-3 text-sm font-semibold"
+                style={btn}
+                onClick={() => {
+                  setView("loading");
+                  setAttempt((n) => n + 1);
+                }}
+              >
+                Coba lagi
+              </button>
+            </>
+          )}
+
+          {view === "form" && (
+            <form onSubmit={create}>
+              <p className={note}>
+                {info.groupKey ? "Undangan ini dibagikan untuk beberapa tamu. " : ""}
+                Tuliskan nama Anda untuk membuat QR check-in pribadi, lalu tunjukkan kepada penerima
+                tamu saat tiba di lokasi acara.
+              </p>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={NAME_MAX}
+                placeholder="Nama Anda"
+                aria-label="Nama Anda"
+                autoComplete="name"
+                className="mt-4 w-full px-4 py-3 text-base outline-none"
+                style={{
+                  background: "transparent",
+                  color: "inherit",
+                  border: `1px solid ${CK.border}`,
+                  borderRadius: `calc(${CK.radius} * 0.75)`,
+                }}
+              />
+              {error && (
+                <p role="alert" className="mt-2 text-sm" style={{ color: "#c0392b" }}>
+                  {error}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={busy || name.trim().length < 2}
+                className="mt-4 w-full py-3 text-sm font-semibold disabled:opacity-50"
+                style={btn}
+              >
+                {busy ? "Membuat QR…" : "Buat QR"}
+              </button>
+            </form>
+          )}
+
+          {view === "pass" && pass && (
+            <>
+              <p
+                className="text-xl font-semibold break-words"
+                style={{ fontFamily: CK.name, ...skin.name }}
+                data-inv-checkin-name
+              >
+                {pass.name}
+              </p>
+              <div
+                data-inv-checkin-tile
+                className={cn("relative mx-auto w-[min(240px,66vw)]", QrFrame ? "mt-4" : "mt-3")}
+                style={{
+                  background: CK.tile,
+                  color: CK.qr,
+                  padding: CK.tilePad,
+                  borderRadius: `calc(${CK.radius} * 0.6)`,
+                }}
+              >
+                <div
+                  className="grid aspect-square w-full place-items-center overflow-hidden"
+                  style={{ borderRadius: `calc(${CK.radius} * 0.4)` }}
+                >
+                  {qr ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={qr}
+                      alt={`QR check-in untuk ${pass.name}`}
+                      width={240}
+                      height={240}
+                      className="size-full"
+                      data-inv-checkin-qr
+                    />
+                  ) : (
+                    <span className={note}>Membuat QR…</span>
+                  )}
+                </div>
+                {QrFrame && (
+                  <div aria-hidden className="pointer-events-none absolute inset-0">
+                    <QrFrame />
+                  </div>
+                )}
+              </div>
+              <p className={cn(note, QrFrame ? "mt-5" : "mt-3")}>
+                Simpan QR ini (atau screenshot layar), lalu tunjukkan kepada penerima tamu saat tiba
+                di lokasi acara.
+              </p>
+              <a
+                href={qr ?? undefined}
+                download={fileName(pass)}
+                onClick={save}
+                aria-disabled={!qr}
+                className="mt-4 block w-full py-3 text-sm font-semibold no-underline"
+                style={btn}
+              >
+                Simpan QR
+              </a>
+              {pass.self && (
+                <button type="button" onClick={redo} className="mt-3 text-sm underline opacity-75">
+                  Bukan nama Anda? Buat ulang
+                </button>
+              )}
+            </>
+          )}
+        </div>
+
         <button
           type="button"
           onClick={onClose}
           aria-label="Tutup"
           className="absolute top-2.5 right-2.5 grid size-9 place-items-center rounded-full text-lg opacity-70 hover:opacity-100"
+          style={skin.close}
         >
           ✕
         </button>
-        <p
-          className="text-[30px] leading-tight"
-          style={{ fontFamily: CK.title, color: CK.accent }}
-          data-inv-checkin-title
-        >
-          QR Check-in
-        </p>
-        <div aria-hidden className="mx-auto mt-2 mb-3 h-px w-16" style={{ background: CK.line }} />
-        {intro && <p className={cn(note, "mb-3")}>{intro}</p>}
-
-        {view === "loading" && <p className={note}>Memuat…</p>}
-
-        {view === "offline" && (
-          <>
-            <p className={note}>QR belum bisa dimuat. Periksa koneksi internet, lalu coba lagi.</p>
-            <button
-              type="button"
-              className="mt-4 w-full py-3 text-sm font-semibold"
-              style={btn}
-              onClick={() => {
-                setView("loading");
-                setAttempt((n) => n + 1);
-              }}
-            >
-              Coba lagi
-            </button>
-          </>
-        )}
-
-        {view === "form" && (
-          <form onSubmit={create}>
-            <p className={note}>
-              {info.groupKey ? "Undangan ini dibagikan untuk beberapa tamu. " : ""}
-              Tuliskan nama Anda untuk membuat QR check-in pribadi, lalu tunjukkan kepada penerima
-              tamu saat tiba di lokasi acara.
-            </p>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={NAME_MAX}
-              placeholder="Nama Anda"
-              aria-label="Nama Anda"
-              autoComplete="name"
-              className="mt-4 w-full px-4 py-3 text-base outline-none"
-              style={{
-                background: "transparent",
-                color: "inherit",
-                border: `1px solid ${CK.border}`,
-                borderRadius: `calc(${CK.radius} * 0.75)`,
-              }}
-            />
-            {error && (
-              <p role="alert" className="mt-2 text-sm" style={{ color: "#c0392b" }}>
-                {error}
-              </p>
-            )}
-            <button
-              type="submit"
-              disabled={busy || name.trim().length < 2}
-              className="mt-4 w-full py-3 text-sm font-semibold disabled:opacity-50"
-              style={btn}
-            >
-              {busy ? "Membuat QR…" : "Buat QR"}
-            </button>
-          </form>
-        )}
-
-        {view === "pass" && pass && (
-          <>
-            <p
-              className="text-xl font-semibold break-words"
-              style={{ fontFamily: CK.name }}
-              data-inv-checkin-name
-            >
-              {pass.name}
-            </p>
-            <div
-              className="mx-auto mt-3 grid aspect-square w-[min(240px,70vw)] place-items-center overflow-hidden"
-              style={{ borderRadius: `calc(${CK.radius} * 0.6)` }}
-            >
-              {qr ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={qr}
-                  alt={`QR check-in untuk ${pass.name}`}
-                  width={240}
-                  height={240}
-                  className="size-full"
-                  data-inv-checkin-qr
-                />
-              ) : (
-                <span className={note}>Membuat QR…</span>
-              )}
-            </div>
-            <p className={cn(note, "mt-3")}>
-              Simpan QR ini (atau screenshot layar), lalu tunjukkan kepada penerima tamu saat tiba
-              di lokasi acara.
-            </p>
-            <a
-              href={qr ?? undefined}
-              download={fileName(pass)}
-              onClick={save}
-              aria-disabled={!qr}
-              className="mt-4 block w-full py-3 text-sm font-semibold no-underline"
-              style={btn}
-            >
-              Simpan QR
-            </a>
-            {pass.self && (
-              <button type="button" onClick={redo} className="mt-3 text-sm underline opacity-75">
-                Bukan nama Anda? Buat ulang
-              </button>
-            )}
-          </>
-        )}
       </div>
     </div>
   );
+}
+
+/** "Pernikahan Nadia & Jorgi" + "Sabtu, 20 Desember 2026" untuk kepala kartu. */
+function useEventMeta(): { title: string; date: string | null } | null {
+  const { inv } = useInvitation();
+  return useMemo(() => {
+    const events = inv.data.events;
+    const date = events.length > 0 ? eventDateLabel(firstEvent(events)) : null;
+    if (inv.eventType === "WEDDING") return { title: `Pernikahan ${coupleNames(inv.data)}`, date };
+    const c = inv.data.celebrant;
+    return { title: `Ulang Tahun ${c.nickname ?? c.name}`, date };
+  }, [inv]);
 }
 
 /** State dialog QR (tombol melayang + tawaran setelah RSVP "Hadir"). */

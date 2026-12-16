@@ -6,6 +6,7 @@ import { eventDateLabel } from "@/lib/datetime";
 import { safeHref } from "@/lib/links";
 import type { InvitationEvent } from "@/schemas/common";
 
+import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
 import { useInvitation } from "../../_shared/runtime/context";
 import { smoke } from "../art/FloralColumn";
 import eventBottom from "../art/event-bottom.webp";
@@ -190,6 +191,51 @@ function EventCard({ e, i }: { e: InvitationEvent; i: number }) {
   );
 }
 
+/** Buku Tamu Digital: pil krem "QR Check-in" di bawah kartu acara. */
+function CheckinLink() {
+  const open = useCheckinOpen();
+  if (!open) return null;
+  return (
+    <EnterGroup threshold={0.3}>
+      <div
+        data-a="drop"
+        style={{ marginTop: u(44), textAlign: "center", ["--d" as string]: "0.1s" }}
+      >
+        <button
+          type="button"
+          onClick={open}
+          data-inv-checkin-inline
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: u(8),
+            padding: `${u(9)} ${u(20)}`,
+            borderRadius: 999,
+            border: "none",
+            cursor: "pointer",
+            background: "#f4efe3",
+            boxShadow: "0 6px 14px rgb(0 0 0 / 0.18)",
+            ...txt(F.serif, 14, 1.2, { weight: 600, color: "var(--inv-ink)" }),
+            pointerEvents: "auto",
+          }}
+        >
+          <QrIcon style={{ width: u(18), height: u(18) }} />
+          QR Check-in
+        </button>
+        <p
+          style={{
+            ...txt(F.serif, 12, 1.5, { italic: true, color: "#f4efe3" }),
+            marginTop: u(10),
+            opacity: 0.85,
+          }}
+        >
+          Tunjukkan kepada penerima tamu saat tiba
+        </p>
+      </div>
+    </EnterGroup>
+  );
+}
+
 export function LiliEvent() {
   const { inv } = useInvitation();
   const events = inv.data.events;
@@ -261,6 +307,7 @@ export function LiliEvent() {
             <EventCard e={e} i={i} />
           </EnterGroup>
         ))}
+        <CheckinLink />
       </div>
     </Section>
   );

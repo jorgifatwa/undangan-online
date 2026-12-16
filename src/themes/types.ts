@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType, CSSProperties, ReactNode } from "react";
 
 import type { Entitlements } from "@/lib/pricing";
 import type { SupportedEventType } from "@/schemas";
@@ -193,6 +193,36 @@ export interface ThemeDefinition {
    * animasi masuknya. Cocok untuk cover yang membuka ke isi di baliknya.
    */
   prepareBehindCover?: boolean;
+  /** Tampilan kartu QR check-in tamu (Buku Tamu Digital); tanpa ini = kartu polos bertoken. */
+  checkin?: CheckinSkin;
   /** Elemen pembungkus tambahan (mis. style global tema). */
   children?: ReactNode;
+}
+
+/**
+ * Kartu QR check-in bertema. Ukuran dalam px (dialog tidak berada di kanvas
+ * cqw). Warna dasar tetap dari token --inv-ck-*; skin menambah bahan &
+ * ornamen tema. Ornamen TIDAK boleh menutupi ubin QR.
+ */
+export interface CheckinSkin {
+  /** Latar kartu (gradien/tekstur) — menimpa --inv-ck-card. */
+  card?: CSSProperties;
+  /** Di dalam kartu, di belakang isi, terpotong sudut kartu (tekstur, bingkai dalam). */
+  Underlay?: ComponentType;
+  /** Ornamen absolut terhadap kartu, boleh menjorok keluar (segel, buket, ukiran). */
+  Ornaments?: ComponentType;
+  /** Pengganti garis tipis di bawah judul. */
+  Divider?: ComponentType;
+  /** Hiasan di atas ubin QR (bingkai/sudut) — hanya di tepi, tidak di atas modul QR. */
+  QrFrame?: ComponentType;
+  /** Teks kecil di atas judul (mis. "Buku Tamu"). */
+  kicker?: string;
+  kickerStyle?: CSSProperties;
+  title?: CSSProperties;
+  name?: CSSProperties;
+  button?: CSSProperties;
+  /** Posisi/gaya tombol tutup (mis. digeser dari ornamen sudut). */
+  close?: CSSProperties;
+  /** Ruang ekstra di atas isi untuk ornamen yang menjorok di tepi atas (px). */
+  padTop?: number;
 }

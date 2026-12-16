@@ -117,7 +117,7 @@ function ResultView({
           <>
             <p
               className="mt-[3vmin] text-[min(8vmin,60px)] leading-tight"
-              style={{ fontFamily: CK.title, color: CK.accent }}
+              style={{ fontFamily: CK.title, color: CK.titleColor }}
             >
               Selamat datang,
             </p>
@@ -133,7 +133,7 @@ function ResultView({
             {souvenir && (
               <p
                 className="mt-[1.5vmin] text-[min(5vmin,36px)] leading-snug font-semibold"
-                style={{ color: CK.accent }}
+                style={{ color: CK.titleColor }}
               >
                 Silakan ambil souvenir.
               </p>
@@ -333,13 +333,13 @@ export function Kiosk({
         >
           <p
             className="text-[min(2.6vmin,18px)] tracking-[0.4em] uppercase"
-            style={{ color: CK.accent }}
+            style={{ color: CK.titleColor }}
           >
             Selamat datang
           </p>
           <h1
             className="text-[min(8.5vmin,80px)] leading-[1.1]"
-            style={{ fontFamily: CK.title, color: CK.accent }}
+            style={{ fontFamily: CK.title, color: CK.titleColor }}
           >
             {names}
           </h1>

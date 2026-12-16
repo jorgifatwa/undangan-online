@@ -18,13 +18,22 @@ const shared = {
   "--inv-petal-vein": "#e7a3b3",
   "--inv-pearl": "#f4efe6",
   "--inv-cream": "#faf3ed",
-  // dialog QR check-in (runtime CheckinPass): kartu renda + tombol marun
-  "--inv-ck-card": "var(--inv-lace)",
-  "--inv-ck-text": "var(--inv-ink)",
+  // dialog QR check-in (runtime CheckinPass, ornamen di checkin.tsx) — sama
+  // dengan dialog referensi: kartu suede hijau bergradasi, teks krem, ubin QR
+  // krem, tombol marun. Gradien dari token suede → ikut varian warna.
+  "--inv-ck-card":
+    "linear-gradient(180deg, color-mix(in srgb, var(--inv-suede) 62%, #0b130d), color-mix(in srgb, var(--inv-suede-dark) 72%, #04100a))",
+  "--inv-ck-text": "var(--inv-cream)",
+  "--inv-ck-title-color": "var(--inv-cream)",
   "--inv-ck-accent": "var(--inv-button)",
   "--inv-ck-accent-text": "var(--inv-cream)",
   "--inv-ck-line": "var(--inv-gold)",
-  "--inv-ck-border": "rgb(45 17 14 / 0.14)",
+  "--inv-ck-border": "rgb(250 243 237 / 0.35)",
+  "--inv-ck-radius": "16px",
+  "--inv-ck-tile": "#fbf6ef",
+  "--inv-ck-tile-pad": "4px",
+  "--inv-ck-qr": "var(--inv-drape-dark)",
+  "--inv-ck-backdrop": "rgb(4 10 7 / 0.82)",
   "--inv-ck-font-title": "var(--tb-script), cursive",
   "--inv-ck-font-body": "var(--tb-body), serif",
   "--inv-ck-font-name": "var(--tb-cormorant), serif",

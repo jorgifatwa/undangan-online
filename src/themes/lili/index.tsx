@@ -3,6 +3,7 @@
 import { ThemeRoot } from "../_shared/runtime/ThemeRoot";
 import type { ThemeDefinition, ThemeProps } from "../types";
 import { THEME_ASSETS } from "./assets/index.generated";
+import { LILI_CHECKIN } from "./checkin";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { LiliCover } from "./sections/Cover";
@@ -31,6 +32,7 @@ const definition: ThemeDefinition = {
   Cover: LiliCover,
   // isi disiapkan di balik amplop → saat surat terbuka hanya animasi yang berjalan
   prepareBehindCover: true,
+  checkin: LILI_CHECKIN,
   sections: {
     hitungMundur: LiliHero,
     salam: LiliSalam,
