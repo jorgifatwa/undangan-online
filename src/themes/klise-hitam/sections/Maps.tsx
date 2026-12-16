@@ -8,6 +8,7 @@ import type { InvitationEvent } from "@/schemas/common";
 import type { AnyInvitationData } from "@/schemas/sections";
 
 import { useCountdown } from "../../_shared/hooks";
+import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
 import { useInvitation } from "../../_shared/runtime/context";
 import { PaperClip } from "../art/Ornaments";
 import { paperBg } from "../art/textures";
@@ -57,9 +58,14 @@ const sprockets = (edge: "top" | "bottom"): React.CSSProperties => ({
   opacity: 0.85,
 });
 
-/** Hitung mundur: strip film negatif dengan 4 frame (hari, jam, menit, detik). */
+/**
+ * Hitung mundur: strip film negatif dengan 4 frame (hari, jam, menit, detik).
+ * Buku Tamu Digital aktif → pil krem "QR Check-in" di bawah tanggal (juga di
+ * hari acara); ikut tampil di Countdown.tsx bila Lokasi disembunyikan.
+ */
 export function CountdownBoxes() {
   const { inv } = useInvitation();
+  const openCheckin = useCheckinOpen();
   const ev = firstEvent(inv.data.events);
   const cd = useCountdown(eventStart(ev));
   const live = cd.ready && !cd.done;
@@ -132,6 +138,35 @@ export function CountdownBoxes() {
       >
         until {p.day}, {p.d} {p.month} {p.y}
       </p>
+      {openCheckin && (
+        <p
+          className="kh-fade"
+          style={{ marginTop: u(26), textAlign: "center", ["--d" as string]: "0.7s" }}
+        >
+          <button
+            type="button"
+            onClick={openCheckin}
+            data-inv-checkin-inline
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: u(8),
+              height: u(38),
+              padding: `0 ${u(22)}`,
+              border: "none",
+              borderRadius: 999,
+              background: "var(--inv-paper)",
+              cursor: "pointer",
+              ...txt(F.sans, 12, 1, { color: "#1c1c1c", weight: 700, ls: 0.4 }),
+              boxShadow: `0 ${u(6)} ${u(16)} rgb(0 0 0 / 0.5)`,
+              pointerEvents: "auto",
+            }}
+          >
+            <QrIcon style={{ width: u(15), height: u(15) }} />
+            QR Check-in
+          </button>
+        </p>
+      )}
     </div>
   );
 }

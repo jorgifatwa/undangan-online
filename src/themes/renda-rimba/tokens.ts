@@ -22,6 +22,20 @@ const shared = {
   "--inv-surface": "#f6efe4",
   "--inv-text": "#f6efe4",
   "--inv-primary-text": "#f6efe4",
+  // dialog QR check-in (ornamen di checkin.tsx) & halaman panitia: kertas
+  // renda krem, teks cokelat tua, tombol marun seperti "Kirim" (ikut varian)
+  "--inv-ck-card": "#fbf6ee",
+  "--inv-ck-text": "var(--inv-ink)",
+  "--inv-ck-title-color": "var(--inv-ink-dark)",
+  "--inv-ck-accent": "var(--inv-maroon)",
+  "--inv-ck-accent-text": "#fff",
+  "--inv-ck-line": "var(--inv-gold-dark)",
+  "--inv-ck-border": "rgb(74 59 46 / 0.2)",
+  "--inv-ck-radius": "12px",
+  "--inv-ck-tile": "#fffdf8",
+  "--inv-ck-tile-pad": "6px",
+  "--inv-ck-qr": "var(--inv-ink-dark)",
+  "--inv-ck-backdrop": "color-mix(in srgb, var(--inv-bg) 84%, transparent)",
 } as const;
 
 export const RENDA_VARIANTS: readonly ColorVariant[] = [

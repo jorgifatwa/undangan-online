@@ -4,6 +4,7 @@ import { eventDateLabel, eventTimeLabel, firstEvent } from "@/lib/datetime";
 import { safeHref } from "@/lib/links";
 import type { InvitationEvent } from "@/schemas/common";
 
+import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
 import { useInvitation } from "../../_shared/runtime/context";
 import { box, Orn, Section, txt, Typewriter, u, useDecor } from "../canvas";
 import { DiscoBall, ScribbleCircle, Sparkle } from "../ornaments";
@@ -162,6 +163,39 @@ function EventBlock({ e, i }: { e: InvitationEvent; i: number }) {
   );
 }
 
+/**
+ * Buku Tamu Digital: tombol "QR Check-in" bergaya tombol tema (garis merah
+ * tua, huruf krayon) di bawah detail acara; tetap ada di hari acara.
+ */
+function CheckinLink() {
+  const open = useCheckinOpen();
+  if (!open) return null;
+  return (
+    <div data-a="up" style={{ marginTop: u(34), ["--d" as string]: "0.3s" }}>
+      <button
+        type="button"
+        onClick={open}
+        data-inv-checkin-inline
+        className="pk-btn pk-btn-ghost"
+        style={{
+          height: u(42),
+          padding: `0 ${u(24)}`,
+          fontSize: u(18),
+          letterSpacing: u(1.5),
+          cursor: "pointer",
+          background: "var(--inv-note)",
+        }}
+      >
+        <QrIcon style={{ width: u(19), height: u(19) }} />
+        QR Check-in
+      </button>
+      <p style={{ ...txt(15, 1.3, { color: "var(--inv-text-muted)" }), marginTop: u(10) }}>
+        Tunjukkan ke penerima tamu saat tiba ✨
+      </p>
+    </div>
+  );
+}
+
 export function SaveTheDate() {
   const { inv } = useInvitation();
   const { t } = useDecor();
@@ -214,6 +248,7 @@ export function SaveTheDate() {
       {events.map((e, i) => (
         <EventBlock key={e.id} e={e} i={i} />
       ))}
+      <CheckinLink />
     </Section>
   );
 }

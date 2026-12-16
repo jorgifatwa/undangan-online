@@ -2,6 +2,7 @@
 import { ThemeRoot } from "../_shared/runtime/ThemeRoot";
 import type { ThemeDefinition, ThemeProps } from "../types";
 import { THEME_ASSETS } from "./assets/index.generated";
+import { KLIPING_CHECKIN } from "./checkin";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { KlipingMerahAyat } from "./sections/Ayat";
@@ -31,6 +32,7 @@ const definition: ThemeDefinition = {
   MusicControl: KlipingMerahFixedUi,
   // isi disiapkan di balik cover → membuka cover hanya menjalankan animasi
   prepareBehindCover: true,
+  checkin: KLIPING_CHECKIN,
   sections: {
     ayat: KlipingMerahAyat,
     salam: KlipingMerahSalam,

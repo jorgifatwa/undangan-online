@@ -7,6 +7,7 @@ import type { InvitationEvent } from "@/schemas/common";
 import { safeHref } from "@/lib/links";
 
 import { useCountdown } from "../../_shared/hooks";
+import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
 import { useInvitation } from "../../_shared/runtime/context";
 import { EnvelopeLetter, paperCard } from "../art/Ornaments";
 import crestOval from "../art/crest-oval.webp";
@@ -16,7 +17,8 @@ import { EnterGroup, F, Section, txt, u } from "../canvas";
 
 /**
  * Acara (hijau botol): nama hari + tanggal dalam tiga bingkai crest putih
- * (persegi | oval | persegi); hitung mundur dalam crest persegi kecil; lalu
+ * (persegi | oval | persegi); hitung mundur dalam crest persegi kecil (+ tombol
+ * "QR Check-in" bila Buku Tamu Digital aktif); lalu
  * tiap acara = SURAT dalam amplop marun bersegel lili: kartu krem naik keluar
  * dari amplop berisi nama acara, tanggal, jam, tempat, alamat, tombol peta.
  */
@@ -99,6 +101,40 @@ function Countdown() {
           </span>
         </div>
       ))}
+    </div>
+  );
+}
+
+/**
+ * Buku Tamu Digital: pil marun "QR Check-in" (seperti "Lihat Peta") di bawah
+ * hitung mundur — tetap ada di hari H saat hitung mundur disembunyikan.
+ */
+function CheckinButton() {
+  const open = useCheckinOpen();
+  if (!open) return null;
+  return (
+    <div data-a style={{ ["--d" as string]: "0.8s", marginTop: u(28) }}>
+      <button
+        type="button"
+        onClick={open}
+        data-inv-checkin-inline
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: u(8),
+          padding: `${u(10)} ${u(22)}`,
+          borderRadius: 999,
+          border: `1px solid rgb(244 240 230 / 0.35)`,
+          background: "var(--inv-maroon)",
+          boxShadow: `0 ${u(6)} ${u(14)} rgb(0 0 0 / 0.3)`,
+          cursor: "pointer",
+          pointerEvents: "auto",
+          ...txt(F.sans, 10.5, 1, { color: "#f4f0e6", ls: 0.8 }),
+        }}
+      >
+        <QrIcon style={{ width: u(15), height: u(15) }} />
+        QR Check-in
+      </button>
     </div>
   );
 }
@@ -252,6 +288,7 @@ export function SuratMarunEvent() {
         <div data-a style={{ ["--d" as string]: "0.65s" }}>
           <Countdown />
         </div>
+        <CheckinButton />
       </EnterGroup>
 
       {events.map((e, i) => (

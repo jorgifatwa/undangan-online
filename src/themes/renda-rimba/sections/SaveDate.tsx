@@ -3,6 +3,7 @@
 import { eventStart, firstEvent, dateParts } from "@/lib/datetime";
 
 import { useCountdown } from "../../_shared/hooks";
+import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
 import { useInvitation } from "../../_shared/runtime/context";
 import { useInvitationTitle } from "../../_shared/sections";
 import { useSaveToCalendar } from "../../_shared/sections/Event";
@@ -13,10 +14,24 @@ import { Art, F, Section, txt, u } from "../canvas";
 /**
  * Save The Date (desain 430 × 300): pita hijau dengan latar daun yang
  * dicerahkan, tanggal, hitung mundur (detik berwarna emas), dan tombol
- * simpan ke kalender. Setelah hari H berganti ucapan.
+ * simpan ke kalender (+ "QR Check-in" bila Buku Tamu Digital aktif, juga di
+ * hari H). Setelah hari H hitung mundur berganti ucapan.
  */
 const LABELS = ["Days", "Hours", "Minutes", "Seconds"] as const;
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Pil bergaris krem ("Simpan ke Kalender" & "QR Check-in"). */
+const pill: React.CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: u(7),
+  padding: `${u(7)} ${u(18)}`,
+  border: "1px solid rgb(246 239 228 / .75)",
+  borderRadius: 99,
+  background: "rgb(20 40 24 / .25)",
+  textDecoration: "none",
+  ...txt(F.body, 11.5, 1, { ls: 0.45 }),
+};
 
 export function RendaSaveDate() {
   const { inv } = useInvitation();
@@ -26,6 +41,7 @@ export function RendaSaveDate() {
   const onCalendar = useSaveToCalendar();
   const p = dateParts(event.date, event.timezone);
   const values = [cd.days, cd.hours, cd.minutes, cd.seconds];
+  const openCheckin = useCheckinOpen();
 
   return (
     <Section id="hitungMundur" height={300} bg="var(--inv-band)" overflow="hidden" z={1}>
@@ -117,35 +133,48 @@ export function RendaSaveDate() {
           </div>
         )}
 
-        {!(cd.ready && cd.done) && (
-          <a
+        {(!(cd.ready && cd.done) || openCheckin) && (
+          <div
             data-a="up"
-            href={googleCalendarUrl(`Pernikahan ${title}`, event)}
-            target="_blank"
-            rel="noopener"
-            onClick={onCalendar}
             style={{
               ["--d" as string]: "0.55s",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: u(7),
+              display: "flex",
+              justifyContent: "center",
+              flexWrap: "wrap",
+              gap: u(10),
               marginTop: u(18),
-              padding: `${u(7)} ${u(18)}`,
-              border: "1px solid rgb(246 239 228 / .75)",
-              borderRadius: 99,
-              background: "rgb(20 40 24 / .25)",
-              textDecoration: "none",
-              ...txt(F.body, 11.5, 1, { ls: 0.45 }),
             }}
           >
-            <svg viewBox="0 0 24 24" aria-hidden style={{ width: u(13), height: u(13) }}>
-              <path
-                fill="currentColor"
-                d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"
-              />
-            </svg>
-            Simpan ke Kalender
-          </a>
+            {!(cd.ready && cd.done) && (
+              <a
+                href={googleCalendarUrl(`Pernikahan ${title}`, event)}
+                target="_blank"
+                rel="noopener"
+                onClick={onCalendar}
+                style={pill}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden style={{ width: u(13), height: u(13) }}>
+                  <path
+                    fill="currentColor"
+                    d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"
+                  />
+                </svg>
+                Simpan ke Kalender
+              </a>
+            )}
+            {/* Buku Tamu Digital: pil yang sama di samping kalender, tetap ada di hari H */}
+            {openCheckin && (
+              <button
+                type="button"
+                onClick={openCheckin}
+                data-inv-checkin-inline
+                style={{ ...pill, cursor: "pointer", pointerEvents: "auto" }}
+              >
+                <QrIcon style={{ width: u(14), height: u(14) }} />
+                QR Check-in
+              </button>
+            )}
+          </div>
         )}
       </div>
     </Section>

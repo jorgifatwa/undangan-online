@@ -29,6 +29,22 @@ const shared = {
   "--inv-font-body": "var(--ns-body), system-ui, sans-serif",
   "--inv-font-script": "var(--ns-name), Georgia, serif",
   "--inv-font-arabic": "Georgia, serif",
+  // dialog QR check-in (bingkai nampan di checkin.tsx) & halaman panitia
+  "--inv-ck-card": "#fbf3e6",
+  "--inv-ck-text": "#35171a",
+  "--inv-ck-title-color": "var(--inv-ns-red)",
+  "--inv-ck-accent": "var(--inv-ns-red)",
+  "--inv-ck-accent-text": "#fff6e8",
+  "--inv-ck-line": "var(--inv-ns-gold)",
+  "--inv-ck-border": "rgb(201 154 75 / 0.6)",
+  "--inv-ck-radius": "18px",
+  "--inv-ck-tile": "#fffaf2",
+  "--inv-ck-tile-pad": "4px",
+  "--inv-ck-qr": "var(--inv-ns-lacquer)",
+  "--inv-ck-backdrop": "color-mix(in srgb, var(--inv-ns-night) 82%, transparent)",
+  "--inv-ck-font-title": "var(--ns-head), Georgia, serif",
+  "--inv-ck-font-body": "var(--ns-body), system-ui, sans-serif",
+  "--inv-ck-font-name": "var(--ns-name), Georgia, serif",
 } as const;
 
 export const VARIANTS: readonly ColorVariant[] = [

@@ -12,6 +12,20 @@ const shared = {
   "--inv-surface": "#f3eee6",
   "--inv-primary-text": "#f3eee6",
   "--inv-text-muted": "#b9a9a4",
+  // dialog QR check-in (ornamen di checkin.tsx) & halaman panitia: surat linen
+  // krem, judul & tombol marun seperti surat acara (ikut varian)
+  "--inv-ck-card": "#f0ede3",
+  "--inv-ck-text": "var(--inv-ink)",
+  "--inv-ck-title-color": "var(--inv-maroon)",
+  "--inv-ck-accent": "var(--inv-maroon)",
+  "--inv-ck-accent-text": "#f4f0e6",
+  "--inv-ck-line": "color-mix(in srgb, var(--inv-maroon) 45%, transparent)",
+  "--inv-ck-border": "rgb(120 90 80 / 0.3)",
+  "--inv-ck-radius": "6px",
+  "--inv-ck-tile": "#f8f6f1",
+  "--inv-ck-tile-pad": "6px",
+  "--inv-ck-qr": "var(--inv-maroon)",
+  "--inv-ck-backdrop": "rgb(12 9 8 / 0.84)",
 } as const;
 
 export const VARIANTS: readonly ColorVariant[] = [

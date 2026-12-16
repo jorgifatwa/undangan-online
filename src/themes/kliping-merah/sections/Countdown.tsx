@@ -3,6 +3,7 @@
 import { eventStart, firstEvent } from "@/lib/datetime";
 
 import { useCountdown } from "../../_shared/hooks";
+import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
 import { useInvitation } from "../../_shared/runtime/context";
 import { paperBg } from "../art/textures";
 import { Anim, F, Section, txt, u } from "../canvas";
@@ -13,6 +14,8 @@ import { Anim, F, Section, txt, u } from "../canvas";
  * angka tulisan tangan, tumpukan halaman di bawahnya. Tidak pernah
  * disembunyikan: setelah acara lewat semua "00" (perilaku referensi).
  * Animasi: kalender muncul bergiliran; angka berganti seperti halaman dibalik.
+ * Buku Tamu Digital aktif → tombol merah "QR CHECK-IN" (gaya "BUKA PETA") di
+ * bawah tanggal, tetap ada di hari acara.
  */
 const pad = (n: number) => String(Math.max(0, n)).padStart(2, "0");
 const red = "var(--inv-red)";
@@ -38,6 +41,7 @@ function Ring({ left }: { left: string }) {
 
 export function KlipingMerahCountdown() {
   const { inv } = useInvitation();
+  const openCheckin = useCheckinOpen();
   const ev = firstEvent(inv.data.events);
   const cd = useCountdown(eventStart(ev));
   const over = cd.ready && cd.done;
@@ -130,6 +134,37 @@ export function KlipingMerahCountdown() {
         >
           UNTIL {d}.{m}.{y}
         </p>
+        {openCheckin && (
+          <div
+            className="km-pop"
+            style={{ ["--d" as string]: "0.95s", marginTop: u(26), textAlign: "center" }}
+          >
+            <button
+              type="button"
+              onClick={openCheckin}
+              data-inv-checkin-inline
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: u(8),
+                height: u(38),
+                padding: `0 ${u(24)}`,
+                border: "none",
+                borderRadius: u(3),
+                background: red,
+                cursor: "pointer",
+                ...txt(F.type, 11, 1, { color: "#fff", weight: 700, ls: 2.5 }),
+                boxShadow: `0 ${u(2)} ${u(4)} rgb(0 0 0 / 0.2)`,
+                transform: "rotate(-1deg)",
+                pointerEvents: "auto",
+              }}
+            >
+              <QrIcon style={{ width: u(15), height: u(15) }} />
+              QR CHECK-IN
+            </button>
+          </div>
+        )}
       </Anim>
     </Section>
   );

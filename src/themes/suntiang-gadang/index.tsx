@@ -3,6 +3,7 @@
 import { ThemeRoot } from "../_shared/runtime/ThemeRoot";
 import type { ThemeDefinition, ThemeProps } from "../types";
 import { THEME_ASSETS } from "./assets/index.generated";
+import { SUNTIANG_CHECKIN } from "./checkin";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { SuntiangGadangBackdrop } from "./sections/Backdrop";
@@ -46,6 +47,7 @@ const definition: ThemeDefinition = {
   },
   MusicControl: SuntiangGadangFixedUi,
   Backdrop: SuntiangGadangBackdrop,
+  checkin: SUNTIANG_CHECKIN,
 };
 
 export default function SuntiangGadangTheme(props: ThemeProps) {

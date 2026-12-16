@@ -13,14 +13,36 @@ import type { ColorVariant } from "../types";
  *  --inv-card    kartu pemutar musik (gelap)
  *  --inv-note    kertas catatan (kartu ucapan)
  */
+/**
+ * Dialog QR check-in (ornamen di checkin.tsx) & halaman panitia/kiosk: kertas
+ * catatan seperti kartu ucapan, judul & tombol merah tema, ubin QR putih
+ * dengan modul tinta gelap. Semua lewat token varian → ikut warna varian.
+ */
+const CK = {
+  "--inv-ck-card": "var(--inv-note)",
+  "--inv-ck-text": "var(--inv-ink)",
+  "--inv-ck-title-color": "var(--inv-red)",
+  "--inv-ck-accent": "var(--inv-deep)",
+  "--inv-ck-accent-text": "#ffffff",
+  "--inv-ck-line": "var(--inv-red)",
+  "--inv-ck-border": "var(--inv-line)",
+  "--inv-ck-radius": "8px",
+  "--inv-ck-tile": "#ffffff",
+  "--inv-ck-tile-pad": "6px",
+  "--inv-ck-qr": "var(--inv-ink)",
+  "--inv-ck-backdrop": "color-mix(in srgb, var(--inv-deep) 28%, rgb(18 12 10 / 0.8))",
+  "--inv-ck-font-title": "var(--pk-hand), cursive",
+  "--inv-ck-font-body": "var(--pk-hand), cursive",
+  "--inv-ck-font-name": "var(--pk-hand), cursive",
+} as const;
+
 export const VARIANTS = [
   {
     id: "merah-pita",
     name: "Merah Pita",
     swatch: ["#9e0e00", "#f5f2f0", "#ae5351"],
     tokens: {
-      // dialog QR check-in & halaman panitia: font tema
-      "--inv-ck-font-body": "var(--pk-hand), cursive",
+      ...CK,
       "--inv-bg": "#f5f2f0",
       "--inv-bg-alt": "#efe9e5",
       "--inv-surface": "#fffdfb",
@@ -30,8 +52,6 @@ export const VARIANTS = [
       "--inv-primary": "#9e0e00",
       "--inv-primary-text": "#ffffff",
       "--inv-title": "#9e0e00",
-      // dialog QR check-in: judul huruf krayon
-      "--inv-ck-font-title": "var(--pk-hand), cursive",
       "--inv-accent": "#ae5351",
       "--inv-backdrop": "linear-gradient(160deg, #efe6e1 0%, #f5f2f0 50%, #ead9d4 100%)",
       "--inv-red": "#9e0e00",
@@ -50,7 +70,7 @@ export const VARIANTS = [
     name: "Biru Denim",
     swatch: ["#1f3f8f", "#f1f3f6", "#6d86c4"],
     tokens: {
-      "--inv-ck-font-body": "var(--pk-hand), cursive",
+      ...CK,
       "--inv-bg": "#f1f3f6",
       "--inv-bg-alt": "#e7ebf2",
       "--inv-surface": "#fcfdff",
@@ -60,8 +80,6 @@ export const VARIANTS = [
       "--inv-primary": "#1f3f8f",
       "--inv-primary-text": "#ffffff",
       "--inv-title": "#1f3f8f",
-      // dialog QR check-in: judul huruf krayon
-      "--inv-ck-font-title": "var(--pk-hand), cursive",
       "--inv-accent": "#6d86c4",
       "--inv-backdrop": "linear-gradient(160deg, #e2e8f2 0%, #f1f3f6 50%, #d9e1ef 100%)",
       "--inv-red": "#1f3f8f",
@@ -80,7 +98,7 @@ export const VARIANTS = [
     name: "Pink Stroberi",
     swatch: ["#c2185b", "#fbf1f2", "#e58aa8"],
     tokens: {
-      "--inv-ck-font-body": "var(--pk-hand), cursive",
+      ...CK,
       "--inv-bg": "#fbf1f2",
       "--inv-bg-alt": "#f7e6ea",
       "--inv-surface": "#fffafb",
@@ -90,8 +108,6 @@ export const VARIANTS = [
       "--inv-primary": "#c2185b",
       "--inv-primary-text": "#ffffff",
       "--inv-title": "#c2185b",
-      // dialog QR check-in: judul huruf krayon
-      "--inv-ck-font-title": "var(--pk-hand), cursive",
       "--inv-accent": "#e58aa8",
       "--inv-backdrop": "linear-gradient(160deg, #f8dfe6 0%, #fbf1f2 50%, #f3d3dd 100%)",
       "--inv-red": "#c2185b",

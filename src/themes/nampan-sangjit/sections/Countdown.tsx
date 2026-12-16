@@ -4,6 +4,7 @@ import { googleCalendarUrl } from "@/lib/calendar";
 import { eventDateLabel, eventStart, firstEvent } from "@/lib/datetime";
 
 import { useCountdown } from "../../_shared/hooks";
+import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
 import { useInvitation } from "../../_shared/runtime/context";
 import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { useSaveToCalendar } from "../../_shared/sections/Event";
@@ -15,7 +16,8 @@ import { Nampan, ORN, Reveal, TrayHeading } from "../canvas";
 /**
  * Nampan Hari baik (sama dengan referensi): kipas bundar & jeruk-lilin di
  * kepala nampan; tanggal huruf miring, empat mangkuk teh berisi hitungan
- * (Hari/Jam/Menit/Detik) dengan uap mengepul, tombol "Simpan ke kalender".
+ * (Hari/Jam/Menit/Detik) dengan uap mengepul, tombol "Simpan ke kalender"
+ * (+ "QR Check-in" pil gading bila Buku Tamu Digital aktif).
  */
 export function NampanSangjitCountdown() {
   const { inv } = useInvitation();
@@ -23,6 +25,7 @@ export function NampanSangjitCountdown() {
   const ev = firstEvent(inv.data.events);
   const cd = useCountdown(eventStart(ev));
   const onCalendar = useSaveToCalendar();
+  const openCheckin = useCheckinOpen();
   if (inv.data.events.length === 0) return null;
   const cells: [number, string][] = [
     [cd.days, "Hari"],
@@ -128,18 +131,39 @@ export function NampanSangjitCountdown() {
             </div>
           ))}
         </div>
-        {!(cd.ready && cd.done) && (
-          <div>
-            <a
-              href={googleCalendarUrl(`Pernikahan ${title}`, ev)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onCalendar}
-              className="ns-btn ns-font-body"
-              style={{ marginTop: 36 }}
-            >
-              <IconCalendarPlus style={{ width: 16, height: 16 }} /> Simpan ke kalender
-            </a>
+        {(!(cd.ready && cd.done) || openCheckin) && (
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "center",
+              gap: 12,
+              marginTop: 36,
+            }}
+          >
+            {!(cd.ready && cd.done) && (
+              <a
+                href={googleCalendarUrl(`Pernikahan ${title}`, ev)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={onCalendar}
+                className="ns-btn ns-font-body"
+              >
+                <IconCalendarPlus style={{ width: 16, height: 16 }} /> Simpan ke kalender
+              </a>
+            )}
+            {/* Buku Tamu Digital: QR untuk penerima tamu (tetap ada di hari acara) */}
+            {openCheckin && (
+              <button
+                type="button"
+                onClick={openCheckin}
+                data-inv-checkin-inline
+                className="ns-btn ns-font-body"
+                style={{ cursor: "pointer", background: "#fbf3e6", color: "var(--ns-red-deep)" }}
+              >
+                <QrIcon style={{ width: 17, height: 17 }} /> QR Check-in
+              </button>
+            )}
           </div>
         )}
       </Reveal>

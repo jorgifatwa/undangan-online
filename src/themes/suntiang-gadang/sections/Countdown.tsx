@@ -4,6 +4,7 @@ import { googleCalendarUrl } from "@/lib/calendar";
 import { eventDateLabel, eventStart, firstEvent } from "@/lib/datetime";
 
 import { useCountdown } from "../../_shared/hooks";
+import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
 import { useInvitation } from "../../_shared/runtime/context";
 import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { useSaveToCalendar } from "../../_shared/sections/Event";
@@ -24,7 +25,8 @@ import { Flag } from "./parts";
 /**
  * Section Hitung mundur (sama dengan referensi): "Menuju Hari Baralek" di
  * atas sawah berlatar sticky (kabut, elang, umbul-umbul), tanggal, empat
- * kotak merah songket berisi hitungan & tombol "Simpan ke Kalender".
+ * kotak merah songket berisi hitungan & tombol "Simpan ke Kalender"
+ * (+ "QR Check-in" pil merah bila Buku Tamu Digital aktif).
  */
 export function SuntiangGadangCountdown() {
   const { inv } = useInvitation();
@@ -32,6 +34,7 @@ export function SuntiangGadangCountdown() {
   const ev = firstEvent(inv.data.events);
   const cd = useCountdown(eventStart(ev));
   const onCalendar = useSaveToCalendar();
+  const openCheckin = useCheckinOpen();
   if (inv.data.events.length === 0) return null;
   const cells: [number, string][] = [
     [cd.days, "Hari"],
@@ -126,17 +129,32 @@ export function SuntiangGadangCountdown() {
             </Rv>
           ))}
         </div>
-        {!(cd.ready && cd.done) && (
+        {(!(cd.ready && cd.done) || openCheckin) && (
           <Rv v="up" d={1.1}>
-            <a
-              href={googleCalendarUrl(`Pernikahan ${title}`, ev)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onCalendar}
-              className="sg-font-body mt-7 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--sg-black)] px-5 text-xs font-bold text-[var(--sg-gold-3)] shadow-lg ring-1 ring-[var(--sg-gold)] transition hover:bg-[var(--sg-red-2)]"
-            >
-              <IconCalendarPlus className="h-4 w-4" /> Simpan ke Kalender
-            </a>
+            <div className="mt-7 flex flex-wrap justify-center gap-2.5">
+              {!(cd.ready && cd.done) && (
+                <a
+                  href={googleCalendarUrl(`Pernikahan ${title}`, ev)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={onCalendar}
+                  className="sg-font-body inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--sg-black)] px-5 text-xs font-bold text-[var(--sg-gold-3)] shadow-lg ring-1 ring-[var(--sg-gold)] transition hover:bg-[var(--sg-red-2)]"
+                >
+                  <IconCalendarPlus className="h-4 w-4" /> Simpan ke Kalender
+                </a>
+              )}
+              {/* Buku Tamu Digital: QR untuk penerima tamu (tetap ada di hari acara) */}
+              {openCheckin && (
+                <button
+                  type="button"
+                  onClick={openCheckin}
+                  data-inv-checkin-inline
+                  className="sg-font-body inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[var(--sg-red)] px-5 text-xs font-bold text-[var(--sg-paper)] shadow-lg ring-1 ring-[var(--sg-gold)] transition hover:bg-[var(--sg-red-2)]"
+                >
+                  <QrIcon className="h-4 w-4" /> QR Check-in
+                </button>
+              )}
+            </div>
           </Rv>
         )}
       </div>

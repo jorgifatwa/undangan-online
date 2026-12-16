@@ -17,6 +17,24 @@ const shared = {
   "--inv-surface-text": "#efede4",
   "--inv-primary": "#efede4",
   "--inv-primary-text": "#1c1c1c",
+  // dialog QR check-in (ornamen di checkin.tsx) & halaman panitia/kiosk: kartu
+  // strip film gelap (ikut --inv-dark varian), teks krem, ubin QR = cetakan
+  // foto krem bermodul tinta gelap, tombol pil krem.
+  "--inv-ck-card": "color-mix(in srgb, var(--inv-dark) 45%, #181817)",
+  "--inv-ck-text": "var(--inv-light)",
+  "--inv-ck-title-color": "var(--inv-light)",
+  "--inv-ck-accent": "var(--inv-paper)",
+  "--inv-ck-accent-text": "var(--inv-ink)",
+  "--inv-ck-line": "rgb(244 242 236 / 0.4)",
+  "--inv-ck-border": "rgb(244 242 236 / 0.14)",
+  "--inv-ck-radius": "4px",
+  "--inv-ck-tile": "#f4f2ec",
+  "--inv-ck-tile-pad": "10px",
+  "--inv-ck-qr": "var(--inv-ink)",
+  "--inv-ck-backdrop": "rgb(0 0 0 / 0.82)",
+  "--inv-ck-font-title": "var(--kh-serif), Georgia, serif",
+  "--inv-ck-font-body": "var(--kh-sans), system-ui, sans-serif",
+  "--inv-ck-font-name": "var(--kh-serif), Georgia, serif",
 } as const;
 
 export const VARIANTS: readonly ColorVariant[] = [
@@ -25,9 +43,6 @@ export const VARIANTS: readonly ColorVariant[] = [
     name: "Hitam",
     swatch: ["#000000", "#efede4", "#7a7a7a"],
     tokens: {
-      // dialog QR check-in & halaman panitia: font tema
-      "--inv-ck-font-title": "var(--kh-serif), Georgia, serif",
-      "--inv-ck-font-body": "var(--kh-sans), system-ui, sans-serif",
       ...shared,
       "--inv-dark": "#000000",
       "--inv-bg": "#000000",
@@ -39,8 +54,6 @@ export const VARIANTS: readonly ColorVariant[] = [
     name: "Cokelat Kopi",
     swatch: ["#1d1510", "#efe6d6", "#8a6f55"],
     tokens: {
-      "--inv-ck-font-title": "var(--kh-serif), Georgia, serif",
-      "--inv-ck-font-body": "var(--kh-sans), system-ui, sans-serif",
       ...shared,
       "--inv-paper": "#efe6d6",
       "--inv-paper-2": "#e3d7c2",
@@ -54,8 +67,6 @@ export const VARIANTS: readonly ColorVariant[] = [
     name: "Biru Malam",
     swatch: ["#0c1220", "#eceae4", "#5b6b86"],
     tokens: {
-      "--inv-ck-font-title": "var(--kh-serif), Georgia, serif",
-      "--inv-ck-font-body": "var(--kh-sans), system-ui, sans-serif",
       ...shared,
       "--inv-dark": "#0c1220",
       "--inv-bg": "#0c1220",

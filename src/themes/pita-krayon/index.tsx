@@ -3,6 +3,7 @@
 import { ThemeRoot } from "../_shared/runtime/ThemeRoot";
 import type { ThemeDefinition, ThemeProps } from "../types";
 import { THEME_ASSETS } from "./assets/index.generated";
+import { PITA_KRAYON_CHECKIN } from "./checkin";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { PitaKrayonCover } from "./sections/Cover";
@@ -27,6 +28,7 @@ const definition: ThemeDefinition = {
   assets: THEME_ASSETS,
   Cover: PitaKrayonCover,
   prepareBehindCover: true,
+  checkin: PITA_KRAYON_CHECKIN,
   sections: {
     salam: Hero,
     ayat: QuoteMusic,

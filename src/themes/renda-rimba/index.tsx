@@ -4,6 +4,7 @@ import { ThemeRoot } from "../_shared/runtime/ThemeRoot";
 import type { ThemeDefinition, ThemeProps } from "../types";
 import { RendaAmbient } from "./Ambient";
 import { THEME_ASSETS } from "./assets/index.generated";
+import { RENDA_CHECKIN } from "./checkin";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { RendaClosing } from "./sections/Closing";
@@ -30,6 +31,7 @@ const definition: ThemeDefinition = {
   Cover: RendaCover,
   Ambient: RendaAmbient,
   prepareBehindCover: true,
+  checkin: RENDA_CHECKIN,
   sections: {
     ayat: RendaIntro,
     hitungMundur: RendaSaveDate,

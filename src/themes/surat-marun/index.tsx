@@ -3,6 +3,7 @@
 import { ThemeRoot } from "../_shared/runtime/ThemeRoot";
 import type { ThemeDefinition, ThemeProps } from "../types";
 import { THEME_ASSETS } from "./assets/index.generated";
+import { SURAT_CHECKIN } from "./checkin";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { SuratMarunClosing } from "./sections/Closing";
@@ -27,6 +28,7 @@ const definition: ThemeDefinition = {
   Cover: SuratMarunCover,
   // isi disiapkan di balik cover → membuka cover hanya menjalankan animasi
   prepareBehindCover: true,
+  checkin: SURAT_CHECKIN,
   sections: {
     ayat: SuratMarunOpening,
     profil: SuratMarunCouple,

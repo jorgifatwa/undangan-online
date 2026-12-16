@@ -3,6 +3,7 @@
 import { ThemeRoot } from "../_shared/runtime/ThemeRoot";
 import type { ThemeDefinition, ThemeProps } from "../types";
 import { THEME_ASSETS } from "./assets/index.generated";
+import { NAMPAN_CHECKIN } from "./checkin";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { NampanSangjitBackdrop } from "./sections/Backdrop";
@@ -33,6 +34,7 @@ const definition: ThemeDefinition = {
   Cover: NampanSangjitCover,
   MusicControl: NampanSangjitFixedUi,
   Backdrop: NampanSangjitBackdrop,
+  checkin: NAMPAN_CHECKIN,
   sections: {
     salam: NampanSangjitSalam,
     profil: NampanSangjitCouple,
