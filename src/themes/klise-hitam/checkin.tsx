@@ -137,7 +137,49 @@ function QrFrame() {
   );
 }
 
+/** Latar layar mode kiosk: ruang gelap, dua potongan film tegak di tepi kiri & kanan. */
+function Backdrop() {
+  const strip = (side: "left" | "right"): React.CSSProperties => ({
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    [side]: "3vmin",
+    width: 46,
+    background: "#0b0b0a",
+    boxShadow: "0 0 0 1px rgb(255 255 255 / 0.04)",
+    opacity: 0.85,
+  });
+  const holes = (side: "left" | "right"): React.CSSProperties => ({
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    [side]: 6,
+    width: 9,
+    backgroundImage: HOLE,
+    backgroundRepeat: "repeat-y",
+    opacity: 0.35,
+  });
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        background:
+          "radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--inv-bg) 70%, #3a3936), var(--inv-bg) 78%)",
+      }}
+    >
+      {(["left", "right"] as const).map((side) => (
+        <div key={side} style={strip(side)}>
+          <div style={holes("left")} />
+          <div style={holes("right")} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export const KLISE_CHECKIN: CheckinSkin = {
+  Backdrop,
   card: {
     background:
       "linear-gradient(180deg, color-mix(in srgb, var(--inv-dark) 40%, #1f1e1c), color-mix(in srgb, var(--inv-dark) 55%, #0f0f0e))",

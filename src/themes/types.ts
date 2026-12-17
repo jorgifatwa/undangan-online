@@ -207,6 +207,8 @@ export interface ThemeDefinition {
 export interface CheckinSkin {
   /** Latar kartu (gradien/tekstur) — menimpa --inv-ck-card. */
   card?: CSSProperties;
+  /** Latar layar penuh mode kiosk (halaman panitia) di belakang kartu. */
+  Backdrop?: ComponentType;
   /** Di dalam kartu, di belakang isi, terpotong sudut kartu (tekstur, bingkai dalam). */
   Underlay?: ComponentType;
   /** Ornamen absolut terhadap kartu, boleh menjorok keluar (segel, buket, ukiran). */

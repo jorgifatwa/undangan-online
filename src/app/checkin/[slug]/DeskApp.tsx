@@ -46,12 +46,14 @@ import { Kiosk } from "./Kiosk";
 
 export function DeskApp({
   slug,
+  themeId,
   names,
   heading,
   initial,
   demo = false,
 }: {
   slug: string;
+  themeId: string;
   names: string;
   heading: string;
   initial: { authorized: boolean; viaAccount: boolean; pinSet: boolean };
@@ -110,6 +112,7 @@ export function DeskApp({
     return (
       <Kiosk
         slug={demo ? DEMO_SLUG : slug}
+        themeId={themeId}
         names={names}
         backend={backend}
         pinSet={!demo && state.pinSet}

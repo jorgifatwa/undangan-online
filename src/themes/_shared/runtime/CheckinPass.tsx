@@ -558,8 +558,20 @@ const EXPORT_CARD_W = 360;
 const EXPORT_PAD = "84px 64px 104px";
 const EXPORT_W = EXPORT_CARD_W + 128;
 
-/** Bahan kartu (+ tekstur tema) dan ornamen tema; sama di dialog & gambar. */
-function CardBacking({ skin, tag }: { skin: CheckinSkin; tag?: boolean }) {
+/**
+ * Bahan kartu (+ tekstur tema) dan ornamen tema; sama di dialog, gambar
+ * "Simpan QR", dan mode kiosk (diperbesar). `children`: tambahan di dalam
+ * bahan kartu (terpotong sudut kartu), mis. bilah waktu kiosk.
+ */
+export function CardBacking({
+  skin,
+  tag,
+  children,
+}: {
+  skin: CheckinSkin;
+  tag?: boolean;
+  children?: React.ReactNode;
+}) {
   const { Underlay, Ornaments } = skin;
   return (
     <>
@@ -576,6 +588,7 @@ function CardBacking({ skin, tag }: { skin: CheckinSkin; tag?: boolean }) {
         }}
       >
         {Underlay && <Underlay />}
+        {children}
       </div>
       {/* ornamen tema: boleh menjorok keluar kartu, di bawah isi */}
       {Ornaments && (

@@ -125,7 +125,61 @@ function QrFrame() {
   );
 }
 
+/** Latar layar mode kiosk: kertas kraft papan kliping dengan selotip di sudut layar. */
+function Backdrop() {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        ...paperBg("color-mix(in srgb, var(--inv-bg) 62%, #7a6040)"),
+      }}
+    >
+      <MaskingTape
+        style={{
+          position: "absolute",
+          left: "4%",
+          top: "6%",
+          width: 120,
+          transform: "rotate(-14deg)",
+        }}
+      />
+      <MaskingTape
+        tone="clear"
+        style={{
+          position: "absolute",
+          right: "5%",
+          bottom: "8%",
+          width: 130,
+          transform: "rotate(-8deg)",
+        }}
+      />
+      <CrumpledTape
+        seed={6}
+        style={{
+          position: "absolute",
+          right: "6%",
+          top: "10%",
+          width: 84,
+          transform: "rotate(18deg)",
+        }}
+      />
+      <CrumpledTape
+        seed={2}
+        style={{
+          position: "absolute",
+          left: "6%",
+          bottom: "12%",
+          width: 76,
+          transform: "rotate(-24deg)",
+        }}
+      />
+    </div>
+  );
+}
+
 export const KLIPING_CHECKIN: CheckinSkin = {
+  Backdrop,
   card: {
     ...paperBg("var(--inv-ck-card)"),
     borderRadius: 2,

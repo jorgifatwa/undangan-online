@@ -187,7 +187,60 @@ function QrFrame() {
   );
 }
 
+/** Latar layar mode kiosk: kertas pesta bertabur konfeti, bola disko & kue di sudut. */
+function Backdrop() {
+  const dot = (c: string, x: number, y: number, r: number) =>
+    `radial-gradient(circle at ${x}px ${y}px, ${c} ${r}px, transparent ${r + 0.5}px)`;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        backgroundColor: "var(--inv-bg)",
+        backgroundImage: [
+          dot("color-mix(in srgb, var(--inv-primary) 22%, transparent)", 30, 40, 4),
+          dot("color-mix(in srgb, var(--inv-accent) 45%, transparent)", 120, 90, 5),
+          dot("color-mix(in srgb, var(--inv-primary) 16%, transparent)", 170, 20, 3),
+          dot("color-mix(in srgb, var(--inv-accent) 35%, transparent)", 70, 150, 3.5),
+        ].join(","),
+        backgroundSize: "200px 180px",
+      }}
+    >
+      <Img
+        slot="disco-ball"
+        w={120}
+        ratio={1.4}
+        style={{ right: "3%", top: "14%", transform: "rotate(8deg)" }}
+        fallback={<Sparkle />}
+      />
+      <Img
+        slot="cake"
+        w={170}
+        ratio={1}
+        tint
+        style={{ left: "4%", bottom: "4%" }}
+        fallback={<Sparkle />}
+      />
+      <Img
+        slot="sparkle-a"
+        w={34}
+        ratio={1}
+        style={{ left: "10%", top: "14%" }}
+        fallback={<Sparkle />}
+      />
+      <Img
+        slot="sparkle-c"
+        w={28}
+        ratio={1}
+        style={{ right: "12%", bottom: "18%" }}
+        fallback={<Sparkle />}
+      />
+    </div>
+  );
+}
+
 export const PITA_KRAYON_CHECKIN: CheckinSkin = {
+  Backdrop,
   Underlay,
   Ornaments,
   Divider,

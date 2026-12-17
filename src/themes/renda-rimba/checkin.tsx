@@ -5,6 +5,7 @@ import Image, { type StaticImageData } from "next/image";
 import type { CheckinSkin } from "../types";
 import anthurium from "./assets/anthurium.webp";
 import laceCard from "./assets/lace-card.webp";
+import leafBg from "./assets/leaf-bg.webp";
 import lily from "./assets/lily.webp";
 import sparkleStar from "./assets/sparkle-star.webp";
 import waxSealGold from "./assets/wax-seal-gold.webp";
@@ -129,7 +130,30 @@ function QrFrame() {
   );
 }
 
+/** Latar layar mode kiosk: rimbun daun gelap (warna varian lewat filter), tepi meredup. */
+function Backdrop() {
+  return (
+    <div style={{ position: "absolute", inset: 0, background: "var(--inv-bg)" }}>
+      <Image
+        src={leafBg}
+        alt=""
+        fill
+        sizes="100vw"
+        style={{ objectFit: "cover", filter: "var(--inv-filter-leaf)" }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "radial-gradient(ellipse at 50% 45%, rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.5))",
+        }}
+      />
+    </div>
+  );
+}
+
 export const RENDA_CHECKIN: CheckinSkin = {
+  Backdrop,
   card: {
     background: "none",
     borderRadius: 0,

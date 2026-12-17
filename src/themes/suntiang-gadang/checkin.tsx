@@ -3,6 +3,7 @@
 import type { CheckinSkin } from "../types";
 import { IMG } from "./art/img";
 import { Deco } from "./canvas";
+import "./checkin.css";
 
 /**
  * Kartu QR check-in Suntiang Gadang, sebahasa dengan kartu acara: kertas
@@ -126,7 +127,24 @@ function QrFrame() {
   );
 }
 
+/** Latar layar mode kiosk (seperti latar desktop undangan): gradasi marun gelap + songket balapak samar. */
+function Backdrop() {
+  return (
+    <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "radial-gradient(ellipse at 50% 20%, #5a1418 0%, #2a0d0c 45%, #140a07 100%)",
+        }}
+      />
+      <div className="sg-songket" style={{ position: "absolute", inset: 0, opacity: 0.09 }} />
+    </div>
+  );
+}
+
 export const SUNTIANG_CHECKIN: CheckinSkin = {
+  Backdrop,
   card: {
     background: "var(--sg-paper)",
     border: `1px solid ${GOLD}`,

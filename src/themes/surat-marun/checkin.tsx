@@ -5,6 +5,7 @@ import { useId } from "react";
 
 import type { CheckinSkin } from "../types";
 import { quiltCard } from "./art/Ornaments";
+import { linenBg } from "./art/textures";
 import segelLili from "./art/segel-lili.webp";
 
 /**
@@ -130,7 +131,23 @@ function QrFrame() {
   );
 }
 
+/** Latar layar mode kiosk: linen warna amplop (marun / varian), tepi meredup. */
+function Backdrop() {
+  return (
+    <div style={{ position: "absolute", inset: 0, ...linenBg("var(--inv-maroon)") }}>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "radial-gradient(ellipse at 50% 45%, rgb(0 0 0 / 0), rgb(0 0 0 / 0.45))",
+        }}
+      />
+    </div>
+  );
+}
+
 export const SURAT_CHECKIN: CheckinSkin = {
+  Backdrop,
   card: {
     ...quiltCard(10, false),
     borderRadius: 2,

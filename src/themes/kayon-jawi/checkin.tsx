@@ -105,7 +105,43 @@ function QrFrame() {
   );
 }
 
+/** Latar layar mode kiosk (seperti latar desktop undangan): gradasi marun, batik sogan samar, dua gunungan prada. */
+function Backdrop() {
+  const gunungan = (side: "left" | "right"): React.CSSProperties => ({
+    position: "absolute",
+    [side]: "3%",
+    top: "50%",
+    height: "52vh",
+    width: "auto",
+    transform: "translateY(-50%)",
+    opacity: 0.16,
+  });
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        background:
+          "radial-gradient(ellipse at center, var(--inv-accent-2) 0%, var(--inv-backdrop) 100%)",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          backgroundImage: `url(${IMG.batikSogan.src})`,
+          backgroundSize: "260px auto",
+          opacity: 0.1,
+        }}
+      />
+      <Deco src={IMG.gununganPrada} sizes="300px" style={gunungan("left")} />
+      <Deco src={IMG.gununganPrada} sizes="300px" style={gunungan("right")} />
+    </div>
+  );
+}
+
 export const KAYON_CHECKIN: CheckinSkin = {
+  Backdrop,
   card: {
     background: "radial-gradient(ellipse at 50% 0%, var(--inv-paper) 45%, var(--inv-paper-2) 100%)",
   },

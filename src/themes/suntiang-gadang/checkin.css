@@ -1,0 +1,41 @@
+/*
+ * Dipakai kartu QR check-in (checkin.tsx) DAN tema: diimpor checkin.tsx agar
+ * ikut termuat di mode kiosk halaman panitia, yang tidak memuat theme.css.
+ */
+[data-theme="suntiang-gadang"] {
+  --sg-red: var(--inv-sg-red);
+  --sg-red-2: var(--inv-sg-red-2);
+  --sg-red-rgb: var(--inv-sg-red-rgb);
+  --sg-gold: var(--inv-sg-gold);
+  --sg-gold-2: var(--inv-sg-gold-2);
+  --sg-gold-3: var(--inv-sg-gold-3);
+  --sg-paper: var(--inv-sg-paper);
+  --sg-paper-2: var(--inv-sg-paper-2);
+  --sg-paper-3: var(--inv-sg-paper-3);
+  --sg-black: var(--inv-sg-black);
+  --sg-wood: var(--inv-sg-wood);
+  --sg-ink: var(--inv-sg-ink);
+  --sg-ink-2: var(--inv-sg-ink-2);
+  --sg-paper-rgb: var(--inv-sg-paper-rgb);
+  --sg-gold-rgb: var(--inv-sg-gold-rgb);
+  --sg-gold-3-rgb: var(--inv-sg-gold-3-rgb);
+  --sg-black-rgb: var(--inv-sg-black-rgb);
+  --sg-ink-2-rgb: var(--inv-sg-ink-2-rgb);
+}
+[data-theme="suntiang-gadang"] .sg-songket,
+[data-theme="suntiang-gadang"] .sg-songket-faint {
+  background-image: url("./assets/songket-balapak.webp");
+}
+[data-theme="suntiang-gadang"] .sg-songket {
+  background-color: var(--sg-red);
+  background-size: 64px 64px;
+}
+[data-theme="suntiang-gadang"] .sg-paper {
+  background-color: var(--sg-paper);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(var(--sg-red-rgb) / 0.035) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, rgb(201 162 39 / 0.05) 0 2px, transparent 3px);
+  background-size:
+    23px 23px,
+    31px 31px;
+}

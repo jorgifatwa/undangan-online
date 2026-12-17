@@ -108,7 +108,33 @@ function QrFrame() {
   );
 }
 
+/** Latar layar mode kiosk: tirai beludru di belakang kartu (warna varian lewat filter). */
+function Backdrop() {
+  const drape = useSlotAsset(undefined, "drape-bg");
+  return (
+    <div style={{ position: "absolute", inset: 0, background: "var(--inv-drape-dark)" }}>
+      {drape && (
+        <AssetImg
+          image={drape}
+          mode="fill"
+          fit="cover"
+          sizes="100vw"
+          style={{ filter: "var(--inv-filter-drape)" }}
+        />
+      )}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "radial-gradient(ellipse at 50% 45%, rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.55))",
+        }}
+      />
+    </div>
+  );
+}
+
 export const TIRAI_CHECKIN: CheckinSkin = {
+  Backdrop,
   Underlay,
   Ornaments,
   Divider,

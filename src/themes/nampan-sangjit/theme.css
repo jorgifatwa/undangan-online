@@ -19,17 +19,6 @@
 [data-theme="nampan-sangjit"] .ns-num {
   font-variant-numeric: tabular-nums lining-nums;
 }
-[data-theme="nampan-sangjit"] .ns-tone-gading {
-  --f: #f8f0e4;
-  --ink: #35171a;
-  --ink2: #6b4340;
-  --acc: #a5152a;
-  --line: rgba(165, 21, 42, 0.28);
-  --card: #fffaf2;
-  --card-ink: #35171a;
-  --card-ink2: #6b4340;
-  --card-acc: #a5152a;
-}
 [data-theme="nampan-sangjit"] .ns-tone-mawar {
   --f: #f3d3cf;
   --ink: #3f1519;
@@ -77,31 +66,6 @@
 [data-theme="nampan-sangjit"] .ns-tone-merah,
 [data-theme="nampan-sangjit"] .ns-tone-pernis {
   --jumbai: #e9a6a6;
-}
-[data-theme="nampan-sangjit"] .ns-floor {
-  background-color: var(--f);
-  background-image:
-    radial-gradient(ellipse at 50% -10%, rgba(255, 255, 255, 0.28), transparent 55%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='64'%3E%3Cg fill='none' stroke='%23c99a4b' stroke-opacity='.17' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M12 30c-6 0-8-8-2-9 2-7 12-7 14 0 6 0 7 8 1 9z M14 25c0-4 6-4 6 0M56 60c-6 0-8-8-2-9 2-7 12-7 14 0 6 0 7 8 1 9z M58 55c0-4 6-4 6 0M28 28c8 0 10 4 18 2M72 58c6 0 8 3 13 1'/%3E%3C/g%3E%3C/svg%3E");
-  color: var(--ink);
-  box-shadow:
-    inset 0 14px 26px -12px rgba(20, 4, 6, 0.65),
-    inset 0 0 22px rgba(20, 4, 6, 0.28);
-}
-[data-theme="nampan-sangjit"] .ns-rim {
-  background-color: var(--ns-rim);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f3d9e4'/%3E%3Cstop offset='.5' stop-color='%23bfe3dc'/%3E%3Cstop offset='1' stop-color='%23f7efd9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)' opacity='.72'%3E%3Ccircle cx='9' cy='5.5' r='2'/%3E%3Ccircle cx='12.5' cy='8' r='2'/%3E%3Ccircle cx='11.2' cy='12' r='2'/%3E%3Ccircle cx='6.8' cy='12' r='2'/%3E%3Ccircle cx='5.5' cy='8' r='2'/%3E%3Cpath d='M24 8q6-7 12 0q-6 5-12 0z'/%3E%3Cpath d='M8 24q-7 6 0 12q5-6 0-12z'/%3E%3Ccircle cx='46' cy='8' r='1.3'/%3E%3Ccircle cx='8' cy='46' r='1.3'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(
-      150deg,
-      rgba(255, 235, 225, 0.16),
-      transparent 30%,
-      transparent 70%,
-      rgba(0, 0, 0, 0.4)
-    );
-  background-position:
-    1px 1px,
-    0 0;
 }
 [data-theme="nampan-sangjit"] .ns-drum {
   animation: ns-drum 1.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
@@ -502,20 +466,6 @@
 
 /* ───── kolom & latar ───── */
 /* alias token varian (--inv-ns-*) → --ns-* */
-[data-theme="nampan-sangjit"] {
-  --jumbai: #a5152a;
-  --ns-gold: var(--inv-ns-gold);
-  --ns-gold-soft: var(--inv-ns-gold-soft);
-  --ns-ivory: var(--inv-ns-ivory);
-  --ns-jade: var(--inv-ns-jade);
-  --ns-jade-deep: var(--inv-ns-jade-deep);
-  --ns-lacquer: var(--inv-ns-lacquer);
-  --ns-night: var(--inv-ns-night);
-  --ns-pink: var(--inv-ns-pink);
-  --ns-red: var(--inv-ns-red);
-  --ns-red-deep: var(--inv-ns-red-deep);
-  --ns-rim: var(--inv-ns-rim);
-}
 /* Sama dengan referensi: kolom 560 px tanpa latar (meja pernis dari Backdrop
    terlihat), dan isi kolom TIDAK dipotong — tutup nampan & kertas gunting
    bergerak keluar kolom di atas latar meja (desktop); pemotong horizontal

@@ -4,6 +4,7 @@ import Image from "next/image";
 
 import type { CheckinSkin } from "../types";
 import laceBand from "./art/lace-band.webp";
+import laceStrip from "./art/lace-strip.webp";
 import lilyBouquet from "./art/lily-bouquet.webp";
 import orchid from "./art/orchid.webp";
 import { paperBg } from "./art/textures";
@@ -117,7 +118,30 @@ function QrFrame() {
   );
 }
 
+/** Latar layar mode kiosk: kertas cat air sedikit lebih tua dari kartu, renda di tepi kiri & kanan. */
+function Backdrop() {
+  const lace = (side: "left" | "right"): React.CSSProperties => ({
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    [side]: "2vmin",
+    width: "9vmin",
+    backgroundImage: `url(${laceStrip.src})`,
+    backgroundRepeat: "repeat-y",
+    backgroundSize: "100% auto",
+    opacity: 0.7,
+    filter: "drop-shadow(0 2px 3px rgb(60 50 30 / 0.18))",
+  });
+  return (
+    <div style={{ position: "absolute", inset: 0, ...paperBg("var(--inv-paper-dark)") }}>
+      <div style={lace("left")} />
+      <div style={lace("right")} />
+    </div>
+  );
+}
+
 export const LILI_CHECKIN: CheckinSkin = {
+  Backdrop,
   card: paperBg(),
   Underlay,
   Ornaments,

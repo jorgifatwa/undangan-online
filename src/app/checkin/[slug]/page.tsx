@@ -56,6 +56,7 @@ export default async function CheckinDeskPage({
       >
         <DeskApp
           slug="demo"
+          themeId={manifest.id}
           names={info.names}
           heading={info.heading}
           initial={{ authorized: true, viaAccount: true, pinSet: true }}
@@ -83,6 +84,7 @@ export default async function CheckinDeskPage({
     >
       <DeskApp
         slug={slug}
+        themeId={inv.themeId}
         names={info?.names ?? slug}
         heading={info?.heading ?? "Buku Tamu"}
         initial={state}

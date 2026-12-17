@@ -5,6 +5,7 @@ import { useId } from "react";
 import type { CheckinSkin } from "../types";
 import { Deco, Divider as RuyiDivider, Ruyi, Shuangxi } from "./art/Ornaments";
 import { IMG } from "./art/img";
+import "./checkin.css";
 
 /**
  * Kartu QR check-in Nampan Sangjit = satu nampan seserahan kecil: bingkai
@@ -121,7 +122,35 @@ function QrFrame() {
   );
 }
 
+/** Latar layar mode kiosk (seperti latar desktop undangan): meja pernis bersulam bunga, cahaya merah lembut. */
+function Backdrop() {
+  return (
+    <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+      <Deco
+        src={IMG.meja}
+        sizes="100vw"
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background:
+            "radial-gradient(ellipse 60% 50% at 50% 45%, rgb(165 21 42 / 0.34), transparent 75%)",
+        }}
+      />
+    </div>
+  );
+}
+
 export const NAMPAN_CHECKIN: CheckinSkin = {
+  Backdrop,
   card: {
     background: "var(--ns-rim)",
     borderRadius: 24,

@@ -487,6 +487,8 @@ async function deskFlow(slug: string, invitationId: string, guestKey: string) {
     await clickText(p, /Mulai mode kiosk/);
     await p.waitForSelector("[data-kiosk]", { timeout: 10000 }).catch(() => {});
     check(await p.$("[data-kiosk]"), "kiosk: tampil");
+    await p.waitForSelector("[data-kiosk-backdrop]", { timeout: 10000 }).catch(() => {});
+    check(await p.$("[data-kiosk-backdrop]"), "kiosk: latar & kartu bertema (kulit kartu QR tema)");
     await p.waitForSelector("[data-kiosk-result]", { timeout: 20000 }).catch(() => {});
     const k1 = (await p.evaluate(`(() => {
       const d = document.querySelector("[data-kiosk-result]");
