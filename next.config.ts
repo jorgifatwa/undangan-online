@@ -58,18 +58,20 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: r2
-      ? [
-          r2Proxied
-            ? {
-                protocol: app.protocol.replace(":", "") as "https",
-                hostname: app.hostname,
-                ...(app.port ? { port: app.port } : {}),
-                pathname: "/r2/**",
-              }
-            : { protocol: r2.protocol.replace(":", "") as "https", hostname: r2.hostname },
-        ]
-      : [],
+    // {APP_URL}/r2/** selalu diizinkan: dilayani rewrite r2.dev (build dengan
+    // R2_PUBLIC_URL r2.dev) atau route cadangan src/app/r2 (server sendiri yang
+    // di-build tanpa build arg R2_PUBLIC_URL). Custom domain R2 → domain itu juga.
+    remotePatterns: [
+      {
+        protocol: app.protocol.replace(":", "") as "https",
+        hostname: app.hostname,
+        ...(app.port ? { port: app.port } : {}),
+        pathname: "/r2/**",
+      },
+      ...(r2 && !r2Proxied
+        ? [{ protocol: r2.protocol.replace(":", "") as "https", hostname: r2.hostname }]
+        : []),
+    ],
   },
 };
 

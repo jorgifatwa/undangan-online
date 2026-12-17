@@ -119,3 +119,28 @@ export const r2Driver: StorageDriver = {
     return out;
   },
 };
+
+/**
+ * Baca objek untuk dilayani ulang lewat situs sendiri (route /r2/…): aliran
+ * data + metadata, mendukung Range (musik bisa digeser). null = tidak ada.
+ */
+export async function r2Stream(key: string, range?: string | null) {
+  const { client, bucket } = s3();
+  try {
+    const res = await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: key, ...(range ? { Range: range } : {}) }),
+    );
+    return {
+      body: res.Body!.transformToWebStream(),
+      contentType: res.ContentType ?? "application/octet-stream",
+      contentLength: res.ContentLength,
+      contentRange: res.ContentRange,
+      etag: res.ETag,
+      lastModified: res.LastModified,
+    };
+  } catch (e) {
+    const status = (e as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
+    if (status === 404 || status === 416) return { missing: true as const, status };
+    throw e;
+  }
+}
