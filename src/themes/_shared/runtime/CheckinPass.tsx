@@ -88,6 +88,8 @@ export const CK = {
   /** Warna modul QR (harus gelap); bila tidak gelap dipakai warna judul/teks/hitam. */
   qr: "var(--inv-ck-qr, var(--inv-ck-text, var(--inv-surface-text)))",
   backdrop: "var(--inv-ck-backdrop, rgb(8 8 8 / 0.72))",
+  /** Latar di sekeliling kartu pada gambar "Simpan QR". */
+  exportBg: "var(--inv-ck-export-bg, var(--inv-bg, #f4efe8))",
 };
 
 // ── tombol QR di dalam undangan ─────────────────────────────────────────────
@@ -219,6 +221,11 @@ export function CheckinPassDialog({
   const [error, setError] = useState<string | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [qrFile, setQrFile] = useState<File | null>(null);
+  // gambar kartu bertema (ornamen + nama + acara + QR) untuk "Simpan QR"
+  const exportRef = useRef<HTMLDivElement | null>(null);
+  const [card, setCard] = useState<{ file: File; url: string } | null>(null);
+  const cardFile = card?.file ?? null;
+  const cardUrl = card?.url ?? null;
   const meta = useEventMeta();
 
   // Link grup/umum: QR yang pernah dibuat di HP ini masih berlaku?
@@ -279,6 +286,38 @@ export function CheckinPassDialog({
   }, [pass, slug]);
 
   useEffect(() => {
+    if (view !== "pass" || !pass || !qr || card) return;
+    let cancelled = false;
+    let url: string | null = null;
+    (async () => {
+      const node = exportRef.current;
+      if (!node) return;
+      // font tema & semua gambar ornamen siap dulu, lalu tunggu animasi buka
+      await document.fonts?.ready;
+      await Promise.all(
+        Array.from(node.querySelectorAll("img")).map((img) =>
+          img.complete ? null : img.decode().catch(() => null),
+        ),
+      );
+      await new Promise((r) => setTimeout(r, 350));
+      if (cancelled) return;
+      const { domToBlob } = await import("modern-screenshot");
+      const blob = await domToBlob(node, { scale: 2, type: "image/png" });
+      if (cancelled || !blob) return;
+      url = URL.createObjectURL(blob);
+      setCard({ file: new File([blob], fileName(pass), { type: "image/png" }), url });
+    })().catch(() => {
+      /* gagal menggambar kartu → tetap simpan QR polos */
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [view, pass, qr, card]);
+
+  // lepas blob URL kartu lama
+  useEffect(() => () => void (cardUrl && URL.revokeObjectURL(cardUrl)), [cardUrl]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     cardRef.current?.focus();
@@ -309,6 +348,7 @@ export function CheckinPassDialog({
       }
       setQr(null);
       setQrFile(null);
+      setCard(null);
       setPass(created);
       setView("pass");
     } catch (err) {
@@ -321,17 +361,19 @@ export function CheckinPassDialog({
   // HP: lembar bagikan → "Simpan Gambar" (browser dalam-aplikasi seperti WhatsApp
   // sering tidak bisa mengunduh); selain itu tautan mengunduh PNG.
   const save = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!qr || !pass) {
+    const href = cardUrl ?? qr;
+    const file = cardFile ?? qrFile;
+    if (!href || !pass) {
       e.preventDefault();
       return;
     }
     const touch = window.matchMedia("(pointer: coarse)").matches;
-    if (!touch || !qrFile || !navigator.canShare?.({ files: [qrFile] })) return;
+    if (!touch || !file || !navigator.canShare?.({ files: [file] })) return;
     e.preventDefault();
-    navigator.share({ files: [qrFile] }).catch((err: Error) => {
+    navigator.share({ files: [file] }).catch((err: Error) => {
       if (err.name === "AbortError") return;
       const a = document.createElement("a");
-      a.href = qr;
+      a.href = href;
       a.download = fileName(pass);
       a.click();
     });
@@ -343,6 +385,7 @@ export function CheckinPassDialog({
     setPass(null);
     setQr(null);
     setQrFile(null);
+    setCard(null);
     setView("form");
   };
 
@@ -353,7 +396,7 @@ export function CheckinPassDialog({
     ...skin.button,
   };
   const note = "text-sm leading-relaxed opacity-80";
-  const { Underlay, Ornaments, Divider, QrFrame } = skin;
+  const saveHref = cardUrl ?? qr ?? undefined;
 
   return (
     <div
@@ -376,70 +419,13 @@ export function CheckinPassDialog({
         style={{ color: CK.text, fontFamily: CK.body }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* bahan kartu (+ tekstur tema), terpotong sudut kartu */}
-        <div
-          aria-hidden
-          data-inv-checkin-surface
-          className="absolute inset-0 overflow-hidden"
-          style={{
-            background: CK.card,
-            borderRadius: CK.radius,
-            border: `1px solid ${CK.border}`,
-            boxShadow: "0 24px 60px rgb(0 0 0 / 0.45)",
-            ...skin.card,
-          }}
-        >
-          {Underlay && <Underlay />}
-        </div>
-        {/* ornamen tema: boleh menjorok keluar kartu, di bawah isi */}
-        {Ornaments && (
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            <Ornaments />
-          </div>
-        )}
+        <CardBacking skin={skin} tag />
 
         <div
           className="relative max-h-[86dvh] overflow-y-auto px-6 pb-6"
           style={{ paddingTop: 28 + (skin.padTop ?? 0) }}
         >
-          {skin.kicker && (
-            <p
-              className="mb-1 text-[11px] tracking-[0.28em] uppercase opacity-75"
-              style={skin.kickerStyle}
-            >
-              {skin.kicker}
-            </p>
-          )}
-          <p
-            className="text-[30px] leading-tight"
-            style={{ fontFamily: CK.title, color: CK.titleColor, ...skin.title }}
-            data-inv-checkin-title
-          >
-            QR Check-in
-          </p>
-          {Divider ? (
-            <Divider />
-          ) : (
-            <div
-              aria-hidden
-              className="mx-auto mt-2 mb-3 h-px w-16"
-              style={{ background: CK.line }}
-            />
-          )}
-          {meta && (
-            <p
-              className="mb-3 text-[12.5px] leading-snug tracking-[0.04em] opacity-80"
-              data-inv-checkin-meta
-            >
-              {meta.title}
-              {meta.date && (
-                <>
-                  <br />
-                  {meta.date}
-                </>
-              )}
-            </p>
-          )}
+          <CardHead skin={skin} meta={meta} tag />
           {intro && <p className={cn(note, "mb-3")}>{intro}</p>}
 
           {view === "loading" && <p className={note}>Memuat…</p>}
@@ -503,56 +489,17 @@ export function CheckinPassDialog({
 
           {view === "pass" && pass && (
             <>
-              <p
-                className="text-xl font-semibold break-words"
-                style={{ fontFamily: CK.name, ...skin.name }}
-                data-inv-checkin-name
-              >
-                {pass.name}
-              </p>
-              <div
-                data-inv-checkin-tile
-                className={cn("relative mx-auto w-[min(240px,66vw)]", QrFrame ? "mt-4" : "mt-3")}
-                style={{
-                  background: CK.tile,
-                  color: CK.qr,
-                  padding: CK.tilePad,
-                  borderRadius: `calc(${CK.radius} * 0.6)`,
-                }}
-              >
-                <div
-                  className="grid aspect-square w-full place-items-center overflow-hidden"
-                  style={{ borderRadius: `calc(${CK.radius} * 0.4)` }}
-                >
-                  {qr ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={qr}
-                      alt={`QR check-in untuk ${pass.name}`}
-                      width={240}
-                      height={240}
-                      className="size-full"
-                      data-inv-checkin-qr
-                    />
-                  ) : (
-                    <span className={note}>Membuat QR…</span>
-                  )}
-                </div>
-                {QrFrame && (
-                  <div aria-hidden className="pointer-events-none absolute inset-0">
-                    <QrFrame />
-                  </div>
-                )}
-              </div>
-              <p className={cn(note, QrFrame ? "mt-5" : "mt-3")}>
+              <PassFace skin={skin} pass={pass} qr={qr} tag />
+              <p className={cn(note, skin.QrFrame ? "mt-5" : "mt-3")}>
                 Simpan QR ini (atau screenshot layar), lalu tunjukkan kepada penerima tamu saat tiba
                 di lokasi acara.
               </p>
               <a
-                href={qr ?? undefined}
+                href={saveHref}
                 download={fileName(pass)}
                 onClick={save}
-                aria-disabled={!qr}
+                aria-disabled={!saveHref}
+                data-inv-checkin-save={cardFile ? "card" : "qr"}
                 className="mt-4 block w-full py-3 text-sm font-semibold no-underline"
                 style={btn}
               >
@@ -577,12 +524,182 @@ export function CheckinPassDialog({
           ✕
         </button>
       </div>
+
+      {/* salinan kartu untuk "Simpan QR": lebar tetap, tanpa tombol & batas
+          tinggi, ornamen yang menjorok tetap masuk. Ada di layar (lazy-load
+          gambar berjalan) tetapi tak terlihat; dilepas setelah gambar jadi. */}
+      {view === "pass" && pass && qr && !cardFile && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed top-0 left-0 size-px overflow-hidden opacity-0"
+        >
+          <div
+            ref={exportRef}
+            style={{ width: EXPORT_W, padding: EXPORT_PAD, background: CK.exportBg }}
+          >
+            <div className="relative text-center" style={{ color: CK.text, fontFamily: CK.body }}>
+              <CardBacking skin={skin} />
+              <div className="relative px-6 pb-7" style={{ paddingTop: 28 + (skin.padTop ?? 0) }}>
+                <CardHead skin={skin} meta={meta} />
+                <PassFace skin={skin} pass={pass} qr={qr} fixed />
+                <p className={cn(note, skin.QrFrame ? "mt-5" : "mt-3")}>
+                  Tunjukkan QR ini kepada penerima tamu saat tiba di lokasi acara.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
+const EXPORT_CARD_W = 360;
+const EXPORT_PAD = "84px 64px 104px";
+const EXPORT_W = EXPORT_CARD_W + 128;
+
+/** Bahan kartu (+ tekstur tema) dan ornamen tema; sama di dialog & gambar. */
+function CardBacking({ skin, tag }: { skin: CheckinSkin; tag?: boolean }) {
+  const { Underlay, Ornaments } = skin;
+  return (
+    <>
+      <div
+        aria-hidden
+        data-inv-checkin-surface={tag ? "" : undefined}
+        className="absolute inset-0 overflow-hidden"
+        style={{
+          background: CK.card,
+          borderRadius: CK.radius,
+          border: `1px solid ${CK.border}`,
+          boxShadow: "0 24px 60px rgb(0 0 0 / 0.45)",
+          ...skin.card,
+        }}
+      >
+        {Underlay && <Underlay />}
+      </div>
+      {/* ornamen tema: boleh menjorok keluar kartu, di bawah isi */}
+      {Ornaments && (
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <Ornaments />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Kicker, judul "QR Check-in", pemisah, dan nama acara + tanggal. */
+function CardHead({ skin, meta, tag }: { skin: CheckinSkin; meta: EventMeta; tag?: boolean }) {
+  const { Divider } = skin;
+  return (
+    <>
+      {skin.kicker && (
+        <p
+          className="mb-1 text-[11px] tracking-[0.28em] uppercase opacity-75"
+          style={skin.kickerStyle}
+        >
+          {skin.kicker}
+        </p>
+      )}
+      <p
+        className="text-[30px] leading-tight"
+        style={{ fontFamily: CK.title, color: CK.titleColor, ...skin.title }}
+        data-inv-checkin-title={tag ? "" : undefined}
+      >
+        QR Check-in
+      </p>
+      {Divider ? (
+        <Divider />
+      ) : (
+        <div aria-hidden className="mx-auto mt-2 mb-3 h-px w-16" style={{ background: CK.line }} />
+      )}
+      {meta && (
+        <p
+          className="mb-3 text-[12.5px] leading-snug tracking-[0.04em] opacity-80"
+          data-inv-checkin-meta={tag ? "" : undefined}
+        >
+          {meta.title}
+          {meta.date && (
+            <>
+              <br />
+              {meta.date}
+            </>
+          )}
+        </p>
+      )}
+    </>
+  );
+}
+
+/** Nama tamu + ubin QR. `fixed`: lebar ubin tetap (gambar yang disimpan). */
+function PassFace({
+  skin,
+  pass,
+  qr,
+  tag,
+  fixed,
+}: {
+  skin: CheckinSkin;
+  pass: Pass;
+  qr: string | null;
+  tag?: boolean;
+  fixed?: boolean;
+}) {
+  const { QrFrame } = skin;
+  return (
+    <>
+      <p
+        className="text-xl font-semibold break-words"
+        style={{ fontFamily: CK.name, ...skin.name }}
+        data-inv-checkin-name={tag ? "" : undefined}
+      >
+        {pass.name}
+      </p>
+      <div
+        data-inv-checkin-tile={tag ? "" : undefined}
+        className={cn(
+          "relative mx-auto",
+          fixed ? "w-[240px]" : "w-[min(240px,66vw)]",
+          QrFrame ? "mt-4" : "mt-3",
+        )}
+        style={{
+          background: CK.tile,
+          color: CK.qr,
+          padding: CK.tilePad,
+          borderRadius: `calc(${CK.radius} * 0.6)`,
+        }}
+      >
+        <div
+          className="grid aspect-square w-full place-items-center overflow-hidden"
+          style={{ borderRadius: `calc(${CK.radius} * 0.4)` }}
+        >
+          {qr ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={qr}
+              alt={tag ? `QR check-in untuk ${pass.name}` : ""}
+              width={240}
+              height={240}
+              className="size-full"
+              data-inv-checkin-qr={tag ? "" : undefined}
+            />
+          ) : (
+            <span className="text-sm leading-relaxed opacity-80">Membuat QR…</span>
+          )}
+        </div>
+        {QrFrame && (
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <QrFrame />
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+type EventMeta = { title: string; date: string | null } | null;
+
 /** "Pernikahan Nadia & Jorgi" + "Sabtu, 20 Desember 2026" untuk kepala kartu. */
-function useEventMeta(): { title: string; date: string | null } | null {
+function useEventMeta(): EventMeta {
   const { inv } = useInvitation();
   return useMemo(() => {
     const events = inv.data.events;

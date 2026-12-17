@@ -145,6 +145,24 @@ async function qrText(p: Page) {
   })()`)) as string | null;
 }
 
+/** "Simpan QR" memakai gambar kartu bertema: tunggu jadi, lalu dekode QR di dalamnya. */
+async function savedCardText(p: Page) {
+  for (let i = 0; i < 40; i++) {
+    if (await p.$('[data-inv-checkin-save="card"]')) break;
+    await sleep(250);
+  }
+  return (await p.evaluate(`(async () => {
+    const a = document.querySelector('[data-inv-checkin-save="card"]');
+    if (!a) return null;
+    const bmp = await createImageBitmap(await (await fetch(a.href)).blob());
+    const c = document.createElement("canvas");
+    c.width = bmp.width; c.height = bmp.height;
+    const g = c.getContext("2d"); g.drawImage(bmp, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height);
+    return window.__jsQR(d.data, d.width, d.height)?.data ?? "tak terbaca";
+  })()`)) as string | null;
+}
+
 async function injectDecoder(p: Page) {
   const src = fs.readFileSync(createRequire(import.meta.url).resolve("jsqr/dist/jsQR.js"), "utf8");
   await p.evaluate(
@@ -239,6 +257,11 @@ async function themeCase(
           new URL(text).pathname === `/${slug}` &&
           new URL(text).searchParams.get("g") === personal.slug,
         `${themeId}: isi QR = link tamu (${text})`,
+      );
+      const saved = await savedCardText(p);
+      check(
+        saved === text,
+        `${themeId}: "Simpan QR" = gambar kartu bertema, QR terbaca (${saved})`,
       );
       await shot(p, `${themeId}-qr`);
       await p.keyboard.press("Escape");
