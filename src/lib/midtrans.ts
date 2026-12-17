@@ -3,7 +3,7 @@ import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 
 /**
- * MIDTRANS — pembayaran pesanan website lewat QRIS (Core API), tampilan bayar
+ * MIDTRANS — pembayaran pesanan website lewat QRIS (Core API, kanal "qris"), tampilan bayar
  * buatan sendiri di /pesan/selesai. Kunci diisi pemilik di env:
  *   MIDTRANS_SERVER_KEY (izin Core API: Write), MIDTRANS_IS_PRODUCTION
  *   ("true" = production, selain itu sandbox), MIDTRANS_SIGNATURE_KEY (opsional).
@@ -39,18 +39,31 @@ export interface QrisRequest {
   customer: { name: string; email: string; phone?: string | null };
 }
 
+/** Kanal QR Core API, urut prioritas: QRIS dulu, GoPay (QR-nya juga QRIS) sebagai cadangan. */
+type QrChannel = "qris" | "gopay";
+const QR_CHANNELS: readonly QrChannel[] = ["qris", "gopay"];
+
 /**
  * Buat transaksi QR → isi QR (qrString, digambar sendiri di halaman bayar) bila
  * Midtrans mengirimnya, URL gambar QR dari Midtrans & batas waktu bayar.
  *
- * Memakai kanal GoPay (payment_type "gopay"): kanal "qris" terpisah belum aktif
- * di akun production (402 "Payment channel is not activated"), sedangkan QR
- * GoPay sudah berstandar QRIS — bisa dibayar dari e-wallet & m-banking apa pun.
- * Respons GoPay tidak memuat qr_string, jadi halaman bayar menampilkan gambar
- * QR dari URL "generate-qr-code".
+ * Kanal utama "qris" (acquirer GoPay): tercatat sebagai QRIS di Midtrans dengan
+ * tarif QRIS. Bila kanal itu belum aktif di akun (402 "Payment channel is not
+ * activated"), dicoba kanal "gopay" — QR-nya juga berstandar QRIS, bisa dibayar
+ * dari e-wallet & m-banking apa pun. Respons keduanya tidak selalu memuat
+ * qr_string, jadi halaman bayar memakai gambar QR dari URL "generate-qr-code".
+ * Kedua kanal 402 → MidtransChannelInactiveError (pemanggil beralih ke Snap).
  */
 export async function createQrisCharge(req: QrisRequest) {
   if (!midtransConfigured()) throw new MidtransError("Midtrans belum dikonfigurasi.");
+  for (const channel of QR_CHANNELS) {
+    const res = await chargeQr(req, channel);
+    if (res !== "inactive") return res;
+  }
+  throw new MidtransChannelInactiveError("Kanal Core API belum aktif.");
+}
+
+async function chargeQr(req: QrisRequest, channel: QrChannel) {
   const res = await fetch(`${apiBase()}/v2/charge`, {
     method: "POST",
     headers: {
@@ -59,7 +72,7 @@ export async function createQrisCharge(req: QrisRequest) {
       Authorization: authHeader(),
     },
     body: JSON.stringify({
-      payment_type: "gopay",
+      payment_type: channel,
       transaction_details: { order_id: req.orderId, gross_amount: req.amount },
       item_details: req.items.map((i) => ({ ...i, name: i.name.slice(0, 50) })),
       customer_details: {
@@ -67,7 +80,9 @@ export async function createQrisCharge(req: QrisRequest) {
         email: req.customer.email,
         ...(req.customer.phone ? { phone: req.customer.phone } : {}),
       },
-      gopay: { enable_callback: false },
+      ...(channel === "qris"
+        ? { qris: { acquirer: "gopay" } }
+        : { gopay: { enable_callback: false } }),
       custom_expiry: { expiry_duration: QRIS_EXPIRY_MINUTES, unit: "minute" },
     }),
     signal: AbortSignal.timeout(15000),
@@ -83,13 +98,12 @@ export async function createQrisCharge(req: QrisRequest) {
   const qrString = body?.qr_string ?? null;
   if (!res.ok || (!qrString && !qrImageUrl) || !String(body?.status_code).startsWith("2")) {
     console.error(
-      "[midtrans] charge QRIS gagal",
+      `[midtrans] charge QR (${channel}) gagal`,
       res.status,
       body?.status_code,
       body?.status_message,
     );
-    if (String(body?.status_code) === "402")
-      throw new MidtransChannelInactiveError("Kanal Core API belum aktif.");
+    if (String(body?.status_code) === "402") return "inactive" as const;
     throw new MidtransError("Gagal membuat QRIS. Coba lagi sebentar lagi.");
   }
   // expiry_time Midtrans: "YYYY-MM-DD HH:mm:ss" waktu Jakarta (UTC+7)
@@ -97,6 +111,7 @@ export async function createQrisCharge(req: QrisRequest) {
     ? new Date(`${body.expiry_time.replace(" ", "T")}+07:00`)
     : new Date(Date.now() + QRIS_EXPIRY_MINUTES * 60_000);
   return {
+    channel,
     qrString,
     qrImageUrl,
     expiresAt: Number.isNaN(exp.getTime())

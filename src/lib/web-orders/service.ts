@@ -337,7 +337,7 @@ export async function getWebOrderView(
         ? order.redirectUrl
         : null,
     qr:
-      // qrString: QR digambar sendiri; tanpa itu (kanal GoPay) → gambar QR Midtrans
+      // qrString: QR digambar sendiri; tanpa itu (kanal QRIS/GoPay) → gambar QR Midtrans
       order.status === "PENDING" &&
       (order.qrString || (order.redirectUrl && !isSnapUrl(order.redirectUrl))) &&
       order.qrExpiresAt

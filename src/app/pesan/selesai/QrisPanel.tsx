@@ -12,7 +12,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /**
  * Halaman bayar QRIS buatan sendiri: QR digambar di browser dari qr_string
  * Midtrans (library dimuat hanya di sini) — atau, bila Midtrans hanya memberi
- * gambar (kanal GoPay), gambar QR itu ditampilkan di bingkai yang sama —
+ * gambar (kanal QRIS/GoPay), gambar QR itu ditampilkan di bingkai yang sama —
  * hitung mundur, unduh/simpan QR untuk bayar dari HP yang sama, dan cara bayar.
  * Status dicek ulang oleh OrderResult.
  */
@@ -94,7 +94,7 @@ export function QrisPanel({
             style={{ width: 264, height: 264 }}
           />
         ) : (
-          // gambar QR dari Midtrans (kanal GoPay) — bukan aset statis, jadi <img> biasa
+          // gambar QR dari Midtrans (kanal QRIS/GoPay) — bukan aset statis, jadi <img> biasa
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={qr.imageUrl ?? ""}
