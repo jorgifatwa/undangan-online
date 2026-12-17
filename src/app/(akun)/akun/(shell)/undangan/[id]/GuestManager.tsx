@@ -29,6 +29,7 @@ import {
   Users,
 } from "lucide-react";
 
+import { WaPreviewTip } from "@/components/dashboard/WaPreviewTip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -805,149 +806,154 @@ export function GuestManager({
               )}
             </div>
           ) : (
-            <ul className="divide-y">
-              <li className="text-muted-foreground flex items-center gap-2 py-2 text-xs">
-                <input
-                  type="checkbox"
-                  className="accent-primary size-4"
-                  aria-label="Pilih semua yang tampil"
-                  checked={pageItems.length > 0 && pageItems.every((g) => selected.has(g.id))}
-                  onChange={(e) =>
-                    setSelected(e.target.checked ? new Set(pageItems.map((g) => g.id)) : new Set())
-                  }
-                />
-                Pilih semua di halaman ini ({pageItems.length})
-              </li>
-              {pageItems.map((g) => {
-                const msg = message(g);
-                const isGroup = g.kind === "GROUP";
-                const parent = g.parentId ? byId.get(g.parentId) : null;
-                const ms = isGroup ? memberStats.get(g.id) : null;
-                return (
-                  <li
-                    key={g.id}
-                    className="flex flex-wrap items-center gap-2 py-3"
-                    data-testid="guest-row"
-                  >
-                    <input
-                      type="checkbox"
-                      className="accent-primary size-4"
-                      aria-label={`Pilih ${g.name}`}
-                      checked={selected.has(g.id)}
-                      onChange={() => toggle(g.id)}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
-                        <span className="truncate">{g.name}</span>
-                        {g.kind !== "PERSONAL" && (
-                          <Badge variant="secondary" className="font-normal">
-                            {KIND_LABEL[g.kind]}
-                          </Badge>
-                        )}
-                        {g.group && !isGroup && (
-                          <Badge variant="outline" className="font-normal">
-                            {g.group}
-                          </Badge>
-                        )}
-                        {!isGroup && attendanceBadge(g)}
-                      </p>
-                      <p className="text-muted-foreground text-xs">
-                        {isGroup
-                          ? `${ms?.total ?? 0} anggota mengisi · ${ms?.hadir ?? 0} hadir${ms?.orang ? ` (${ms.orang} orang)` : ""}`
-                          : g.parentId
-                            ? `Mengisi lewat ${parent ? parent.name : "grup (sudah dihapus)"}`
-                            : g.phone
-                              ? `+${g.phone}`
-                              : "tanpa nomor"}
-                        {!g.parentId && (
-                          <>
-                            {" · "}
-                            {g.sentAt ? (
-                              <span className="text-emerald-700">
-                                terkirim {new Date(g.sentAt).toLocaleDateString("id-ID")}
-                              </span>
-                            ) : (
-                              "belum dikirim"
-                            )}
-                          </>
-                        )}
-                      </p>
-                    </div>
-                    {/* HP: tombol di baris kedua (nama tidak terhimpit) */}
-                    {!g.parentId && (
-                      <div className="flex w-full gap-2 pl-6 sm:w-auto sm:pl-0">
-                        {g.kind !== "PAPER" && (
-                          <Button
-                            asChild
-                            size="sm"
-                            className="bg-[#1f9d55] text-white hover:bg-[#1f9d55]/90"
-                          >
-                            <a
-                              href={waLink(msg, isGroup ? null : g.phone)}
-                              target="_blank"
-                              rel="noreferrer"
-                              onClick={() => !g.sentAt && markSent([g.id], true)}
+            <>
+              <WaPreviewTip className="pb-1" />
+              <ul className="divide-y">
+                <li className="text-muted-foreground flex items-center gap-2 py-2 text-xs">
+                  <input
+                    type="checkbox"
+                    className="accent-primary size-4"
+                    aria-label="Pilih semua yang tampil"
+                    checked={pageItems.length > 0 && pageItems.every((g) => selected.has(g.id))}
+                    onChange={(e) =>
+                      setSelected(
+                        e.target.checked ? new Set(pageItems.map((g) => g.id)) : new Set(),
+                      )
+                    }
+                  />
+                  Pilih semua di halaman ini ({pageItems.length})
+                </li>
+                {pageItems.map((g) => {
+                  const msg = message(g);
+                  const isGroup = g.kind === "GROUP";
+                  const parent = g.parentId ? byId.get(g.parentId) : null;
+                  const ms = isGroup ? memberStats.get(g.id) : null;
+                  return (
+                    <li
+                      key={g.id}
+                      className="flex flex-wrap items-center gap-2 py-3"
+                      data-testid="guest-row"
+                    >
+                      <input
+                        type="checkbox"
+                        className="accent-primary size-4"
+                        aria-label={`Pilih ${g.name}`}
+                        checked={selected.has(g.id)}
+                        onChange={() => toggle(g.id)}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
+                          <span className="truncate">{g.name}</span>
+                          {g.kind !== "PERSONAL" && (
+                            <Badge variant="secondary" className="font-normal">
+                              {KIND_LABEL[g.kind]}
+                            </Badge>
+                          )}
+                          {g.group && !isGroup && (
+                            <Badge variant="outline" className="font-normal">
+                              {g.group}
+                            </Badge>
+                          )}
+                          {!isGroup && attendanceBadge(g)}
+                        </p>
+                        <p className="text-muted-foreground text-xs">
+                          {isGroup
+                            ? `${ms?.total ?? 0} anggota mengisi · ${ms?.hadir ?? 0} hadir${ms?.orang ? ` (${ms.orang} orang)` : ""}`
+                            : g.parentId
+                              ? `Mengisi lewat ${parent ? parent.name : "grup (sudah dihapus)"}`
+                              : g.phone
+                                ? `+${g.phone}`
+                                : "tanpa nomor"}
+                          {!g.parentId && (
+                            <>
+                              {" · "}
+                              {g.sentAt ? (
+                                <span className="text-emerald-700">
+                                  terkirim {new Date(g.sentAt).toLocaleDateString("id-ID")}
+                                </span>
+                              ) : (
+                                "belum dikirim"
+                              )}
+                            </>
+                          )}
+                        </p>
+                      </div>
+                      {/* HP: tombol di baris kedua (nama tidak terhimpit) */}
+                      {!g.parentId && (
+                        <div className="flex w-full gap-2 pl-6 sm:w-auto sm:pl-0">
+                          {g.kind !== "PAPER" && (
+                            <Button
+                              asChild
+                              size="sm"
+                              className="bg-[#1f9d55] text-white hover:bg-[#1f9d55]/90"
                             >
-                              <MessageCircle /> {isGroup ? "Kirim ke grup" : "WhatsApp"}
-                            </a>
+                              <a
+                                href={waLink(msg, isGroup ? null : g.phone)}
+                                target="_blank"
+                                rel="noreferrer"
+                                onClick={() => !g.sentAt && markSent([g.id], true)}
+                              >
+                                <MessageCircle /> {isGroup ? "Kirim ke grup" : "WhatsApp"}
+                              </a>
+                            </Button>
+                          )}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => void copy(msg, "Pesan disalin")}
+                          >
+                            <Copy /> Pesan
                           </Button>
-                        )}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => void copy(msg, "Pesan disalin")}
-                        >
-                          <Copy /> Pesan
-                        </Button>
-                        <RowMenu
-                          guest={g}
-                          onEdit={() => setEditing(g)}
-                          canShare={canShare}
-                          onShare={() => void shareNative(g)}
-                          onCopyLink={() => void copy(linkOf(g), "Link disalin")}
-                          onDiscord={() =>
-                            void copyAndOpen(
-                              forDiscord(msg),
-                              "https://discord.com/channels/@me",
-                              "Pesan disalin — tempel di Discord",
-                              g,
-                            )
-                          }
-                          onInstagram={() =>
-                            void copyAndOpen(
-                              plain(msg),
-                              "https://www.instagram.com/direct/inbox/",
-                              "Pesan disalin — tempel di DM Instagram",
-                              g,
-                            )
-                          }
-                          onAttendance={(a) => setAttendance([g.id], a)}
-                          onMarkSent={(s) => markSent([g.id], s)}
-                          onDelete={() =>
-                            void removeGuests(
-                              [g.id],
-                              isGroup ? `undangan grup "${g.name}"` : `tamu "${g.name}"`,
-                              isGroup,
-                            )
-                          }
-                        />
-                      </div>
-                    )}
-                    {g.parentId && (
-                      <div className="flex w-full justify-end gap-2 pl-6 sm:w-auto sm:pl-0">
-                        <RowMenu
-                          guest={g}
-                          onEdit={() => setEditing(g)}
-                          canShare={false}
-                          onAttendance={(a) => setAttendance([g.id], a)}
-                          onDelete={() => void removeGuests([g.id], `tamu "${g.name}"`, false)}
-                        />
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+                          <RowMenu
+                            guest={g}
+                            onEdit={() => setEditing(g)}
+                            canShare={canShare}
+                            onShare={() => void shareNative(g)}
+                            onCopyLink={() => void copy(linkOf(g), "Link disalin")}
+                            onDiscord={() =>
+                              void copyAndOpen(
+                                forDiscord(msg),
+                                "https://discord.com/channels/@me",
+                                "Pesan disalin — tempel di Discord",
+                                g,
+                              )
+                            }
+                            onInstagram={() =>
+                              void copyAndOpen(
+                                plain(msg),
+                                "https://www.instagram.com/direct/inbox/",
+                                "Pesan disalin — tempel di DM Instagram",
+                                g,
+                              )
+                            }
+                            onAttendance={(a) => setAttendance([g.id], a)}
+                            onMarkSent={(s) => markSent([g.id], s)}
+                            onDelete={() =>
+                              void removeGuests(
+                                [g.id],
+                                isGroup ? `undangan grup "${g.name}"` : `tamu "${g.name}"`,
+                                isGroup,
+                              )
+                            }
+                          />
+                        </div>
+                      )}
+                      {g.parentId && (
+                        <div className="flex w-full justify-end gap-2 pl-6 sm:w-auto sm:pl-0">
+                          <RowMenu
+                            guest={g}
+                            onEdit={() => setEditing(g)}
+                            canShare={false}
+                            onAttendance={(a) => setAttendance([g.id], a)}
+                            onDelete={() => void removeGuests([g.id], `tamu "${g.name}"`, false)}
+                          />
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
           )}
           {guests !== null && shown.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2">

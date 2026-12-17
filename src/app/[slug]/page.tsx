@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { sanitizeGuestName } from "@/lib/guest";
 import { guestbookStats } from "@/lib/guestbook/service";
+import { warmInvitationOg } from "@/lib/og/invitation-image";
 import { getPublicInvitation } from "@/lib/invitations/public";
 import { metaDescription, metaTitle, shareInfo } from "@/lib/invitations/share";
 import { invitationAddons } from "@/lib/orders/service";
@@ -36,6 +37,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const parsed = inv ? parseInvitationData(inv.eventType, inv.data) : null;
   if (!inv || !parsed?.ok)
     return { title: { absolute: `Undangan · ${siteConfig.name}` }, robots: ROBOTS };
+  // WhatsApp mengambil halaman dulu, lalu gambarnya → mulai buat gambar sekarang
+  warmInvitationOg(inv);
 
   const info = shareInfo(parsed.value);
   const guest = sanitizeGuestName((await searchParams).to);

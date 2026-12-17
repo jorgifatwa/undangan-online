@@ -15,6 +15,7 @@ import {
 import { guestLink } from "@/lib/site";
 
 import { saveShareTemplateAction } from "./share-actions";
+import { WaPreviewTip } from "@/components/dashboard/WaPreviewTip";
 
 /**
  * Bagikan lewat WhatsApp: nama tamu → link personal (?to=Nama), template pesan
@@ -258,6 +259,7 @@ export function ShareDialog({
           Untuk tamu berikutnya, ganti nama (dan nomor) lalu kirim lagi.
           {phone ? "" : " Tanpa nomor, WhatsApp akan meminta Anda memilih kontak."}
         </p>
+        <WaPreviewTip className="mt-1" />
       </div>
     </div>
   );

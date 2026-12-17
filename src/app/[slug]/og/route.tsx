@@ -1,12 +1,5 @@
-import { ImageResponse } from "next/og";
-import sharp from "sharp";
-
 import { getPublicInvitation } from "@/lib/invitations/public";
-import { shareInfo } from "@/lib/invitations/share";
-import { coverPhotoDataUri } from "@/lib/og/photo";
-import { genericOg, invitationOg, OG_SIZE } from "@/lib/og/render";
-import { parseInvitationData } from "@/schemas";
-import { getManifest } from "@/themes/registry";
+import { invitationOgJpeg } from "@/lib/og/invitation-image";
 
 /**
  * Gambar pratinjau link undangan (og:image). URL di metadata membawa ?v={versi}
@@ -16,7 +9,7 @@ import { getManifest } from "@/themes/registry";
  *
  * Satori menghasilkan PNG ±240 KB (gradien sulit dikompres) — mendekati batas
  * ±300 KB yang aman untuk pratinjau WhatsApp — jadi diubah ke JPEG (target < 150 KB,
- * termasuk versi dengan foto cover).
+ * termasuk versi dengan foto cover). Pembuatan & simpanan: lib/og/invitation-image.ts.
  */
 export const runtime = "nodejs";
 
@@ -35,33 +28,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
       headers: { ...HEADERS, "Cache-Control": "no-store" },
     });
 
-  const parsed = parseInvitationData(inv.eventType, inv.data);
-  const manifest = getManifest(inv.themeId);
-  const ok = parsed.ok && manifest;
-  // Pengaturan pemilik: foto sampul (bawaan) / foto khusus / tanpa foto (teks)
-  const sp = parsed.ok ? parsed.value.data.sharePreview : undefined;
-  const cover =
-    ok && parsed.ok && sp?.image !== "none"
-      ? sp?.image === "custom" && sp.photo
-        ? sp.photo
-        : parsed.value.eventType === "WEDDING"
-          ? parsed.value.data.photos.cover
-          : parsed.value.data.celebrant.photo
-      : undefined;
-  const { node, fonts } =
-    ok && parsed.ok && manifest
-      ? await invitationOg(
-          shareInfo(parsed.value),
-          {
-            id: manifest.id,
-            background: manifest.thumbnail.background,
-            foreground: manifest.thumbnail.foreground,
-          },
-          await coverPhotoDataUri(cover),
-        )
-      : await genericOg();
-  const png = Buffer.from(await new ImageResponse(node, { ...OG_SIZE, fonts }).arrayBuffer());
-  const jpg = await sharp(png).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
+  const jpg = await invitationOgJpeg(inv);
   return new Response(new Uint8Array(jpg), {
     headers: { ...HEADERS, "Content-Type": "image/jpeg", "Content-Length": String(jpg.length) },
   });

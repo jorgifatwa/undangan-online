@@ -3,6 +3,7 @@
 import { Check, Copy, Link2, MessageCircle, PenLine, Plus, RotateCcw, Share2 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { WaPreviewTip } from "@/components/dashboard/WaPreviewTip";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -247,6 +248,7 @@ export function MessageSheet({
               </Button>
             )}
           </div>
+          <WaPreviewTip className="mt-2" />
         </div>
       </SheetContent>
     </Sheet>
