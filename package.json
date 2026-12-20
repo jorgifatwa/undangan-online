@@ -52,6 +52,7 @@
     "admin:create": "tsx --env-file=.env scripts/admin-create.ts",
     "e2e:admin": "tsx --env-file=.env --conditions=react-server scripts/e2e-admin.ts",
     "e2e:web-order": "tsx --env-file=.env --conditions=react-server scripts/e2e-web-order.ts",
+    "e2e:voucher": "tsx --env-file=.env --conditions=react-server scripts/e2e-voucher.ts",
     "e2e:claim-flow": "tsx --env-file=.env --conditions=react-server scripts/e2e-claim-flow.ts",
     "e2e:retention": "tsx --env-file=.env --conditions=react-server scripts/e2e-retention.ts",
     "e2e:publish": "tsx --env-file=.env --conditions=react-server scripts/e2e-publish.ts",

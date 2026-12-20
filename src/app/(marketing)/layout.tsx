@@ -1,6 +1,7 @@
 import { RevealObserver } from "@/components/marketing/Reveal";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
+import { VoucherCapture } from "@/components/marketing/VoucherCapture";
 
 import { SiteFonts } from "../site-fonts";
 import "./marketing.css";
@@ -15,6 +16,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <SiteFooter />
       </div>
       <RevealObserver />
+      <VoucherCapture />
     </SiteFonts>
   );
 }

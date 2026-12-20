@@ -39,6 +39,8 @@ export async function notifyPaidOrder(o: {
   buyerEmail: string;
   buyerPhone: string | null;
   paymentType: string | null;
+  voucherCode?: string | null;
+  discount?: number;
 }) {
   const theme = getManifest(o.themeId)?.name ?? o.themeId;
   return sendToAdmins(
@@ -49,6 +51,9 @@ export async function notifyPaidOrder(o: {
       `No. pesanan : ${o.midtransOrderId}`,
       `Nominal     : ${formatRupiah(o.amount)}${o.paymentType ? ` (${o.paymentType})` : ""}`,
       `Tema        : ${theme}`,
+      ...(o.voucherCode
+        ? [`Voucher     : ${o.voucherCode} (−${formatRupiah(o.discount ?? 0)})`]
+        : []),
       `Pemesan     : ${o.buyerName} · ${o.buyerEmail}${o.buyerPhone ? ` · +${o.buyerPhone}` : ""}`,
       "",
       "Link khusus sudah dikirim otomatis ke email pemesan.",

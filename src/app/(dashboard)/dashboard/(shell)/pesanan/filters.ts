@@ -24,6 +24,7 @@ export function orderWhere(
             { buyerName: { contains: q, mode: "insensitive" } },
             { buyerEmail: { contains: q, mode: "insensitive" } },
             { midtransOrderId: { contains: q.toUpperCase() } },
+            { voucherCode: { contains: q.toUpperCase().replace(/\s+/g, "") } },
             { buyerPhone: { contains: q.replace(/\D/g, "") || "—" } },
           ],
         }

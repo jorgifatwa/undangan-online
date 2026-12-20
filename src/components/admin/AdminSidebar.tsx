@@ -10,6 +10,7 @@ import {
   Settings,
   ShoppingBag,
   Sparkles,
+  TicketPercent,
   Users,
 } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
@@ -44,6 +45,7 @@ const NAV = [
   { href: "/dashboard", label: "Ringkasan", icon: LayoutDashboard, exact: true },
   { href: "/dashboard/link-khusus", label: "Link khusus", icon: Link2, badge: "open" as const },
   { href: "/dashboard/pesanan", label: "Pesanan website", icon: ShoppingBag },
+  { href: "/dashboard/voucher", label: "Voucher & mitra", icon: TicketPercent },
   { href: "/dashboard/pengguna", label: "Pengguna", icon: Users },
   { href: "/dashboard/sistem", label: "Sistem & log", icon: Activity },
   { href: "/dashboard/pengaturan", label: "Pengaturan", icon: Settings },

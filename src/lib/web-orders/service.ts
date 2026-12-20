@@ -10,6 +10,7 @@ import { newPassword } from "@/lib/admin/password";
 import { claimUrl, customerLoginUrl } from "@/lib/claims/messages";
 import { createClaim } from "@/lib/claims/service";
 import { db } from "@/lib/db";
+import { checkVoucher, findVoucher } from "@/lib/vouchers";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { claimLinkEmail } from "@/lib/email-templates";
 import { normalizeWaNumber } from "@/lib/invitations/share";
@@ -58,6 +59,8 @@ export interface CreateWebOrderInput {
   buyerName: string;
   buyerPhone?: string | null;
   buyerEmail: string;
+  /** Kode voucher (opsional); potongan dihitung ulang di server. */
+  voucherCode?: string | null;
 }
 
 /** Buat pesanan + transaksi Midtrans. viewKey hanya dikembalikan sekali (disimpan browser). */
@@ -95,6 +98,15 @@ export async function createWebOrder(input: CreateWebOrderInput) {
   if (!midtransConfigured() && !simulationAllowed())
     throw new WebOrderError("Pembayaran online belum aktif. Silakan hubungi kami lewat WhatsApp.");
 
+  // voucher: dihitung ulang di server (harga di browser hanya tampilan)
+  let voucher: { id: string; code: string; discount: number } | null = null;
+  if (input.voucherCode?.trim()) {
+    const v = checkVoucher(await findVoucher(input.voucherCode), price);
+    if (!v.ok) throw new WebOrderError(v.error);
+    voucher = { id: v.voucher.id, code: v.voucher.code, discount: v.discount };
+  }
+  const amount = price - (voucher?.discount ?? 0);
+
   const viewKey = randomBytes(24).toString("base64url");
   const order = await db.webOrder.create({
     data: {
@@ -106,7 +118,11 @@ export async function createWebOrder(input: CreateWebOrderInput) {
       buyerName: input.buyerName,
       buyerPhone: phone,
       buyerEmail: input.buyerEmail,
-      amount: price,
+      amount,
+      listPrice: price,
+      discount: voucher?.discount ?? 0,
+      voucherId: voucher?.id ?? null,
+      voucherCode: voucher?.code ?? null,
       viewKeyHash: hashKey(viewKey),
     },
   });
@@ -115,8 +131,21 @@ export async function createWebOrder(input: CreateWebOrderInput) {
 
   const req = {
     orderId: order.midtransOrderId,
-    amount: price,
-    items: [{ id: manifest.id, name: `Undangan tema ${manifest.name}`, price, quantity: 1 }],
+    amount,
+    // Midtrans mewajibkan jumlah item = amount → potongan voucher sebagai item negatif
+    items: [
+      { id: manifest.id, name: `Undangan tema ${manifest.name}`, price, quantity: 1 },
+      ...(voucher
+        ? [
+            {
+              id: "voucher",
+              name: `Voucher ${voucher.code}`,
+              price: -voucher.discount,
+              quantity: 1,
+            },
+          ]
+        : []),
+    ],
     customer: { name: input.buyerName, email: input.buyerEmail, phone },
   };
   try {
@@ -158,9 +187,10 @@ export async function applyPaymentOutcome(
   const order = await db.webOrder.findUnique({ where: { midtransOrderId } });
   if (!order) return null;
   if (outcome === "paid") {
-    if (order.status !== "PAID")
-      await db.webOrder.update({
-        where: { id: order.id },
+    if (order.status !== "PAID") {
+      // updateMany bersyarat = kunci: webhook ganda tidak menghitung voucher dua kali
+      const moved = await db.webOrder.updateMany({
+        where: { id: order.id, status: { not: "PAID" } },
         data: {
           status: "PAID",
           paidAt: new Date(),
@@ -168,6 +198,11 @@ export async function applyPaymentOutcome(
           rawNotification: (raw ?? undefined) as Prisma.InputJsonValue | undefined,
         },
       });
+      if (moved.count === 1 && order.voucherId)
+        await db.voucher
+          .update({ where: { id: order.voucherId }, data: { usedCount: { increment: 1 } } })
+          .catch(() => null); // voucher sudah dihapus admin → abaikan
+    }
     await fulfil(order.id);
   } else if (outcome !== "pending" && order.status === "PENDING") {
     await db.webOrder.update({

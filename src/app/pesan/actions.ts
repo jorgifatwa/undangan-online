@@ -1,8 +1,12 @@
 "use server";
 
+import { headers } from "next/headers";
 import { z } from "zod";
 
+import { clientIp } from "@/lib/guestbook/ip";
 import { MidtransError } from "@/lib/midtrans";
+import { themePrice } from "@/lib/pricing";
+import { checkVoucher, findVoucher, normalizeVoucherCode } from "@/lib/vouchers";
 import {
   applyPaymentOutcome,
   createWebOrder,
@@ -27,6 +31,7 @@ export async function createWebOrderAction(input: {
   eventType: "WEDDING" | "BIRTHDAY";
   data: unknown;
   buyer: { name: string; email: string; phone?: string };
+  voucherCode?: string | null;
 }): Promise<R<{ orderId: string; viewKey: string; redirectUrl: string }>> {
   const buyer = buyerSchema.safeParse(input?.buyer);
   if (!buyer.success) return { ok: false, error: buyer.error.issues[0].message };
@@ -41,6 +46,7 @@ export async function createWebOrderAction(input: {
       buyerName: buyer.data.name,
       buyerEmail: buyer.data.email,
       buyerPhone: buyer.data.phone || null,
+      voucherCode: input.voucherCode ? String(input.voucherCode).slice(0, 40) : null,
     });
     return {
       ok: true,
@@ -75,4 +81,33 @@ export async function simulatePayAction(
   await applyPaymentOutcome(view.orderId, "paid");
   const fresh = await getWebOrderView(view.orderId, viewKey);
   return fresh ? { ok: true, order: fresh } : { ok: false, error: "Pesanan tidak ditemukan." };
+}
+
+// Pembatas cek voucher per IP (memori per instance): cegah tebak kode massal.
+const VOUCHER_TRIES = 12;
+const VOUCHER_WINDOW_MS = 10 * 60_000;
+const voucherTries = ((globalThis as { __voucherTries?: Map<string, number[]> }).__voucherTries ??=
+  new Map<string, number[]>());
+
+/** Cek kode voucher untuk tema ini → potongan & total (dihitung ulang saat memesan). */
+export async function checkVoucherAction(
+  themeId: string,
+  code: string,
+): Promise<R<{ code: string; discount: number; total: number }>> {
+  const ip = clientIp(await headers());
+  const now = Date.now();
+  const recent = (voucherTries.get(ip) ?? []).filter((t) => now - t < VOUCHER_WINDOW_MS);
+  if (recent.length >= VOUCHER_TRIES)
+    return { ok: false, error: "Terlalu banyak percobaan kode. Coba lagi dalam beberapa menit." };
+  voucherTries.set(ip, [...recent, now]);
+  if (voucherTries.size > 5000) voucherTries.clear();
+
+  const price = themePrice(String(themeId));
+  if (price === null) return { ok: false, error: "Tema tidak tersedia." };
+  const normalized = normalizeVoucherCode(String(code ?? ""));
+  if (!normalized) return { ok: false, error: "Masukkan kode voucher." };
+  const r = checkVoucher(await findVoucher(normalized), price);
+  return r.ok
+    ? { ok: true, code: r.voucher.code, discount: r.discount, total: r.total }
+    : { ok: false, error: r.error };
 }

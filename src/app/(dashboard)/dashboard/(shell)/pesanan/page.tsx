@@ -76,7 +76,7 @@ export default async function OrdersPage({
         <CardContent>
           <DataToolbar
             className="mb-4"
-            searchPlaceholder="Cari nama, email, WA, no. pesanan"
+            searchPlaceholder="Cari nama, email, WA, no. pesanan, voucher"
             filters={[
               {
                 key: "status",
@@ -144,6 +144,11 @@ export default async function OrdersPage({
                       </TableCell>
                       <TableCell className="text-right align-top font-medium tabular-nums">
                         {formatRupiah(o.amount)}
+                        {o.voucherCode && (
+                          <p className="text-muted-foreground text-xs font-normal">
+                            {o.voucherCode} −{formatRupiah(o.discount)}
+                          </p>
+                        )}
                       </TableCell>
                       <TableCell className="align-top">
                         <Badge variant="secondary" className={st.className}>

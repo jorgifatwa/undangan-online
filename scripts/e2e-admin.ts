@@ -119,6 +119,8 @@ async function main() {
       "/dashboard/pengguna?tab=pembeli",
       "/dashboard/sistem",
       "/dashboard/link-khusus",
+      "/dashboard/voucher",
+      "/dashboard/voucher?status=aktif&q=x",
     ]) {
       const r = await get(p, token);
       check(r.status === 200, `${p} → ${r.status}`);
