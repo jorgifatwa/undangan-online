@@ -9,6 +9,7 @@ import { fontClassName as f6 } from "./renda-rimba/fonts";
 import { fontClassName as f7 } from "./suntiang-gadang/fonts";
 import { fontClassName as f8 } from "./surat-marun/fonts";
 import { fontClassName as f9 } from "./tirai-beludru/fonts";
+import { fontClassName as f10 } from "./untai-kelopak/fonts";
 
 export const THEME_FONT_CLASS: Record<string, string> = {
   "kayon-jawi": f0,
@@ -21,4 +22,5 @@ export const THEME_FONT_CLASS: Record<string, string> = {
   "suntiang-gadang": f7,
   "surat-marun": f8,
   "tirai-beludru": f9,
+  "untai-kelopak": f10,
 };

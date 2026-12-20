@@ -30,7 +30,9 @@ export function DefaultRsvp() {
   const { wishName, showToast } = useInvitation();
   const guestbook = useGuestbook();
   const [name, setName] = useState(wishName ?? "");
-  const [status, setStatus] = useState<Attendance>("HADIR");
+  // Kehadiran WAJIB dipilih sendiri: tanpa pilihan bawaan, agar tamu yang
+  // namanya sudah terisi dari link tidak tercatat "Hadir" karena salah ketuk.
+  const [status, setStatus] = useState<Attendance | null>(null);
   const [pax, setPax] = useState(1);
   const [sent, setSent] = useState(false);
   const [hp, setHp] = useState("");
@@ -41,6 +43,7 @@ export function DefaultRsvp() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return setError("Nama belum diisi.");
+    if (!status) return setError("Pilih kehadiran dulu: Hadir, Tidak Hadir, atau Masih Ragu.");
     setBusy(true);
     const r = await guestbook.submit({ name, attendance: status, pax, website: hp });
     setBusy(false);
@@ -58,7 +61,7 @@ export function DefaultRsvp() {
         {sent ? (
           <p className="py-6 text-center">
             Terima kasih, <strong>{name}</strong>! Konfirmasi{" "}
-            <strong>{ATTENDANCE_LABEL[status]}</strong>
+            <strong>{status && ATTENDANCE_LABEL[status]}</strong>
             {status === "HADIR" ? ` untuk ${pax} orang` : ""} sudah kami terima.
           </p>
         ) : (
@@ -81,7 +84,10 @@ export function DefaultRsvp() {
                   <button
                     key={a.value}
                     type="button"
-                    onClick={() => setStatus(a.value)}
+                    onClick={() => {
+                      setStatus(a.value);
+                      setError(null);
+                    }}
                     aria-pressed={status === a.value}
                     className="min-h-11 rounded-lg px-2 text-xs font-semibold transition-colors"
                     style={

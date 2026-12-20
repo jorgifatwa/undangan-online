@@ -70,6 +70,32 @@ Perintah ini membuat kerangka yang langsung tampil di `/tema` dan
 
 Untuk menghapus tema, hapus foldernya lalu jalankan `pnpm themes:sync`.
 
+### Tema kelas Basic (kerangka `_shared/basic`)
+
+Tema Basic (Rp20–25rb, galeri 6 foto) dibuat cepat dari kerangka bersama.
+Contohnya `untai-kelopak`. Tema baru cukup menyediakan:
+
+1. **Ornamen SVG** berlapis hitam, yang dipakai sebagai CSS mask:
+   - sudut kiri atas (viewBox 300×260): `corner-{leaf,petal,line,dot}.svg`;
+   - pembatas (viewBox 260×56): `divider-{leaf,flower}.svg`.
+
+   Pasang lewat `theme.css` dengan variabel `--b-corner-*` dan `--b-divider-*`.
+
+2. **Token varian** `--inv-orn-{leaf,petal,line,dot}` untuk warna ornamen, di
+   samping token biasa. Satu set SVG otomatis berganti warna di setiap varian.
+3. **`index.tsx`** berisi `basicTheme({ manifest, fontClassName, assets })`, dan
+   manifest memakai `tier: "basic"`.
+
+Kerangka sudah menyediakan:
+
+- cover dengan untaian bunga di keempat sudut dan foto lengkung kecil;
+- pembatas bunga otomatis di antara section (CSS saja);
+- untaian bunga di dasar undangan setelah penutup;
+- goyang halus ornamen, yang mati di mode ringan dan reduced motion.
+
+Section lain memakai section default `_shared`. Peta tersemat tidak dipakai,
+karena tombol Petunjuk Lokasi sudah ada di kartu acara.
+
 ## 3. Manifest
 
 | Field            | Isi                                                                                                                                                                    |

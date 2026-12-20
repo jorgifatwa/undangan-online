@@ -1,0 +1,183 @@
+/*
+ * Kerangka tema Basic (lihat ./index.tsx). Ornamen = CSS mask dari file SVG
+ * tema (--b-corner-*, --b-divider-*) diwarnai token --inv-orn-*. Hanya
+ * transform/opacity yang dianimasikan.
+ */
+
+.inv-basic {
+  --inv-orn-leaf: var(--inv-accent-2);
+  --inv-orn-petal: var(--inv-accent);
+  --inv-orn-line: var(--inv-primary);
+  --inv-orn-dot: var(--inv-accent);
+}
+
+.inv-basic .b-layer {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--b-mask) center / contain no-repeat;
+  mask: var(--b-mask) center / contain no-repeat;
+}
+.inv-basic .b-leaf {
+  --b-mask: var(--b-corner-leaf);
+  background: var(--inv-orn-leaf);
+}
+.inv-basic .b-petal {
+  --b-mask: var(--b-corner-petal);
+  background: var(--inv-orn-petal);
+}
+.inv-basic .b-line {
+  --b-mask: var(--b-corner-line);
+  background: var(--inv-orn-line);
+}
+.inv-basic .b-dot {
+  --b-mask: var(--b-corner-dot);
+  background: var(--inv-orn-dot);
+}
+
+/* ---- Ornamen sudut (viewBox 300×260, digambar untuk pojok kiri atas) ---- */
+.inv-basic .b-corner {
+  position: absolute;
+  width: var(--b-corner-w, 62%);
+  aspect-ratio: 300 / 260;
+  pointer-events: none;
+  animation: b-sway 7s ease-in-out infinite alternate;
+}
+.inv-basic .b-tl {
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.inv-basic .b-tr {
+  top: 0;
+  right: 0;
+  transform-origin: 100% 0;
+  animation-delay: -3.5s;
+}
+.inv-basic .b-bl {
+  bottom: 0;
+  left: 0;
+  width: var(--b-corner-w-bottom, 44%);
+  transform-origin: 0 100%;
+  animation-delay: -2s;
+}
+.inv-basic .b-br {
+  bottom: 0;
+  right: 0;
+  width: var(--b-corner-w-bottom, 44%);
+  transform-origin: 100% 100%;
+  animation-delay: -5s;
+}
+/* Cermin di tempat (pusat lapisan); goyang tetap berporos di pojok. */
+.inv-basic .b-tr .b-layer {
+  scale: -1 1;
+}
+.inv-basic .b-bl .b-layer {
+  scale: 1 -1;
+}
+.inv-basic .b-br .b-layer {
+  scale: -1 -1;
+}
+@keyframes b-sway {
+  from {
+    transform: rotate(-1.2deg);
+  }
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+.inv-basic[data-lite] .b-corner {
+  animation: none;
+}
+
+/* ---- Pembatas bunga (viewBox 260×56) ---- */
+.inv-basic .b-divider {
+  position: relative;
+  width: 200px;
+  max-width: 70%;
+  aspect-ratio: 260 / 56;
+  margin-inline: auto;
+}
+.inv-basic .b-divider-leaf {
+  --b-mask: var(--b-divider-leaf);
+  background: var(--inv-orn-leaf);
+}
+.inv-basic .b-divider-flower {
+  --b-mask: var(--b-divider-flower);
+  background: var(--inv-orn-line);
+}
+/* Otomatis di antara section (section default berpadding atas 80px). */
+.inv-basic [data-inv-section] + [data-inv-section]::before,
+.inv-basic [data-inv-section] + [data-inv-section]::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 190px;
+  aspect-ratio: 260 / 56;
+  translate: -50% 0;
+  pointer-events: none;
+  -webkit-mask: var(--b-mask) center / contain no-repeat;
+  mask: var(--b-mask) center / contain no-repeat;
+}
+.inv-basic [data-inv-section] + [data-inv-section]::before {
+  --b-mask: var(--b-divider-leaf);
+  background: var(--inv-orn-leaf);
+}
+.inv-basic [data-inv-section] + [data-inv-section]::after {
+  --b-mask: var(--b-divider-flower);
+  background: var(--inv-orn-line);
+}
+
+/* ---- Cover ---- */
+.inv-basic .b-cover {
+  background: radial-gradient(120% 70% at 50% 50%, var(--inv-bg) 55%, var(--inv-bg-alt) 100%);
+  color: var(--inv-text);
+}
+.inv-basic .b-kicker {
+  color: var(--inv-kicker, var(--inv-text-muted));
+}
+.inv-basic .b-names {
+  font-family: var(--inv-font-script);
+  color: var(--inv-title, var(--inv-primary));
+}
+.inv-basic .b-arch {
+  border-radius: 999px 999px 0.75rem 0.75rem;
+  box-shadow:
+    0 0 0 4px var(--inv-bg),
+    0 0 0 5px var(--inv-orn-petal);
+}
+.inv-basic .b-enter {
+  animation: b-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.inv-basic .b-enter:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.inv-basic .b-enter:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.inv-basic .b-enter:nth-child(n + 4) {
+  animation-delay: 0.24s;
+}
+@keyframes b-enter {
+  from {
+    transform: translateY(14px);
+  }
+}
+
+/* ---- Untaian bunga di dasar undangan (setelah penutup) ---- */
+.inv-basic .inv-section-penutup {
+  padding-bottom: 0.5rem;
+}
+.inv-basic .b-footer {
+  position: relative;
+  --b-corner-w-bottom: 46%;
+  /* tinggi = tinggi ornamen sudut (46% lebar × 260/300) */
+  aspect-ratio: 1 / 0.4;
+}
+.inv-basic .b-footer .b-corner {
+  bottom: 0;
+}
+
+.inv-basic .inv-kicker {
+  color: var(--inv-kicker, inherit);
+}

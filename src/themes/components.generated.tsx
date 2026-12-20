@@ -16,4 +16,5 @@ export const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
   "suntiang-gadang": dynamic(() => import("./suntiang-gadang")),
   "surat-marun": dynamic(() => import("./surat-marun")),
   "tirai-beludru": dynamic(() => import("./tirai-beludru")),
+  "untai-kelopak": dynamic(() => import("./untai-kelopak")),
 };

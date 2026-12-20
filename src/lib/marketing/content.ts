@@ -2,6 +2,7 @@ import { business } from "@/config/business";
 import { formatRupiah } from "@/lib/format";
 import { MAX_AUDIO_SECONDS, MAX_PHOTO_BYTES } from "@/lib/media/limits";
 import { LIMITS, PAID_ACTIVE } from "@/lib/pricing";
+import { TIER_INFO } from "@/themes/tiers";
 import { ADDONS, CHECKIN_ADDON_ID, getAddon } from "@/lib/pricing/addons";
 import { THEME_MANIFESTS } from "@/themes/registry";
 
@@ -15,7 +16,7 @@ import { THEME_MANIFESTS } from "@/themes/registry";
 /** Yang termasuk di SETIAP tema (satu harga, semua fitur inti). */
 export const INCLUDED: string[] = [
   "Tema lengkap dengan animasi & pilihan warna",
-  `Galeri hingga ${LIMITS.galleryPhotos} foto (cover & foto mempelai tidak dihitung)`,
+  `Galeri hingga ${LIMITS.galleryPhotos} foto, tema Basic ${TIER_INFO.basic.galleryPhotos} foto (cover & foto mempelai tidak dihitung)`,
   "Musik dari koleksi bawaan atau unggah lagu sendiri (bisa diganti kapan saja)",
   "RSVP & rekap kehadiran tamu",
   "Ucapan & doa yang tampil langsung",
@@ -66,7 +67,7 @@ export const FAQ: { q: string; a: string }[] = [
   { q: "Apakah tema bisa diganti?", a: THEME_CHANGE_TEXT },
   {
     q: "Berapa foto yang bisa diunggah?",
-    a: `Galeri berisi hingga ${LIMITS.galleryPhotos} foto per undangan; foto cover, foto mempelai, dan foto penutup tidak dihitung. Ukuran tiap foto maksimal ${photoMb} MB; foto otomatis dikecilkan tanpa mengurangi kualitas tampilan, dan foto iPhone (HEIC) didukung.`,
+    a: `Galeri berisi hingga ${LIMITS.galleryPhotos} foto per undangan (tema kelas Basic: ${TIER_INFO.basic.galleryPhotos} foto); foto cover, foto mempelai, dan foto penutup tidak dihitung. Ukuran tiap foto maksimal ${photoMb} MB; foto otomatis dikecilkan tanpa mengurangi kualitas tampilan, dan foto iPhone (HEIC) didukung.`,
   },
   {
     q: "Bisakah memakai musik sendiri?",

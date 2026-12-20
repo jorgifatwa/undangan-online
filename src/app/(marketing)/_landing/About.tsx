@@ -12,7 +12,7 @@ export function About() {
   const featured = THEME_MANIFESTS.find((m) => m.id === "renda-rimba") ?? THEME_MANIFESTS[0];
   const facts = [
     { n: THEME_MANIFESTS.length, s: "", l: "tema beranimasi" },
-    { n: LIMITS.galleryPhotos, s: "", l: "foto galeri per undangan" },
+    { n: LIMITS.galleryPhotos, s: "", l: "foto galeri (tema Premium)" },
     { n: 1, s: "×", l: "bayar, tanpa langganan" },
     { n: 0, s: "", l: "aplikasi yang perlu dipasang" },
   ];

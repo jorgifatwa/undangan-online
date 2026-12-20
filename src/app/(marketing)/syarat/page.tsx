@@ -5,6 +5,7 @@ import { LegalContact, LegalPage, type LegalSection } from "@/components/marketi
 import { business } from "@/config/business";
 import { PAYMENT_TEXT, REFUND_TEXT, THEME_CHANGE_TEXT } from "@/lib/marketing/content";
 import { LIMITS, PAID_ACTIVE } from "@/lib/pricing";
+import { TIER_INFO } from "@/themes/tiers";
 
 export const metadata: Metadata = {
   title: "Syarat & Ketentuan",
@@ -88,10 +89,10 @@ const SECTIONS: LegalSection[] = [
           <strong>Ganti tema</strong>: {THEME_CHANGE_TEXT}
         </li>
         <li>
-          Batas per undangan: galeri hingga {LIMITS.galleryPhotos} foto dan hingga{" "}
-          {LIMITS.customMusicTracks} lagu unggahan sendiri. Kapasitas tambahan dan fitur yang
-          memiliki biaya pemakaian (mis. kirim WhatsApp massal) dapat ditawarkan sebagai{" "}
-          <strong>add-on</strong> terpisah.
+          Batas per undangan: galeri hingga {LIMITS.galleryPhotos} foto (tema kelas Basic:{" "}
+          {TIER_INFO.basic.galleryPhotos} foto) dan hingga {LIMITS.customMusicTracks} lagu unggahan
+          sendiri. Kapasitas tambahan dan fitur yang memiliki biaya pemakaian (mis. kirim WhatsApp
+          massal) dapat ditawarkan sebagai <strong>add-on</strong> terpisah.
         </li>
         <li>
           Fitur berlabel &ldquo;Segera hadir&rdquo; belum tersedia dan tidak termasuk dalam
@@ -161,8 +162,8 @@ const SECTIONS: LegalSection[] = [
         </ul>
         <p>
           Untuk mencegah penipuan: tautan di undangan hanya diterima dari layanan tepercaya (Google
-          Maps untuk lokasi; Instagram untuk akun mempelai; toko daring untuk daftar kado), teks bebas tidak pernah dijadikan tautan, dan hanya foto
-          serta musik yang dapat diunggah.
+          Maps untuk lokasi; Instagram untuk akun mempelai; toko daring untuk daftar kado), teks
+          bebas tidak pernah dijadikan tautan, dan hanya foto serta musik yang dapat diunggah.
         </p>
         <p>
           Kami dapat menyembunyikan atau menghapus konten, atau <strong>menangguhkan</strong>{" "}
