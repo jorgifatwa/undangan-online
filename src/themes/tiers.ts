@@ -56,13 +56,6 @@ export const TIER_INFO: Record<ThemeTier, TierInfo> = {
   },
 };
 
-/**
- * SEMENTARA: harga uji pembayaran QRIS Midtrans production. Selama ini
- * berlaku, tema boleh berharga ini walau di luar rentang kelasnya. Hapus
- * (beserta pengecualiannya di themes-sync) setelah uji selesai.
- */
-export const QRIS_TEST_PRICE = 1_000;
-
 /** Batas foto galeri kelas ini, sebelum add-on "Foto galeri tambahan". */
 export function tierGalleryLimit(tier: ThemeTier): number {
   return TIER_INFO[tier].galleryPhotos;
@@ -70,5 +63,5 @@ export function tierGalleryLimit(tier: ThemeTier): number {
 
 export function priceFitsTier(tier: ThemeTier, price: number): boolean {
   const [min, max] = TIER_INFO[tier].price;
-  return price === QRIS_TEST_PRICE || (price >= min && price <= max);
+  return price >= min && price <= max;
 }

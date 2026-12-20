@@ -16,7 +16,7 @@ export const manifest = {
   category: "elegan",
   tier: "premium",
   eventTypes: ["WEDDING"],
-  price: 1_000,
+  price: 50_000,
   variants: RENDA_VARIANTS,
   // pemutar musik ada di kartu ayat
   editorFocus: { musik: "ayat" },
