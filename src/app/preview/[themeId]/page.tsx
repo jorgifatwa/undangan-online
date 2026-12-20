@@ -13,6 +13,7 @@ import { VisitBeacon } from "@/components/analytics/VisitBeacon";
 
 import { DemoPreview } from "./DemoPreview";
 import { PreviewFocus } from "./PreviewFocus";
+import { PreviewRecord } from "./PreviewRecord";
 import { PreviewToolbar } from "./PreviewToolbar";
 
 /** ?quote=<id>: ganti kutipan data contoh dengan kutipan siap pakai. */
@@ -118,6 +119,7 @@ export async function generateMetadata({
  *        &demo=1 (demo landing page: tanpa toolbar, nama diganti lewat postMessage)
  *        &umur=N (usia ulang tahun) &bahasa=id (teks hiasan berbahasa Indonesia)
  *        &checkin=1 (demo Buku Tamu Digital: tombol QR dengan tamu contoh)
+ *        &rekam=1 [&kecepatan=70] (mode rekam video: tanpa toolbar, gulir otomatis)
  */
 export default async function PreviewPage({
   params,
@@ -133,6 +135,8 @@ export default async function PreviewPage({
   if (!manifest || !Theme) notFound();
 
   const one = (k: string) => (Array.isArray(sp[k]) ? sp[k]?.[0] : sp[k]);
+  const record = one("rekam") === "1";
+  const bare = record || one("bare") === "1";
   const wanted =
     one("acara") === "ultah" ? "BIRTHDAY" : one("acara") === "wedding" ? "WEDDING" : null;
   const eventType =
@@ -181,8 +185,11 @@ export default async function PreviewPage({
         checkinDemo={one("checkin") === "1"}
       />
       {one("focus") && <PreviewFocus section={one("focus")!} />}
-      {one("bare") !== "1" && <VisitBeacon k="preview" />}
-      {one("bare") !== "1" && (
+      {record && (
+        <PreviewRecord speed={Math.min(300, Math.max(20, Number(one("kecepatan")) || 70))} />
+      )}
+      {!bare && <VisitBeacon k="preview" />}
+      {!bare && (
         <PreviewToolbar
           themeId={manifest.id}
           themeName={manifest.name}

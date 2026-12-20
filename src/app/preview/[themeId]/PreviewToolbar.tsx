@@ -176,6 +176,25 @@ export function PreviewToolbar({ themeId, themeName, variants, eventTypes, curre
               Lewati cover
             </button>
           </div>
+
+          <a
+            href={`${pathname}?${(() => {
+              const q = new URLSearchParams(params.toString());
+              for (const k of ["k", "open", "lite"]) q.delete(k);
+              q.set("rekam", "1");
+              return q.toString();
+            })()}`}
+            target="_blank"
+            rel="noopener"
+            className="hover:bg-muted mt-1.5 block rounded-lg border px-3 py-2 text-center"
+            data-testid="record-mode"
+          >
+            ● Mode rekam video
+          </a>
+          <p className="text-muted-foreground mt-1.5 text-xs leading-snug">
+            Tanpa panel ini; buka sampul lalu halaman bergulir sendiri. Ketuk untuk jeda. Atur
+            kecepatan dengan &kecepatan=40–150.
+          </p>
         </div>
       )}
     </div>
