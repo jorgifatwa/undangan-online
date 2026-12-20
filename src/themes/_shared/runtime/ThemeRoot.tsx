@@ -5,6 +5,7 @@ import { startTransition, useCallback, useEffect, useMemo, useRef, useState } fr
 
 import { resolveSections } from "@/schemas/sections";
 
+import { tierGalleryLimit } from "../../tiers";
 import type { ThemeDefinition, ThemeProps } from "../../types";
 import { ThemeAssetsProvider } from "../assets";
 import { DEFAULT_SECTIONS, DefaultCover } from "../sections";
@@ -31,9 +32,25 @@ interface ThemeRootProps extends ThemeProps {
  * musik (mulai hanya setelah "Buka Undangan"), mode ringan, reduced motion,
  * jeda animasi saat tab tidak aktif, dan urutan section.
  */
-export function ThemeRoot(props: ThemeRootProps) {
-  const { theme, invitation } = props;
+export function ThemeRoot(rawProps: ThemeRootProps) {
+  const { theme, features } = rawProps;
   const { manifest } = theme;
+
+  // Galeri dipotong ke batas kelas tema (+ add-on): undangan yang pindah ke
+  // tema Basic dengan foto lebih banyak hanya menampilkan foto-foto pertama.
+  const limit = features ? features.galleryLimit : tierGalleryLimit(manifest.tier);
+  const raw = rawProps.invitation;
+  const invitation = useMemo(
+    () =>
+      raw.data.gallery.length > limit
+        ? ({
+            ...raw,
+            data: { ...raw.data, gallery: raw.data.gallery.slice(0, limit) },
+          } as typeof raw)
+        : raw,
+    [raw, limit],
+  );
+  const props = { ...rawProps, invitation };
 
   const tracks = useMemo(() => {
     const own = invitation.data.music?.tracks ?? [];

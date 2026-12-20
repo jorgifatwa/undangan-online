@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { EditorPreview } from "@/app/(dashboard)/dashboard/undangan/[id]/pratinjau/EditorPreview";
 import { placeholderData } from "@/lib/claims/service";
-import { PREVIEW_ENTITLEMENTS } from "@/lib/pricing";
+import { previewEntitlements } from "@/lib/pricing";
 import { getManifest } from "@/themes/registry";
 
 export const metadata: Metadata = { title: "Pratinjau", robots: { index: false, follow: false } };
@@ -38,7 +38,7 @@ export default async function PesanPreviewPage({
         invitation: initial,
       }}
       eventType={eventType}
-      features={PREVIEW_ENTITLEMENTS}
+      features={previewEntitlements(manifest.id)}
     />
   );
 }

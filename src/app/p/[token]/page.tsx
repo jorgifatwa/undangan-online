@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 
 import { sanitizeGuestName } from "@/lib/guest";
 import { resolvePreviewToken } from "@/lib/invitations/preview-link";
-import { SHARE_PREVIEW_ENTITLEMENTS } from "@/lib/pricing";
+import { invitationAddons } from "@/lib/orders/service";
+import { extraGalleryFrom, galleryLimitFor, SHARE_PREVIEW_ENTITLEMENTS } from "@/lib/pricing";
 import { siteConfig } from "@/lib/site";
 import { parseInvitationData } from "@/schemas";
 import type { AnyInvitationData } from "@/schemas/sections";
@@ -67,13 +68,18 @@ export default async function PreviewLinkPage({ params, searchParams }: Props) {
       ...(parsed.value.eventType === "BIRTHDAY" ? { wishlist: [] } : {}),
     },
   } as AnyInvitationData;
+  // Galeri sebanyak batas kelas tema + add-on, sama seperti undangan aslinya.
+  const features = {
+    ...SHARE_PREVIEW_ENTITLEMENTS,
+    galleryLimit: galleryLimitFor(inv.themeId, extraGalleryFrom(await invitationAddons(inv.id))),
+  };
 
   return (
     <>
       <Theme
         invitation={invitation}
         variantId={inv.colorVariant ?? undefined}
-        features={SHARE_PREVIEW_ENTITLEMENTS}
+        features={features}
         guestName={sanitizeGuestName(to)}
         preview
       />

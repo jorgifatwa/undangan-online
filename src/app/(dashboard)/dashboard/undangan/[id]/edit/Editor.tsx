@@ -43,6 +43,7 @@ import {
   type AnyInvitationData,
   type SectionId,
 } from "@/schemas";
+import { tierGalleryLimit } from "@/themes/tiers";
 import type { ThemeManifest } from "@/themes/types";
 import { defaultOrderFor } from "@/schemas/sections";
 
@@ -364,7 +365,15 @@ export function Editor(p: EditorProps) {
   const pendingDeletes = useRef<Set<string>>(new Set());
 
   const manifest = p.themes.find((t) => t.id === themeId) ?? p.themes[0];
-  const features = p.entitlements;
+  // Batas galeri mengikuti tema yang SEDANG dipilih (kelas tema + add-on),
+  // agar pratinjau & kolom galeri langsung menyesuaikan saat ganti tema.
+  const features = useMemo(
+    () => ({
+      ...p.entitlements,
+      galleryLimit: tierGalleryLimit(manifest.tier) + p.entitlements.extraGallery,
+    }),
+    [p.entitlements, manifest.tier],
+  );
   const sectionsCfg = (useWatch({ control: form.control, name: "sections" }) ?? []) as {
     id: string;
     visible: boolean;

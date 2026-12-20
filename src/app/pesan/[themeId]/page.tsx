@@ -5,7 +5,7 @@ import type { EditorProps } from "@/app/(dashboard)/dashboard/undangan/[id]/edit
 import { placeholderData } from "@/lib/claims/service";
 import { db } from "@/lib/db";
 import { midtransConfigured } from "@/lib/midtrans";
-import { PREVIEW_ENTITLEMENTS } from "@/lib/pricing";
+import { previewEntitlements } from "@/lib/pricing";
 import { simulationAllowed } from "@/lib/web-orders/service";
 import { getManifest, THEME_MANIFESTS } from "@/themes/registry";
 
@@ -52,7 +52,7 @@ export default async function PesanPage({
     previewLinkExpiresAt: null,
     eventType,
     purchase: { purchased: false, themeCredit: 0, ownedThemeIds: [] },
-    entitlements: PREVIEW_ENTITLEMENTS,
+    entitlements: previewEntitlements(manifest.id),
     themeId: manifest.id,
     variantId:
       manifest.variants.find((v) => v.id === variant)?.id ?? manifest.variants[0]?.id ?? null,

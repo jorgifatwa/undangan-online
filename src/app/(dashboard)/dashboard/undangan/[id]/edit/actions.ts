@@ -83,8 +83,15 @@ export async function saveInvitation(
   const locked = new Set<string>(manifest.lockedSections ?? []);
   data.sections = data.sections.map((s) => (locked.has(s.id) ? { ...s, visible: true } : s));
 
-  const features = getEntitlements(inv, await invitationAddons(inv.id));
-  if (data.gallery.length > features.galleryLimit) {
+  // Batas galeri mengikuti tema YANG DISIMPAN (kelas tema + add-on). Pindah ke
+  // tema Basic dengan foto lebih banyak tetap boleh disimpan (tamu hanya
+  // melihat foto pertama sesuai batas) — yang ditolak hanya MENAMBAH foto.
+  const features = getEntitlements(
+    { ...inv, themeId: manifest.id },
+    await invitationAddons(inv.id),
+  );
+  const savedGallery = (inv.data as { gallery?: unknown[] } | null)?.gallery?.length ?? 0;
+  if (data.gallery.length > Math.max(features.galleryLimit, savedGallery)) {
     return {
       ok: false,
       error: `Galeri maksimal ${features.galleryLimit} foto.`,

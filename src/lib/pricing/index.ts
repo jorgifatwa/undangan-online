@@ -1,4 +1,5 @@
 import { getManifest, THEME_MANIFESTS } from "@/themes/registry";
+import { tierGalleryLimit } from "@/themes/tiers";
 
 import { getAddon } from "./addons";
 
@@ -27,7 +28,10 @@ export const PAID_ACTIVE = {
 
 /** Batas yang DITAMPILKAN ke pengguna (sama untuk draf & sudah dibeli). */
 export const LIMITS = {
-  /** Foto galeri per undangan (cover, profil, strip, penutup tidak dihitung). */
+  /**
+   * Foto galeri per undangan untuk tema Premium ke atas (cover, profil, strip,
+   * penutup tidak dihitung). Batas sebenarnya per kelas tema: galleryLimitFor().
+   */
   galleryPhotos: 12,
   /**
    * Lagu yang diunggah sendiri per undangan (koleksi bawaan tidak dihitung).
@@ -82,12 +86,29 @@ export interface Entitlements {
   maps: boolean;
   digitalEnvelope: boolean;
   customMusic: boolean;
+  /** Batas galeri tema yang sedang dipakai (kelas tema + add-on). */
   galleryLimit: number;
+  /** Tambahan foto galeri dari add-on (untuk menghitung ulang saat ganti tema). */
+  extraGallery: number;
   customMusicTracks: number;
   /** Pengaman server, tidak ditampilkan. */
   storageQuotaMb: number;
   /** Buku Tamu Digital (add-on): QR check-in tamu & halaman panitia. */
   checkin: boolean;
+}
+
+/** Foto galeri tambahan dari add-on yang dimiliki. */
+export function extraGalleryFrom(addons: readonly AddonHolding[]): number {
+  return addons.reduce(
+    (n, a) => n + (getAddon(a.addonId)?.effect?.galleryPhotos ?? 0) * a.quantity,
+    0,
+  );
+}
+
+/** Batas foto galeri untuk tema ini: per kelas tema (Basic lebih sedikit) + add-on. */
+export function galleryLimitFor(themeId: string, extraGallery = 0): number {
+  const tier = getManifest(themeId)?.tier;
+  return (tier ? tierGalleryLimit(tier) : LIMITS.galleryPhotos) + extraGallery;
 }
 
 /** Hak pakai undangan ini (dipakai server: halaman publik, upload, editor). */
@@ -96,10 +117,7 @@ export function getEntitlements(
   addons: readonly AddonHolding[] = [],
 ): Entitlements {
   const purchased = isPurchased(inv);
-  const extraGallery = addons.reduce(
-    (n, a) => n + (getAddon(a.addonId)?.effect?.galleryPhotos ?? 0) * a.quantity,
-    0,
-  );
+  const extraGallery = extraGalleryFrom(addons);
   return {
     purchased,
     themePaid: ownsTheme(inv, inv.themeId),
@@ -108,7 +126,8 @@ export function getEntitlements(
     maps: true,
     digitalEnvelope: true,
     customMusic: true,
-    galleryLimit: LIMITS.galleryPhotos + extraGallery,
+    galleryLimit: galleryLimitFor(inv.themeId, extraGallery),
+    extraGallery,
     customMusicTracks: LIMITS.customMusicTracks,
     storageQuotaMb: purchased ? STORAGE_QUOTA_MB.paid : STORAGE_QUOTA_MB.draft,
     checkin: addons.some((a) => a.quantity > 0 && getAddon(a.addonId)?.effect?.checkin),
@@ -125,10 +144,16 @@ export const PREVIEW_ENTITLEMENTS: Entitlements = {
   digitalEnvelope: true,
   customMusic: true,
   galleryLimit: LIMITS.galleryPhotos,
+  extraGallery: 0,
   customMusicTracks: LIMITS.customMusicTracks,
   storageQuotaMb: STORAGE_QUOTA_MB.paid,
   checkin: false,
 };
+
+/** PREVIEW_ENTITLEMENTS dengan batas galeri sesuai kelas tema. */
+export function previewEntitlements(themeId: string): Entitlements {
+  return { ...PREVIEW_ENTITLEMENTS, galleryLimit: galleryLimitFor(themeId) };
+}
 
 /**
  * Link pratinjau rahasia (/p/{token}): RSVP, ucapan & amplop digital NONAKTIF

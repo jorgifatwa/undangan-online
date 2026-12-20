@@ -213,6 +213,16 @@ export function GalleryField() {
           + Tambah foto
         </button>
       </div>
+      {photos.length > media.galleryLimit && (
+        <p
+          data-gallery-over
+          className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200"
+        >
+          Tema ini menampilkan {media.galleryLimit} foto galeri. Tamu hanya melihat{" "}
+          {media.galleryLimit} foto pertama; {photos.length - media.galleryLimit} foto lainnya tidak
+          tampil. Geser foto favorit ke depan, atau hapus yang tidak dipakai.
+        </p>
+      )}
 
       {limitMsg && (
         <LimitNotice
