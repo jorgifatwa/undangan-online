@@ -13,6 +13,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { priceFitsTier, THEME_TIERS, TIER_INFO, type ThemeTier } from "../src/themes/tiers";
+
 const THEMES_DIR = path.join(process.cwd(), "src/themes");
 const HEADER = "// FILE DIBUAT OTOMATIS oleh scripts/themes-sync.ts — jangan diedit manual.\n";
 
@@ -31,6 +33,19 @@ for (const slug of slugs) {
     errors.push(`- ${slug}/manifest.ts: id "${id}" harus sama dengan nama folder "${slug}"`);
   if (!fs.existsSync(path.join(THEMES_DIR, slug, "index.tsx")))
     errors.push(`- ${slug}/index.tsx tidak ada`);
+  // Harga wajib masuk rentang kelas produknya (src/themes/tiers.ts).
+  const tier = src.match(/\btier:\s*["']([^"']+)["']/)?.[1];
+  const price = Number(src.match(/\bprice:\s*([\d_]+)/)?.[1]?.replaceAll("_", ""));
+  if (!tier || !(THEME_TIERS as readonly string[]).includes(tier))
+    errors.push(
+      `- ${slug}/manifest.ts: tier "${tier}" harus salah satu: ${THEME_TIERS.join(", ")}`,
+    );
+  else if (!Number.isFinite(price) || !priceFitsTier(tier as ThemeTier, price)) {
+    const [min, max] = TIER_INFO[tier as ThemeTier].price;
+    errors.push(
+      `- ${slug}/manifest.ts: price ${price} di luar rentang kelas ${tier} (${min}–${max})`,
+    );
+  }
 }
 if (errors.length) {
   console.error(`themes:sync gagal:\n${errors.join("\n")}`);

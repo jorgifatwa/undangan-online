@@ -14,6 +14,7 @@ export const manifest = {
   description:
     "Hutan tropis dan renda putih: pintu daun yang terbuka, bingkai scallop, piringan hitam, polaroid, dan bunga anthurium.",
   category: "elegan",
+  tier: "premium",
   eventTypes: ["WEDDING"],
   price: 1_000,
   variants: RENDA_VARIANTS,

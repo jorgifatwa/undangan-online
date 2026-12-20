@@ -14,6 +14,7 @@ export const manifest = {
   description:
     "Marun & hijau botol berpadu kartu linen: bingkai oval timbul, renda oval, amplop acara, polaroid, dan kartu terima kasih.",
   category: "elegan",
+  tier: "premium",
   eventTypes: ["WEDDING"],
   price: 1_000,
   variants: VARIANTS,

@@ -13,6 +13,7 @@ export const manifest = {
   description:
     "Kartu merah & kertas abu bergaya kliping: polaroid sobek, selotip, foto hitam-putih, tanggal berhati, dan kolase scrapbook.",
   category: "elegan",
+  tier: "premium",
   eventTypes: ["WEDDING"],
   price: 1_000,
   variants: VARIANTS,

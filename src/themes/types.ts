@@ -6,6 +6,7 @@ import type { AnyInvitationData, SectionId } from "@/schemas/sections";
 
 import type { ThemeAssets } from "./_shared/assets";
 import type { WishItem } from "./_shared/runtime/context";
+import type { ThemeTier } from "./tiers";
 import type { GuestbookStats } from "@/lib/guestbook/schema";
 
 export type ThemeCategory = "elegan" | "modern" | "islami" | "adat" | "anak" | "ceria" | "klasik";
@@ -50,6 +51,8 @@ export interface ThemeManifest {
   name: string;
   description: string;
   category: ThemeCategory;
+  /** Kelas produk (Basic/Premium/…): `price` wajib masuk rentangnya (tiers.ts). */
+  tier: ThemeTier;
   eventTypes: readonly SupportedEventType[];
   /**
    * Harga tema dalam rupiah, sekali bayar PER UNDANGAN — SATU-SATUNYA sumber

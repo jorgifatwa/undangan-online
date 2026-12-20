@@ -15,6 +15,7 @@ export const manifest = {
   description:
     "Kraton Jawa: bingkai gebyok berukir, wayang & gunungan, nama beraksara Jawa, untaian melati — gading, marun & emas.",
   category: "elegan",
+  tier: "premium",
   eventTypes: ["WEDDING"],
   price: 1_000,
   variants: VARIANTS,

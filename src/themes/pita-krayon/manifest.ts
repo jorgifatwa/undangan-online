@@ -14,6 +14,7 @@ export const manifest = {
   description:
     "Scrapbook coretan ala Gen Z: angka umur bertekstur krayon, pita merah, kalender miring, strip foto, dan kartu ucapan yang hidup.",
   category: "modern",
+  tier: "premium",
   eventTypes: ["BIRTHDAY"],
   price: 1_000,
   variants: VARIANTS,

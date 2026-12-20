@@ -14,6 +14,7 @@ export const manifest = {
   description:
     "Surat cinta sage & pink: amplop berenda bersegel mawar, bingkai oval, lili, anggrek, dan sepasang angsa.",
   category: "elegan",
+  tier: "premium",
   eventTypes: ["WEDDING"],
   price: 1_000,
   variants: VARIANTS,

@@ -75,6 +75,7 @@ Untuk menghapus tema, hapus foldernya lalu jalankan `pnpm themes:sync`.
 | Field            | Isi                                                                                                                                                                    |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`             | sama persis dengan nama folder (dicek oleh `themes:sync`)                                                                                                              |
+| `tier`           | kelas produk: `basic` · `premium` · `unique` · `3d` · `game` (src/themes/tiers.ts); `price` wajib masuk rentang kelasnya (dicek oleh `themes:sync`)                    |
 | `price`          | harga tema (rupiah), sekali bayar per undangan, sudah termasuk semua fitur inti; draf gratis bisa dibuat & dipratinjau dengan tema apa pun; terbit setelah tema dibeli |
 | `variants`       | 2–4 varian; yang pertama jadi default                                                                                                                                  |
 | `sections`       | section yang didukung tema; section lain tidak pernah dirender                                                                                                         |

@@ -14,6 +14,7 @@ export const manifest = {
   description:
     "Panggung teater: tirai beludru zamrud, amplop bersegel lilin yang terbuka, kartu renda, dan bunga kering.",
   category: "elegan",
+  tier: "premium",
   eventTypes: ["WEDDING"],
   price: 1_000,
   variants: TIRAI_VARIANTS,

@@ -94,8 +94,9 @@ export const manifest = {
   name: "${name}",
   description: "TODO: deskripsi singkat untuk galeri tema.",
   category: "${birthday ? "ceria" : "elegan"}",
+  tier: "premium", // TODO: basic | premium | unique | 3d | game (lihat src/themes/tiers.ts)
   eventTypes: ["${birthday ? "BIRTHDAY" : "WEDDING"}"],
-  price: 50_000, // TODO: harga tema (rupiah)
+  price: 50_000, // TODO: harga tema (rupiah), wajib masuk rentang kelasnya
   variants: VARIANTS,
   sections: ${JSON.stringify(sections, null, 4)
     .replace(/\n\]/, ",\n  ]")
