@@ -255,3 +255,15 @@ Referensi https://janiva.id/undangan/minangkabau-royal/demo (capture di `.refere
 | `suntiang-gadang/assets/songket-bentang.webp` | Pita songket terbentang (nama di pembuka)                    | milik  |
 | `suntiang-gadang/assets/suntiang.webp`        | Mahkota suntiang (pembuka)                                   | milik  |
 | `suntiang-gadang/assets/tabir-swag.webp`      | Tabir berjumbai pelaminan (rangkaian acara)                  | milik  |
+
+## Rona Cat Air (referensi punakawan spesial-01)
+
+Referensi https://inv.punakawandigital.id/spesial-01/ (unduhan di `.reference/punakawan/`, gitignored). Pemilik menyatakan **memiliki hak** atas aset desain ini (2026-12-20) → status `milik`, file asli dipakai. Gambar diolah sekali (diubah ukuran, digabung, dan diwarnai ulang per varian dengan sharp `modulate`) menjadi `src/themes/rona-cat-air/art/{tl,tr,br,divider}-{biru,blush,sage,burgundy}.webp`. **Foto, nama, nomor rekening, dan ucapan pasangan demo referensi TIDAK dipakai.**
+
+| File asal (referensi)                           | Menjadi                             | Peran                                    | Status |
+| ----------------------------------------------- | ----------------------------------- | ---------------------------------------- | ------ |
+| `TEMA-01-BUNGA-01-e1721804047720-1-2.webp`      | `art/tl-*.webp` (lapisan depan)     | Gugus bunga sudut kiri atas              | milik  |
+| `TEMA-01-BUNGA-02-CO-e1721803686726-1-2.webp`   | `art/tl-*.webp` (lapisan belakang)  | Ranting daun sudut kiri atas             | milik  |
+| `TEMA-01-BUNGA-01-co-2-e1721803892640-1-2.webp` | `art/tr-*.webp` (dicerminkan)       | Gugus bunga sudut kanan atas             | milik  |
+| `TEMA-01-BUNGA-02bawah-e1721804937768-1-2.webp` | `art/br-*.webp` (kiri = cermin CSS) | Ranting sudut bawah (cover & penutup)    | milik  |
+| `TEMA-01-BUNGA-01-co-1-2.png`                   | `art/divider-*.webp`                | Dua kuntum bunga, pembatas antar-section | milik  |

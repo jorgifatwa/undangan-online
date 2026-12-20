@@ -93,6 +93,17 @@ Kerangka sudah menyediakan:
 - untaian bunga di dasar undangan setelah penutup;
 - goyang halus ornamen, yang mati di mode ringan dan reduced motion.
 
+**Mode gambar** (`basicTheme({ …, ornament: "image" })`, contohnya
+`rona-cat-air`) memakai gambar jadi, bukan SVG mask:
+
+- isi `--b-img-{tl,tr,bl,br}` dan `--b-divider-img` per varian di `theme.css`
+  dengan selector `[data-variant=…]`;
+- atur proporsi lewat `--b-ar-*`, `--b-divider-w`, dan `--b-divider-ar`;
+- cerminkan sudut lewat `--b-img-*-scale`.
+
+Varian berwarna lain dibuat sebagai file terpisah saat diolah (bukan filter
+CSS), dan browser hanya mengunduh set varian yang dipakai.
+
 Section lain memakai section default `_shared`. Peta tersemat tidak dipakai,
 karena tombol Petunjuk Lokasi sudah ada di kartu acara.
 

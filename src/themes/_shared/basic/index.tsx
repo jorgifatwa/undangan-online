@@ -25,15 +25,22 @@ export { BasicCorner, BasicDivider } from "./Ornament";
  */
 export function basicTheme(
   def: Pick<ThemeDefinition, "manifest" | "fontClassName" | "assets"> &
-    Partial<Omit<ThemeDefinition, "manifest" | "fontClassName" | "assets">>,
+    Partial<Omit<ThemeDefinition, "manifest" | "fontClassName" | "assets">> & {
+      /**
+       * mask  : SVG lapisan hitam diwarnai token --inv-orn-* (bawaan);
+       * image : gambar jadi per sudut/varian lewat --b-img-* & --b-divider-img.
+       */
+      ornament?: "mask" | "image";
+    },
 ): ThemeDefinition {
+  const { ornament = "mask", ...rest } = def;
   return {
     Cover: BasicCover,
     // Section disiapkan di balik cover (Reveal bawaan menunggu `opened`), jadi
     // membuka cover hanya menjalankan animasi pudar.
     prepareBehindCover: true,
-    ...def,
-    fontClassName: cn(def.fontClassName, "inv-basic"),
+    ...rest,
+    fontClassName: cn(def.fontClassName, "inv-basic", ornament === "image" && "inv-basic-img"),
     sections: { penutup: BasicPenutup, ...def.sections },
   };
 }

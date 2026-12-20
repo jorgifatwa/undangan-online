@@ -43,17 +43,20 @@
   animation: b-sway 7s ease-in-out infinite alternate;
 }
 .inv-basic .b-tl {
+  aspect-ratio: var(--b-ar-tl, 300 / 260);
   top: 0;
   left: 0;
   transform-origin: 0 0;
 }
 .inv-basic .b-tr {
+  aspect-ratio: var(--b-ar-tr, 300 / 260);
   top: 0;
   right: 0;
   transform-origin: 100% 0;
   animation-delay: -3.5s;
 }
 .inv-basic .b-bl {
+  aspect-ratio: var(--b-ar-bl, 300 / 260);
   bottom: 0;
   left: 0;
   width: var(--b-corner-w-bottom, 44%);
@@ -61,6 +64,7 @@
   animation-delay: -2s;
 }
 .inv-basic .b-br {
+  aspect-ratio: var(--b-ar-br, 300 / 260);
   bottom: 0;
   right: 0;
   width: var(--b-corner-w-bottom, 44%);
@@ -112,8 +116,8 @@
   position: absolute;
   top: 18px;
   left: 50%;
-  width: 190px;
-  aspect-ratio: 260 / 56;
+  width: var(--b-divider-w, 190px);
+  aspect-ratio: var(--b-divider-ar, 260 / 56);
   translate: -50% 0;
   pointer-events: none;
   -webkit-mask: var(--b-mask) center / contain no-repeat;
@@ -180,4 +184,61 @@
 
 .inv-basic .inv-kicker {
   color: var(--inv-kicker, inherit);
+}
+
+/* ---- Mode gambar (basicTheme({ ornament: "image" })) ----
+ * Tema mengisi --b-img-{tl,tr,bl,br} (+ --b-ar-*, --b-img-*-scale untuk
+ * mencerminkan) dan --b-divider-img (+ --b-divider-w/-ar).
+ */
+.inv-basic .b-img {
+  display: none;
+}
+.inv-basic-img .b-corner > .b-layer:not(.b-img),
+.inv-basic-img .b-divider > .b-layer:not(.b-img) {
+  display: none;
+}
+/* 3 kelas: mengalahkan cermin otomatis mode mask (.inv-basic .b-tr .b-layer). */
+.inv-basic-img .b-corner .b-img,
+.inv-basic-img .b-divider .b-img {
+  display: block;
+  -webkit-mask: none;
+  mask: none;
+  scale: var(--b-img-scale, none);
+  background: var(--b-img) var(--b-img-pos) / contain no-repeat;
+}
+.inv-basic-img .b-tl .b-img {
+  --b-img: var(--b-img-tl);
+  --b-img-pos: left top;
+  --b-img-scale: var(--b-img-tl-scale, none);
+}
+.inv-basic-img .b-tr .b-img {
+  --b-img: var(--b-img-tr);
+  --b-img-pos: right top;
+  --b-img-scale: var(--b-img-tr-scale, none);
+}
+.inv-basic-img .b-bl .b-img {
+  --b-img: var(--b-img-bl);
+  --b-img-pos: left bottom;
+  --b-img-scale: var(--b-img-bl-scale, none);
+}
+.inv-basic-img .b-br .b-img {
+  --b-img: var(--b-img-br);
+  --b-img-pos: right bottom;
+  --b-img-scale: var(--b-img-br-scale, none);
+}
+.inv-basic-img .b-divider {
+  width: var(--b-divider-w, 190px);
+  aspect-ratio: var(--b-divider-ar, 260 / 56);
+}
+.inv-basic-img .b-divider .b-img {
+  --b-img: var(--b-divider-img);
+  --b-img-pos: center;
+}
+.inv-basic-img [data-inv-section] + [data-inv-section]::before {
+  -webkit-mask: none;
+  mask: none;
+  background: var(--b-divider-img) center / contain no-repeat;
+}
+.inv-basic-img [data-inv-section] + [data-inv-section]::after {
+  content: none;
 }

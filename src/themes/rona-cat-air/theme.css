@@ -1,0 +1,52 @@
+/*
+ * Rona Cat Air — gambar ornamen untuk kerangka Basic mode gambar
+ * (_shared/basic/basic.css). Satu set WebP per varian (art/*-{varian}.webp);
+ * browser hanya mengunduh set varian yang dipakai.
+ */
+[data-theme="rona-cat-air"] {
+  --b-corner-w: 70%;
+  --b-corner-w-bottom: 34%;
+  --b-ar-tl: 600 / 520;
+  --b-ar-tr: 520 / 467;
+  --b-ar-bl: 330 / 454;
+  --b-ar-br: 330 / 454;
+  --b-img-bl-scale: -1 1;
+  --b-divider-w: 112px;
+  --b-divider-ar: 300 / 261;
+}
+/* Pojok kanan atas lebih kecil agar tidak menutup kicker. */
+[data-theme="rona-cat-air"] .b-tr {
+  width: 52%;
+}
+/* Ruang untuk pembatas bunga yang lebih tinggi daripada versi garis. */
+[data-theme="rona-cat-air"] [data-inv-section] + [data-inv-section] {
+  padding-top: 7.5rem;
+}
+[data-theme="rona-cat-air"][data-variant="biru"] {
+  --b-img-tl: url("./art/tl-biru.webp");
+  --b-img-tr: url("./art/tr-biru.webp");
+  --b-img-bl: url("./art/br-biru.webp");
+  --b-img-br: url("./art/br-biru.webp");
+  --b-divider-img: url("./art/divider-biru.webp");
+}
+[data-theme="rona-cat-air"][data-variant="blush"] {
+  --b-img-tl: url("./art/tl-blush.webp");
+  --b-img-tr: url("./art/tr-blush.webp");
+  --b-img-bl: url("./art/br-blush.webp");
+  --b-img-br: url("./art/br-blush.webp");
+  --b-divider-img: url("./art/divider-blush.webp");
+}
+[data-theme="rona-cat-air"][data-variant="sage"] {
+  --b-img-tl: url("./art/tl-sage.webp");
+  --b-img-tr: url("./art/tr-sage.webp");
+  --b-img-bl: url("./art/br-sage.webp");
+  --b-img-br: url("./art/br-sage.webp");
+  --b-divider-img: url("./art/divider-sage.webp");
+}
+[data-theme="rona-cat-air"][data-variant="burgundy"] {
+  --b-img-tl: url("./art/tl-burgundy.webp");
+  --b-img-tr: url("./art/tr-burgundy.webp");
+  --b-img-bl: url("./art/br-burgundy.webp");
+  --b-img-br: url("./art/br-burgundy.webp");
+  --b-divider-img: url("./art/divider-burgundy.webp");
+}

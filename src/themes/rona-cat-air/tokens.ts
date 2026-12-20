@@ -1,0 +1,103 @@
+import type { ColorVariant, ThemeTokens } from "../types";
+
+const FONTS: ThemeTokens = {
+  "--inv-font-display": "var(--rca-display), Georgia, serif",
+  "--inv-font-body": "var(--rca-body), Georgia, serif",
+  "--inv-font-script": "var(--rca-script), cursive",
+  "--inv-font-arabic": "var(--rca-arabic), serif",
+};
+
+/**
+ * Biru = warna asli cat air; tiga lainnya mengikuti palet warna pengguna dan
+ * memakai aset yang diwarnai ulang (gambarnya dipilih di theme.css per varian).
+ */
+export const VARIANTS: readonly ColorVariant[] = [
+  {
+    id: "biru",
+    name: "Biru Cat Air",
+    swatch: ["#5b84a8", "#f7f6f2", "#1f3b5c"],
+    tokens: {
+      ...FONTS,
+      "--inv-bg": "#f7f6f2",
+      "--inv-bg-alt": "#e9eef3",
+      "--inv-surface": "#fdfdfb",
+      "--inv-surface-text": "#1b2f45",
+      "--inv-text": "#1b2f45",
+      "--inv-text-muted": "#4a6580",
+      "--inv-primary": "#1f3b5c",
+      "--inv-primary-text": "#f7f6f2",
+      "--inv-title": "#1f3b5c",
+      "--inv-kicker": "#5b84a8",
+      "--inv-accent": "#5b84a8",
+      "--inv-accent-2": "#1f3b5c",
+      "--inv-border": "rgb(31 59 92 / 0.14)",
+      "--inv-backdrop": "#1b2f45",
+    },
+  },
+  {
+    id: "blush",
+    name: "Warm Blush & Rose Gold",
+    swatch: ["#c87a82", "#f9f5ee", "#581b26"],
+    tokens: {
+      ...FONTS,
+      "--inv-bg": "#f9f5ee",
+      "--inv-bg-alt": "#f4e6e5",
+      "--inv-surface": "#fffdf9",
+      "--inv-surface-text": "#3f1a20",
+      "--inv-text": "#3f1a20",
+      "--inv-text-muted": "#74502f",
+      "--inv-primary": "#581b26",
+      "--inv-primary-text": "#f9f5ee",
+      "--inv-title": "#581b26",
+      "--inv-kicker": "#74502f",
+      "--inv-accent": "#c87a82",
+      "--inv-accent-2": "#74502f",
+      "--inv-border": "rgb(88 27 38 / 0.14)",
+      "--inv-backdrop": "#581b26",
+    },
+  },
+  {
+    id: "sage",
+    name: "Sage Green & Eucalyptus",
+    swatch: ["#7d9078", "#f2f3ec", "#243b2a"],
+    tokens: {
+      ...FONTS,
+      "--inv-bg": "#f2f3ec",
+      "--inv-bg-alt": "#e3e8df",
+      "--inv-surface": "#fbfcf8",
+      "--inv-surface-text": "#1b2c21",
+      "--inv-text": "#1b2c21",
+      "--inv-text-muted": "#4a5e4c",
+      "--inv-primary": "#243b2a",
+      "--inv-primary-text": "#f2f3ec",
+      "--inv-title": "#243b2a",
+      "--inv-kicker": "#5c7059",
+      "--inv-accent": "#7d9078",
+      "--inv-accent-2": "#243b2a",
+      "--inv-border": "rgb(36 59 42 / 0.14)",
+      "--inv-backdrop": "#1b2c21",
+    },
+  },
+  {
+    id: "burgundy",
+    name: "Burgundy & Dusty Gold",
+    swatch: ["#8e2837", "#f7f1e7", "#c59b27"],
+    tokens: {
+      ...FONTS,
+      "--inv-bg": "#f7f1e7",
+      "--inv-bg-alt": "#f5ede2",
+      "--inv-surface": "#fffcf6",
+      "--inv-surface-text": "#3a0e15",
+      "--inv-text": "#3a0e15",
+      "--inv-text-muted": "#6b4a2a",
+      "--inv-primary": "#661524",
+      "--inv-primary-text": "#f7f1e7",
+      "--inv-title": "#661524",
+      "--inv-kicker": "#a37f24",
+      "--inv-accent": "#8e2837",
+      "--inv-accent-2": "#a37f24",
+      "--inv-border": "rgb(102 21 36 / 0.14)",
+      "--inv-backdrop": "#3a0e15",
+    },
+  },
+];
