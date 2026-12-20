@@ -231,7 +231,8 @@ async function main() {
     prices.every((p) => priceText.includes(p)) &&
       priceText.includes("Sudah termasuk di setiap tema") &&
       /Aktif 12 bulan/.test(priceText) &&
-      !/Basic|Premium|Exclusive|paket Gratis/.test(priceText),
+      // kelas tema (Basic/Premium, src/themes/tiers.ts) boleh disebut; paket lama tidak
+      !/Exclusive|paket Gratis/.test(priceText),
     `harga dari manifest (${prices.join(", ")}) + yang termasuk (tanpa paket)`,
   );
   check(

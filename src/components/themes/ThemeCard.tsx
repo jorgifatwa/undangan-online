@@ -3,6 +3,7 @@ import Image from "next/image";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { themeThumb } from "@/themes/registry";
+import { TIER_INFO } from "@/themes/tiers";
 import { CATEGORY_LABELS, type ThemeManifest } from "@/themes/types";
 
 /**
@@ -49,6 +50,17 @@ export function ThemeCard({
             <p className="font-heading mt-2 text-2xl leading-tight">{theme.name}</p>
           </div>
         )}
+        <span
+          data-theme-tier={theme.tier}
+          className={cn(
+            "absolute top-2.5 left-2.5 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase shadow-sm",
+            theme.tier === "basic"
+              ? "bg-white/90 text-neutral-800"
+              : "bg-neutral-900/85 text-white",
+          )}
+        >
+          {TIER_INFO[theme.tier].label}
+        </span>
         {selected && (
           <span className="bg-primary text-primary-foreground absolute top-3 right-3 grid size-7 place-items-center rounded-full text-sm shadow">
             ✓

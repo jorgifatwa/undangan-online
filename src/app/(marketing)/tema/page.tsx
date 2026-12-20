@@ -5,7 +5,8 @@ import { VisitBeacon } from "@/components/analytics/VisitBeacon";
 import { Button } from "@/components/ui/button";
 
 import { ThemeCard } from "@/components/themes/ThemeCard";
-import { listThemes, usedCategories } from "@/themes/registry";
+import { listThemes, usedCategories, usedTiers } from "@/themes/registry";
+import { TIER_INFO, type ThemeTier } from "@/themes/tiers";
 import { CATEGORY_LABELS, type ThemeCategory } from "@/themes/types";
 
 export const metadata: Metadata = {
@@ -21,10 +22,11 @@ const EVENT_FILTERS = [
   { key: "ultah", label: "Ulang Tahun", type: "BIRTHDAY" as const },
 ];
 
-function href(acara: string, kategori: string) {
+function href(acara: string, kategori: string, kelas: string) {
   const p = new URLSearchParams();
   if (acara) p.set("acara", acara);
   if (kategori) p.set("kategori", kategori);
+  if (kelas) p.set("kelas", kelas);
   const s = p.toString();
   return s ? `/tema?${s}` : "/tema";
 }
@@ -32,15 +34,17 @@ function href(acara: string, kategori: string) {
 export default async function TemaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ acara?: string; kategori?: string }>;
+  searchParams: Promise<{ acara?: string; kategori?: string; kelas?: string }>;
 }) {
-  const { acara = "", kategori = "" } = await searchParams;
+  const { acara = "", kategori = "", kelas = "" } = await searchParams;
   const eventType = EVENT_FILTERS.find((f) => f.key === acara)?.type;
   const categories = usedCategories();
   const category = categories.includes(kategori as ThemeCategory)
     ? (kategori as ThemeCategory)
     : undefined;
-  const themes = listThemes({ eventType, category });
+  const tiers = usedTiers();
+  const tier = tiers.includes(kelas as ThemeTier) ? (kelas as ThemeTier) : undefined;
+  const themes = listThemes({ eventType, category, tier });
 
   const chip = (active: boolean, href: string, label: string) => (
     <Button
@@ -65,12 +69,24 @@ export default async function TemaPage({
       </p>
 
       <div className="mt-8 flex flex-wrap gap-2">
-        {EVENT_FILTERS.map((f) => chip(acara === f.key, href(f.key, kategori), f.label))}
+        {EVENT_FILTERS.map((f) => chip(acara === f.key, href(f.key, kategori, kelas), f.label))}
       </div>
+      {tiers.length > 1 && (
+        <div className="mt-3 flex flex-wrap gap-2" data-tier-filter>
+          {chip(!tier, href(acara, kategori, ""), "Semua kelas")}
+          {tiers.map((t) => chip(tier === t, href(acara, kategori, t), TIER_INFO[t].label))}
+        </div>
+      )}
       <div className="mt-3 flex flex-wrap gap-2">
-        {chip(!category, href(acara, ""), "Semua gaya")}
-        {categories.map((c) => chip(category === c, href(acara, c), CATEGORY_LABELS[c]))}
+        {chip(!category, href(acara, "", kelas), "Semua gaya")}
+        {categories.map((c) => chip(category === c, href(acara, c, kelas), CATEGORY_LABELS[c]))}
       </div>
+      {tier && (
+        <p className="text-muted-foreground mt-4 text-sm" data-tier-note>
+          <span className="text-foreground font-medium">{TIER_INFO[tier].label}:</span>{" "}
+          {TIER_INFO[tier].description} Galeri hingga {TIER_INFO[tier].galleryPhotos} foto.
+        </p>
+      )}
 
       {themes.length === 0 ? (
         <p className="text-muted-foreground mt-16 text-center">Belum ada tema untuk filter ini.</p>

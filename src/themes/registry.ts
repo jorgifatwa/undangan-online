@@ -1,6 +1,7 @@
 import type { SupportedEventType } from "@/schemas";
 
 import { THEME_MANIFESTS, THEME_THUMBS } from "./registry.generated";
+import { THEME_TIERS, type ThemeTier } from "./tiers";
 import type { ThemeCategory, ThemeManifest } from "./types";
 
 export { THEME_MANIFESTS };
@@ -15,13 +16,20 @@ export function getManifest(id: string): ThemeManifest | undefined {
 }
 
 export function listThemes(
-  filter: { eventType?: SupportedEventType; category?: ThemeCategory } = {},
+  filter: { eventType?: SupportedEventType; category?: ThemeCategory; tier?: ThemeTier } = {},
 ) {
   return THEME_MANIFESTS.filter(
     (m) =>
       (!filter.eventType || m.eventTypes.includes(filter.eventType)) &&
-      (!filter.category || m.category === filter.category),
+      (!filter.category || m.category === filter.category) &&
+      (!filter.tier || m.tier === filter.tier),
   );
+}
+
+/** Kelas produk yang benar-benar dipakai tema, urut Basic → Game (chip filter). */
+export function usedTiers(): ThemeTier[] {
+  const used = new Set(THEME_MANIFESTS.map((m) => m.tier));
+  return THEME_TIERS.filter((t) => used.has(t));
 }
 
 /** Kategori yang benar-benar dipakai tema (untuk chip filter). */
