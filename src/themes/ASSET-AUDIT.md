@@ -267,3 +267,7 @@ Referensi https://inv.punakawandigital.id/spesial-01/ (unduhan di `.reference/pu
 | `TEMA-01-BUNGA-01-co-2-e1721803892640-1-2.webp` | `art/tr-*.webp` (dicerminkan)       | Gugus bunga sudut kanan atas             | milik  |
 | `TEMA-01-BUNGA-02bawah-e1721804937768-1-2.webp` | `art/br-*.webp` (kiri = cermin CSS) | Ranting sudut bawah (cover & penutup)    | milik  |
 | `TEMA-01-BUNGA-01-co-1-2.png`                   | `art/divider-*.webp`                | Dua kuntum bunga, pembatas antar-section | milik  |
+
+## Lentera Kecil (tanpa referensi)
+
+Tema Basic untuk aqiqah & khitanan. **Tidak ada aset pihak ketiga**: semua ornamen (lentera tergantung, bintang, bulan sabit, siluet kubah & menara, lentera berdiri, pembatas) digambar sendiri sebagai SVG lapisan hitam oleh `scripts/lentera-kecil-ornaments.mjs` → `src/themes/lentera-kecil/ornaments/*.svg`, diwarnai token `--inv-orn-*` (CSS mask). Font OFL dari `_fonts/` (Tangerine, Marcellus, Figtree, Amiri). Data contoh tanpa foto (belum ada foto contoh bayi/anak milik pemilik).

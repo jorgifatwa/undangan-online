@@ -9,6 +9,7 @@ export const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
   "kayon-jawi": dynamic(() => import("./kayon-jawi")),
   "kliping-merah": dynamic(() => import("./kliping-merah")),
   "klise-hitam": dynamic(() => import("./klise-hitam")),
+  "lentera-kecil": dynamic(() => import("./lentera-kecil")),
   "lili": dynamic(() => import("./lili")),
   "nampan-sangjit": dynamic(() => import("./nampan-sangjit")),
   "pita-krayon": dynamic(() => import("./pita-krayon")),

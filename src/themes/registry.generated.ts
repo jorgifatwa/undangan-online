@@ -3,6 +3,7 @@ import type { ThemeManifest } from "./types";
 import { manifest as kayonJawi } from "./kayon-jawi/manifest";
 import { manifest as klipingMerah } from "./kliping-merah/manifest";
 import { manifest as kliseHitam } from "./klise-hitam/manifest";
+import { manifest as lenteraKecil } from "./lentera-kecil/manifest";
 import { manifest as lili } from "./lili/manifest";
 import { manifest as nampanSangjit } from "./nampan-sangjit/manifest";
 import { manifest as pitaKrayon } from "./pita-krayon/manifest";
@@ -13,15 +14,16 @@ import { manifest as suratMarun } from "./surat-marun/manifest";
 import { manifest as tiraiBeludru } from "./tirai-beludru/manifest";
 import { manifest as untaiKelopak } from "./untai-kelopak/manifest";
 
-export const THEME_MANIFESTS: readonly ThemeManifest[] = [kayonJawi, klipingMerah, kliseHitam, lili, nampanSangjit, pitaKrayon, rendaRimba, ronaCatAir, suntiangGadang, suratMarun, tiraiBeludru, untaiKelopak];
+export const THEME_MANIFESTS: readonly ThemeManifest[] = [kayonJawi, klipingMerah, kliseHitam, lenteraKecil, lili, nampanSangjit, pitaKrayon, rendaRimba, ronaCatAir, suntiangGadang, suratMarun, tiraiBeludru, untaiKelopak];
 
-export type ThemeId = "kayon-jawi" | "kliping-merah" | "klise-hitam" | "lili" | "nampan-sangjit" | "pita-krayon" | "renda-rimba" | "rona-cat-air" | "suntiang-gadang" | "surat-marun" | "tirai-beludru" | "untai-kelopak";
+export type ThemeId = "kayon-jawi" | "kliping-merah" | "klise-hitam" | "lentera-kecil" | "lili" | "nampan-sangjit" | "pita-krayon" | "renda-rimba" | "rona-cat-air" | "suntiang-gadang" | "surat-marun" | "tirai-beludru" | "untai-kelopak";
 
 /** Thumbnail screenshot cover (pnpm themes:thumbs); tema tanpa file memakai gradien manifest. */
 export const THEME_THUMBS: Record<string, string> = {
   "kayon-jawi": "/theme-thumbs/kayon-jawi.webp?v=mxobovsk",
   "kliping-merah": "/theme-thumbs/kliping-merah.webp?v=mxobocl7",
   "klise-hitam": "/theme-thumbs/klise-hitam.webp?v=mxoboqlv",
+  "lentera-kecil": "/theme-thumbs/lentera-kecil.webp?v=mxwpcn0r",
   "lili": "/theme-thumbs/lili.webp?v=mxobptla",
   "nampan-sangjit": "/theme-thumbs/nampan-sangjit.webp?v=mxobph3l",
   "pita-krayon": "/theme-thumbs/pita-krayon.webp?v=mxobovzd",
