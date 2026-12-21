@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 // Hanya TIPE dari protokol (tanpa Zod → bundel landing tetap kecil).
-import type { SupportedEvent } from "@/lib/event-types";
+import { EVENT_INFO, isCoupleEvent, type SupportedEvent } from "@/lib/event-types";
 import type { ToPreview } from "@/lib/editor/protocol";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +32,7 @@ export function Demo({ themes, head }: { themes: DemoTheme[]; head?: React.React
   const box = useRef<HTMLDivElement | null>(null);
   const frame = useRef<HTMLIFrameElement | null>(null);
   const theme = themes.find((t) => t.id === themeId) ?? themes[0];
-  const wedding = theme?.eventType === "WEDDING";
+  const wedding = !!theme && isCoupleEvent(theme.eventType);
 
   // muat iframe saat hampir terlihat
   useEffect(() => {
@@ -106,7 +106,7 @@ export function Demo({ themes, head }: { themes: DemoTheme[]; head?: React.React
                     type="button"
                     role="radio"
                     aria-checked={on}
-                    aria-label={`${t.name} (${t.eventType === "WEDDING" ? "pernikahan" : "ulang tahun"})`}
+                    aria-label={`${t.name} (${EVENT_INFO[t.eventType].label.toLowerCase()})`}
                     onClick={() => {
                       if (on) return;
                       setReady(false);

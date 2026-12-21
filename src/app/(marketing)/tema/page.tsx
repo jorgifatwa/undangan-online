@@ -11,9 +11,9 @@ import { TIER_INFO, type ThemeTier } from "@/themes/tiers";
 import { CATEGORY_LABELS, type ThemeCategory } from "@/themes/types";
 
 export const metadata: Metadata = {
-  title: "Tema Undangan Pernikahan, Ulang Tahun, Aqiqah & Khitanan",
+  title: "Tema Undangan Pernikahan, Lamaran, Ulang Tahun, Aqiqah, Khitanan & Syukuran",
   description:
-    "Jelajahi tema undangan digital pernikahan, ulang tahun, aqiqah, dan khitanan online. Semua tema bisa dicoba gratis.",
+    "Jelajahi tema undangan digital pernikahan, lamaran, ulang tahun, aqiqah, khitanan, dan syukuran online. Semua tema bisa dicoba gratis.",
   alternates: { canonical: "/tema" },
 };
 

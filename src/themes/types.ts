@@ -35,7 +35,20 @@ export type ThemeTokens = Record<`--inv-${string}`, string>;
  * diganti "Sekar dan Raka" (nama panggilan). Baris baru dipertahankan.
  */
 export type ThemeCopyText = Partial<
-  Record<"islami" | "umum" | "wedding" | "birthday" | "birthday_en" | "aqiqah" | "khitanan", string>
+  Record<
+    | "islami"
+    | "umum"
+    | "wedding"
+    | "birthday"
+    | "birthday_en"
+    | "aqiqah"
+    | "khitanan"
+    | "lamaran"
+    | "lamaran_umum"
+    | "syukuran"
+    | "syukuran_umum",
+    string
+  >
 >;
 
 export interface ColorVariant {

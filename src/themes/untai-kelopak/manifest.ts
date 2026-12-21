@@ -14,7 +14,7 @@ export const manifest = {
     "Untaian bunga garis halus dengan empat pilihan warna lembut. Ringkas, ringan, dan tetap manis.",
   category: "elegan",
   tier: "basic",
-  eventTypes: ["WEDDING", "AQIQAH", "KHITANAN"],
+  eventTypes: ["WEDDING", "LAMARAN", "AQIQAH", "KHITANAN", "SYUKURAN"],
   price: 25_000,
   variants: VARIANTS,
   // Tanpa "maps": tombol Petunjuk Lokasi sudah ada di kartu acara (tanpa peta tersemat).

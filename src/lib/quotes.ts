@@ -1,4 +1,5 @@
 import type { SupportedEvent } from "@/lib/event-types";
+import type { SyukuranKind } from "@/schemas/birthday";
 /**
  * Kutipan siap pakai untuk section Ayat/Kutipan (editor & wizard).
  *
@@ -11,12 +12,15 @@ import type { SupportedEvent } from "@/lib/event-types";
  *  - Alkitab: Terjemahan Baru (TB) © Lembaga Alkitab Indonesia 1974, via API
  *    alkitab.sabda.org (passage.php, versi TB). Tanda kutip penutup ucapan di
  *    akhir Matius 19:6 dibuang untuk tampilan undangan; Pengkhotbah dipakai 4:9 saja.
+ *    Ayat syukuran (Ibrahim 7, Al-Mu'minun 29, Al-Mujadilah 11, Al-Baqarah 197)
+ *    diambil dengan cara yang sama pada 2026-12-21.
  *  - Umum & ucapan ulang tahun: tulisan sendiri (bebas dipakai), kecuali yang
  *    mencantumkan nama penulis (karya domain publik, terjemahan sendiri).
  * Sebelum peluncuran: cek ulang manual terhadap mushaf/Alkitab cetak (docs/TAHAP-2.md).
  */
 
-export type QuoteGroup = "islami" | "kristen" | "umum" | "ulangTahun" | "aqiqah" | "khitanan";
+export type QuoteGroup =
+  "islami" | "kristen" | "umum" | "ulangTahun" | "aqiqah" | "khitanan" | "syukuran";
 
 export interface QuotePreset {
   id: string;
@@ -35,6 +39,7 @@ export const QUOTE_GROUP_LABELS: Record<QuoteGroup, string> = {
   ulangTahun: "Ulang tahun",
   aqiqah: "Aqiqah",
   khitanan: "Khitanan",
+  syukuran: "Syukuran",
 };
 
 const AL_FURQAN_74 = {
@@ -46,6 +51,58 @@ const AL_FURQAN_74 = {
 };
 
 export const QUOTE_PRESETS: readonly QuotePreset[] = [
+  {
+    id: "syukur-ibrahim-7",
+    group: "syukuran",
+    label: "QS. Ibrahim: 7",
+    arabic: "وَاِذْ تَاَذَّنَ رَبُّكُمْ لَىِٕنْ شَكَرْتُمْ لَاَزِيْدَنَّكُمْ وَلَىِٕنْ كَفَرْتُمْ اِنَّ عَذَابِيْ لَشَدِيْدٌ",
+    translation:
+      "(Ingatlah) ketika Tuhanmu memaklumkan, “Sesungguhnya jika kamu bersyukur, niscaya Aku akan menambah (nikmat) kepadamu, tetapi jika kamu mengingkari (nikmat-Ku), sesungguhnya azab-Ku benar-benar sangat keras.”",
+    source: "QS. Ibrahim: 7",
+  },
+  {
+    id: "syukur-al-muminun-29",
+    group: "syukuran",
+    label: "QS. Al-Mu'minun: 29 (rumah baru)",
+    arabic: "وَقُلْ رَّبِّ اَنْزِلْنِيْ مُنْزَلًا مُّبٰرَكًا وَّاَنْتَ خَيْرُ الْمُنْزِلِيْنَ",
+    translation:
+      "Berdoalah, ‘Wahai Tuhanku, tempatkanlah aku pada tempat yang diberkahi dan Engkau adalah sebaik-baik pemberi tempat.’",
+    source: "QS. Al-Mu'minun: 29",
+  },
+  {
+    id: "syukur-al-mujadilah-11",
+    group: "syukuran",
+    label: "QS. Al-Mujadilah: 11 (ilmu)",
+    arabic:
+      "يٰٓاَيُّهَا الَّذِيْنَ اٰمَنُوْٓا اِذَا قِيْلَ لَكُمْ تَفَسَّحُوْا فِى الْمَجٰلِسِ فَافْسَحُوْا يَفْسَحِ اللّٰهُ لَكُمْۚ وَاِذَا قِيْلَ انْشُزُوْا فَانْشُزُوْا يَرْفَعِ اللّٰهُ الَّذِيْنَ اٰمَنُوْا مِنْكُمْۙ وَالَّذِيْنَ اُوْتُوا الْعِلْمَ دَرَجٰتٍۗ وَاللّٰهُ بِمَا تَعْمَلُوْنَ خَبِيْرٌ",
+    translation:
+      "Wahai orang-orang yang beriman, apabila dikatakan kepadamu “Berilah kelapangan di dalam majelis-majelis,” lapangkanlah, niscaya Allah akan memberi kelapangan untukmu. Apabila dikatakan, “Berdirilah,” (kamu) berdirilah. Allah niscaya akan mengangkat orang-orang yang beriman di antaramu dan orang-orang yang diberi ilmu beberapa derajat. Allah Maha Teliti terhadap apa yang kamu kerjakan.",
+    source: "QS. Al-Mujadilah: 11",
+  },
+  {
+    id: "syukur-al-baqarah-197",
+    group: "syukuran",
+    label: "QS. Al-Baqarah: 197 (haji)",
+    arabic:
+      "اَلْحَجُّ اَشْهُرٌ مَّعْلُوْمٰتٌ ۚ فَمَنْ فَرَضَ فِيْهِنَّ الْحَجَّ فَلَا رَفَثَ وَلَا فُسُوْقَ وَلَا جِدَالَ فِى الْحَجِّ ۗ وَمَا تَفْعَلُوْا مِنْ خَيْرٍ يَّعْلَمْهُ اللّٰهُ ۗ وَتَزَوَّدُوْا فَاِنَّ خَيْرَ الزَّادِ التَّقْوٰىۖ وَاتَّقُوْنِ يٰٓاُولِى الْاَلْبَابِ",
+    translation:
+      "(Musim) haji itu (berlangsung pada) bulan-bulan yang telah dimaklumi. Siapa yang mengerjakan (ibadah) haji dalam (bulan-bulan) itu, janganlah berbuat rafaṡ, berbuat maksiat, dan bertengkar dalam (melakukan ibadah) haji. Segala kebaikan yang kamu kerjakan (pasti) Allah mengetahuinya. Berbekallah karena sesungguhnya sebaik-baik bekal adalah takwa. Bertakwalah kepada-Ku wahai orang-orang yang mempunyai akal sehat.",
+    source: "QS. Al-Baqarah: 197",
+  },
+  {
+    id: "syukur-doa",
+    group: "syukuran",
+    label: "Doa syukur",
+    translation:
+      "Segala puji bagi Allah atas limpahan nikmat-Nya. Semoga setiap karunia ini membawa keberkahan dan menjadikan kami hamba yang senantiasa bersyukur.",
+  },
+  {
+    id: "syukur-umum",
+    group: "syukuran",
+    label: "Rasa syukur",
+    translation:
+      "Setiap langkah yang sampai sejauh ini adalah anugerah. Terima kasih telah menjadi bagian dari perjalanan kami — mari bersyukur bersama.",
+  },
   {
     id: "aqiqah-hadis",
     group: "aqiqah",
@@ -251,7 +308,10 @@ export function getQuotePreset(id: string): QuotePreset | undefined {
 export function quoteGroupsFor(eventType: SupportedEvent): QuoteGroup[] {
   if (eventType === "AQIQAH") return ["aqiqah"];
   if (eventType === "KHITANAN") return ["khitanan"];
-  return eventType === "WEDDING" ? ["islami", "kristen", "umum"] : ["ulangTahun"];
+  if (eventType === "SYUKURAN") return ["syukuran"];
+  return eventType === "WEDDING" || eventType === "LAMARAN"
+    ? ["islami", "kristen", "umum"]
+    : ["ulangTahun"];
 }
 
 /** Pilihan kutipan di wizard sesuai gaya salam (default pertama = terpilih). */
@@ -262,14 +322,27 @@ export function wizardQuoteGroups(
   if (eventType === "BIRTHDAY") return ["ulangTahun"];
   if (eventType === "AQIQAH") return ["aqiqah"];
   if (eventType === "KHITANAN") return ["khitanan"];
+  if (eventType === "SYUKURAN") return ["syukuran"];
   return greeting === "islami" ? ["islami"] : ["kristen", "umum"];
 }
+
+/** Kutipan syukuran bawaan per jenis syukuran (gaya salam islami). */
+const SYUKURAN_QUOTE: Record<SyukuranKind, string> = {
+  rumahBaru: "syukur-al-muminun-29",
+  wisuda: "syukur-al-mujadilah-11",
+  purnabakti: "syukur-ibrahim-7",
+  walimatussafar: "syukur-al-baqarah-197",
+  umum: "syukur-ibrahim-7",
+};
 
 /** Kutipan bawaan per gaya salam (dipakai form & data awal; bisa diganti pengguna). */
 export function defaultQuoteId(
   eventType: SupportedEvent,
   greeting: "islami" | "umum" = "umum",
+  occasion?: SyukuranKind,
 ): string {
+  if (eventType === "SYUKURAN")
+    return greeting === "islami" ? SYUKURAN_QUOTE[occasion ?? "umum"] : "syukur-umum";
   if (eventType === "BIRTHDAY") return "ultah-doa";
   if (eventType === "AQIQAH") return "aqiqah-hadis";
   if (eventType === "KHITANAN") return "khitan-fitrah";

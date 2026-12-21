@@ -7,7 +7,8 @@ import { useThemeCopy } from "../runtime/useThemeCopy";
 import { SectionShell } from "../runtime/SectionShell";
 import { formatTanggal } from "@/lib/format";
 import { toInstant } from "@/lib/datetime";
-import { childOf, storyTitle } from "@/lib/event-types";
+import { childOf, storyTitle, syukuranKind } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
 import type { Person } from "@/schemas/wedding";
 import { FillPhoto, Icon, SectionTitle } from "./ui";
 import { instagramUrl } from "@/lib/links";
@@ -148,16 +149,20 @@ function PersonCard({
   );
 }
 
-/** Profil mempelai (wedding) atau yang berulang tahun (birthday). */
+/** Profil pasangan (pernikahan/lamaran) atau tokoh acara (anak / tuan rumah syukuran). */
 export function DefaultProfil() {
   const { inv } = useInvitation();
 
-  if (inv.eventType === "WEDDING") {
+  if (isCouple(inv)) {
     const [a, b] = couple(inv.data);
     const lead = (p: Person) => (p === inv.data.bride ? "Putri dari" : "Putra dari");
+    const lamaran = inv.eventType === "LAMARAN";
     return (
       <SectionShell id="profil" className={SECTION_PAD}>
-        <SectionTitle kicker="Mempelai" title="Kedua Mempelai" />
+        <SectionTitle
+          kicker={lamaran ? "Calon Mempelai" : "Mempelai"}
+          title={lamaran ? "Kedua Calon" : "Kedua Mempelai"}
+        />
         <div className="flex flex-col gap-10">
           <PersonCard person={a} lead={lead(a)} side="left" />
           <Reveal
@@ -176,13 +181,15 @@ export function DefaultProfil() {
 
   const c = inv.data.celebrant;
   const birthday = inv.eventType === "BIRTHDAY";
+  const kicker = birthday
+    ? "Yang Berulang Tahun"
+    : inv.eventType === "SYUKURAN"
+      ? syukuranKind(inv.data.occasion).title
+      : "Ananda";
   const parents = parentsLines(undefined, c.father, c.mother, childOf(c.gender) || "Anak dari");
   return (
     <SectionShell id="profil" className={`${SECTION_PAD} text-center`}>
-      <SectionTitle
-        kicker={birthday ? "Yang Berulang Tahun" : "Ananda"}
-        title={c.nickname ?? c.name}
-      />
+      <SectionTitle kicker={kicker} title={c.nickname ?? c.name} />
       {c.photo && (
         <Reveal
           variant="pop"
@@ -230,7 +237,7 @@ export function DefaultProfil() {
 /** Love story: linimasa vertikal. */
 export function DefaultLoveStory() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
+  if (!isCouple(inv)) return null;
   return (
     <SectionShell
       id="loveStory"
@@ -267,7 +274,7 @@ export function DefaultLoveStory() {
 /** Cerita ulang tahun (birthday.story) — paragraf teks polos, tidak pernah jadi link. */
 export function DefaultCerita() {
   const { inv } = useInvitation();
-  if (inv.eventType === "WEDDING" || !inv.data.story?.text.trim()) return null;
+  if (isCouple(inv) || !inv.data.story?.text.trim()) return null;
   const story = inv.data.story;
   return (
     <SectionShell id="cerita" className={SECTION_PAD}>

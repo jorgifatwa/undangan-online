@@ -1,5 +1,5 @@
 import { eventDateLabel, firstEvent } from "@/lib/datetime";
-import { parseInvitationData } from "@/schemas";
+import { isCouple, parseInvitationData } from "@/schemas";
 import { coupleNames } from "@/themes/_shared/format";
 
 /**
@@ -11,14 +11,12 @@ export function summarize(eventType: string, json: unknown) {
   if (!parsed.ok)
     return { title: "Undangan", initials: "?", dateLabel: null, cover: null, broken: true };
   const inv = parsed.value;
-  const title =
-    inv.eventType === "WEDDING"
-      ? coupleNames(inv.data)
-      : (inv.data.celebrant.nickname ?? inv.data.celebrant.name);
-  const cover =
-    inv.eventType === "WEDDING"
-      ? (inv.data.photos.cover?.url ?? null)
-      : (inv.data.celebrant.photo?.url ?? null);
+  const title = isCouple(inv)
+    ? coupleNames(inv.data)
+    : (inv.data.celebrant.nickname ?? inv.data.celebrant.name);
+  const cover = isCouple(inv)
+    ? (inv.data.photos.cover?.url ?? null)
+    : (inv.data.celebrant.photo?.url ?? null);
   const initials = title
     .split("&")
     .map((n) => n.trim().charAt(0).toUpperCase())

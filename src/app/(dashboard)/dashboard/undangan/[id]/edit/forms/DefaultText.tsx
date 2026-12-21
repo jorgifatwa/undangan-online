@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import type { SupportedEvent } from "@/lib/event-types";
+import { isCoupleEvent, syukuranKind, type SupportedEvent } from "@/lib/event-types";
+import type { SyukuranKind } from "@/schemas";
 import { themeCopy, type CopyContext, type CopyKind } from "@/themes/copy";
 import type { ThemeManifest } from "@/themes/types";
 
@@ -12,9 +13,17 @@ import { TextField } from "./fields";
 /** Konteks teks bawaan dari isian form yang sedang diedit (selaras copyContextOf). */
 export function useFormCopyContext(eventType: SupportedEvent): CopyContext {
   const { control } = useFormContext();
-  const [style, decorLang, order, bride, groom, gender] = useWatch({
+  const [style, decorLang, order, bride, groom, gender, occasion] = useWatch({
     control,
-    name: ["greeting.style", "decorLang", "order", "bride", "groom", "celebrant.gender"],
+    name: [
+      "greeting.style",
+      "decorLang",
+      "order",
+      "bride",
+      "groom",
+      "celebrant.gender",
+      "occasion",
+    ],
   }) as [
     string | undefined,
     string | undefined,
@@ -22,9 +31,16 @@ export function useFormCopyContext(eventType: SupportedEvent): CopyContext {
     { fullName?: string; nickname?: string } | undefined,
     { fullName?: string; nickname?: string } | undefined,
     string | undefined,
+    SyukuranKind | "" | undefined,
   ];
   if (eventType === "BIRTHDAY") return { eventType, lang: decorLang === "id" ? "id" : "en" };
-  if (eventType !== "WEDDING")
+  if (eventType === "SYUKURAN")
+    return {
+      eventType,
+      style: style === "umum" ? "umum" : "islami",
+      occasion: syukuranKind(occasion || undefined).title.toLowerCase(),
+    };
+  if (!isCoupleEvent(eventType))
     return {
       eventType,
       style: "islami",

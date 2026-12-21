@@ -1,6 +1,6 @@
-import { childKicker, type SupportedEvent } from "@/lib/event-types";
+import { childKicker, syukuranKind, type SupportedEvent } from "@/lib/event-types";
 import { eventDateLabel, firstEvent } from "@/lib/datetime";
-import type { AnyInvitationData } from "@/schemas";
+import { isCouple, type AnyInvitationData } from "@/schemas";
 import { coupleNames } from "@/themes/_shared/format";
 
 /**
@@ -17,6 +17,8 @@ export interface ShareInfo {
   dateLabel: string;
   city?: string;
   greeting: "islami" | "umum";
+  /** Syukuran: nama acara huruf kecil untuk pesan WA, mis. "syukuran rumah baru". */
+  occasion?: string;
   /** Judul & deskripsi pratinjau link buatan pemilik (kosong = otomatis). */
   custom?: { title?: string; description?: string };
 }
@@ -28,11 +30,11 @@ export function shareInfo(inv: AnyInvitationData): ShareInfo {
   const sp = inv.data.sharePreview;
   const custom =
     sp?.title || sp?.description ? { title: sp.title, description: sp.description } : undefined;
-  if (inv.eventType === "WEDDING")
+  if (isCouple(inv))
     return {
-      eventType: "WEDDING",
+      eventType: inv.eventType,
       names: coupleNames(inv.data),
-      heading: "Undangan Pernikahan",
+      heading: inv.eventType === "LAMARAN" ? "Undangan Lamaran" : "Undangan Pernikahan",
       dateLabel: eventDateLabel(ev),
       city,
       greeting,
@@ -47,11 +49,14 @@ export function shareInfo(inv: AnyInvitationData): ShareInfo {
         ? c.age
           ? `Undangan Ulang Tahun ke-${c.age}`
           : "Undangan Ulang Tahun"
-        : `Undangan ${childKicker(inv.eventType)}`,
+        : `Undangan ${childKicker(inv.eventType, undefined, inv.data.occasion)}`,
     dateLabel: eventDateLabel(ev),
     city,
     greeting,
     custom,
+    ...(inv.eventType === "SYUKURAN"
+      ? { occasion: syukuranKind(inv.data.occasion).title.toLowerCase() }
+      : {}),
   };
 }
 
@@ -88,11 +93,11 @@ export const DEFAULT_GUEST = "Bapak/Ibu/Saudara/i";
 export const PLACEHOLDERS = [
   { key: "{nama_tamu}", label: "Nama tamu" },
   { key: "{link}", label: "Link undangan" },
-  { key: "{nama_acara}", label: "Nama mempelai / anak" },
+  { key: "{nama_acara}", label: "Nama mempelai / anak / tuan rumah" },
   { key: "{tanggal}", label: "Tanggal acara" },
 ] as const;
 
-export function defaultTemplate(i: Pick<ShareInfo, "eventType" | "greeting">): string {
+export function defaultTemplate(i: Pick<ShareInfo, "eventType" | "greeting" | "occasion">): string {
   if (i.eventType === "BIRTHDAY")
     return [
       "Halo {nama_tamu}! 🎉",
@@ -126,13 +131,36 @@ export function defaultTemplate(i: Pick<ShareInfo, "eventType" | "greeting">): s
       "",
       islami ? "Wassalamu'alaikum Warahmatullahi Wabarakatuh" : "Terima kasih.",
     ].join("\n");
+  if (i.eventType === "SYUKURAN")
+    return [
+      islami ? "Assalamu'alaikum Warahmatullahi Wabarakatuh" : "Salam sejahtera,",
+      "",
+      "Kepada Yth.",
+      "{nama_tamu}",
+      "",
+      `Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara ${
+        i.occasion ?? "tasyakuran"
+      } kami pada {tanggal}.`,
+      "",
+      "Informasi lengkap acara dapat dilihat melalui tautan berikut:",
+      "{link}",
+      "",
+      "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.",
+      "",
+      islami ? "Wassalamu'alaikum Warahmatullahi Wabarakatuh" : "Terima kasih.",
+      "",
+      "Kami yang berbahagia,",
+      "{nama_acara}",
+    ].join("\n");
   return [
     islami ? "Assalamu'alaikum Warahmatullahi Wabarakatuh" : "Salam sejahtera,",
     "",
     "Kepada Yth.",
     "{nama_tamu}",
     "",
-    "Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:",
+    `Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara ${
+      i.eventType === "LAMARAN" ? "lamaran" : "pernikahan"
+    } kami:`,
     "",
     "*{nama_acara}*",
     "{tanggal}",

@@ -34,7 +34,21 @@ export const hatSchema = z.object({
 });
 export type HatPos = z.infer<typeof hatSchema>;
 
-/** Data ACARA ANAK: ulang tahun, aqiqah, khitanan (teks per jenis di lib/event-types). */
+/** Jenis syukuran (SYUKURAN) — judul & teks per jenis di lib/event-types SYUKURAN_KINDS. */
+export const SYUKURAN_KIND_IDS = [
+  "rumahBaru",
+  "wisuda",
+  "purnabakti",
+  "walimatussafar",
+  "umum",
+] as const;
+export type SyukuranKind = (typeof SYUKURAN_KIND_IDS)[number];
+
+/**
+ * Data ACARA SATU TOKOH: ulang tahun, aqiqah, khitanan (celebrant = anak) dan
+ * syukuran (celebrant = tuan rumah, mis. "Keluarga Bapak Ahmad"). Teks per
+ * jenis di lib/event-types.
+ */
 export const birthdayDataSchema = z.object({
   ...baseInvitationShape,
   celebrant: z.object({
@@ -58,6 +72,8 @@ export const birthdayDataSchema = z.object({
     father: parentSchema.optional(),
     mother: parentSchema.optional(),
   }),
+  /** Jenis syukuran (hanya SYUKURAN); kosong = tasyakuran umum. */
+  occasion: z.enum(SYUKURAN_KIND_IDS).optional(),
   /** Tema pesta, mis. "Unicorn & Pelangi". Dress code ada di field dressCode. */
   partyTheme: optionalText(80),
   wishlist: z.array(wishlistItemSchema).max(20).default([]),

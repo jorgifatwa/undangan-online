@@ -74,7 +74,7 @@ async function initialData() {
   });
   const inv = buildInitialData(v);
   check(inv.eventType === "AQIQAH", "jenis acara AQIQAH");
-  if (inv.eventType !== "WEDDING") {
+  if (inv.eventType === "AQIQAH") {
     check(inv.data.events[0].name === "Tasyakuran Aqiqah", "nama acara bawaan Tasyakuran Aqiqah");
     check(inv.data.greeting?.style === "islami", "salam islami bawaan");
     check(inv.data.quote?.source?.includes("Abu Dawud"), "kutipan bawaan hadis aqiqah");
@@ -99,7 +99,7 @@ async function initialData() {
     "khitanan: Walimatul Khitan + usia",
   );
   check(
-    k.eventType !== "WEDDING" && k.data.celebrant.birthDate === undefined,
+    k.eventType === "KHITANAN" && k.data.celebrant.birthDate === undefined,
     "khitanan tidak menyimpan tanggal lahir",
   );
 }

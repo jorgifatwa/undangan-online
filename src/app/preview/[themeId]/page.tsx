@@ -5,7 +5,7 @@ import { eventFromSlug, type SupportedEvent } from "@/lib/event-types";
 import { sanitizeGuestName } from "@/lib/guest";
 import { buildInitialData } from "@/lib/invitations/initial-data";
 import { getQuotePreset } from "@/lib/quotes";
-import type { AnyInvitationData } from "@/schemas/sections";
+import { isCouple, type AnyInvitationData } from "@/schemas/sections";
 import { dummyFor, DUMMY_WISHES } from "@/themes/_shared/dummy";
 import { THEME_COMPONENTS } from "@/themes/components.generated";
 import { getManifest } from "@/themes/registry";
@@ -46,8 +46,7 @@ function withGallery(inv: AnyInvitationData, n: string | undefined): AnyInvitati
 /** ?umur=N: usia yang berulang tahun (uji tampilan angka, mis. 1/7/17/99). */
 function withAge(inv: AnyInvitationData, n: string | undefined): AnyInvitationData {
   const age = Number(n);
-  if (!n || inv.eventType === "WEDDING" || !Number.isInteger(age) || age < 0 || age > 150)
-    return inv;
+  if (!n || isCouple(inv) || !Number.isInteger(age) || age < 0 || age > 150) return inv;
   return { ...inv, data: { ...inv.data, celebrant: { ...inv.data.celebrant, age } } };
 }
 
@@ -60,7 +59,7 @@ function withDecorLang(inv: AnyInvitationData, v: string | undefined): AnyInvita
 /** ?minimal=1: data persis seperti hasil wizard (nama, tanggal, kota — tanpa foto). */
 function minimalData(eventType: SupportedEvent, salam: string | undefined): AnyInvitationData {
   const date = new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10);
-  return eventType === "WEDDING"
+  return eventType === "WEDDING" || eventType === "LAMARAN"
     ? buildInitialData({
         eventType,
         brideName: "Sekar Ayu Larasati",
@@ -80,7 +79,13 @@ function minimalData(eventType: SupportedEvent, salam: string | undefined): AnyI
           ? { name: "Kirana Putri Maharani", nickname: "Kirana", age: 7 }
           : eventType === "AQIQAH"
             ? { name: "Muhammad Alfatih Hidayat", nickname: "Alfatih", gender: "L" as const }
-            : { name: "Ahmad Rafka Pratama", nickname: "Rafka", age: 8, gender: "L" as const }),
+            : eventType === "SYUKURAN"
+              ? {
+                  name: "Keluarga Bapak Ahmad Fauzi",
+                  nickname: "Keluarga Ahmad Fauzi",
+                  occasion: "rumahBaru" as const,
+                }
+              : { name: "Ahmad Rafka Pratama", nickname: "Rafka", age: 8, gender: "L" as const }),
         date,
         timezone: "WIB",
         city: "Jakarta",
@@ -90,7 +95,7 @@ function minimalData(eventType: SupportedEvent, salam: string | undefined): AnyI
 
 /** Data contoh tanpa love story & dress code (tidak ada di desain referensi). */
 function referenceLike(inv: AnyInvitationData): AnyInvitationData {
-  if (inv.eventType !== "WEDDING") return inv;
+  if (!isCouple(inv)) return inv;
   return {
     ...inv,
     data: { ...inv.data, loveStory: [], dressCode: undefined },

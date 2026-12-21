@@ -2,7 +2,7 @@
 
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
-import { EVENT_INFO, type SupportedEvent } from "@/lib/event-types";
+import { EVENT_INFO, isCoupleEvent, type SupportedEvent } from "@/lib/event-types";
 
 export interface MissingItem {
   /** Teks pengingat, mis. "Jam mulai Resepsi belum diisi". */
@@ -36,10 +36,11 @@ const sample = (v?: string) => SAMPLE_NAMES.has(v?.trim() ?? "");
  */
 export function missingItems(eventType: SupportedEvent, d: Record<string, unknown>): MissingItem[] {
   const out: MissingItem[] = [];
-  if (eventType === "WEDDING") {
+  if (isCoupleEvent(eventType)) {
+    const pre = eventType === "LAMARAN" ? "calon mempelai" : "mempelai";
     for (const [key, who] of [
-      ["bride", "mempelai wanita"],
-      ["groom", "mempelai pria"],
+      ["bride", `${pre} wanita`],
+      ["groom", `${pre} pria`],
     ] as const) {
       const p = d[key] as Person;
       if (!filled(p?.fullName) || sample(p?.fullName))

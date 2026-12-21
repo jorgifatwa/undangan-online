@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import type { SupportedEvent } from "@/lib/event-types";
+import { isCoupleEvent, type SupportedEvent } from "@/lib/event-types";
 import { cn } from "@/lib/utils";
 import type { ThemeManifest } from "@/themes/types";
 
@@ -62,7 +62,7 @@ export function ClosingForm({
   return (
     <div className="space-y-3">
       <DefaultTextField name="greeting.closingText" label="Teks penutup" defaultText={closing} />
-      {eventType === "WEDDING" && (
+      {isCoupleEvent(eventType) && (
         <>
           <TextField
             name="signature.text"

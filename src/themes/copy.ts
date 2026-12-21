@@ -1,5 +1,5 @@
-import type { SupportedEvent } from "@/lib/event-types";
-import type { AnyInvitationData } from "@/schemas/sections";
+import { syukuranKind, type SupportedEvent } from "@/lib/event-types";
+import { isCouple, type AnyInvitationData } from "@/schemas/sections";
 
 import { couple, shortName } from "./_shared/format";
 import type { ThemeCopyText, ThemeManifest } from "./types";
@@ -25,6 +25,14 @@ export const SHARED_COPY: Required<NonNullable<ThemeManifest["copy"]>> = {
       "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir pada tasyakuran aqiqah putra/putri kami.",
     khitanan:
       "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir pada walimatul khitan putra/putri kami.",
+    lamaran:
+      "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara lamaran putra-putri kami.",
+    lamaran_umum:
+      "Dengan penuh sukacita, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara lamaran putra-putri kami.",
+    syukuran:
+      "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara {acara} kami.",
+    syukuran_umum:
+      "Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara {acara} kami.",
   },
   closing: {
     wedding:
@@ -34,12 +42,18 @@ export const SHARED_COPY: Required<NonNullable<ThemeManifest["copy"]>> = {
       "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa untuk buah hati kami.",
     khitanan:
       "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa untuk putra/putri kami.",
+    lamaran:
+      "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu atas niat baik ini.",
+    syukuran:
+      "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.",
   },
   gift: {
     wedding: GIFT,
     birthday: GIFT,
     aqiqah: CHILD_GIFT,
     khitanan: CHILD_GIFT,
+    lamaran: GIFT,
+    syukuran: CHILD_GIFT,
   },
 };
 
@@ -47,12 +61,14 @@ export type CopyKind = "opening" | "closing" | "gift";
 
 export interface CopyContext {
   eventType: SupportedEvent;
-  /** Gaya salam pernikahan (greeting.style). */
+  /** Gaya salam (greeting.style) — pernikahan, lamaran & syukuran. */
   style?: "islami" | "umum";
   /** Bahasa teks dekoratif (decorLang), hanya tema yang mendukung. */
   lang?: "en" | "id";
   /** Aqiqah/khitanan: "putra"/"putri" menggantikan "putra/putri" di teks bawaan. */
   child?: "putra" | "putri";
+  /** Syukuran: nama acara untuk token {acara}, mis. "syukuran rumah baru". */
+  occasion?: string;
   /** Nama panggilan pasangan (urutan tampil) untuk token {pasangan}. */
   names?: readonly [string, string];
 }
@@ -60,6 +76,10 @@ export interface CopyContext {
 function pick(text: ThemeCopyText | undefined, c: CopyContext): string | undefined {
   if (!text) return undefined;
   if (c.eventType === "WEDDING") return text[c.style ?? "umum"] ?? text.wedding;
+  if (c.eventType === "LAMARAN")
+    return (c.style === "umum" ? text.lamaran_umum : undefined) ?? text.lamaran;
+  if (c.eventType === "SYUKURAN")
+    return (c.style === "umum" ? text.syukuran_umum : undefined) ?? text.syukuran;
   // teks ulang tahun tema (mis. "sampai jumpa di pesta") tidak dipakai untuk aqiqah/khitanan
   if (c.eventType === "AQIQAH") return text.aqiqah;
   if (c.eventType === "KHITANAN") return text.khitanan;
@@ -68,14 +88,21 @@ function pick(text: ThemeCopyText | undefined, c: CopyContext): string | undefin
 
 /** Konteks teks bawaan dari data undangan (tema & editor memakai yang sama). */
 export function copyContextOf(inv: AnyInvitationData): CopyContext {
-  if (inv.eventType === "WEDDING") {
+  const style = inv.data.greeting?.style === "islami" ? "islami" : "umum";
+  if (isCouple(inv)) {
     const [a, b] = couple(inv.data);
     return {
-      eventType: "WEDDING",
+      eventType: inv.eventType,
       style: inv.data.greeting?.style === "islami" ? "islami" : "umum",
       names: [shortName(a), shortName(b)],
     };
   }
+  if (inv.eventType === "SYUKURAN")
+    return {
+      eventType: "SYUKURAN",
+      style,
+      occasion: syukuranKind(inv.data.occasion).title.toLowerCase(),
+    };
   if (inv.eventType !== "BIRTHDAY") {
     const g = inv.data.celebrant.gender;
     return {
@@ -98,6 +125,7 @@ export function themeCopy(
 ): string {
   let raw = pick(manifest?.copy?.[kind], c) ?? pick(SHARED_COPY[kind], c) ?? "";
   if (c.child) raw = raw.replace("putra/putri", c.child);
+  if (raw.includes("{acara}")) raw = raw.replace("{acara}", c.occasion ?? "tasyakuran");
   if (!raw.includes("{pasangan}")) return raw;
   const [a, b] = c.names ?? [];
   return raw.replace("{pasangan}", a && b ? `${a} dan ${b}` : "kami");

@@ -1,5 +1,5 @@
 import { storyTitle } from "@/lib/event-types";
-import type { AnyInvitationData } from "@/schemas/sections";
+import { isCouple, type AnyInvitationData } from "@/schemas/sections";
 
 /**
  * Pratinjau PEMILIK (editor & "Pratinjau penuh"): setiap slot foto yang masih
@@ -21,7 +21,7 @@ export function isEmptyPhoto(url: string | undefined) {
 }
 
 export function withPhotoPlaceholders(inv: AnyInvitationData): AnyInvitationData {
-  if (inv.eventType === "WEDDING") {
+  if (isCouple(inv)) {
     const d = inv.data;
     return {
       ...inv,
@@ -57,7 +57,13 @@ export function withPhotoPlaceholders(inv: AnyInvitationData): AnyInvitationData
         ...d.celebrant,
         photo:
           d.celebrant.photo ??
-          ph(inv.eventType === "BIRTHDAY" ? "Foto yang berulang tahun" : "Foto anak"),
+          ph(
+            inv.eventType === "BIRTHDAY"
+              ? "Foto yang berulang tahun"
+              : inv.eventType === "SYUKURAN"
+                ? "Foto tuan rumah"
+                : "Foto anak",
+          ),
         // foto cover & pembuka (tema yang memakainya, mis. Pita Krayon)
         childPhoto: d.celebrant.childPhoto ?? ph("Foto cover & pembuka"),
       },

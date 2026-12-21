@@ -187,7 +187,7 @@ async function main() {
       await db.invitation.deleteMany({ where: { slug: s2 } });
       const date = new Date(Date.now() + 30 * DAY).toISOString().slice(0, 10);
       const d = buildInitialData(
-        eventType === "WEDDING"
+        eventType === "WEDDING" || eventType === "LAMARAN"
           ? {
               eventType,
               brideName: "Kirana Ayu",

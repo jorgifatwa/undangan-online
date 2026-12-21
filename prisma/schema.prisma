@@ -49,6 +49,7 @@ enum EventType {
   AQIQAH
   KHITANAN
   SYUKURAN
+  LAMARAN
 }
 
 /// Isi pesanan (siap Midtrans, Tahap 5). Harga tema ada di manifest tema

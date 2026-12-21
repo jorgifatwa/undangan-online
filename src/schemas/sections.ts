@@ -46,8 +46,13 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   penutup: "Penutup",
 };
 
-/** Jenis acara anak (data celebrant): ulang tahun, aqiqah, khitanan. */
+/** Jenis acara anak: ulang tahun, aqiqah, khitanan. */
 export type ChildEventType = "BIRTHDAY" | "AQIQAH" | "KHITANAN";
+/** Jenis acara berdata satu tokoh (celebrant): acara anak + syukuran (tuan rumah). */
+export type CelebrantEventType = ChildEventType | "SYUKURAN";
+/** Jenis acara berdata pasangan (bride/groom): pernikahan & lamaran. */
+export type CoupleEventType = "WEDDING" | "LAMARAN";
+export type InvitationEventType = CoupleEventType | CelebrantEventType;
 
 const CHILD_ISLAMIC_ORDER: SectionId[] = [
   "cover",
@@ -66,23 +71,26 @@ const CHILD_ISLAMIC_ORDER: SectionId[] = [
   "penutup",
 ];
 
-export const DEFAULT_SECTION_ORDER: Record<"WEDDING" | ChildEventType, SectionId[]> = {
-  WEDDING: [
-    "cover",
-    "ayat",
-    "salam",
-    "profil",
-    "loveStory",
-    "acara",
-    "hitungMundur",
-    "maps",
-    "dressCode",
-    "amplop",
-    "rsvp",
-    "ucapan",
-    "galeri",
-    "penutup",
-  ],
+const WEDDING_ORDER: SectionId[] = [
+  "cover",
+  "ayat",
+  "salam",
+  "profil",
+  "loveStory",
+  "acara",
+  "hitungMundur",
+  "maps",
+  "dressCode",
+  "amplop",
+  "rsvp",
+  "ucapan",
+  "galeri",
+  "penutup",
+];
+
+export const DEFAULT_SECTION_ORDER: Record<InvitationEventType, SectionId[]> = {
+  WEDDING: WEDDING_ORDER,
+  LAMARAN: WEDDING_ORDER,
   BIRTHDAY: [
     "cover",
     "salam",
@@ -101,6 +109,7 @@ export const DEFAULT_SECTION_ORDER: Record<"WEDDING" | ChildEventType, SectionId
   ],
   AQIQAH: CHILD_ISLAMIC_ORDER,
   KHITANAN: CHILD_ISLAMIC_ORDER,
+  SYUKURAN: CHILD_ISLAMIC_ORDER,
 };
 
 /**
@@ -108,7 +117,7 @@ export const DEFAULT_SECTION_ORDER: Record<"WEDDING" | ChildEventType, SectionId
  * dipakai lalu section lain dari urutan umum ditambahkan di belakangnya.
  */
 export function defaultOrderFor(
-  eventType: "WEDDING" | ChildEventType,
+  eventType: InvitationEventType,
   themeOrder?: readonly SectionId[],
 ): SectionId[] {
   const base = DEFAULT_SECTION_ORDER[eventType];
@@ -116,8 +125,13 @@ export function defaultOrderFor(
   return [...themeOrder, ...base.filter((id) => !themeOrder.includes(id))];
 }
 
-export type AnyInvitationData =
-  { eventType: "WEDDING"; data: WeddingData } | { eventType: ChildEventType; data: BirthdayData };
+export type CoupleInvitation = { eventType: CoupleEventType; data: WeddingData };
+export type CelebrantInvitation = { eventType: CelebrantEventType; data: BirthdayData };
+export type AnyInvitationData = CoupleInvitation | CelebrantInvitation;
+
+/** true untuk undangan berdata pasangan (pernikahan & lamaran). */
+export const isCouple = (inv: AnyInvitationData): inv is CoupleInvitation =>
+  inv.eventType === "WEDDING" || inv.eventType === "LAMARAN";
 
 /**
  * true jika section tidak punya data untuk ditampilkan → disembunyikan otomatis.
@@ -130,9 +144,9 @@ export function isSectionEmpty(id: SectionId, inv: AnyInvitationData): boolean {
     case "ayat":
       return !d.quote?.arabic && !d.quote?.translation;
     case "loveStory":
-      return inv.eventType !== "WEDDING" || inv.data.loveStory.length === 0;
+      return !isCouple(inv) || inv.data.loveStory.length === 0;
     case "cerita":
-      return inv.eventType === "WEDDING" || !inv.data.story?.text.trim();
+      return isCouple(inv) || !inv.data.story?.text.trim();
     case "maps":
       return !d.events.some((e) => e.mapsUrl || e.address);
     case "dressCode":
@@ -142,7 +156,7 @@ export function isSectionEmpty(id: SectionId, inv: AnyInvitationData): boolean {
     case "amplop": {
       const g = d.gift;
       const hasGift = Boolean(g && (g.accounts.length || g.qris || g.physical));
-      const hasWishlist = inv.eventType !== "WEDDING" && inv.data.wishlist.length > 0;
+      const hasWishlist = !isCouple(inv) && inv.data.wishlist.length > 0;
       return !hasGift && !hasWishlist;
     }
     default:

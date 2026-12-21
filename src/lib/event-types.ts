@@ -1,19 +1,29 @@
-import type { AnyInvitationData, ChildEventType } from "@/schemas/sections";
+import type { SyukuranKind } from "@/schemas/birthday";
+import type {
+  AnyInvitationData,
+  CelebrantEventType,
+  ChildEventType,
+  CoupleEventType,
+} from "@/schemas/sections";
 
 /**
  * JENIS ACARA yang didukung + teks dasarnya — satu sumber untuk wizard,
  * editor, /pesan, katalog, tema (judul & kicker), dan email.
  * Aqiqah & Khitanan memakai bentuk data "acara anak" yang sama dengan ulang
  * tahun (celebrant = anak + ayah/ibu); bedanya hanya teks & field tambahan
- * (jenis kelamin & tanggal lahir untuk aqiqah).
+ * (jenis kelamin & tanggal lahir untuk aqiqah). Syukuran juga memakai bentuk
+ * data itu (celebrant = tuan rumah) + jenis syukuran (data.occasion); lamaran
+ * memakai bentuk data pernikahan (kedua calon + orang tua).
  */
 export type SupportedEvent = AnyInvitationData["eventType"];
 
 export const EVENT_TYPES = [
   "WEDDING",
+  "LAMARAN",
   "BIRTHDAY",
   "AQIQAH",
   "KHITANAN",
+  "SYUKURAN",
 ] as const satisfies readonly SupportedEvent[];
 
 interface EventInfo {
@@ -40,6 +50,14 @@ export const EVENT_INFO: Record<SupportedEvent, EventInfo> = {
     defaultEventName: "Resepsi",
     slugSuffix: "",
   },
+  LAMARAN: {
+    label: "Lamaran",
+    slug: "lamaran",
+    personLabel: "Nama kedua calon",
+    titlePrefix: "Lamaran",
+    defaultEventName: "Acara Lamaran",
+    slugSuffix: "lamaran",
+  },
   BIRTHDAY: {
     label: "Ulang Tahun",
     slug: "ultah",
@@ -64,7 +82,62 @@ export const EVENT_INFO: Record<SupportedEvent, EventInfo> = {
     defaultEventName: "Walimatul Khitan",
     slugSuffix: "khitanan",
   },
+  SYUKURAN: {
+    label: "Syukuran",
+    slug: "syukuran",
+    personLabel: "Nama tuan rumah",
+    titlePrefix: "Syukuran",
+    defaultEventName: "Tasyakuran",
+    slugSuffix: "syukuran",
+  },
 };
+
+interface SyukuranKindInfo {
+  /** Pilihan di form, mis. "Rumah Baru". */
+  label: string;
+  /** Kicker sampul & judul acara, mis. "Syukuran Rumah Baru". */
+  title: string;
+  /** Contoh isian nama tuan rumah. */
+  hostHint: string;
+}
+
+/** Jenis syukuran (data.occasion). Tanpa jenis = tasyakuran umum. */
+export const SYUKURAN_KINDS: Record<SyukuranKind, SyukuranKindInfo> = {
+  rumahBaru: {
+    label: "Rumah Baru",
+    title: "Syukuran Rumah Baru",
+    hostHint: "mis. Keluarga Bapak Ahmad Fauzi",
+  },
+  wisuda: {
+    label: "Wisuda",
+    title: "Syukuran Wisuda",
+    hostHint: "mis. Rizky Ananda, S.Kom.",
+  },
+  purnabakti: {
+    label: "Purnabakti / Pensiun",
+    title: "Tasyakuran Purnabakti",
+    hostHint: "mis. Bapak H. Sutrisno",
+  },
+  walimatussafar: {
+    label: "Walimatussafar (Haji / Umrah)",
+    title: "Walimatussafar",
+    hostHint: "mis. Bapak H. Ahmad & Ibu Hj. Siti",
+  },
+  umum: { label: "Tasyakuran Umum", title: "Tasyakuran", hostHint: "mis. Keluarga Bapak Ahmad" },
+};
+
+export const syukuranKind = (k: SyukuranKind | undefined) => SYUKURAN_KINDS[k ?? "umum"];
+
+export const isCoupleEvent = (t: string): t is CoupleEventType =>
+  t === "WEDDING" || t === "LAMARAN";
+
+/** Kicker sampul undangan pasangan. */
+export const coupleKicker = (t: CoupleEventType) =>
+  t === "LAMARAN" ? "The Engagement of" : "The Wedding of";
+
+/** "Pernikahan Nadia & Jorgi" / "Lamaran Nadia & Jorgi" (kalender, tiket, email). */
+export const coupleTitle = (t: CoupleEventType, names: string) =>
+  `${EVENT_INFO[t].titlePrefix} ${names}`;
 
 export const isChildEvent = (t: string): t is ChildEventType =>
   t === "BIRTHDAY" || t === "AQIQAH" || t === "KHITANAN";
@@ -78,16 +151,28 @@ export function eventFromSlug(slug: string | null | undefined): SupportedEvent |
 export const acaraQuery = (t: SupportedEvent) =>
   t === "WEDDING" ? "" : `acara=${EVENT_INFO[t].slug}`;
 
-/** Kicker sampul acara anak, mis. "Ulang Tahun ke-7" / "Tasyakuran Aqiqah". */
-export function childKicker(t: ChildEventType, age?: number): string {
+/** Kicker sampul acara satu tokoh, mis. "Ulang Tahun ke-7" / "Syukuran Rumah Baru". */
+export function childKicker(t: CelebrantEventType, age?: number, occasion?: SyukuranKind): string {
+  if (t === "SYUKURAN") return syukuranKind(occasion).title;
   if (t === "AQIQAH") return "Tasyakuran Aqiqah";
   if (t === "KHITANAN") return "Walimatul Khitan";
   return age !== undefined ? `Ulang Tahun ke-${age}` : "Undangan Ulang Tahun";
 }
 
 /** Judul cerita bawaan (section "cerita"). */
-export const storyTitle = (t: ChildEventType) =>
-  t === "AQIQAH" ? "Kisah Kelahiran" : t === "KHITANAN" ? "Cerita Kami" : "Cerita Ulang Tahun";
+export const storyTitle = (t: CelebrantEventType) =>
+  t === "AQIQAH"
+    ? "Kisah Kelahiran"
+    : t === "KHITANAN" || t === "SYUKURAN"
+      ? "Cerita Kami"
+      : "Cerita Ulang Tahun";
+
+/** Judul undangan satu tokoh untuk kalender/tiket, mis. "Syukuran Wisuda Rizky". */
+export function celebrantTitle(t: CelebrantEventType, name: string, occasion?: SyukuranKind) {
+  return t === "SYUKURAN"
+    ? `${syukuranKind(occasion).title} ${name}`
+    : `${EVENT_INFO[t].titlePrefix} ${name}`;
+}
 
 /** "Putra pertama dari" / "Putri pertama dari" (aqiqah) — kosong bila jenis kelamin belum diisi. */
 export const childOf = (gender: "L" | "P" | undefined) =>

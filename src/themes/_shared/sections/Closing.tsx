@@ -1,5 +1,7 @@
 "use client";
 
+import { isCouple } from "@/schemas/sections";
+
 import { Reveal } from "../motion/Reveal";
 import { useInvitation } from "../runtime/context";
 import { useThemeCopy } from "../runtime/useThemeCopy";
@@ -12,8 +14,8 @@ export function DefaultPenutup() {
   const { inv } = useInvitation();
   const { title } = useInvitationTitle();
   const islami = inv.data.greeting?.style === "islami";
-  const photo = inv.eventType === "WEDDING" ? inv.data.photos.closing : inv.data.closingPhoto;
-  const signature = inv.eventType === "WEDDING" ? inv.data.signature : undefined;
+  const photo = isCouple(inv) ? inv.data.photos.closing : inv.data.closingPhoto;
+  const signature = isCouple(inv) ? inv.data.signature : undefined;
 
   const fallback = useThemeCopy("closing");
   // aqiqah/khitanan: yang mengundang orang tua → tanda tangan nama orang tua

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { parseMessage, toPreviewSchema, type FromPreview } from "@/lib/editor/protocol";
-import type { AnyInvitationData } from "@/schemas";
+import { isCouple, type AnyInvitationData } from "@/schemas";
 import { THEME_COMPONENTS } from "@/themes/components.generated";
 
 /**
@@ -22,7 +22,7 @@ const clean = (v: string) =>
 function withNames(inv: AnyInvitationData, primary: string, secondary: string): AnyInvitationData {
   const a = clean(primary);
   const b = clean(secondary);
-  if (inv.eventType !== "WEDDING") {
+  if (!isCouple(inv)) {
     if (!a) return inv;
     const celebrant = { ...inv.data.celebrant, name: a, nickname: a };
     return { ...inv, data: { ...inv.data, celebrant } };

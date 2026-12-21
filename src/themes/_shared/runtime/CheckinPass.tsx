@@ -10,7 +10,8 @@ import {
   useState,
 } from "react";
 
-import { EVENT_INFO } from "@/lib/event-types";
+import { celebrantTitle, coupleTitle } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
 import { eventDateLabel, firstEvent } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 
@@ -718,9 +719,9 @@ function useEventMeta(): EventMeta {
   return useMemo(() => {
     const events = inv.data.events;
     const date = events.length > 0 ? eventDateLabel(firstEvent(events)) : null;
-    if (inv.eventType === "WEDDING") return { title: `Pernikahan ${coupleNames(inv.data)}`, date };
+    if (isCouple(inv)) return { title: coupleTitle(inv.eventType, coupleNames(inv.data)), date };
     const c = inv.data.celebrant;
-    return { title: `${EVENT_INFO[inv.eventType].titlePrefix} ${c.nickname ?? c.name}`, date };
+    return { title: celebrantTitle(inv.eventType, c.nickname ?? c.name, inv.data.occasion), date };
   }, [inv]);
 }
 

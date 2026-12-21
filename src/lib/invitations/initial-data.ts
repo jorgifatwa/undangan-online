@@ -1,10 +1,11 @@
 import { z } from "zod";
 
-import { EVENT_INFO } from "@/lib/event-types";
+import { EVENT_INFO, syukuranKind } from "@/lib/event-types";
 import { getQuotePreset } from "@/lib/quotes";
 import {
   birthdayDataSchema,
   dateString,
+  SYUKURAN_KIND_IDS,
   timezoneSchema,
   weddingDataSchema,
   type AnyInvitationData,
@@ -44,7 +45,7 @@ const quoteId = z
 
 export const wizardSchema = z.discriminatedUnion("eventType", [
   z.object({
-    eventType: z.literal("WEDDING"),
+    eventType: z.enum(["WEDDING", "LAMARAN"]),
     brideName: name("Nama mempelai wanita"),
     brideNickname: nick,
     groomName: name("Nama mempelai pria"),
@@ -57,7 +58,7 @@ export const wizardSchema = z.discriminatedUnion("eventType", [
     themeId,
   }),
   z.object({
-    eventType: z.enum(["BIRTHDAY", "AQIQAH", "KHITANAN"]),
+    eventType: z.enum(["BIRTHDAY", "AQIQAH", "KHITANAN", "SYUKURAN"]),
     name: name("Nama"),
     nickname: nick,
     age: z.coerce
@@ -74,6 +75,13 @@ export const wizardSchema = z.discriminatedUnion("eventType", [
       .or(z.literal("").transform(() => undefined)),
     /** Aqiqah: tanggal lahir anak. */
     birthDate: realDate.optional().or(z.literal("").transform(() => undefined)),
+    /** Syukuran: jenis syukuran (kosong = tasyakuran umum). */
+    occasion: z
+      .enum(SYUKURAN_KIND_IDS)
+      .optional()
+      .or(z.literal("").transform(() => undefined)),
+    /** Syukuran: gaya salam (acara anak islami selalu islami, ulang tahun umum). */
+    greeting: z.enum(["islami", "umum"]).optional(),
     date: realDate,
     timezone: timezoneSchema,
     city,
@@ -87,8 +95,10 @@ export type WizardValues = z.output<typeof wizardSchema>;
 /** Teks dasar untuk slug: nama panggilan (atau kata pertama nama lengkap). */
 export function slugBase(v: WizardValues): string {
   const first = (s: string) => s.trim().split(/\s+/)[0];
-  return v.eventType === "WEDDING"
-    ? `${v.brideNickname ?? first(v.brideName)} ${v.groomNickname ?? first(v.groomName)}`
+  return "brideName" in v
+    ? `${v.brideNickname ?? first(v.brideName)} ${v.groomNickname ?? first(v.groomName)} ${
+        EVENT_INFO[v.eventType].slugSuffix
+      }`.trim()
     : `${v.nickname ?? first(v.name)} ${EVENT_INFO[v.eventType].slugSuffix}`;
 }
 
@@ -98,51 +108,67 @@ function presetQuote(id: string | undefined) {
 }
 
 export function buildInitialData(v: WizardValues): AnyInvitationData {
-  if (v.eventType === "WEDDING") {
+  if ("brideName" in v) {
     return {
-      eventType: "WEDDING",
+      eventType: v.eventType,
       data: weddingDataSchema.parse({
         bride: { fullName: v.brideName, nickname: v.brideNickname },
         groom: { fullName: v.groomName, nickname: v.groomNickname },
         order: "bride-first",
-        // Bawaan dua acara (akad lalu resepsi, tempat sama); salah satunya boleh dihapus di editor.
-        events: [
-          { id: "akad", name: "Akad", date: v.date, timezone: v.timezone, city: v.city },
-          {
-            id: "resepsi",
-            name: "Resepsi",
-            date: v.date,
-            timezone: v.timezone,
-            city: v.city,
-            sameVenueAsFirst: true,
-          },
-        ],
+        // Pernikahan: dua acara (akad lalu resepsi, tempat sama), salah satunya boleh dihapus.
+        // Lamaran: satu acara.
+        events:
+          v.eventType === "LAMARAN"
+            ? [
+                {
+                  id: "lamaran",
+                  name: EVENT_INFO.LAMARAN.defaultEventName,
+                  date: v.date,
+                  timezone: v.timezone,
+                  city: v.city,
+                },
+              ]
+            : [
+                { id: "akad", name: "Akad", date: v.date, timezone: v.timezone, city: v.city },
+                {
+                  id: "resepsi",
+                  name: "Resepsi",
+                  date: v.date,
+                  timezone: v.timezone,
+                  city: v.city,
+                  sameVenueAsFirst: true,
+                },
+              ],
         greeting: { style: v.greeting },
         quote: presetQuote(v.quoteId),
       }),
     };
   }
-  const islamic = v.eventType !== "BIRTHDAY";
+  const syukuran = v.eventType === "SYUKURAN";
+  const child = v.eventType === "AQIQAH" || v.eventType === "KHITANAN";
   return {
     eventType: v.eventType,
     data: birthdayDataSchema.parse({
       celebrant: {
         name: v.name,
         nickname: v.nickname,
-        age: v.eventType === "AQIQAH" ? undefined : v.age,
-        gender: islamic ? v.gender : undefined,
+        age: v.eventType === "BIRTHDAY" || v.eventType === "KHITANAN" ? v.age : undefined,
+        gender: child ? v.gender : undefined,
         birthDate: v.eventType === "AQIQAH" ? v.birthDate : undefined,
       },
+      occasion: syukuran ? v.occasion : undefined,
       events: [
         {
-          id: islamic ? "walimah" : "pesta",
-          name: EVENT_INFO[v.eventType].defaultEventName,
+          id: syukuran ? "syukuran" : child ? "walimah" : "pesta",
+          name: syukuran
+            ? syukuranKind(v.occasion).title
+            : EVENT_INFO[v.eventType].defaultEventName,
           date: v.date,
           timezone: v.timezone,
           city: v.city,
         },
       ],
-      greeting: { style: islamic ? "islami" : "umum" },
+      greeting: { style: syukuran ? (v.greeting ?? "islami") : child ? "islami" : "umum" },
       quote: presetQuote(v.quoteId),
     }),
   };

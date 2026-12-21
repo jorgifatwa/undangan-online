@@ -16,7 +16,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FormProvider, useForm, useWatch, type FieldValues, type Resolver } from "react-hook-form";
 
-import { EVENT_INFO, storyTitle, type SupportedEvent } from "@/lib/event-types";
+import { EVENT_INFO, isCoupleEvent, storyTitle, type SupportedEvent } from "@/lib/event-types";
 import { originalPath, prune, pruneWithIndex, remapErrors } from "@/lib/editor/prune";
 import { shareInfo } from "@/lib/invitations/share";
 import { fromPreviewSchema, parseMessage, type ToPreview } from "@/lib/editor/protocol";
@@ -46,7 +46,7 @@ import {
 } from "@/schemas";
 import { tierGalleryLimit } from "@/themes/tiers";
 import type { ThemeManifest } from "@/themes/types";
-import { defaultOrderFor, type ChildEventType } from "@/schemas/sections";
+import { defaultOrderFor, type CelebrantEventType } from "@/schemas/sections";
 
 import { saveInvitation, type SaveResult } from "./actions";
 import { deleteMediaAction } from "./media-actions";
@@ -305,7 +305,7 @@ export function Editor(p: EditorProps) {
   const previewBase = p.previewBase ?? `/dashboard/undangan/${p.id}/pratinjau`;
   // schema + aturan saat-simpan (sama dengan server: tanggal nyata, jam selesai, nomor)
   const schema = useMemo(
-    () => withSaveRules(p.eventType === "WEDDING" ? weddingDataSchema : birthdayDataSchema),
+    () => withSaveRules(isCoupleEvent(p.eventType) ? weddingDataSchema : birthdayDataSchema),
     [p.eventType],
   );
   // Validasi = schema yang sama dengan server, atas nilai yang sudah dibersihkan.
@@ -638,8 +638,15 @@ export function Editor(p: EditorProps) {
     return out;
   };
 
-  const wedding = p.eventType === "WEDDING";
-  const personTitle = p.eventType === "BIRTHDAY" ? "Yang berulang tahun" : "Ananda";
+  // pernikahan & lamaran: data pasangan (form mempelai, foto pernikahan, love story)
+  const wedding = isCoupleEvent(p.eventType);
+  const coupleTitle = p.eventType === "LAMARAN" ? "Calon mempelai" : "Mempelai";
+  const personTitle =
+    p.eventType === "BIRTHDAY"
+      ? "Yang berulang tahun"
+      : p.eventType === "SYUKURAN"
+        ? "Tuan rumah"
+        : "Ananda";
   // Foto pernikahan umum: tampilkan isian yang dipakai tema, plus isian yang
   // terlanjur berisi foto (agar bisa dihapus) dengan keterangan "tidak tampil".
   const photosVal = useWatch({ control: form.control, name: "photos" }) as
@@ -872,14 +879,14 @@ export function Editor(p: EditorProps) {
     {
       key: "profil",
       section: "profil",
-      title: wedding ? "Mempelai" : personTitle,
+      title: wedding ? coupleTitle : personTitle,
       body: wedding ? (
         <div className="space-y-6">
-          <CoupleForm photo={couplePhoto} compact={stepped} />
+          <CoupleForm photo={couplePhoto} compact={stepped} lamaran={p.eventType === "LAMARAN"} />
           {photoShown.strip && weddingStrip}
         </div>
       ) : (
-        <CelebrantForm compact={stepped} eventType={p.eventType as ChildEventType} />
+        <CelebrantForm compact={stepped} eventType={p.eventType as CelebrantEventType} />
       ),
     },
     {
@@ -931,7 +938,9 @@ export function Editor(p: EditorProps) {
                 ? "Foto profil (bingkai berpita)"
                 : p.eventType === "BIRTHDAY"
                   ? "Foto yang berulang tahun"
-                  : "Foto anak"
+                  : p.eventType === "SYUKURAN"
+                    ? "Foto tuan rumah (opsional)"
+                    : "Foto anak"
             }
             aspect={4 / 5}
             hint={
@@ -995,7 +1004,7 @@ export function Editor(p: EditorProps) {
           {
             key: "cerita",
             section: "cerita" as const,
-            title: storyTitle(p.eventType as ChildEventType),
+            title: storyTitle(p.eventType as CelebrantEventType),
             body: <CeritaForm />,
           },
         ]
@@ -1119,12 +1128,16 @@ export function Editor(p: EditorProps) {
     { key: "tema", title: "Tema & warna", hint: "Pilih tema dan warna favorit.", groups: ["tema"] },
     {
       key: "profil",
-      title: wedding ? "Mempelai" : personTitle,
+      title: wedding ? coupleTitle : personTitle,
       hint: wedding
-        ? "Nama dan foto kedua mempelai."
+        ? p.eventType === "LAMARAN"
+          ? "Nama dan foto kedua calon."
+          : "Nama dan foto kedua mempelai."
         : p.eventType === "AQIQAH"
           ? "Nama, tanggal lahir, dan foto anak."
-          : "Nama, usia, dan foto.",
+          : p.eventType === "SYUKURAN"
+            ? "Jenis syukuran, nama tuan rumah, dan foto."
+            : "Nama, usia, dan foto.",
       groups: ["foto", "profil"],
     },
     {

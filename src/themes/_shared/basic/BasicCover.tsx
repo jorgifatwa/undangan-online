@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 
 import { eventDateLabel, firstEvent } from "@/lib/datetime";
+import { isCouple } from "@/schemas/sections";
 
 import type { CoverProps } from "../../types";
 import { useInvitation } from "../runtime/context";
@@ -18,7 +19,7 @@ import { BasicCorner, BasicDivider } from "./Ornament";
 export function BasicCover({ onOpen }: CoverProps) {
   const { inv } = useInvitation();
   const { kicker, title } = useInvitationTitle();
-  const photo = inv.eventType === "WEDDING" ? inv.data.photos.cover : inv.data.celebrant.photo;
+  const photo = isCouple(inv) ? inv.data.photos.cover : inv.data.celebrant.photo;
   const date = eventDateLabel(firstEvent(inv.data.events));
 
   return (

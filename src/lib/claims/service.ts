@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
 
-import type { SupportedEvent } from "@/lib/event-types";
+import { isCoupleEvent, type SupportedEvent } from "@/lib/event-types";
 import { db } from "@/lib/db";
 import { buildInitialData, wizardSchema } from "@/lib/invitations/initial-data";
 import { deleteMediaFiles } from "@/lib/media/delete";
@@ -51,16 +51,16 @@ export function placeholderData(
 ) {
   return buildInitialData(
     wizardSchema.parse(
-      eventType === "WEDDING"
+      isCoupleEvent(eventType)
         ? {
-            eventType: "WEDDING",
+            eventType,
             brideName: "Mempelai Wanita",
             groomName: "Mempelai Pria",
             date: defaultDate(now),
             timezone: "WIB",
             city: "Kota",
             greeting: "islami",
-            quoteId: defaultQuoteId("WEDDING", "islami"),
+            quoteId: defaultQuoteId(eventType, "islami"),
             themeId,
           }
         : {
@@ -69,7 +69,8 @@ export function placeholderData(
             date: defaultDate(now),
             timezone: "WIB",
             city: "Kota",
-            quoteId: defaultQuoteId(eventType),
+            quoteId: defaultQuoteId(eventType, "islami"),
+            ...(eventType === "SYUKURAN" ? { occasion: "umum", greeting: "islami" } : {}),
             themeId,
           },
     ),

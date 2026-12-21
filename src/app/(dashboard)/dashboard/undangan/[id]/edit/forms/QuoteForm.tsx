@@ -11,7 +11,8 @@ import {
   matchPreset,
   quoteGroupsFor,
 } from "@/lib/quotes";
-import type { SupportedEvent } from "@/lib/event-types";
+import { isCoupleEvent, type SupportedEvent } from "@/lib/event-types";
+import type { SyukuranKind } from "@/schemas";
 import { cn } from "@/lib/utils";
 
 import { FieldShell, TextField, inputClass } from "./fields";
@@ -30,7 +31,7 @@ export function QuoteForm({ eventType }: { eventType: SupportedEvent }) {
   const preset = matchPreset(quote);
   const greeting = useWatch({ control, name: "greeting.style" }) as string | undefined;
   const nonIslamicWithBasmalah =
-    eventType === "WEDDING" && greeting === "islami" && preset && preset.group !== "islami";
+    isCoupleEvent(eventType) && greeting === "islami" && preset && preset.group !== "islami";
   const empty = !quote?.translation && !quote?.arabic;
   const [writing, setWriting] = useState(false);
   const custom = writing || (!preset && !empty);
@@ -52,7 +53,7 @@ export function QuoteForm({ eventType }: { eventType: SupportedEvent }) {
         name="quote.preset"
         label="Kutipan"
         hint={
-          eventType === "WEDDING"
+          isCoupleEvent(eventType)
             ? "Teks Al-Qur'an: Terjemahan Kemenag RI · Alkitab: Terjemahan Baru LAI."
             : eventType === "BIRTHDAY"
               ? undefined
@@ -137,11 +138,14 @@ export function useQuoteFollowsStyle(eventType: SupportedEvent) {
   useEffect(() => {
     const prev = prevStyle.current;
     prevStyle.current = greeting;
-    if (eventType !== "WEDDING" || !prev || prev === greeting) return;
+    // pernikahan, lamaran & syukuran punya pilihan gaya salam
+    if (!(isCoupleEvent(eventType) || eventType === "SYUKURAN") || !prev || prev === greeting)
+      return;
     const style = (v?: string) => (v === "islami" ? "islami" : "umum");
+    const occasion = (getValues("occasion") as SyukuranKind | "" | undefined) || undefined;
     const preset = matchPreset(getValues("quote"));
-    if (preset?.id !== defaultQuoteId("WEDDING", style(prev))) return;
-    const next = getQuotePreset(defaultQuoteId("WEDDING", style(greeting)));
+    if (preset?.id !== defaultQuoteId(eventType, style(prev), occasion)) return;
+    const next = getQuotePreset(defaultQuoteId(eventType, style(greeting), occasion));
     const opts = { shouldDirty: true, shouldValidate: true } as const;
     setValue("quote.arabic", next?.arabic ?? "", opts);
     setValue("quote.translation", next?.translation ?? "", opts);

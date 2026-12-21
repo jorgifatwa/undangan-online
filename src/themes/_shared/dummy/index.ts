@@ -1,5 +1,6 @@
 import type { WishItem } from "../runtime/context";
 import type { SupportedEvent } from "@/lib/event-types";
+import { getQuotePreset } from "@/lib/quotes";
 import { birthdayDataSchema, type BirthdayInput } from "@/schemas/birthday";
 import type { AnyInvitationData } from "@/schemas/sections";
 import { weddingDataSchema, type WeddingInput } from "@/schemas/wedding";
@@ -11,6 +12,11 @@ import { weddingDataSchema, type WeddingInput } from "@/schemas/wedding";
  */
 
 const P = "/placeholders/foto";
+
+function presetQuote(id: string) {
+  const q = getQuotePreset(id);
+  return q && { arabic: q.arabic, translation: q.translation, source: q.source };
+}
 
 function futureDate(daysAhead: number): string {
   const d = new Date(Date.now() + daysAhead * 86400000);
@@ -296,6 +302,57 @@ export const DUMMY_KHITANAN: AnyInvitationData = {
   }),
 };
 
+/** Lamaran: pasangan & foto contoh pernikahan, satu acara lamaran, tanpa love story. */
+export const DUMMY_LAMARAN: AnyInvitationData = {
+  eventType: "LAMARAN",
+  data: weddingDataSchema.parse({
+    ...weddingInput,
+    loveStory: [],
+    quote: presetQuote("an-nur-32"),
+    events: [
+      {
+        id: "lamaran",
+        name: "Acara Lamaran",
+        date: futureDate(30),
+        startTime: "10:00",
+        endTime: "13:00",
+        timezone: "WIB",
+        venueName: "Kediaman Keluarga Bapak Hendra",
+        address: "Jl. Cendana No. 8, Coblong,\nKota Bandung, Jawa Barat 40132",
+        mapsUrl: "https://maps.google.com/?q=Coblong+Bandung",
+      },
+    ],
+  }),
+};
+
+/** Syukuran rumah baru: tuan rumah keluarga, tanpa foto (tema wajib rapi tanpa foto). */
+export const DUMMY_SYUKURAN: AnyInvitationData = {
+  eventType: "SYUKURAN",
+  data: birthdayDataSchema.parse({
+    greeting: { style: "islami" },
+    occasion: "rumahBaru",
+    quote: presetQuote("syukur-al-muminun-29"),
+    celebrant: { name: "Keluarga Bapak Ahmad Fauzi", nickname: "Keluarga Ahmad Fauzi" },
+    events: [
+      {
+        id: "syukuran",
+        name: "Syukuran Rumah Baru",
+        date: futureDate(10),
+        startTime: "16:00",
+        endTime: "18:00",
+        timezone: "WIB",
+        venueName: "Kediaman Keluarga Bapak Ahmad Fauzi",
+        address: "Perum Griya Asri Blok C2 No. 7, Cimahi,\nJawa Barat 40521",
+        mapsUrl: "https://maps.google.com/?q=Cimahi",
+      },
+    ],
+    gift: {
+      accounts: [{ bank: "BSI", number: "7198765432", holder: "Ahmad Fauzi" }],
+      confirmContacts: [],
+    },
+  }),
+};
+
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3600000).toISOString();
 
 export const DUMMY_WISHES: Record<SupportedEvent, WishItem[]> = {
@@ -318,6 +375,32 @@ export const DUMMY_WISHES: Record<SupportedEvent, WishItem[]> = {
       message: "Mohon maaf belum bisa hadir. Doa terbaik untuk kalian berdua.",
       createdAt: hoursAgo(50),
       attendance: "TIDAK_HADIR",
+    },
+  ],
+  LAMARAN: [
+    {
+      name: "Keluarga Bapak Yusuf",
+      message: "Barakallah, semoga dilancarkan sampai hari pernikahan nanti 🤲",
+      createdAt: hoursAgo(3),
+      attendance: "HADIR",
+    },
+    {
+      name: "Laras",
+      message: "Selamat Sekar & Raka! Ikut bahagia, semoga dimudahkan semuanya.",
+      createdAt: hoursAgo(22),
+    },
+  ],
+  SYUKURAN: [
+    {
+      name: "Keluarga Pak Darmawan",
+      message: "Selamat atas rumah barunya, semoga penuh berkah dan menjadi tempat yang sakinah.",
+      createdAt: hoursAgo(5),
+      attendance: "HADIR",
+    },
+    {
+      name: "Bu Ningsih",
+      message: "Barakallah, semoga betah dan selalu diberi kesehatan sekeluarga.",
+      createdAt: hoursAgo(31),
     },
   ],
   BIRTHDAY: [
@@ -360,12 +443,16 @@ export function dummyFor(
   eventType: SupportedEvent,
   music?: { url: string; title: string; artist: string },
 ): AnyInvitationData {
-  const base = {
-    WEDDING: DUMMY_WEDDING,
-    BIRTHDAY: DUMMY_BIRTHDAY,
-    AQIQAH: DUMMY_AQIQAH,
-    KHITANAN: DUMMY_KHITANAN,
-  }[eventType];
+  const base = (
+    {
+      WEDDING: DUMMY_WEDDING,
+      LAMARAN: DUMMY_LAMARAN,
+      BIRTHDAY: DUMMY_BIRTHDAY,
+      AQIQAH: DUMMY_AQIQAH,
+      KHITANAN: DUMMY_KHITANAN,
+      SYUKURAN: DUMMY_SYUKURAN,
+    } satisfies Record<SupportedEvent, AnyInvitationData>
+  )[eventType];
   if (!music) return base;
   return {
     ...base,

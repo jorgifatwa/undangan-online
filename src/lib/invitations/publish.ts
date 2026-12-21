@@ -6,7 +6,7 @@ import { EVENT_INFO } from "@/lib/event-types";
 import { db } from "@/lib/db";
 import { formatRupiah } from "@/lib/format";
 import { isPurchased, ownsTheme, quoteTheme, themePrice } from "@/lib/pricing";
-import { parseInvitationData } from "@/schemas";
+import { isCouple, parseInvitationData } from "@/schemas";
 import { getManifest } from "@/themes/registry";
 
 import { isValidSlug } from "./slug";
@@ -42,7 +42,7 @@ export function publishChecklist(inv: Invitation, now = new Date()): ChecklistIt
   const d = parsed.ok ? parsed.value : null;
 
   const names =
-    d?.eventType === "WEDDING"
+    d && isCouple(d)
       ? !!d.data.bride.fullName && !!d.data.groom.fullName
       : d
         ? !!d.data.celebrant.name

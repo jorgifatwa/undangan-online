@@ -1,6 +1,7 @@
 "use client";
 
 import { Editor, type EditorProps } from "@/app/(dashboard)/dashboard/undangan/[id]/edit/Editor";
+import { isCoupleEvent } from "@/lib/event-types";
 
 import { saveClaimStepAction } from "../actions";
 import { ClaimConfirm } from "./ClaimConfirm";
@@ -36,7 +37,7 @@ export function ClaimEditor({
         <ClaimNotice
           stepKey={stepKey}
           goTo={goTo}
-          wedding={props.eventType === "WEDDING"}
+          wedding={isCoupleEvent(props.eventType)}
           fromWebsite={fromWebsite}
         />
       )}

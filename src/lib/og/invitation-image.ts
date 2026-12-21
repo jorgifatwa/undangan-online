@@ -5,7 +5,7 @@ import sharp from "sharp";
 
 import type { getPublicInvitation } from "@/lib/invitations/public";
 import { shareInfo } from "@/lib/invitations/share";
-import { parseInvitationData } from "@/schemas";
+import { isCouple, parseInvitationData } from "@/schemas";
 import { getManifest } from "@/themes/registry";
 
 import { coverPhotoDataUri } from "./photo";
@@ -45,7 +45,7 @@ async function render(inv: PublicInvitation): Promise<Buffer> {
     parsed.ok && manifest && sp?.image !== "none"
       ? sp?.image === "custom" && sp.photo
         ? sp.photo
-        : parsed.value.eventType === "WEDDING"
+        : isCouple(parsed.value)
           ? parsed.value.data.photos.cover
           : parsed.value.data.celebrant.photo
       : undefined;

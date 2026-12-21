@@ -9,13 +9,14 @@ import { useThemeCopy } from "../runtime/useThemeCopy";
 import { SectionShell } from "../runtime/SectionShell";
 import { Icon, SectionTitle } from "./ui";
 import { safeHref } from "@/lib/links";
+import { isCouple } from "@/schemas/sections";
 
 /** Amplop digital: rekening, QRIS, kado fisik, kontak konfirmasi, wishlist ulang tahun. */
 export function DefaultAmplop() {
   const { inv } = useInvitation();
   const copy = useCopy();
   const gift = inv.data.gift;
-  const wishlist = inv.eventType !== "WEDDING" ? inv.data.wishlist : [];
+  const wishlist = !isCouple(inv) ? inv.data.wishlist : [];
   const fallback = useThemeCopy("gift");
   const intro = gift?.intro ?? fallback;
 

@@ -6,7 +6,7 @@ import { resolvePreviewToken } from "@/lib/invitations/preview-link";
 import { invitationAddons } from "@/lib/orders/service";
 import { extraGalleryFrom, galleryLimitFor, SHARE_PREVIEW_ENTITLEMENTS } from "@/lib/pricing";
 import { siteConfig } from "@/lib/site";
-import { parseInvitationData } from "@/schemas";
+import { isCouple, parseInvitationData } from "@/schemas";
 import type { AnyInvitationData } from "@/schemas/sections";
 import { THEME_COMPONENTS } from "@/themes/components.generated";
 import { getManifest } from "@/themes/registry";
@@ -65,7 +65,7 @@ export default async function PreviewLinkPage({ params, searchParams }: Props) {
     data: {
       ...parsed.value.data,
       gift: undefined,
-      ...(parsed.value.eventType !== "WEDDING" ? { wishlist: [] } : {}),
+      ...(!isCouple(parsed.value) ? { wishlist: [] } : {}),
     },
   } as AnyInvitationData;
   // Galeri sebanyak batas kelas tema + add-on, sama seperti undangan aslinya.

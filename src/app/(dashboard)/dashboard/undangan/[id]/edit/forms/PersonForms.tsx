@@ -1,6 +1,9 @@
 "use client";
 
-import type { ChildEventType } from "@/schemas";
+import { useFormContext, useWatch } from "react-hook-form";
+
+import { SYUKURAN_KINDS, syukuranKind } from "@/lib/event-types";
+import type { CelebrantEventType, SyukuranKind } from "@/schemas";
 
 import { PhotoField } from "../media/PhotoField";
 import { CheckField, Expandable, SelectField, TextField, grid2 } from "./fields";
@@ -96,10 +99,14 @@ function PersonFields({
 export function CoupleForm({
   photo,
   compact = false,
+  lamaran = false,
 }: {
   photo?: Record<"bride" | "groom", "show" | "unused" | "hide">;
   compact?: boolean;
+  /** Lamaran: "Calon mempelai wanita/pria". */
+  lamaran?: boolean;
 } = {}) {
+  const pre = lamaran ? "Calon mempelai" : "Mempelai";
   return (
     <div className="space-y-6">
       <SelectField
@@ -110,8 +117,8 @@ export function CoupleForm({
           ["groom-first", "Mempelai pria dulu"],
         ]}
       />
-      <PersonFields prefix="bride" who="Mempelai wanita" photo={photo?.bride} compact={compact} />
-      <PersonFields prefix="groom" who="Mempelai pria" photo={photo?.groom} compact={compact} />
+      <PersonFields prefix="bride" who={`${pre} wanita`} photo={photo?.bride} compact={compact} />
+      <PersonFields prefix="groom" who={`${pre} pria`} photo={photo?.groom} compact={compact} />
     </div>
   );
 }
@@ -119,8 +126,9 @@ export function CoupleForm({
 export function CelebrantForm({
   compact = false,
   eventType = "BIRTHDAY",
-}: { compact?: boolean; eventType?: ChildEventType } = {}) {
+}: { compact?: boolean; eventType?: CelebrantEventType } = {}) {
   const birthday = eventType === "BIRTHDAY";
+  if (eventType === "SYUKURAN") return <HostForm compact={compact} />;
   return (
     <div className="space-y-3">
       <TextField
@@ -179,6 +187,53 @@ export function CelebrantForm({
           />
         </Expandable>
       )}
+    </div>
+  );
+}
+
+/** Syukuran: jenis syukuran + tuan rumah (orang / keluarga); orang tua opsional. */
+function HostForm({ compact }: { compact: boolean }) {
+  const { control } = useFormContext();
+  const occasion = useWatch({ control, name: "occasion" }) as SyukuranKind | "" | undefined;
+  const kind = syukuranKind(occasion || undefined);
+  return (
+    <div className="space-y-3">
+      <SelectField
+        name="occasion"
+        label="Jenis syukuran"
+        options={Object.entries(SYUKURAN_KINDS).map(([id, k]) => [id, k.label] as const)}
+        hint={`Judul undangan: “${kind.title}”.`}
+      />
+      <TextField
+        name="celebrant.name"
+        label="Nama tuan rumah"
+        hint={`Orang atau keluarga yang mengundang, ${kind.hostHint}.`}
+        maxLength={120}
+        required
+      />
+      <TextField
+        name="celebrant.nickname"
+        label="Nama singkat di sampul"
+        hint="Kosongkan untuk memakai nama tuan rumah."
+        maxLength={40}
+      />
+      <Expandable
+        enabled={compact}
+        label="Tambah nama orang tua (mis. syukuran wisuda)"
+        watch={["celebrant.father.name", "celebrant.mother.name"]}
+        testId="host-parents"
+      >
+        <div className={grid2}>
+          <div className="space-y-1.5">
+            <TextField name="celebrant.father.name" label="Nama ayah" maxLength={120} />
+            <CheckField name="celebrant.father.deceased" label="Almarhum" />
+          </div>
+          <div className="space-y-1.5">
+            <TextField name="celebrant.mother.name" label="Nama ibu" maxLength={120} />
+            <CheckField name="celebrant.mother.deceased" label="Almarhumah" />
+          </div>
+        </div>
+      </Expandable>
     </div>
   );
 }

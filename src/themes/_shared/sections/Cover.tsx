@@ -2,7 +2,8 @@
 
 import { motion } from "framer-motion";
 
-import { childKicker } from "@/lib/event-types";
+import { childKicker, coupleKicker } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
 import { firstEvent, eventDateLabel } from "@/lib/datetime";
 
 import { coupleNames } from "../format";
@@ -13,10 +14,12 @@ import { FillPhoto } from "./ui";
 /** Judul utama undangan (nama pasangan / yang berulang tahun). */
 export function useInvitationTitle(): { kicker: string; title: string } {
   const { inv } = useInvitation();
-  if (inv.eventType === "WEDDING")
-    return { kicker: "The Wedding of", title: coupleNames(inv.data) };
+  if (isCouple(inv)) return { kicker: coupleKicker(inv.eventType), title: coupleNames(inv.data) };
   const c = inv.data.celebrant;
-  return { kicker: childKicker(inv.eventType, c.age), title: c.nickname ?? c.name };
+  return {
+    kicker: childKicker(inv.eventType, c.age, inv.data.occasion),
+    title: c.nickname ?? c.name,
+  };
 }
 
 /** Sapaan tamu di cover ("Kepada Yth. Bapak/Ibu/Saudara/i" + nama). */
@@ -37,7 +40,7 @@ export function GuestGreeting({ className }: { className?: string }) {
 export function DefaultCover({ onOpen }: CoverProps) {
   const { inv } = useInvitation();
   const { kicker, title } = useInvitationTitle();
-  const photo = inv.eventType === "WEDDING" ? inv.data.photos.cover : inv.data.celebrant.photo;
+  const photo = isCouple(inv) ? inv.data.photos.cover : inv.data.celebrant.photo;
   const date = eventDateLabel(firstEvent(inv.data.events));
 
   return (

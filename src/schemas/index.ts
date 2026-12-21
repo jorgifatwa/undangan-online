@@ -5,7 +5,7 @@ import { INSTAGRAM_RE, isTrustedUrl, normalizeInstagram, type LinkKind } from "@
 
 import { birthdayDataSchema } from "./birthday";
 import { configureZodIndonesian } from "./errors";
-import type { AnyInvitationData } from "./sections";
+import type { AnyInvitationData, InvitationEventType } from "./sections";
 import { saveRuleIssues } from "./save-rules";
 import { weddingDataSchema } from "./wedding";
 
@@ -17,13 +17,18 @@ export * from "./birthday";
 export * from "./sections";
 export * from "./save-rules";
 
-/** Schema per jenis acara. Aqiqah & khitanan = bentuk data acara anak (sama dengan ulang tahun). */
+/**
+ * Schema per jenis acara. Lamaran = data pasangan (sama dengan pernikahan);
+ * aqiqah, khitanan & syukuran = data satu tokoh (sama dengan ulang tahun).
+ */
 export const INVITATION_SCHEMAS = {
   WEDDING: weddingDataSchema,
+  LAMARAN: weddingDataSchema,
   BIRTHDAY: birthdayDataSchema,
   AQIQAH: birthdayDataSchema,
   KHITANAN: birthdayDataSchema,
-} as const;
+  SYUKURAN: birthdayDataSchema,
+} as const satisfies Record<InvitationEventType, unknown>;
 
 export type SupportedEventType = keyof typeof INVITATION_SCHEMAS;
 
@@ -72,7 +77,8 @@ export function parseInvitationData(
   if (!isSupportedEventType(eventType)) {
     return { ok: false, error: new Error(`Jenis acara ${eventType} belum didukung`) };
   }
-  const schema = eventType === "WEDDING" ? weddingDataSchema : birthdayDataSchema;
+  const schema =
+    eventType === "WEDDING" || eventType === "LAMARAN" ? weddingDataSchema : birthdayDataSchema;
   let r = schema.safeParse(json);
   if (!r.success && !opts.strict) {
     const retry = schema.safeParse(dropUntrustedLinks(json));
