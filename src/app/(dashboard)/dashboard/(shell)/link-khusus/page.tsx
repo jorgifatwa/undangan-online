@@ -103,6 +103,7 @@ export default async function ClaimLinksPage({
     id: m.id,
     name: m.name,
     price: themePrice(m.id) ?? 0,
+    eventTypes: [...m.eventTypes],
   }));
   const emailEnabled = emailConfigured();
 

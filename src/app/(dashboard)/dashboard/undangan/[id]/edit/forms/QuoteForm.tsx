@@ -11,6 +11,7 @@ import {
   matchPreset,
   quoteGroupsFor,
 } from "@/lib/quotes";
+import type { SupportedEvent } from "@/lib/event-types";
 import { cn } from "@/lib/utils";
 
 import { FieldShell, TextField, inputClass } from "./fields";
@@ -22,7 +23,7 @@ import { FieldShell, TextField, inputClass } from "./fields";
  * "Tulis sendiri…" membuka isian (berisi kutipan saat itu untuk disunting).
  * Kutipan bawaan ikut berganti bersama gaya salam: useQuoteFollowsStyle.
  */
-export function QuoteForm({ eventType }: { eventType: "WEDDING" | "BIRTHDAY" }) {
+export function QuoteForm({ eventType }: { eventType: SupportedEvent }) {
   const { control, setValue } = useFormContext();
   const quote = useWatch({ control, name: "quote" }) as
     { arabic?: string; translation?: string; source?: string } | undefined;
@@ -53,7 +54,9 @@ export function QuoteForm({ eventType }: { eventType: "WEDDING" | "BIRTHDAY" }) 
         hint={
           eventType === "WEDDING"
             ? "Teks Al-Qur'an: Terjemahan Kemenag RI · Alkitab: Terjemahan Baru LAI."
-            : undefined
+            : eventType === "BIRTHDAY"
+              ? undefined
+              : "Teks Al-Qur'an: Terjemahan Kemenag RI."
         }
       >
         <select
@@ -127,7 +130,7 @@ export function QuoteForm({ eventType }: { eventType: "WEDDING" | "BIRTHDAY" }) 
  * Dipasang di form Salam (tempat pilihan gaya salam): bila gaya salam diganti
  * (Islami ↔ Umum) dan kutipan masih bawaan gaya lama, ganti ke bawaan gaya baru.
  */
-export function useQuoteFollowsStyle(eventType: "WEDDING" | "BIRTHDAY") {
+export function useQuoteFollowsStyle(eventType: SupportedEvent) {
   const { control, getValues, setValue } = useFormContext();
   const greeting = useWatch({ control, name: "greeting.style" }) as string | undefined;
   const prevStyle = useRef(greeting);

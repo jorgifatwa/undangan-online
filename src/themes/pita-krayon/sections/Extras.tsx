@@ -129,7 +129,7 @@ export function Gift() {
   const { t } = useDecor();
   const copy = useCopy();
   const gift = inv.data.gift;
-  const wishlist = inv.eventType === "BIRTHDAY" ? inv.data.wishlist : [];
+  const wishlist = inv.eventType !== "WEDDING" ? inv.data.wishlist : [];
   const intro = gift?.intro ?? fallback;
   return (
     <Section id="amplop" style={{ padding: `${u(30)} ${u(34)} ${u(44)}` }}>

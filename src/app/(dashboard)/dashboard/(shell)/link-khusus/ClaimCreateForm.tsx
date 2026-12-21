@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { EVENT_INFO, type SupportedEvent } from "@/lib/event-types";
 import { formatRupiah } from "@/lib/format";
 
 import { createClaimAction } from "./actions";
@@ -28,13 +29,16 @@ export function ClaimCreateForm({
   themes,
   emailEnabled,
 }: {
-  themes: { id: string; name: string; price: number }[];
+  themes: { id: string; name: string; price: number; eventTypes: SupportedEvent[] }[];
   emailEnabled: boolean;
 }) {
   const [issued, setIssued] = useState<IssuedMessage | null>(null);
   const [pending, start] = useTransition();
   const [themeId, setThemeId] = useState(themes[0]?.id ?? "");
   const [marketplace, setMarketplace] = useState(MARKETPLACES[0]);
+  const eventTypes = themes.find((t) => t.id === themeId)?.eventTypes ?? [];
+  const [eventType, setEventType] = useState<SupportedEvent | "">("");
+  const chosenEvent = eventType && eventTypes.includes(eventType) ? eventType : eventTypes[0];
 
   return (
     <Card>
@@ -51,7 +55,12 @@ export function ClaimCreateForm({
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
-            const fd = { ...Object.fromEntries(new FormData(form)), themeId, marketplace };
+            const fd = {
+              ...Object.fromEntries(new FormData(form)),
+              themeId,
+              marketplace,
+              eventType: chosenEvent,
+            };
             start(async () => {
               const r = await createClaimAction(fd);
               if (!r.ok) {
@@ -79,6 +88,23 @@ export function ClaimCreateForm({
               </SelectContent>
             </Select>
           </div>
+          {eventTypes.length > 1 && (
+            <div className="grid gap-2">
+              <Label htmlFor="eventType">Jenis acara</Label>
+              <Select value={chosenEvent} onValueChange={(v) => setEventType(v as SupportedEvent)}>
+                <SelectTrigger id="eventType" className="w-full" data-testid="event-select">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {eventTypes.map((t) => (
+                    <SelectItem key={t} value={t}>
+                      {EVENT_INFO[t].label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           <div className="grid gap-2">
             <Label htmlFor="customerName">Nama pembeli</Label>
             <Input id="customerName" name="customerName" required minLength={2} maxLength={80} />

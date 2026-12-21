@@ -7,6 +7,7 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { EVENT_TYPES } from "@/lib/event-types";
 import { newPassword } from "@/lib/admin/password";
 import { requireAdmin } from "@/lib/auth-guard";
 import { createClaim, hashClaimToken } from "@/lib/claims/service";
@@ -37,6 +38,7 @@ async function audit(actor: string, action: string, invitationId: string | null,
 
 const createSchema = z.object({
   themeId: z.string().min(1, "Pilih tema"),
+  eventType: z.enum(EVENT_TYPES).optional(),
   customerName: z.string().trim().min(2, "Nama pembeli minimal 2 huruf").max(80),
   customerPhone: z.string().trim().max(30).optional(),
   customerEmail: z.union([z.literal(""), z.email("Email tidak valid")]).optional(),
@@ -77,10 +79,12 @@ export async function createClaimAction(raw: unknown): Promise<R<{ link: IssuedL
     marketplaceOrder: v.marketplaceOrder || null,
     receivedAmount: v.receivedAmount ?? null,
     createdById: admin.id,
+    eventType: v.eventType ?? null,
   });
   await audit(admin.email ?? admin.id, "claim.create", claim.invitationId, {
     code: claim.code,
     themeId: v.themeId,
+    eventType: v.eventType ?? manifest.eventTypes[0],
     marketplace: v.marketplace ?? null,
     order: v.marketplaceOrder ?? null,
   });

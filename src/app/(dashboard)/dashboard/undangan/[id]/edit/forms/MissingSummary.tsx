@@ -2,6 +2,7 @@
 
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
+import { EVENT_INFO, type SupportedEvent } from "@/lib/event-types";
 
 export interface MissingItem {
   /** Teks pengingat, mis. "Jam mulai Resepsi belum diisi". */
@@ -33,10 +34,7 @@ const sample = (v?: string) => SAMPLE_NAMES.has(v?.trim() ?? "");
  * memesan (jam/tempat kadang belum pasti), tetapi tidak kaget saat undangan
  * jadi tanpa jam atau alamat.
  */
-export function missingItems(
-  eventType: "WEDDING" | "BIRTHDAY",
-  d: Record<string, unknown>,
-): MissingItem[] {
+export function missingItems(eventType: SupportedEvent, d: Record<string, unknown>): MissingItem[] {
   const out: MissingItem[] = [];
   if (eventType === "WEDDING") {
     for (const [key, who] of [
@@ -62,8 +60,8 @@ export function missingItems(
     if (!filled(c?.name) || sample(c?.name))
       out.push({
         text: sample(c?.name)
-          ? "Nama yang berulang tahun masih contoh"
-          : "Nama yang berulang tahun belum diisi",
+          ? `${EVENT_INFO[eventType].personLabel} masih contoh`
+          : `${EVENT_INFO[eventType].personLabel} belum diisi`,
         step: "profil",
         field: "celebrant.name",
       });
@@ -95,7 +93,7 @@ export function MissingSummary({
   eventType,
   goTo,
 }: {
-  eventType: "WEDDING" | "BIRTHDAY";
+  eventType: SupportedEvent;
   goTo: (item: MissingItem) => void;
 }) {
   const { control } = useFormContext();

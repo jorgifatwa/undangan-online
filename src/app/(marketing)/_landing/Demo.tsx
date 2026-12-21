@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 
 // Hanya TIPE dari protokol (tanpa Zod → bundel landing tetap kecil).
+import type { SupportedEvent } from "@/lib/event-types";
 import type { ToPreview } from "@/lib/editor/protocol";
 import { cn } from "@/lib/utils";
 
 export interface DemoTheme {
   id: string;
   name: string;
-  eventType: "WEDDING" | "BIRTHDAY";
+  eventType: SupportedEvent;
   thumb: string | null;
   background: string;
 }

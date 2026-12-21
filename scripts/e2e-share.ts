@@ -23,6 +23,7 @@ import { buildInitialData } from "../src/lib/invitations/initial-data";
 import { launchBrowser } from "./lib/browser";
 import { assertSafeDatabase } from "./lib/guard";
 import { planFields } from "./lib/purchase";
+import type { SupportedEvent } from "@/lib/event-types";
 
 const args = process.argv.slice(2);
 const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3001";
@@ -181,7 +182,7 @@ async function main() {
   if ((process.env.STORAGE_DRIVER ?? "local") !== "local") {
     console.log("  – STORAGE_DRIVER bukan local (dilewati)");
   } else {
-    const photoInv = async (themeId: string, eventType: "WEDDING" | "BIRTHDAY") => {
+    const photoInv = async (themeId: string, eventType: SupportedEvent) => {
       const s2 = `og-foto-${themeId}`;
       await db.invitation.deleteMany({ where: { slug: s2 } });
       const date = new Date(Date.now() + 30 * DAY).toISOString().slice(0, 10);

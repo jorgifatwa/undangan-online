@@ -1,3 +1,4 @@
+import type { SupportedEvent } from "@/lib/event-types";
 import type { AnyInvitationData } from "@/schemas/sections";
 
 import { couple, shortName } from "./_shared/format";
@@ -10,6 +11,9 @@ import type { ThemeCopyText, ThemeManifest } from "./types";
 const GIFT =
   "Doa restu dan kehadiran Anda adalah hadiah terindah bagi kami. Namun, jika memberi adalah ungkapan tanda kasih, Anda dapat memberi melalui:";
 
+const CHILD_GIFT =
+  "Doa dan kehadiran Anda adalah hadiah terindah bagi kami. Namun, jika memberi adalah ungkapan tanda kasih, Anda dapat memberi melalui:";
+
 export const SHARED_COPY: Required<NonNullable<ThemeManifest["copy"]>> = {
   opening: {
     islami:
@@ -17,26 +21,38 @@ export const SHARED_COPY: Required<NonNullable<ThemeManifest["copy"]>> = {
     umum: "Dengan penuh sukacita, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada hari bahagia kami.",
     birthday:
       "Dengan penuh sukacita, kami mengundang kamu untuk hadir dan merayakan hari spesial ini bersama kami!",
+    aqiqah:
+      "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir pada tasyakuran aqiqah putra/putri kami.",
+    khitanan:
+      "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir pada walimatul khitan putra/putri kami.",
   },
   closing: {
     wedding:
       "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kami.",
     birthday: "Kehadiranmu akan membuat hari spesial ini semakin meriah. Sampai jumpa di pesta!",
+    aqiqah:
+      "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa untuk buah hati kami.",
+    khitanan:
+      "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa untuk putra/putri kami.",
   },
   gift: {
     wedding: GIFT,
     birthday: GIFT,
+    aqiqah: CHILD_GIFT,
+    khitanan: CHILD_GIFT,
   },
 };
 
 export type CopyKind = "opening" | "closing" | "gift";
 
 export interface CopyContext {
-  eventType: "WEDDING" | "BIRTHDAY";
+  eventType: SupportedEvent;
   /** Gaya salam pernikahan (greeting.style). */
   style?: "islami" | "umum";
   /** Bahasa teks dekoratif (decorLang), hanya tema yang mendukung. */
   lang?: "en" | "id";
+  /** Aqiqah/khitanan: "putra"/"putri" menggantikan "putra/putri" di teks bawaan. */
+  child?: "putra" | "putri";
   /** Nama panggilan pasangan (urutan tampil) untuk token {pasangan}. */
   names?: readonly [string, string];
 }
@@ -44,6 +60,9 @@ export interface CopyContext {
 function pick(text: ThemeCopyText | undefined, c: CopyContext): string | undefined {
   if (!text) return undefined;
   if (c.eventType === "WEDDING") return text[c.style ?? "umum"] ?? text.wedding;
+  // teks ulang tahun tema (mis. "sampai jumpa di pesta") tidak dipakai untuk aqiqah/khitanan
+  if (c.eventType === "AQIQAH") return text.aqiqah;
+  if (c.eventType === "KHITANAN") return text.khitanan;
   return (c.lang === "en" ? text.birthday_en : undefined) ?? text.birthday;
 }
 
@@ -55,6 +74,14 @@ export function copyContextOf(inv: AnyInvitationData): CopyContext {
       eventType: "WEDDING",
       style: inv.data.greeting?.style === "islami" ? "islami" : "umum",
       names: [shortName(a), shortName(b)],
+    };
+  }
+  if (inv.eventType !== "BIRTHDAY") {
+    const g = inv.data.celebrant.gender;
+    return {
+      eventType: inv.eventType,
+      style: "islami",
+      child: g === "L" ? "putra" : g === "P" ? "putri" : undefined,
     };
   }
   return { eventType: "BIRTHDAY", lang: inv.data.decorLang === "id" ? "id" : "en" };
@@ -69,7 +96,8 @@ export function themeCopy(
   kind: CopyKind,
   c: CopyContext,
 ): string {
-  const raw = pick(manifest?.copy?.[kind], c) ?? pick(SHARED_COPY[kind], c) ?? "";
+  let raw = pick(manifest?.copy?.[kind], c) ?? pick(SHARED_COPY[kind], c) ?? "";
+  if (c.child) raw = raw.replace("putra/putri", c.child);
   if (!raw.includes("{pasangan}")) return raw;
   const [a, b] = c.names ?? [];
   return raw.replace("{pasangan}", a && b ? `${a} dan ${b}` : "kami");

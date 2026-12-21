@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
+import { EVENT_INFO, type SupportedEvent } from "@/lib/event-types";
+import { cn } from "@/lib/utils";
 
 interface Props {
   themeId: string;
   themeName: string;
   variants: { id: string; name: string; swatch: string[] }[];
-  eventTypes: ("WEDDING" | "BIRTHDAY")[];
-  current: { variantId: string; eventType: "WEDDING" | "BIRTHDAY"; guest: string; lite: boolean };
+  eventTypes: SupportedEvent[];
+  current: { variantId: string; eventType: SupportedEvent; guest: string; lite: boolean };
 }
 
 /**
@@ -66,7 +68,9 @@ export function PreviewToolbar({ themeId, themeName, variants, eventTypes, curre
         {/* Pesan tema ini: isi form (disimpan di browser) → bayar */}
         <Link
           href={`/pesan/${themeId}?${new URLSearchParams({
-            ...(current.eventType === "BIRTHDAY" ? { acara: "ultah" } : {}),
+            ...(current.eventType !== "WEDDING"
+              ? { acara: EVENT_INFO[current.eventType].slug }
+              : {}),
             variant: current.variantId,
           }).toString()}`}
           className="bg-primary text-primary-foreground flex items-center gap-1.5 rounded-full px-3.5 py-2 font-medium shadow-lg"
@@ -116,10 +120,13 @@ export function PreviewToolbar({ themeId, themeName, variants, eventTypes, curre
                   <button
                     key={t}
                     type="button"
-                    onClick={() => update({ acara: t === "WEDDING" ? "wedding" : "ultah" })}
-                    className={`rounded-lg border px-3 py-2 ${t === current.eventType ? "border-primary bg-primary/5" : "hover:bg-muted"}`}
+                    onClick={() => update({ acara: EVENT_INFO[t].slug })}
+                    className={cn(
+                      "rounded-lg border px-3 py-2",
+                      t === current.eventType ? "border-primary bg-primary/5" : "hover:bg-muted",
+                    )}
                   >
-                    {t === "WEDDING" ? "Pernikahan" : "Ulang tahun"}
+                    {EVENT_INFO[t].label}
                   </button>
                 ))}
               </div>

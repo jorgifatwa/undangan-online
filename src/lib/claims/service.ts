@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
 
+import type { SupportedEvent } from "@/lib/event-types";
 import { db } from "@/lib/db";
 import { buildInitialData, wizardSchema } from "@/lib/invitations/initial-data";
 import { deleteMediaFiles } from "@/lib/media/delete";
@@ -43,7 +44,7 @@ function defaultDate(now: Date) {
  * kota "Kota") — dipakai link khusus & form pemesanan website.
  */
 export function placeholderData(
-  eventType: "WEDDING" | "BIRTHDAY",
+  eventType: SupportedEvent,
   themeId: string,
   name: string,
   now = new Date(),
@@ -63,12 +64,12 @@ export function placeholderData(
             themeId,
           }
         : {
-            eventType: "BIRTHDAY",
+            eventType,
             name,
             date: defaultDate(now),
             timezone: "WIB",
             city: "Kota",
-            quoteId: defaultQuoteId("BIRTHDAY"),
+            quoteId: defaultQuoteId(eventType),
             themeId,
           },
     ),
@@ -86,6 +87,8 @@ export interface CreateClaimInput {
   /** Nominal bersih diterima (marketplace); null = harga tema. */
   receivedAmount?: number | null;
   createdById?: string | null;
+  /** Jenis acara (tema dengan beberapa jenis acara); bawaan = jenis pertama tema. */
+  eventType?: SupportedEvent | null;
 }
 
 /** Buat undangan draf + link khusus. Token mentah hanya dikembalikan sekali. */
@@ -93,7 +96,10 @@ export async function createClaim(input: CreateClaimInput, now = new Date()) {
   const manifest = getManifest(input.themeId);
   const price = themePrice(input.themeId);
   if (!manifest || price === null) throw new Error("Tema tidak dikenal");
-  const eventType = manifest.eventTypes[0];
+  const eventType =
+    input.eventType && manifest.eventTypes.includes(input.eventType)
+      ? input.eventType
+      : manifest.eventTypes[0];
   const { claimLinkDays } = await getSettings();
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(now.getTime() + claimLinkDays * 86400_000);

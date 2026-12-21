@@ -1,6 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
+import { EVENT_INFO } from "@/lib/event-types";
+import { eventQueryFor } from "@/lib/event-types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatRupiah } from "@/lib/format";
@@ -56,7 +58,7 @@ export function SelectedThemes({ themes }: { themes: ThemeManifest[] }) {
             <div>
               <Badge variant="outline" className="text-muted-foreground font-normal">
                 {CATEGORY_LABELS[t.category]} ·{" "}
-                {t.eventTypes.includes("WEDDING") ? "Pernikahan" : "Ulang tahun"}
+                {t.eventTypes.map((e) => EVENT_INFO[e].label).join(", ")}
               </Badge>
               <h3 className="font-heading mt-2 flex items-center gap-2 text-2xl">
                 {t.name}
@@ -75,11 +77,7 @@ export function SelectedThemes({ themes }: { themes: ThemeManifest[] }) {
                 <Link href={`/preview/${t.id}`}>Coba</Link>
               </Button>
               <Button asChild size="sm" className="rounded-full">
-                <Link
-                  href={`/pesan/${t.id}${t.eventTypes.includes("WEDDING") ? "" : "?acara=ultah"}`}
-                >
-                  Pesan
-                </Link>
+                <Link href={`/pesan/${t.id}${eventQueryFor(t.eventTypes)}`}>Pesan</Link>
               </Button>
             </div>
           </div>

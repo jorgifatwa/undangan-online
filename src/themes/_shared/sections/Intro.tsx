@@ -5,6 +5,9 @@ import { Reveal } from "../motion/Reveal";
 import { useInvitation } from "../runtime/context";
 import { useThemeCopy } from "../runtime/useThemeCopy";
 import { SectionShell } from "../runtime/SectionShell";
+import { formatTanggal } from "@/lib/format";
+import { toInstant } from "@/lib/datetime";
+import { childOf, storyTitle } from "@/lib/event-types";
 import type { Person } from "@/schemas/wedding";
 import { FillPhoto, Icon, SectionTitle } from "./ui";
 import { instagramUrl } from "@/lib/links";
@@ -172,10 +175,14 @@ export function DefaultProfil() {
   }
 
   const c = inv.data.celebrant;
-  const parents = parentsLines(undefined, c.father, c.mother, "Anak dari");
+  const birthday = inv.eventType === "BIRTHDAY";
+  const parents = parentsLines(undefined, c.father, c.mother, childOf(c.gender) || "Anak dari");
   return (
     <SectionShell id="profil" className={`${SECTION_PAD} text-center`}>
-      <SectionTitle kicker="Yang Berulang Tahun" title={c.nickname ?? c.name} />
+      <SectionTitle
+        kicker={birthday ? "Yang Berulang Tahun" : "Ananda"}
+        title={c.nickname ?? c.name}
+      />
       {c.photo && (
         <Reveal
           variant="pop"
@@ -188,7 +195,12 @@ export function DefaultProfil() {
       <Reveal variant="rise" as="p" className="text-xl font-semibold">
         {c.name}
       </Reveal>
-      {c.age !== undefined && (
+      {!birthday && inv.eventType === "AQIQAH" && c.birthDate && (
+        <Reveal variant="fade" as="p" className="mt-2 text-sm opacity-85">
+          Lahir {formatTanggal(toInstant(c.birthDate, "12:00", "WIB"), "WIB")}
+        </Reveal>
+      )}
+      {birthday && c.age !== undefined && (
         <Reveal
           variant="pop"
           delay={0.15}
@@ -206,7 +218,7 @@ export function DefaultProfil() {
           {parents.lead} <span className="font-semibold">{parents.names}</span>
         </Reveal>
       )}
-      {inv.data.partyTheme && (
+      {birthday && inv.data.partyTheme && (
         <Reveal variant="fade" as="p" className="mt-3 text-sm">
           Tema pesta: <strong>{inv.data.partyTheme}</strong>
         </Reveal>
@@ -255,11 +267,11 @@ export function DefaultLoveStory() {
 /** Cerita ulang tahun (birthday.story) — paragraf teks polos, tidak pernah jadi link. */
 export function DefaultCerita() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "BIRTHDAY" || !inv.data.story?.text.trim()) return null;
+  if (inv.eventType === "WEDDING" || !inv.data.story?.text.trim()) return null;
   const story = inv.data.story;
   return (
     <SectionShell id="cerita" className={SECTION_PAD}>
-      <SectionTitle kicker="Sedikit Cerita" title={story.title || "Cerita Ulang Tahun"} />
+      <SectionTitle kicker="Sedikit Cerita" title={story.title || storyTitle(inv.eventType)} />
       <Reveal variant="rise">
         <div className="space-y-4 text-center text-sm leading-relaxed opacity-90">
           {story.text

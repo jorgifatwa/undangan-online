@@ -20,7 +20,7 @@ const { min } = priceRange();
 
 export const metadata: Metadata = {
   title: "Harga Undangan Digital per Tema",
-  description: `Harga undangan pernikahan online & undangan ulang tahun online per tema, mulai ${formatRupiah(min)}. Sekali bayar per undangan, semua fitur termasuk. Coba semua tema gratis.`,
+  description: `Harga undangan pernikahan, ulang tahun, aqiqah & khitanan online per tema, mulai ${formatRupiah(min)}. Sekali bayar per undangan, semua fitur termasuk. Coba semua tema gratis.`,
   alternates: { canonical: "/harga" },
 };
 
@@ -84,10 +84,7 @@ export default function HargaPage() {
                       >
                         Coba halaman penerima tamu &amp; mode kiosk
                       </Link>
-                      <Link
-                        href="/buku-tamu"
-                        className="text-primary underline underline-offset-4"
-                      >
+                      <Link href="/buku-tamu" className="text-primary underline underline-offset-4">
                         Cara kerjanya
                       </Link>
                     </div>

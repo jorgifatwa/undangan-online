@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { eventFromSlug, type SupportedEvent } from "@/lib/event-types";
 import { sanitizeGuestName } from "@/lib/guest";
 import { buildInitialData } from "@/lib/invitations/initial-data";
 import { getQuotePreset } from "@/lib/quotes";
@@ -45,7 +46,7 @@ function withGallery(inv: AnyInvitationData, n: string | undefined): AnyInvitati
 /** ?umur=N: usia yang berulang tahun (uji tampilan angka, mis. 1/7/17/99). */
 function withAge(inv: AnyInvitationData, n: string | undefined): AnyInvitationData {
   const age = Number(n);
-  if (!n || inv.eventType !== "BIRTHDAY" || !Number.isInteger(age) || age < 0 || age > 150)
+  if (!n || inv.eventType === "WEDDING" || !Number.isInteger(age) || age < 0 || age > 150)
     return inv;
   return { ...inv, data: { ...inv.data, celebrant: { ...inv.data.celebrant, age } } };
 }
@@ -57,10 +58,7 @@ function withDecorLang(inv: AnyInvitationData, v: string | undefined): AnyInvita
 }
 
 /** ?minimal=1: data persis seperti hasil wizard (nama, tanggal, kota — tanpa foto). */
-function minimalData(
-  eventType: "WEDDING" | "BIRTHDAY",
-  salam: string | undefined,
-): AnyInvitationData {
+function minimalData(eventType: SupportedEvent, salam: string | undefined): AnyInvitationData {
   const date = new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10);
   return eventType === "WEDDING"
     ? buildInitialData({
@@ -78,9 +76,11 @@ function minimalData(
       })
     : buildInitialData({
         eventType,
-        name: "Kirana Putri Maharani",
-        nickname: "Kirana",
-        age: 7,
+        ...(eventType === "BIRTHDAY"
+          ? { name: "Kirana Putri Maharani", nickname: "Kirana", age: 7 }
+          : eventType === "AQIQAH"
+            ? { name: "Muhammad Alfatih Hidayat", nickname: "Alfatih", gender: "L" as const }
+            : { name: "Ahmad Rafka Pratama", nickname: "Rafka", age: 8, gender: "L" as const }),
         date,
         timezone: "WIB",
         city: "Jakarta",
@@ -111,7 +111,7 @@ export async function generateMetadata({
 
 /**
  * Preview tema dengan data dummy.
- * Query: ?variant=<id> &acara=wedding|ultah &to=<nama tamu> &lite=1 &open=1 &k=<remount>
+ * Query: ?variant=<id> &acara=wedding|ultah|aqiqah|khitanan &to=<nama tamu> &lite=1 &open=1 &k=<remount>
  *        &bare=1 (tanpa toolbar: thumbnail & /preview/banding) &focus=<sectionId>
  *        &minimal=1 [&salam=umum] (data minim seperti hasil wizard)
  *        &quote=<id kutipan siap pakai> (uji tampilan & font kutipan)
@@ -137,8 +137,7 @@ export default async function PreviewPage({
   const one = (k: string) => (Array.isArray(sp[k]) ? sp[k]?.[0] : sp[k]);
   const record = one("rekam") === "1";
   const bare = record || one("bare") === "1";
-  const wanted =
-    one("acara") === "ultah" ? "BIRTHDAY" : one("acara") === "wedding" ? "WEDDING" : null;
+  const wanted = eventFromSlug(one("acara"));
   const eventType =
     wanted && manifest.eventTypes.includes(wanted) ? wanted : manifest.eventTypes[0];
   const variantId = manifest.variants.some((v) => v.id === one("variant"))

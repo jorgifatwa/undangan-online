@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FormProvider, useForm, useWatch, type FieldValues, type Resolver } from "react-hook-form";
 
+import { EVENT_INFO, storyTitle, type SupportedEvent } from "@/lib/event-types";
 import { originalPath, prune, pruneWithIndex, remapErrors } from "@/lib/editor/prune";
 import { shareInfo } from "@/lib/invitations/share";
 import { fromPreviewSchema, parseMessage, type ToPreview } from "@/lib/editor/protocol";
@@ -45,7 +46,7 @@ import {
 } from "@/schemas";
 import { tierGalleryLimit } from "@/themes/tiers";
 import type { ThemeManifest } from "@/themes/types";
-import { defaultOrderFor } from "@/schemas/sections";
+import { defaultOrderFor, type ChildEventType } from "@/schemas/sections";
 
 import { saveInvitation, type SaveResult } from "./actions";
 import { deleteMediaAction } from "./media-actions";
@@ -78,7 +79,7 @@ import { ShareDialog } from "./ShareDialog";
 import type { PublishState } from "./publish-actions";
 import { SlugField, ThemePicker } from "./ThemePicker";
 
-type EventType = "WEDDING" | "BIRTHDAY";
+type EventType = SupportedEvent;
 
 export interface EditorProps {
   id: string;
@@ -638,6 +639,7 @@ export function Editor(p: EditorProps) {
   };
 
   const wedding = p.eventType === "WEDDING";
+  const personTitle = p.eventType === "BIRTHDAY" ? "Yang berulang tahun" : "Ananda";
   // Foto pernikahan umum: tampilkan isian yang dipakai tema, plus isian yang
   // terlanjur berisi foto (agar bisa dihapus) dengan keterangan "tidak tampil".
   const photosVal = useWatch({ control: form.control, name: "photos" }) as
@@ -807,6 +809,31 @@ export function Editor(p: EditorProps) {
               browser ini sampai pembayaran selesai.
             </p>
           )}
+          {mode === "local" && manifest.eventTypes.length > 1 && (
+            <div className="space-y-1.5" data-testid="event-switch">
+              <p className="text-sm font-medium">Jenis acara</p>
+              <div className="flex flex-wrap gap-2">
+                {manifest.eventTypes.map((t) => (
+                  <a
+                    key={t}
+                    href={`/pesan/${manifest.id}?acara=${EVENT_INFO[t].slug}`}
+                    aria-current={t === p.eventType ? "true" : undefined}
+                    className={cn(
+                      "rounded-full border px-3 py-1.5 text-sm",
+                      t === p.eventType
+                        ? "border-primary bg-primary/5 font-medium"
+                        : "hover:bg-muted",
+                    )}
+                  >
+                    {EVENT_INFO[t].label}
+                  </a>
+                ))}
+              </div>
+              <p className="text-muted-foreground text-xs">
+                Isian tiap jenis acara disimpan terpisah di browser ini.
+              </p>
+            </div>
+          )}
           {mode === "customer" && (
             <p className="text-muted-foreground rounded-lg bg-neutral-100 px-3 py-2 text-xs">
               Tema terkunci setelah undangan tayang. Warna masih bisa diganti.
@@ -845,14 +872,14 @@ export function Editor(p: EditorProps) {
     {
       key: "profil",
       section: "profil",
-      title: wedding ? "Mempelai" : "Yang berulang tahun",
+      title: wedding ? "Mempelai" : personTitle,
       body: wedding ? (
         <div className="space-y-6">
           <CoupleForm photo={couplePhoto} compact={stepped} />
           {photoShown.strip && weddingStrip}
         </div>
       ) : (
-        <CelebrantForm compact={stepped} />
+        <CelebrantForm compact={stepped} eventType={p.eventType as ChildEventType} />
       ),
     },
     {
@@ -902,7 +929,9 @@ export function Editor(p: EditorProps) {
             label={
               manifest.editorFields?.includes("childPhoto")
                 ? "Foto profil (bingkai berpita)"
-                : "Foto yang berulang tahun"
+                : p.eventType === "BIRTHDAY"
+                  ? "Foto yang berulang tahun"
+                  : "Foto anak"
             }
             aspect={4 / 5}
             hint={
@@ -957,7 +986,7 @@ export function Editor(p: EditorProps) {
       body: (
         <div className="space-y-5">
           {wedding && manifest.editorFields?.includes("venueArt") && <VenueArtField />}
-          <EventsForm defaultName={wedding ? "Resepsi" : "Pesta Ulang Tahun"} compact={stepped} />
+          <EventsForm defaultName={EVENT_INFO[p.eventType].defaultEventName} compact={stepped} />
         </div>
       ),
     },
@@ -966,7 +995,7 @@ export function Editor(p: EditorProps) {
           {
             key: "cerita",
             section: "cerita" as const,
-            title: "Cerita ulang tahun",
+            title: storyTitle(p.eventType as ChildEventType),
             body: <CeritaForm />,
           },
         ]
@@ -1090,8 +1119,12 @@ export function Editor(p: EditorProps) {
     { key: "tema", title: "Tema & warna", hint: "Pilih tema dan warna favorit.", groups: ["tema"] },
     {
       key: "profil",
-      title: wedding ? "Mempelai" : "Yang berulang tahun",
-      hint: wedding ? "Nama dan foto kedua mempelai." : "Nama, usia, dan foto.",
+      title: wedding ? "Mempelai" : personTitle,
+      hint: wedding
+        ? "Nama dan foto kedua mempelai."
+        : p.eventType === "AQIQAH"
+          ? "Nama, tanggal lahir, dan foto anak."
+          : "Nama, usia, dan foto.",
       groups: ["foto", "profil"],
     },
     {

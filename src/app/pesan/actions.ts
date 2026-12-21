@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 
+import { EVENT_TYPES, type SupportedEvent } from "@/lib/event-types";
 import { clientIp } from "@/lib/guestbook/ip";
 import { MidtransError } from "@/lib/midtrans";
 import { themePrice } from "@/lib/pricing";
@@ -28,14 +29,14 @@ const buyerSchema = z.object({
 export async function createWebOrderAction(input: {
   themeId: string;
   colorVariant: string | null;
-  eventType: "WEDDING" | "BIRTHDAY";
+  eventType: SupportedEvent;
   data: unknown;
   buyer: { name: string; email: string; phone?: string };
   voucherCode?: string | null;
 }): Promise<R<{ orderId: string; viewKey: string; redirectUrl: string }>> {
   const buyer = buyerSchema.safeParse(input?.buyer);
   if (!buyer.success) return { ok: false, error: buyer.error.issues[0].message };
-  if (input.eventType !== "WEDDING" && input.eventType !== "BIRTHDAY")
+  if (!(EVENT_TYPES as readonly string[]).includes(input.eventType))
     return { ok: false, error: "Jenis acara tidak valid." };
   try {
     const r = await createWebOrder({

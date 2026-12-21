@@ -14,6 +14,7 @@ import { buildInitialData } from "../src/lib/invitations/initial-data";
 import { launchBrowser } from "./lib/browser";
 import { assertSafeDatabase } from "./lib/guard";
 import { planFields } from "./lib/purchase";
+import type { SupportedEvent } from "@/lib/event-types";
 
 const args = process.argv.slice(2);
 const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3001";
@@ -29,7 +30,7 @@ const check = (ok: boolean, label: string) => {
 async function invitation(
   userId: string,
   slug: string,
-  eventType: "WEDDING" | "BIRTHDAY",
+  eventType: SupportedEvent,
   themeId: string,
   status: "PUBLISHED" | "DRAFT" = "PUBLISHED",
   /** Undangan TERBIT selalu sudah dibeli (syarat terbit). */

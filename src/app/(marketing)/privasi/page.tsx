@@ -166,9 +166,9 @@ const SECTIONS: LegalSection[] = [
     title: "Data anak",
     body: (
       <p>
-        Undangan ulang tahun anak dapat memuat nama dan foto anak. Undangan tersebut harus dibuat
-        oleh orang tua atau wali, yang dengan membuatnya memberikan persetujuan atas pemrosesan data
-        anak untuk keperluan undangan.
+        Undangan ulang tahun anak, aqiqah, dan khitanan dapat memuat nama dan foto anak. Undangan
+        tersebut harus dibuat oleh orang tua atau wali, yang dengan membuatnya memberikan
+        persetujuan atas pemrosesan data anak untuk keperluan undangan.
       </p>
     ),
   },

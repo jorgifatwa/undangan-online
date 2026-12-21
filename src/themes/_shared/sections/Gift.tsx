@@ -15,7 +15,7 @@ export function DefaultAmplop() {
   const { inv } = useInvitation();
   const copy = useCopy();
   const gift = inv.data.gift;
-  const wishlist = inv.eventType === "BIRTHDAY" ? inv.data.wishlist : [];
+  const wishlist = inv.eventType !== "WEDDING" ? inv.data.wishlist : [];
   const fallback = useThemeCopy("gift");
   const intro = gift?.intro ?? fallback;
 
@@ -27,7 +27,13 @@ export function DefaultAmplop() {
     >
       <SectionTitle
         kicker="Tanda Kasih"
-        title={inv.eventType === "WEDDING" ? "Wedding Gift" : "Kado"}
+        title={
+          inv.eventType === "WEDDING"
+            ? "Wedding Gift"
+            : inv.eventType === "BIRTHDAY"
+              ? "Kado"
+              : "Tanda Kasih"
+        }
       />
       <Reveal
         variant="fade"

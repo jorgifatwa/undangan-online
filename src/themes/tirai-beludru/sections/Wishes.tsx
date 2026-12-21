@@ -157,7 +157,11 @@ export function TiraiWishes() {
             renderScale: 0.73447,
           })}
         >
-          {inv.eventType === "WEDDING" ? "untuk kedua mempelai" : "untuk yang berulang tahun"}
+          {inv.eventType === "WEDDING"
+            ? "untuk kedua mempelai"
+            : inv.eventType === "BIRTHDAY"
+              ? "untuk yang berulang tahun"
+              : "untuk ananda"}
         </p>
       </div>
 

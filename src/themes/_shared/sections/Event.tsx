@@ -1,5 +1,6 @@
 "use client";
 
+import { EVENT_INFO } from "@/lib/event-types";
 import { googleCalendarUrl, icsContent, isAppleDevice } from "@/lib/calendar";
 import { eventDateLabel, eventStart, eventTimeLabel, firstEvent } from "@/lib/datetime";
 import type { InvitationEvent } from "@/schemas/common";
@@ -19,7 +20,7 @@ const SECTION_PAD = "px-7 py-20";
 export function useSaveToCalendar() {
   const { inv } = useInvitation();
   const { title } = useInvitationTitle();
-  const label = inv.eventType === "WEDDING" ? `Pernikahan ${title}` : `Ulang Tahun ${title}`;
+  const label = `${EVENT_INFO[inv.eventType].titlePrefix} ${title}`;
 
   return (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!isAppleDevice()) return; // biarkan link Google Calendar terbuka
@@ -39,7 +40,7 @@ export function useSaveToCalendar() {
 export function CalendarButton({ className }: { className?: string }) {
   const { inv } = useInvitation();
   const { title } = useInvitationTitle();
-  const label = inv.eventType === "WEDDING" ? `Pernikahan ${title}` : `Ulang Tahun ${title}`;
+  const label = `${EVENT_INFO[inv.eventType].titlePrefix} ${title}`;
   const onClick = useSaveToCalendar();
   return (
     <a

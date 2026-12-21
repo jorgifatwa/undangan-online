@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Invitation } from "@prisma/client";
 
+import { EVENT_INFO } from "@/lib/event-types";
 import { db } from "@/lib/db";
 import { formatRupiah } from "@/lib/format";
 import { isPurchased, ownsTheme, quoteTheme, themePrice } from "@/lib/pricing";
@@ -43,12 +44,12 @@ export function publishChecklist(inv: Invitation, now = new Date()): ChecklistIt
   const names =
     d?.eventType === "WEDDING"
       ? !!d.data.bride.fullName && !!d.data.groom.fullName
-      : d?.eventType === "BIRTHDAY"
+      : d
         ? !!d.data.celebrant.name
         : false;
   items.push({
     key: "names",
-    label: d?.eventType === "BIRTHDAY" ? "Nama yang berulang tahun" : "Nama kedua mempelai",
+    label: EVENT_INFO[d?.eventType ?? "WEDDING"].personLabel,
     ok: names,
     severity: "error",
     message: names ? undefined : "Lengkapi nama di bagian Mempelai / Profil.",

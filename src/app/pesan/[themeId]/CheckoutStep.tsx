@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import type { SupportedEvent } from "@/lib/event-types";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { EmailSuggestion } from "@/components/forms/EmailSuggestion";
@@ -31,7 +32,7 @@ export function CheckoutStep({
   paymentReady,
   simulation,
 }: {
-  eventType: "WEDDING" | "BIRTHDAY";
+  eventType: SupportedEvent;
   /** Tema awal (bila belum ada isian tersimpan di browser). */
   defaultThemeId: string;
   themes: ThemeManifest[];

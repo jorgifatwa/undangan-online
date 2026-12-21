@@ -1,6 +1,13 @@
 import { z } from "zod";
 
-import { baseInvitationShape, optionalText, parentSchema, photoSchema, trustedUrl } from "./common";
+import {
+  baseInvitationShape,
+  dateString,
+  optionalText,
+  parentSchema,
+  photoSchema,
+  trustedUrl,
+} from "./common";
 
 export const wishlistItemSchema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -27,6 +34,7 @@ export const hatSchema = z.object({
 });
 export type HatPos = z.infer<typeof hatSchema>;
 
+/** Data ACARA ANAK: ulang tahun, aqiqah, khitanan (teks per jenis di lib/event-types). */
 export const birthdayDataSchema = z.object({
   ...baseInvitationShape,
   celebrant: z.object({
@@ -40,6 +48,10 @@ export const birthdayDataSchema = z.object({
       .min(0, "Usia minimal 0")
       .max(150, "Usia maksimal 150")
       .optional(),
+    /** Jenis kelamin anak (aqiqah/khitanan): "Putra/Putri dari". */
+    gender: z.enum(["L", "P"]).optional(),
+    /** Tanggal lahir (aqiqah). */
+    birthDate: dateString.optional(),
     photo: photoSchema.optional(),
     /** Foto masa kecil untuk cover/pembuka (tema yang mendukung); PNG tanpa latar → efek stiker. */
     childPhoto: photoSchema.optional(),

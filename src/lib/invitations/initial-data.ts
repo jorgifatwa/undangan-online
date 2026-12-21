@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { EVENT_INFO } from "@/lib/event-types";
 import { getQuotePreset } from "@/lib/quotes";
 import {
   birthdayDataSchema,
@@ -56,8 +57,8 @@ export const wizardSchema = z.discriminatedUnion("eventType", [
     themeId,
   }),
   z.object({
-    eventType: z.literal("BIRTHDAY"),
-    name: name("Nama yang berulang tahun"),
+    eventType: z.enum(["BIRTHDAY", "AQIQAH", "KHITANAN"]),
+    name: name("Nama"),
     nickname: nick,
     age: z.coerce
       .number<string | number>()
@@ -66,6 +67,13 @@ export const wizardSchema = z.discriminatedUnion("eventType", [
       .max(120, "Usia maksimal 120")
       .optional()
       .or(z.literal("").transform(() => undefined)),
+    /** Aqiqah/khitanan: "Putra/Putri dari". */
+    gender: z
+      .enum(["L", "P"])
+      .optional()
+      .or(z.literal("").transform(() => undefined)),
+    /** Aqiqah: tanggal lahir anak. */
+    birthDate: realDate.optional().or(z.literal("").transform(() => undefined)),
     date: realDate,
     timezone: timezoneSchema,
     city,
@@ -81,7 +89,7 @@ export function slugBase(v: WizardValues): string {
   const first = (s: string) => s.trim().split(/\s+/)[0];
   return v.eventType === "WEDDING"
     ? `${v.brideNickname ?? first(v.brideName)} ${v.groomNickname ?? first(v.groomName)}`
-    : `${v.nickname ?? first(v.name)} ulang tahun`;
+    : `${v.nickname ?? first(v.name)} ${EVENT_INFO[v.eventType].slugSuffix}`;
 }
 
 function presetQuote(id: string | undefined) {
@@ -114,20 +122,27 @@ export function buildInitialData(v: WizardValues): AnyInvitationData {
       }),
     };
   }
+  const islamic = v.eventType !== "BIRTHDAY";
   return {
-    eventType: "BIRTHDAY",
+    eventType: v.eventType,
     data: birthdayDataSchema.parse({
-      celebrant: { name: v.name, nickname: v.nickname, age: v.age },
+      celebrant: {
+        name: v.name,
+        nickname: v.nickname,
+        age: v.eventType === "AQIQAH" ? undefined : v.age,
+        gender: islamic ? v.gender : undefined,
+        birthDate: v.eventType === "AQIQAH" ? v.birthDate : undefined,
+      },
       events: [
         {
-          id: "pesta",
-          name: "Pesta Ulang Tahun",
+          id: islamic ? "walimah" : "pesta",
+          name: EVENT_INFO[v.eventType].defaultEventName,
           date: v.date,
           timezone: v.timezone,
           city: v.city,
         },
       ],
-      greeting: { style: "umum" },
+      greeting: { style: islamic ? "islami" : "umum" },
       quote: presetQuote(v.quoteId),
     }),
   };

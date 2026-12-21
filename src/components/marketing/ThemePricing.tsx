@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { eventQueryFor } from "@/lib/event-types";
 import { ThemeFilterTabs, type ThemeFilter } from "@/app/(marketing)/_landing/Showcase";
 import { ThemeCard } from "@/components/themes/ThemeCard";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ export function ThemePricing({
   const [tier, setTier] = useState<ThemeTier | "all">("all");
   const tiers = THEME_TIERS.filter((k) => themes.some((t) => t.tier === k));
   const shown = themes
-    .filter((t) => filter === "all" || (t.eventTypes as readonly string[]).includes(filter))
+    .filter((t) => filter === "all" || t.eventTypes.includes(filter))
     .filter((t) => tier === "all" || t.tier === tier)
     .sort((a, b) => a.price - b.price);
   return (
@@ -70,7 +71,7 @@ export function ThemePricing({
       )}
       <div>
         <div className="flex flex-col items-center gap-3 lg:items-start">
-          <ThemeFilterTabs value={filter} onChange={setFilter} />
+          <ThemeFilterTabs value={filter} onChange={setFilter} themes={themes} />
           {tiers.length > 1 && (
             <Tabs value={tier} onValueChange={(v) => setTier(v as ThemeTier | "all")}>
               <TabsList aria-label="Filter kelas tema" className="rounded-full">
@@ -95,11 +96,7 @@ export function ThemePricing({
                 <p className="text-muted-foreground text-xs">Sekali bayar untuk satu undangan</p>
                 <div className="mt-3 flex gap-2">
                   <Button asChild size="sm" className="h-9 flex-1 rounded-full">
-                    <Link
-                      href={`/pesan/${t.id}${t.eventTypes.includes("WEDDING") ? "" : "?acara=ultah"}`}
-                    >
-                      Pesan
-                    </Link>
+                    <Link href={`/pesan/${t.id}${eventQueryFor(t.eventTypes)}`}>Pesan</Link>
                   </Button>
                   <Button
                     asChild

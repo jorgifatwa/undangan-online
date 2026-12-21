@@ -29,6 +29,7 @@ import { THEME_MANIFESTS as THEMES } from "../src/themes/registry";
 import { launchBrowser } from "./lib/browser";
 import { assertSafeDatabase } from "./lib/guard";
 import { purchased } from "./lib/purchase";
+import type { SupportedEvent } from "@/lib/event-types";
 
 const args = process.argv.slice(2);
 const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3001";
@@ -173,7 +174,7 @@ async function injectDecoder(p: Page) {
 async function themeCase(
   browser: Browser,
   themeId: string,
-  eventType: "WEDDING" | "BIRTHDAY",
+  eventType: SupportedEvent,
   first: boolean,
 ) {
   const slug = `e2e-checkin-${themeId}`;

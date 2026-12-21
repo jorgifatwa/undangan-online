@@ -17,10 +17,12 @@ export * from "./birthday";
 export * from "./sections";
 export * from "./save-rules";
 
-/** Schema per jenis acara. Jenis acara lain (aqiqah, dll.) ditambahkan di sini nanti. */
+/** Schema per jenis acara. Aqiqah & khitanan = bentuk data acara anak (sama dengan ulang tahun). */
 export const INVITATION_SCHEMAS = {
   WEDDING: weddingDataSchema,
   BIRTHDAY: birthdayDataSchema,
+  AQIQAH: birthdayDataSchema,
+  KHITANAN: birthdayDataSchema,
 } as const;
 
 export type SupportedEventType = keyof typeof INVITATION_SCHEMAS;

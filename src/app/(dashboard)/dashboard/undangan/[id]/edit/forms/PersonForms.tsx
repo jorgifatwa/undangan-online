@@ -1,5 +1,7 @@
 "use client";
 
+import type { ChildEventType } from "@/schemas";
+
 import { PhotoField } from "../media/PhotoField";
 import { CheckField, Expandable, SelectField, TextField, grid2 } from "./fields";
 
@@ -114,20 +116,44 @@ export function CoupleForm({
   );
 }
 
-export function CelebrantForm({ compact = false }: { compact?: boolean } = {}) {
+export function CelebrantForm({
+  compact = false,
+  eventType = "BIRTHDAY",
+}: { compact?: boolean; eventType?: ChildEventType } = {}) {
+  const birthday = eventType === "BIRTHDAY";
   return (
     <div className="space-y-3">
-      <TextField name="celebrant.name" label="Nama lengkap" maxLength={120} required />
+      <TextField
+        name="celebrant.name"
+        label={birthday ? "Nama lengkap" : "Nama lengkap anak"}
+        maxLength={120}
+        required
+      />
       <div className={grid2}>
         <TextField name="celebrant.nickname" label="Nama panggilan" maxLength={40} />
-        <TextField
-          name="celebrant.age"
-          label="Ulang tahun ke-"
-          type="number"
-          inputMode="numeric"
-          number
-        />
+        {eventType === "AQIQAH" ? (
+          <TextField name="celebrant.birthDate" label="Tanggal lahir" type="date" />
+        ) : (
+          <TextField
+            name="celebrant.age"
+            label={birthday ? "Ulang tahun ke-" : "Usia (tahun)"}
+            type="number"
+            inputMode="numeric"
+            number
+          />
+        )}
       </div>
+      {!birthday && (
+        <SelectField
+          name="celebrant.gender"
+          label="Jenis kelamin"
+          options={[
+            ["", "—"],
+            ["L", "Laki-laki (putra)"],
+            ["P", "Perempuan (putri)"],
+          ]}
+        />
+      )}
       <div className={grid2}>
         <div className="space-y-1.5">
           <TextField name="celebrant.father.name" label="Nama ayah" maxLength={120} />
@@ -138,19 +164,21 @@ export function CelebrantForm({ compact = false }: { compact?: boolean } = {}) {
           <CheckField name="celebrant.mother.deceased" label="Almarhumah" />
         </div>
       </div>
-      <Expandable
-        enabled={compact}
-        label="Tambah tema pesta"
-        watch={["partyTheme"]}
-        testId="party-theme"
-      >
-        <TextField
-          name="partyTheme"
-          label="Tema pesta"
-          placeholder="Unicorn & Pelangi"
-          maxLength={80}
-        />
-      </Expandable>
+      {birthday && (
+        <Expandable
+          enabled={compact}
+          label="Tambah tema pesta"
+          watch={["partyTheme"]}
+          testId="party-theme"
+        >
+          <TextField
+            name="partyTheme"
+            label="Tema pesta"
+            placeholder="Unicorn & Pelangi"
+            maxLength={80}
+          />
+        </Expandable>
+      )}
     </div>
   );
 }

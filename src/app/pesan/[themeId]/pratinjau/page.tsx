@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { pickEvent } from "@/lib/event-types";
 import { EditorPreview } from "@/app/(dashboard)/dashboard/undangan/[id]/pratinjau/EditorPreview";
 import { placeholderData } from "@/lib/claims/service";
 import { previewEntitlements } from "@/lib/pricing";
@@ -23,12 +24,7 @@ export default async function PesanPreviewPage({
   const { acara } = await searchParams;
   const manifest = getManifest(themeId);
   if (!manifest) notFound();
-  const eventType =
-    acara === "ultah" && manifest.eventTypes.includes("BIRTHDAY")
-      ? "BIRTHDAY"
-      : manifest.eventTypes.includes("WEDDING")
-        ? "WEDDING"
-        : "BIRTHDAY";
+  const eventType = pickEvent(acara, manifest.eventTypes);
   const initial = placeholderData(eventType, manifest.id, "Nama Anak");
   return (
     <EditorPreview

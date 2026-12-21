@@ -1,3 +1,4 @@
+import { storyTitle } from "@/lib/event-types";
 import type { AnyInvitationData } from "@/schemas/sections";
 
 /**
@@ -54,7 +55,9 @@ export function withPhotoPlaceholders(inv: AnyInvitationData): AnyInvitationData
       ...d,
       celebrant: {
         ...d.celebrant,
-        photo: d.celebrant.photo ?? ph("Foto yang berulang tahun"),
+        photo:
+          d.celebrant.photo ??
+          ph(inv.eventType === "BIRTHDAY" ? "Foto yang berulang tahun" : "Foto anak"),
         // foto cover & pembuka (tema yang memakainya, mis. Pita Krayon)
         childPhoto: d.celebrant.childPhoto ?? ph("Foto cover & pembuka"),
       },
@@ -66,7 +69,7 @@ export function withPhotoPlaceholders(inv: AnyInvitationData): AnyInvitationData
         ? d.story
         : {
             title: d.story?.title,
-            text: "Tulis cerita ulang tahunmu di grup “Cerita ulang tahun”. Pisahkan paragraf dengan baris kosong.\n\nIni hanya penanda di pratinjau — tamu tidak melihatnya sampai cerita diisi.",
+            text: `Tulis ceritamu di grup “${storyTitle(inv.eventType)}”. Pisahkan paragraf dengan baris kosong.\n\nIni hanya penanda di pratinjau — tamu tidak melihatnya sampai cerita diisi.`,
           },
     },
   };

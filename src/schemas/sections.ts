@@ -46,7 +46,27 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   penutup: "Penutup",
 };
 
-export const DEFAULT_SECTION_ORDER: Record<"WEDDING" | "BIRTHDAY", SectionId[]> = {
+/** Jenis acara anak (data celebrant): ulang tahun, aqiqah, khitanan. */
+export type ChildEventType = "BIRTHDAY" | "AQIQAH" | "KHITANAN";
+
+const CHILD_ISLAMIC_ORDER: SectionId[] = [
+  "cover",
+  "salam",
+  "ayat",
+  "profil",
+  "acara",
+  "hitungMundur",
+  "maps",
+  "galeri",
+  "cerita",
+  "rsvp",
+  "ucapan",
+  "amplop",
+  "dressCode",
+  "penutup",
+];
+
+export const DEFAULT_SECTION_ORDER: Record<"WEDDING" | ChildEventType, SectionId[]> = {
   WEDDING: [
     "cover",
     "ayat",
@@ -79,6 +99,8 @@ export const DEFAULT_SECTION_ORDER: Record<"WEDDING" | "BIRTHDAY", SectionId[]> 
     "amplop",
     "penutup",
   ],
+  AQIQAH: CHILD_ISLAMIC_ORDER,
+  KHITANAN: CHILD_ISLAMIC_ORDER,
 };
 
 /**
@@ -86,7 +108,7 @@ export const DEFAULT_SECTION_ORDER: Record<"WEDDING" | "BIRTHDAY", SectionId[]> 
  * dipakai lalu section lain dari urutan umum ditambahkan di belakangnya.
  */
 export function defaultOrderFor(
-  eventType: "WEDDING" | "BIRTHDAY",
+  eventType: "WEDDING" | ChildEventType,
   themeOrder?: readonly SectionId[],
 ): SectionId[] {
   const base = DEFAULT_SECTION_ORDER[eventType];
@@ -95,7 +117,7 @@ export function defaultOrderFor(
 }
 
 export type AnyInvitationData =
-  { eventType: "WEDDING"; data: WeddingData } | { eventType: "BIRTHDAY"; data: BirthdayData };
+  { eventType: "WEDDING"; data: WeddingData } | { eventType: ChildEventType; data: BirthdayData };
 
 /**
  * true jika section tidak punya data untuk ditampilkan → disembunyikan otomatis.
@@ -110,7 +132,7 @@ export function isSectionEmpty(id: SectionId, inv: AnyInvitationData): boolean {
     case "loveStory":
       return inv.eventType !== "WEDDING" || inv.data.loveStory.length === 0;
     case "cerita":
-      return inv.eventType !== "BIRTHDAY" || !inv.data.story?.text.trim();
+      return inv.eventType === "WEDDING" || !inv.data.story?.text.trim();
     case "maps":
       return !d.events.some((e) => e.mapsUrl || e.address);
     case "dressCode":
@@ -120,7 +142,7 @@ export function isSectionEmpty(id: SectionId, inv: AnyInvitationData): boolean {
     case "amplop": {
       const g = d.gift;
       const hasGift = Boolean(g && (g.accounts.length || g.qris || g.physical));
-      const hasWishlist = inv.eventType === "BIRTHDAY" && inv.data.wishlist.length > 0;
+      const hasWishlist = inv.eventType !== "WEDDING" && inv.data.wishlist.length > 0;
       return !hasGift && !hasWishlist;
     }
     default:

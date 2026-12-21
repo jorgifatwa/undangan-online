@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 
+import { childKicker } from "@/lib/event-types";
 import { firstEvent, eventDateLabel } from "@/lib/datetime";
 
 import { coupleNames } from "../format";
@@ -15,10 +16,7 @@ export function useInvitationTitle(): { kicker: string; title: string } {
   if (inv.eventType === "WEDDING")
     return { kicker: "The Wedding of", title: coupleNames(inv.data) };
   const c = inv.data.celebrant;
-  return {
-    kicker: c.age !== undefined ? `Ulang Tahun ke-${c.age}` : "Undangan Ulang Tahun",
-    title: c.nickname ?? c.name,
-  };
+  return { kicker: childKicker(inv.eventType, c.age), title: c.nickname ?? c.name };
 }
 
 /** Sapaan tamu di cover ("Kepada Yth. Bapak/Ibu/Saudara/i" + nama). */

@@ -20,6 +20,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
+import type { SupportedEvent } from "@/lib/event-types";
 import type { Entitlements } from "@/lib/pricing";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
@@ -38,7 +39,7 @@ type Config = { id: string; visible: boolean }[];
 
 /** Urutan efektif (tanpa cover): config user → sisa default; section terkunci di atas. */
 export function effectiveOrder(
-  eventType: "WEDDING" | "BIRTHDAY",
+  eventType: SupportedEvent,
   config: Config,
   locked: readonly SectionId[],
   themeOrder?: readonly SectionId[],
@@ -157,7 +158,7 @@ export function SectionManager({
    * tidak dipakai tema tidak ditampilkan.
    */
   compact?: boolean;
-  eventType: "WEDDING" | "BIRTHDAY";
+  eventType: SupportedEvent;
   manifest: ThemeManifest;
   features: Entitlements;
   /** Data terakhir yang valid (untuk tanda "belum diisi"). */

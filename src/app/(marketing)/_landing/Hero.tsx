@@ -51,8 +51,8 @@ export function Hero() {
           </h1>
           <div className="hero-fade space-y-6 lg:pb-3">
             <p className="text-muted-foreground text-[17px] leading-relaxed text-pretty">
-              Undangan digital pernikahan & ulang tahun dengan tema yang hangat. Pilih tema, isi
-              sendiri sambil melihat hasilnya, lalu sapa setiap tamu dengan namanya.
+              Undangan digital pernikahan, ulang tahun, aqiqah & khitanan dengan tema yang hangat.
+              Pilih tema, isi sendiri sambil melihat hasilnya, lalu sapa setiap tamu dengan namanya.
             </p>
             <div className="flex flex-wrap gap-2.5">
               <Button

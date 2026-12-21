@@ -1,4 +1,5 @@
 import type { WishItem } from "../runtime/context";
+import type { SupportedEvent } from "@/lib/event-types";
 import { birthdayDataSchema, type BirthdayInput } from "@/schemas/birthday";
 import type { AnyInvitationData } from "@/schemas/sections";
 import { weddingDataSchema, type WeddingInput } from "@/schemas/wedding";
@@ -215,9 +216,89 @@ export const DUMMY_BIRTHDAY: AnyInvitationData = {
   data: birthdayDataSchema.parse(birthdayInput),
 };
 
+/**
+ * Acara anak islami (aqiqah & khitanan). Belum ada foto contoh bayi/anak →
+ * tanpa foto; tema wajib tetap rapi tanpa foto.
+ */
+const childIslamicBase = {
+  greeting: { style: "islami" as const },
+  quote: {
+    arabic: "كُلُّ غُلَامٍ رَهِينَةٌ بِعَقِيقَتِهِ تُذْبَحُ عَنْهُ يَوْمَ سَابِعِهِ وَيُحْلَقُ وَيُسَمَّى",
+    translation:
+      "Setiap anak tergadai dengan aqiqahnya; disembelihkan (hewan) untuknya pada hari ketujuh, dicukur rambutnya, dan diberi nama.",
+    source: "HR. Abu Dawud no. 2838",
+  },
+  gift: {
+    accounts: [{ bank: "BSI", number: "7123456789", holder: "Rahmat Hidayat" }],
+    confirmContacts: [],
+  },
+};
+
+export const DUMMY_AQIQAH: AnyInvitationData = {
+  eventType: "AQIQAH",
+  data: birthdayDataSchema.parse({
+    ...childIslamicBase,
+    celebrant: {
+      name: "Muhammad Alfatih Hidayat",
+      nickname: "Alfatih",
+      gender: "L",
+      birthDate: futureDate(-10),
+      father: { name: "Rahmat Hidayat" },
+      mother: { name: "Siti Aisyah" },
+    },
+    events: [
+      {
+        id: "walimah",
+        name: "Tasyakuran Aqiqah",
+        date: futureDate(14),
+        startTime: "09:00",
+        endTime: "12:00",
+        timezone: "WIB",
+        venueName: "Kediaman Keluarga Bapak Rahmat",
+        address: "Jl. Melati No. 12, Cibeunying,\nBandung 40122",
+        mapsUrl: "https://maps.google.com/?q=Cibeunying+Bandung",
+      },
+    ],
+  }),
+};
+
+export const DUMMY_KHITANAN: AnyInvitationData = {
+  eventType: "KHITANAN",
+  data: birthdayDataSchema.parse({
+    ...childIslamicBase,
+    quote: {
+      arabic: "الْفِطْرَةُ خَمْسٌ: الْخِتَانُ، وَالِاسْتِحْدَادُ، وَقَصُّ الشَّارِبِ، وَتَقْلِيمُ الْأَظْفَارِ، وَنَتْفُ الْآبَاطِ",
+      translation:
+        "Fitrah itu ada lima: khitan, mencukur bulu kemaluan, memendekkan kumis, memotong kuku, dan mencabut bulu ketiak.",
+      source: "HR. Bukhari no. 5891 & Muslim no. 257",
+    },
+    celebrant: {
+      name: "Ahmad Rafka Pratama",
+      nickname: "Rafka",
+      age: 8,
+      gender: "L",
+      father: { name: "Budi Pratama" },
+      mother: { name: "Dewi Kartika" },
+    },
+    events: [
+      {
+        id: "walimah",
+        name: "Walimatul Khitan",
+        date: futureDate(21),
+        startTime: "10:00",
+        endTime: "14:00",
+        timezone: "WIB",
+        venueName: "Gedung Serbaguna Al-Ikhlas",
+        address: "Jl. Pahlawan No. 45, Sukajadi,\nBandung 40162",
+        mapsUrl: "https://maps.google.com/?q=Sukajadi+Bandung",
+      },
+    ],
+  }),
+};
+
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3600000).toISOString();
 
-export const DUMMY_WISHES: Record<"WEDDING" | "BIRTHDAY", WishItem[]> = {
+export const DUMMY_WISHES: Record<SupportedEvent, WishItem[]> = {
   WEDDING: [
     {
       name: "Budi Santoso",
@@ -247,13 +328,44 @@ export const DUMMY_WISHES: Record<"WEDDING" | "BIRTHDAY", WishItem[]> = {
     },
     { name: "Nadya", message: "HBD bestie!! Sampai ketemu di pesta 💖", createdAt: hoursAgo(26) },
   ],
+  AQIQAH: [
+    {
+      name: "Keluarga Bapak Hasan",
+      message: "Barakallahu fii mauhubi laka. Semoga Alfatih tumbuh menjadi anak yang saleh 🤲",
+      createdAt: hoursAgo(4),
+      attendance: "HADIR",
+    },
+    {
+      name: "Ummu Salma",
+      message: "Selamat atas kelahiran putranya, semoga menjadi penyejuk hati orang tua.",
+      createdAt: hoursAgo(30),
+    },
+  ],
+  KHITANAN: [
+    {
+      name: "Om Arif & Tante Wulan",
+      message: "Selamat Rafka sudah dikhitan! Semoga jadi anak saleh dan berbakti 💪",
+      createdAt: hoursAgo(6),
+      attendance: "HADIR",
+    },
+    {
+      name: "Keluarga Pak RT",
+      message: "Selamat ya, semoga lekas pulih dan sehat selalu.",
+      createdAt: hoursAgo(28),
+    },
+  ],
 };
 
 export function dummyFor(
-  eventType: "WEDDING" | "BIRTHDAY",
+  eventType: SupportedEvent,
   music?: { url: string; title: string; artist: string },
 ): AnyInvitationData {
-  const base = eventType === "WEDDING" ? DUMMY_WEDDING : DUMMY_BIRTHDAY;
+  const base = {
+    WEDDING: DUMMY_WEDDING,
+    BIRTHDAY: DUMMY_BIRTHDAY,
+    AQIQAH: DUMMY_AQIQAH,
+    KHITANAN: DUMMY_KHITANAN,
+  }[eventType];
   if (!music) return base;
   return {
     ...base,

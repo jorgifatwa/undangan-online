@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { pickEvent } from "@/lib/event-types";
 import type { EditorProps } from "@/app/(dashboard)/dashboard/undangan/[id]/edit/Editor";
 import { placeholderData } from "@/lib/claims/service";
 import { db } from "@/lib/db";
@@ -31,12 +32,7 @@ export default async function PesanPage({
   const { acara, variant } = await searchParams;
   const manifest = getManifest(themeId);
   if (!manifest) notFound();
-  const eventType =
-    acara === "ultah" && manifest.eventTypes.includes("BIRTHDAY")
-      ? "BIRTHDAY"
-      : manifest.eventTypes.includes("WEDDING")
-        ? "WEDDING"
-        : "BIRTHDAY";
+  const eventType = pickEvent(acara, manifest.eventTypes);
   const library = await db.musicTrack.findMany({
     where: { isActive: true },
     orderBy: [{ sortOrder: "asc" }, { title: "asc" }],

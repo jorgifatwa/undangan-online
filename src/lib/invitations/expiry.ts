@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { deleteMediaFiles } from "@/lib/media/delete";
 
 import { ENDED_SLUG_PREFIX } from "./ended";
-import { parseInvitationData } from "@/schemas";
+import { isSupportedEventType, parseInvitationData } from "@/schemas";
 
 /**
  * UNDANGAN BERAKHIR: 1 hari setelah masa aktif (`activeUntil`) habis, undangan
@@ -53,10 +53,9 @@ export async function purgeEndedInvitations(now = new Date()) {
     report.files += await deleteMediaFiles({ invitationId: inv.id });
     // Isi diganti data contoh (tanpa data pribadi); jenis acara lain → kosong
     // (ringkasan dashboard menandainya "rusak" dengan aman).
-    const blank =
-      inv.eventType === "WEDDING" || inv.eventType === "BIRTHDAY"
-        ? placeholderData(inv.eventType, inv.themeId, "Undangan", now).data
-        : {};
+    const blank = isSupportedEventType(inv.eventType)
+      ? placeholderData(inv.eventType, inv.themeId, "Undangan", now).data
+      : {};
     await db.$transaction([
       db.rsvp.deleteMany({ where: { invitationId: inv.id } }),
       db.wish.deleteMany({ where: { invitationId: inv.id } }),

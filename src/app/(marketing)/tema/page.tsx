@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { EVENT_INFO, EVENT_TYPES, eventQueryFor } from "@/lib/event-types";
 import { VisitBeacon } from "@/components/analytics/VisitBeacon";
 import { Button } from "@/components/ui/button";
 
@@ -10,17 +11,11 @@ import { TIER_INFO, type ThemeTier } from "@/themes/tiers";
 import { CATEGORY_LABELS, type ThemeCategory } from "@/themes/types";
 
 export const metadata: Metadata = {
-  title: "Tema Undangan Pernikahan & Ulang Tahun",
+  title: "Tema Undangan Pernikahan, Ulang Tahun, Aqiqah & Khitanan",
   description:
-    "Jelajahi tema undangan digital pernikahan dan ulang tahun online. Semua tema bisa dicoba gratis.",
+    "Jelajahi tema undangan digital pernikahan, ulang tahun, aqiqah, dan khitanan online. Semua tema bisa dicoba gratis.",
   alternates: { canonical: "/tema" },
 };
-
-const EVENT_FILTERS = [
-  { key: "", label: "Semua" },
-  { key: "wedding", label: "Pernikahan", type: "WEDDING" as const },
-  { key: "ultah", label: "Ulang Tahun", type: "BIRTHDAY" as const },
-];
 
 function href(acara: string, kategori: string, kelas: string) {
   const p = new URLSearchParams();
@@ -37,6 +32,15 @@ export default async function TemaPage({
   searchParams: Promise<{ acara?: string; kategori?: string; kelas?: string }>;
 }) {
   const { acara = "", kategori = "", kelas = "" } = await searchParams;
+  // hanya jenis acara yang punya tema
+  const EVENT_FILTERS = [
+    { key: "", label: "Semua", type: undefined },
+    ...EVENT_TYPES.filter((t) => listThemes({ eventType: t }).length > 0).map((t) => ({
+      key: EVENT_INFO[t].slug,
+      label: EVENT_INFO[t].label,
+      type: t,
+    })),
+  ];
   const eventType = EVENT_FILTERS.find((f) => f.key === acara)?.type;
   const categories = usedCategories();
   const category = categories.includes(kategori as ThemeCategory)
@@ -94,14 +98,15 @@ export default async function TemaPage({
         <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
           {themes.map((t) => (
             <li key={t.id} className="group">
-              <Link href={`/preview/${t.id}`} className="block">
+              <Link
+                href={`/preview/${t.id}${eventQueryFor(t.eventTypes, eventType)}`}
+                className="block"
+              >
                 <ThemeCard theme={t} />
               </Link>
               <div className="mt-3 flex gap-2">
                 <Button asChild size="sm" className="h-9 flex-1 rounded-full">
-                  <Link
-                    href={`/pesan/${t.id}${t.eventTypes.includes("WEDDING") ? "" : "?acara=ultah"}`}
-                  >
+                  <Link href={`/pesan/${t.id}${eventQueryFor(t.eventTypes, eventType)}`}>
                     Pesan
                   </Link>
                 </Button>
@@ -111,7 +116,9 @@ export default async function TemaPage({
                   variant="outline"
                   className="h-9 rounded-full bg-transparent"
                 >
-                  <Link href={`/preview/${t.id}`}>Coba</Link>
+                  <Link href={`/preview/${t.id}${eventQueryFor(t.eventTypes, eventType)}`}>
+                    Coba
+                  </Link>
                 </Button>
               </div>
             </li>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import type { SupportedEvent } from "@/lib/event-types";
 import { EditorBridgeProvider, type EditorBridge } from "@/lib/editor/bridge";
 import { withPhotoPlaceholders } from "@/lib/editor/placeholders";
 import { parseMessage, toPreviewSchema, type FromPreview } from "@/lib/editor/protocol";
@@ -24,7 +25,7 @@ export function EditorPreview({
   features,
 }: {
   initial: { themeId: string; variantId: string | null; invitation: AnyInvitationData };
-  eventType: "WEDDING" | "BIRTHDAY";
+  eventType: SupportedEvent;
   features: Entitlements;
 }) {
   const [themeId, setThemeId] = useState(initial.themeId);

@@ -22,7 +22,7 @@ const clean = (v: string) =>
 function withNames(inv: AnyInvitationData, primary: string, secondary: string): AnyInvitationData {
   const a = clean(primary);
   const b = clean(secondary);
-  if (inv.eventType === "BIRTHDAY") {
+  if (inv.eventType !== "WEDDING") {
     if (!a) return inv;
     const celebrant = { ...inv.data.celebrant, name: a, nickname: a };
     return { ...inv, data: { ...inv.data, celebrant } };

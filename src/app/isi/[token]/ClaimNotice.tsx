@@ -16,7 +16,7 @@ function useMissingPhotos(wedding: boolean) {
     control,
     name: ["photos.cover", "bride.photo", "groom.photo", "celebrant.photo"],
   }) as Photo[];
-  if (!wedding) return has(celebrant) ? [] : ["foto yang berulang tahun"];
+  if (!wedding) return has(celebrant) ? [] : ["foto utama"];
   return [
     !has(cover) && "foto sampul",
     !has(bride) && "foto mempelai wanita",
@@ -92,7 +92,7 @@ export function ClaimNotice({
   const items = [
     {
       key: "profil",
-      label: wedding ? "Unggah foto mempelai" : "Unggah foto yang berulang tahun",
+      label: wedding ? "Unggah foto mempelai" : "Unggah foto utama",
       done: missing.length === 0,
       current: true,
     },

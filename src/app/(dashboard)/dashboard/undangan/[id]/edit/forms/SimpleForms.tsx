@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
+import type { SupportedEvent } from "@/lib/event-types";
 import { cn } from "@/lib/utils";
 import type { ThemeManifest } from "@/themes/types";
 
@@ -14,14 +15,14 @@ export function SalamForm({
   eventType,
   manifest,
 }: {
-  eventType: "WEDDING" | "BIRTHDAY";
+  eventType: SupportedEvent;
   manifest: Pick<ThemeManifest, "copy">;
 }) {
   const opening = useDefaultCopy(manifest, "opening", eventType);
   useQuoteFollowsStyle(eventType);
   return (
     <div className="space-y-3">
-      {eventType === "WEDDING" && (
+      {eventType !== "BIRTHDAY" && (
         <SelectField
           name="greeting.style"
           label="Gaya salam"
@@ -54,7 +55,7 @@ export function ClosingForm({
   eventType,
   manifest,
 }: {
-  eventType: "WEDDING" | "BIRTHDAY";
+  eventType: SupportedEvent;
   manifest: Pick<ThemeManifest, "copy">;
 }) {
   const closing = useDefaultCopy(manifest, "closing", eventType);

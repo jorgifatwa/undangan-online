@@ -3,18 +3,19 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 
+import type { SupportedEvent } from "@/lib/event-types";
 import { ThemeCard } from "@/components/themes/ThemeCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { wizardSchema } from "@/lib/invitations/initial-data";
-import { QUOTE_GROUP_LABELS, QUOTE_PRESETS, wizardQuoteGroups } from "@/lib/quotes";
+import { defaultQuoteId, QUOTE_GROUP_LABELS, QUOTE_PRESETS, wizardQuoteGroups } from "@/lib/quotes";
 import { cn } from "@/lib/utils";
 import { CATEGORY_LABELS, type ThemeCategory, type ThemeManifest } from "@/themes/types";
 
 import { createInvitation } from "@/app/(dashboard)/dashboard/undangan/actions";
 
-type EventType = "WEDDING" | "BIRTHDAY";
+type EventType = SupportedEvent;
 type Values = Record<string, string>;
 
 const STEPS = ["Jenis acara", "Data dasar", "Pilih tema"] as const;
@@ -31,6 +32,18 @@ const EVENT_OPTIONS: { type: EventType; title: string; text: string; icon: strin
     title: "Ulang Tahun",
     text: "Pesta anak & dewasa, wishlist kado, dress code.",
     icon: "🎂",
+  },
+  {
+    type: "AQIQAH",
+    title: "Aqiqah",
+    text: "Tasyakuran kelahiran: nama & tanggal lahir anak, doa, amplop digital.",
+    icon: "👶",
+  },
+  {
+    type: "KHITANAN",
+    title: "Khitanan",
+    text: "Walimatul khitan: nama & usia anak, doa, amplop digital.",
+    icon: "🌙",
   },
 ];
 
@@ -176,31 +189,40 @@ export function Wizard({ themes }: { themes: ThemeManifest[] }) {
         <section>
           <h1 className="font-heading text-3xl">Undangan untuk acara apa?</h1>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {EVENT_OPTIONS.map((o) => (
-              <button
-                key={o.type}
-                type="button"
-                onClick={() => {
-                  setEventType(o.type);
-                  setValues((v) => ({
-                    ...v,
-                    themeId: "",
-                    quoteId: o.type === "WEDDING" && v.greeting === "islami" ? "ar-rum-21" : "",
-                  }));
-                  setStep(1);
-                }}
-                className={cn(
-                  "hover:border-primary rounded-2xl border p-6 text-left transition-colors",
-                  eventType === o.type && "border-primary bg-primary/5",
-                )}
-              >
-                <span className="text-3xl" aria-hidden>
-                  {o.icon}
-                </span>
-                <p className="font-heading mt-3 text-xl">{o.title}</p>
-                <p className="text-muted-foreground mt-1 text-sm">{o.text}</p>
-              </button>
-            ))}
+            {EVENT_OPTIONS.filter((o) => themes.some((t) => t.eventTypes.includes(o.type))).map(
+              (o) => (
+                <button
+                  key={o.type}
+                  type="button"
+                  onClick={() => {
+                    setEventType(o.type);
+                    setValues((v) => ({
+                      ...v,
+                      themeId: "",
+                      quoteId:
+                        o.type === "WEDDING"
+                          ? v.greeting === "islami"
+                            ? "ar-rum-21"
+                            : ""
+                          : o.type === "BIRTHDAY"
+                            ? ""
+                            : defaultQuoteId(o.type),
+                    }));
+                    setStep(1);
+                  }}
+                  className={cn(
+                    "hover:border-primary rounded-2xl border p-6 text-left transition-colors",
+                    eventType === o.type && "border-primary bg-primary/5",
+                  )}
+                >
+                  <span className="text-3xl" aria-hidden>
+                    {o.icon}
+                  </span>
+                  <p className="font-heading mt-3 text-xl">{o.title}</p>
+                  <p className="text-muted-foreground mt-1 text-sm">{o.text}</p>
+                </button>
+              ),
+            )}
           </div>
         </section>
       )}
@@ -246,15 +268,52 @@ export function Wizard({ themes }: { themes: ThemeManifest[] }) {
               </>
             ) : (
               <>
-                <Field id="name" label="Nama yang berulang tahun" error={errors.name}>
+                <Field
+                  id="name"
+                  label={
+                    eventType === "BIRTHDAY" ? "Nama yang berulang tahun" : "Nama lengkap anak"
+                  }
+                  error={errors.name}
+                >
                   {input("name", { autoComplete: "off", maxLength: 120 })}
                 </Field>
                 <Field id="nickname" label="Nama panggilan" hint="Opsional" error={errors.nickname}>
                   {input("nickname", { maxLength: 40 })}
                 </Field>
-                <Field id="age" label="Ulang tahun ke-" hint="Opsional" error={errors.age}>
-                  {input("age", { type: "number", inputMode: "numeric", min: 1, max: 120 })}
-                </Field>
+                {eventType !== "AQIQAH" && (
+                  <Field
+                    id="age"
+                    label={eventType === "BIRTHDAY" ? "Ulang tahun ke-" : "Usia anak (tahun)"}
+                    hint="Opsional"
+                    error={errors.age}
+                  >
+                    {input("age", { type: "number", inputMode: "numeric", min: 1, max: 120 })}
+                  </Field>
+                )}
+                {eventType !== "BIRTHDAY" && (
+                  <Field id="gender" label="Jenis kelamin" hint="Opsional" error={errors.gender}>
+                    <select
+                      id="gender"
+                      value={values.gender ?? ""}
+                      onChange={set("gender")}
+                      className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                    >
+                      <option value="">—</option>
+                      <option value="L">Laki-laki (putra)</option>
+                      <option value="P">Perempuan (putri)</option>
+                    </select>
+                  </Field>
+                )}
+                {eventType === "AQIQAH" && (
+                  <Field
+                    id="birthDate"
+                    label="Tanggal lahir"
+                    hint="Opsional"
+                    error={errors.birthDate}
+                  >
+                    {input("birthDate", { type: "date", max: today() })}
+                  </Field>
+                )}
               </>
             )}
             <Field id="date" label="Tanggal acara" error={errors.date}>
@@ -317,7 +376,13 @@ export function Wizard({ themes }: { themes: ThemeManifest[] }) {
             <div className="sm:col-span-2">
               <Field
                 id="quoteId"
-                label={eventType === "WEDDING" ? "Ayat / kutipan" : "Kutipan ucapan"}
+                label={
+                  eventType === "WEDDING"
+                    ? "Ayat / kutipan"
+                    : eventType === "BIRTHDAY"
+                      ? "Kutipan ucapan"
+                      : "Ayat / hadis / doa"
+                }
                 hint="Bisa diganti atau ditulis sendiri nanti di editor."
                 error={errors.quoteId}
               >

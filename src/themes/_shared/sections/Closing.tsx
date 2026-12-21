@@ -4,6 +4,7 @@ import { Reveal } from "../motion/Reveal";
 import { useInvitation } from "../runtime/context";
 import { useThemeCopy } from "../runtime/useThemeCopy";
 import { SectionShell } from "../runtime/SectionShell";
+import { parentNames } from "../format";
 import { useInvitationTitle } from "./Cover";
 import { FillPhoto } from "./ui";
 
@@ -15,6 +16,11 @@ export function DefaultPenutup() {
   const signature = inv.eventType === "WEDDING" ? inv.data.signature : undefined;
 
   const fallback = useThemeCopy("closing");
+  // aqiqah/khitanan: yang mengundang orang tua → tanda tangan nama orang tua
+  const parents =
+    inv.eventType === "AQIQAH" || inv.eventType === "KHITANAN"
+      ? parentNames(inv.data.celebrant.father, inv.data.celebrant.mother)
+      : [];
 
   return (
     <SectionShell id="penutup" className="px-7 pt-20 pb-28 text-center">
@@ -44,19 +50,37 @@ export function DefaultPenutup() {
         className="mt-10 text-xs tracking-[0.25em] uppercase opacity-70"
       >
         {signature?.text ??
-          (inv.eventType === "WEDDING" ? "Kami yang berbahagia" : "Dengan penuh sayang")}
+          (inv.eventType === "BIRTHDAY" ? "Dengan penuh sayang" : "Kami yang berbahagia")}
       </Reveal>
-      <Reveal
-        variant="blur"
-        as="h2"
-        className="inv-title mt-2 text-5xl leading-tight"
-        style={{
-          fontFamily: "var(--inv-font-script)",
-          color: "var(--inv-title, var(--inv-primary))",
-        }}
-      >
-        {title}
-      </Reveal>
+      {parents.length > 0 ? (
+        <Reveal
+          variant="blur"
+          className="inv-title mt-3 flex flex-col gap-1 text-3xl leading-snug"
+          style={{
+            fontFamily: "var(--inv-font-script)",
+            color: "var(--inv-title, var(--inv-primary))",
+          }}
+        >
+          {parents.map((n) => (
+            <h2 key={n}>{n}</h2>
+          ))}
+          <p className="mt-2 font-sans text-xs tracking-[0.2em] uppercase opacity-70">
+            beserta keluarga besar
+          </p>
+        </Reveal>
+      ) : (
+        <Reveal
+          variant="blur"
+          as="h2"
+          className="inv-title mt-2 text-5xl leading-tight"
+          style={{
+            fontFamily: "var(--inv-font-script)",
+            color: "var(--inv-title, var(--inv-primary))",
+          }}
+        >
+          {title}
+        </Reveal>
+      )}
       {signature && signature.families.length > 0 && (
         <Reveal variant="fade" className="mt-4 flex flex-col gap-1 text-xs opacity-80">
           {signature.families.map((f) => (

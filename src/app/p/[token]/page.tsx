@@ -65,7 +65,7 @@ export default async function PreviewLinkPage({ params, searchParams }: Props) {
     data: {
       ...parsed.value.data,
       gift: undefined,
-      ...(parsed.value.eventType === "BIRTHDAY" ? { wishlist: [] } : {}),
+      ...(parsed.value.eventType !== "WEDDING" ? { wishlist: [] } : {}),
     },
   } as AnyInvitationData;
   // Galeri sebanyak batas kelas tema + add-on, sama seperti undangan aslinya.

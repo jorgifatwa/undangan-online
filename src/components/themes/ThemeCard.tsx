@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { EVENT_INFO } from "@/lib/event-types";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { themeThumb } from "@/themes/registry";
@@ -72,9 +73,7 @@ export function ThemeCard({
           <p className="font-medium">{theme.name}</p>
           <p className="text-muted-foreground text-xs">
             {CATEGORY_LABELS[theme.category]} ·{" "}
-            {theme.eventTypes
-              .map((e) => (e === "WEDDING" ? "Pernikahan" : "Ulang tahun"))
-              .join(", ")}
+            {theme.eventTypes.map((e) => EVENT_INFO[e].label).join(", ")}
           </p>
         </div>
         <span className="flex shrink-0 -space-x-1.5 pt-1">

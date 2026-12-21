@@ -5,6 +5,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 
+import type { SupportedEvent } from "@/lib/event-types";
 import { notifyPaidOrder } from "@/lib/admin/notify";
 import { newPassword } from "@/lib/admin/password";
 import { claimUrl, customerLoginUrl } from "@/lib/claims/messages";
@@ -29,7 +30,7 @@ import {
 import { themePrice } from "@/lib/pricing";
 import { MAX_EVENTS } from "@/schemas/common";
 import { siteConfig } from "@/lib/site";
-import { parseInvitationData } from "@/schemas";
+import { isSupportedEventType, parseInvitationData } from "@/schemas";
 import { getManifest } from "@/themes/registry";
 
 import { open, seal } from "./secret-box";
@@ -54,7 +55,7 @@ export const simulationAllowed = () =>
 export interface CreateWebOrderInput {
   themeId: string;
   colorVariant: string | null;
-  eventType: "WEDDING" | "BIRTHDAY";
+  eventType: SupportedEvent;
   data: unknown;
   buyerName: string;
   buyerPhone?: string | null;
@@ -232,6 +233,8 @@ async function fulfil(orderId: string) {
       customerName: order.buyerName,
       customerPhone: order.buyerPhone,
       customerEmail: order.buyerEmail,
+      // tema bisa mendukung beberapa jenis acara → ikuti jenis acara pesanan
+      eventType: isSupportedEventType(order.eventType) ? order.eventType : null,
     });
     await db.$transaction([
       db.invitation.update({

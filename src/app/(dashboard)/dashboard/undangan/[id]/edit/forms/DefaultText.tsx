@@ -3,25 +3,33 @@
 import { useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
+import type { SupportedEvent } from "@/lib/event-types";
 import { themeCopy, type CopyContext, type CopyKind } from "@/themes/copy";
 import type { ThemeManifest } from "@/themes/types";
 
 import { TextField } from "./fields";
 
 /** Konteks teks bawaan dari isian form yang sedang diedit (selaras copyContextOf). */
-export function useFormCopyContext(eventType: "WEDDING" | "BIRTHDAY"): CopyContext {
+export function useFormCopyContext(eventType: SupportedEvent): CopyContext {
   const { control } = useFormContext();
-  const [style, decorLang, order, bride, groom] = useWatch({
+  const [style, decorLang, order, bride, groom, gender] = useWatch({
     control,
-    name: ["greeting.style", "decorLang", "order", "bride", "groom"],
+    name: ["greeting.style", "decorLang", "order", "bride", "groom", "celebrant.gender"],
   }) as [
     string | undefined,
     string | undefined,
     string | undefined,
     { fullName?: string; nickname?: string } | undefined,
     { fullName?: string; nickname?: string } | undefined,
+    string | undefined,
   ];
   if (eventType === "BIRTHDAY") return { eventType, lang: decorLang === "id" ? "id" : "en" };
+  if (eventType !== "WEDDING")
+    return {
+      eventType,
+      style: "islami",
+      child: gender === "L" ? "putra" : gender === "P" ? "putri" : undefined,
+    };
   const short = (p?: { fullName?: string; nickname?: string }) =>
     p?.nickname?.trim() || p?.fullName?.trim().split(" ")[0] || "";
   const pair = [short(bride), short(groom)] as const;
@@ -36,7 +44,7 @@ export function useFormCopyContext(eventType: "WEDDING" | "BIRTHDAY"): CopyConte
 export function useDefaultCopy(
   manifest: Pick<ThemeManifest, "copy">,
   kind: CopyKind,
-  eventType: "WEDDING" | "BIRTHDAY",
+  eventType: SupportedEvent,
 ): string {
   return themeCopy(manifest, kind, useFormCopyContext(eventType));
 }
@@ -136,7 +144,7 @@ export function GiftIntroField({
   eventType,
 }: {
   manifest: Pick<ThemeManifest, "copy">;
-  eventType: "WEDDING" | "BIRTHDAY";
+  eventType: SupportedEvent;
 }) {
   const text = useDefaultCopy(manifest, "gift", eventType);
   return (

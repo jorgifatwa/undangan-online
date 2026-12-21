@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 
+import { EVENT_INFO } from "@/lib/event-types";
 import { eventDateLabel, firstEvent } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 
@@ -719,7 +720,7 @@ function useEventMeta(): EventMeta {
     const date = events.length > 0 ? eventDateLabel(firstEvent(events)) : null;
     if (inv.eventType === "WEDDING") return { title: `Pernikahan ${coupleNames(inv.data)}`, date };
     const c = inv.data.celebrant;
-    return { title: `Ulang Tahun ${c.nickname ?? c.name}`, date };
+    return { title: `${EVENT_INFO[inv.eventType].titlePrefix} ${c.nickname ?? c.name}`, date };
   }, [inv]);
 }
 

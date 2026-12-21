@@ -1,3 +1,4 @@
+import { childKicker, type SupportedEvent } from "@/lib/event-types";
 import { eventDateLabel, firstEvent } from "@/lib/datetime";
 import type { AnyInvitationData } from "@/schemas";
 import { coupleNames } from "@/themes/_shared/format";
@@ -7,7 +8,7 @@ import { coupleNames } from "@/themes/_shared/format";
  * WhatsApp dari template yang bisa diubah pemilik. Aman dipakai di client.
  */
 export interface ShareInfo {
-  eventType: "WEDDING" | "BIRTHDAY";
+  eventType: SupportedEvent;
   /** "Kirana & Galih" / "Aira" */
   names: string;
   /** "Undangan Pernikahan" / "Undangan Ulang Tahun ke-6" */
@@ -39,9 +40,14 @@ export function shareInfo(inv: AnyInvitationData): ShareInfo {
     };
   const c = inv.data.celebrant;
   return {
-    eventType: "BIRTHDAY",
+    eventType: inv.eventType,
     names: c.nickname ?? c.name,
-    heading: c.age ? `Undangan Ulang Tahun ke-${c.age}` : "Undangan Ulang Tahun",
+    heading:
+      inv.eventType === "BIRTHDAY"
+        ? c.age
+          ? `Undangan Ulang Tahun ke-${c.age}`
+          : "Undangan Ulang Tahun"
+        : `Undangan ${childKicker(inv.eventType)}`,
     dateLabel: eventDateLabel(ev),
     city,
     greeting,
@@ -82,7 +88,7 @@ export const DEFAULT_GUEST = "Bapak/Ibu/Saudara/i";
 export const PLACEHOLDERS = [
   { key: "{nama_tamu}", label: "Nama tamu" },
   { key: "{link}", label: "Link undangan" },
-  { key: "{nama_acara}", label: "Nama mempelai / yang berulang tahun" },
+  { key: "{nama_acara}", label: "Nama mempelai / anak" },
   { key: "{tanggal}", label: "Tanggal acara" },
 ] as const;
 
@@ -99,6 +105,27 @@ export function defaultTemplate(i: Pick<ShareInfo, "eventType" | "greeting">): s
       "Sampai jumpa di sana!",
     ].join("\n");
   const islami = i.greeting === "islami";
+  if (i.eventType === "AQIQAH" || i.eventType === "KHITANAN")
+    return [
+      islami ? "Assalamu'alaikum Warahmatullahi Wabarakatuh" : "Salam sejahtera,",
+      "",
+      "Kepada Yth.",
+      "{nama_tamu}",
+      "",
+      `Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri ${
+        i.eventType === "AQIQAH" ? "tasyakuran aqiqah" : "walimatul khitan"
+      } putra/putri kami:`,
+      "",
+      "*{nama_acara}*",
+      "{tanggal}",
+      "",
+      "Informasi lengkap acara dapat dilihat melalui tautan berikut:",
+      "{link}",
+      "",
+      "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa.",
+      "",
+      islami ? "Wassalamu'alaikum Warahmatullahi Wabarakatuh" : "Terima kasih.",
+    ].join("\n");
   return [
     islami ? "Assalamu'alaikum Warahmatullahi Wabarakatuh" : "Salam sejahtera,",
     "",

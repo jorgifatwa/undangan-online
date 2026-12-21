@@ -1,3 +1,4 @@
+import type { SupportedEvent } from "@/lib/event-types";
 /**
  * Kutipan siap pakai untuk section Ayat/Kutipan (editor & wizard).
  *
@@ -15,7 +16,7 @@
  * Sebelum peluncuran: cek ulang manual terhadap mushaf/Alkitab cetak (docs/TAHAP-2.md).
  */
 
-export type QuoteGroup = "islami" | "kristen" | "umum" | "ulangTahun";
+export type QuoteGroup = "islami" | "kristen" | "umum" | "ulangTahun" | "aqiqah" | "khitanan";
 
 export interface QuotePreset {
   id: string;
@@ -32,9 +33,71 @@ export const QUOTE_GROUP_LABELS: Record<QuoteGroup, string> = {
   kristen: "Kristen/Katolik (Alkitab TB)",
   umum: "Umum",
   ulangTahun: "Ulang tahun",
+  aqiqah: "Aqiqah",
+  khitanan: "Khitanan",
+};
+
+const AL_FURQAN_74 = {
+  label: "QS. Al-Furqan: 74",
+  arabic: "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا",
+  translation:
+    "Ya Tuhan kami, anugerahkanlah kepada kami pasangan dan keturunan kami sebagai penyenang hati (kami), dan jadikanlah kami pemimpin bagi orang-orang yang bertakwa.",
+  source: "QS. Al-Furqan: 74",
 };
 
 export const QUOTE_PRESETS: readonly QuotePreset[] = [
+  {
+    id: "aqiqah-hadis",
+    group: "aqiqah",
+    label: "Hadis aqiqah (HR. Abu Dawud)",
+    arabic: "كُلُّ غُلَامٍ رَهِينَةٌ بِعَقِيقَتِهِ تُذْبَحُ عَنْهُ يَوْمَ سَابِعِهِ وَيُحْلَقُ وَيُسَمَّى",
+    translation:
+      "Setiap anak tergadai dengan aqiqahnya; disembelihkan (hewan) untuknya pada hari ketujuh, dicukur rambutnya, dan diberi nama.",
+    source: "HR. Abu Dawud no. 2838",
+  },
+  {
+    id: "aqiqah-al-kahf-46",
+    group: "aqiqah",
+    label: "QS. Al-Kahf: 46",
+    arabic: "اَلْمَالُ وَالْبَنُوْنَ زِيْنَةُ الْحَيٰوةِ الدُّنْيَا ۚ وَالْبٰقِيٰتُ الصّٰلِحٰتُ خَيْرٌ عِنْدَ رَبِّكَ ثَوَابًا وَّخَيْرٌ اَمَلًا",
+    translation:
+      "Harta dan anak-anak adalah perhiasan kehidupan dunia, tetapi amalan-amalan yang kekal lagi saleh adalah lebih baik pahalanya di sisi Tuhanmu serta lebih baik untuk menjadi harapan.",
+    source: "QS. Al-Kahf: 46",
+  },
+  { id: "aqiqah-al-furqan-74", group: "aqiqah", ...AL_FURQAN_74 },
+  {
+    id: "aqiqah-doa",
+    group: "aqiqah",
+    label: "Doa untuk ananda",
+    translation:
+      "Semoga ananda tumbuh menjadi anak yang saleh/salehah, penyejuk hati orang tua, serta bermanfaat bagi agama, nusa, dan bangsa.",
+  },
+  {
+    id: "khitan-fitrah",
+    group: "khitanan",
+    label: "Hadis fitrah (HR. Bukhari & Muslim)",
+    arabic: "الْفِطْرَةُ خَمْسٌ: الْخِتَانُ، وَالِاسْتِحْدَادُ، وَقَصُّ الشَّارِبِ، وَتَقْلِيمُ الْأَظْفَارِ، وَنَتْفُ الْآبَاطِ",
+    translation:
+      "Fitrah itu ada lima: khitan, mencukur bulu kemaluan, memendekkan kumis, memotong kuku, dan mencabut bulu ketiak.",
+    source: "HR. Bukhari no. 5891 & Muslim no. 257",
+  },
+  {
+    id: "khitan-an-nahl-123",
+    group: "khitanan",
+    label: "QS. An-Nahl: 123",
+    arabic: "ثُمَّ اَوْحَيْنَآ اِلَيْكَ اَنِ اتَّبِعْ مِلَّةَ اِبْرٰهِيْمَ حَنِيْفًا ۗوَمَا كَانَ مِنَ الْمُشْرِكِيْنَ",
+    translation:
+      "Kemudian Kami wahyukan kepadamu (Nabi Muhammad), “Ikutilah agama Ibrahim sebagai (sosok) yang hanif dan tidak termasuk orang-orang musyrik.”",
+    source: "QS. An-Nahl: 123",
+  },
+  { id: "khitan-al-furqan-74", group: "khitanan", ...AL_FURQAN_74 },
+  {
+    id: "khitan-doa",
+    group: "khitanan",
+    label: "Doa untuk ananda",
+    translation:
+      "Semoga ananda senantiasa sehat, menjadi anak yang saleh, berbakti kepada kedua orang tua, dan taat menjalankan perintah Allah.",
+  },
   {
     id: "ar-rum-21",
     group: "islami",
@@ -185,25 +248,31 @@ export function getQuotePreset(id: string): QuotePreset | undefined {
 }
 
 /** Kelompok yang ditawarkan per jenis acara (urutan = urutan di dropdown). */
-export function quoteGroupsFor(eventType: "WEDDING" | "BIRTHDAY"): QuoteGroup[] {
+export function quoteGroupsFor(eventType: SupportedEvent): QuoteGroup[] {
+  if (eventType === "AQIQAH") return ["aqiqah"];
+  if (eventType === "KHITANAN") return ["khitanan"];
   return eventType === "WEDDING" ? ["islami", "kristen", "umum"] : ["ulangTahun"];
 }
 
 /** Pilihan kutipan di wizard sesuai gaya salam (default pertama = terpilih). */
 export function wizardQuoteGroups(
-  eventType: "WEDDING" | "BIRTHDAY",
+  eventType: SupportedEvent,
   greeting: "islami" | "umum",
 ): QuoteGroup[] {
   if (eventType === "BIRTHDAY") return ["ulangTahun"];
+  if (eventType === "AQIQAH") return ["aqiqah"];
+  if (eventType === "KHITANAN") return ["khitanan"];
   return greeting === "islami" ? ["islami"] : ["kristen", "umum"];
 }
 
 /** Kutipan bawaan per gaya salam (dipakai form & data awal; bisa diganti pengguna). */
 export function defaultQuoteId(
-  eventType: "WEDDING" | "BIRTHDAY",
+  eventType: SupportedEvent,
   greeting: "islami" | "umum" = "umum",
 ): string {
   if (eventType === "BIRTHDAY") return "ultah-doa";
+  if (eventType === "AQIQAH") return "aqiqah-hadis";
+  if (eventType === "KHITANAN") return "khitan-fitrah";
   return greeting === "islami" ? "ar-rum-21" : "umum-arah-yang-sama";
 }
 

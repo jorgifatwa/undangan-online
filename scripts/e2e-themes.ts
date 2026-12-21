@@ -22,6 +22,7 @@ import { THEME_MANIFESTS as THEMES } from "../src/themes/registry";
 import { launchBrowser } from "./lib/browser";
 import { assertSafeDatabase } from "./lib/guard";
 import { purchased } from "./lib/purchase";
+import type { SupportedEvent } from "@/lib/event-types";
 
 const args = process.argv.slice(2);
 const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3001";
@@ -231,7 +232,7 @@ async function fillForm(p: Page, section: string, name: string) {
   return { inputs, attendance: attendance || selected, message: !!ta };
 }
 
-async function guestForms(browser: Browser, themeId: string, eventType: "WEDDING" | "BIRTHDAY") {
+async function guestForms(browser: Browser, themeId: string, eventType: SupportedEvent) {
   const slug = `e2e-tema-${themeId}`;
   await db.invitation.deleteMany({ where: { slug } });
   const owner = await db.user.upsert({

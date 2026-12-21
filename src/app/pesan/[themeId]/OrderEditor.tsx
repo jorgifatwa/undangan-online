@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { acaraQuery } from "@/lib/event-types";
 import { Editor, type EditorProps } from "@/app/(dashboard)/dashboard/undangan/[id]/edit/Editor";
 
 import { sendVisit } from "@/components/analytics/VisitBeacon";
@@ -69,7 +70,7 @@ export function OrderEditor({
       {...start}
       mode="local"
       backHref={`/preview/${props.themeId}`}
-      previewBase={`/pesan/${props.themeId}/pratinjau${props.eventType === "BIRTHDAY" ? "?acara=ultah" : ""}`}
+      previewBase={`/pesan/${props.themeId}/pratinjau${acaraQuery(props.eventType) ? `?${acaraQuery(props.eventType)}` : ""}`}
       persist={persist}
       uploadsDisabled="Foto sendiri diunggah setelah pembayaran, lewat link khusus yang kami kirim ke email Anda."
       steps={{
