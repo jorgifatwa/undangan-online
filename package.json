@@ -54,6 +54,7 @@
     "e2e:web-order": "tsx --env-file=.env --conditions=react-server scripts/e2e-web-order.ts",
     "e2e:voucher": "tsx --env-file=.env --conditions=react-server scripts/e2e-voucher.ts",
     "e2e:acara-anak": "tsx --env-file=.env --conditions=react-server scripts/e2e-acara-anak.ts",
+    "e2e:lamaran-syukuran": "tsx --env-file=.env --conditions=react-server scripts/e2e-lamaran-syukuran.ts",
     "e2e:claim-flow": "tsx --env-file=.env --conditions=react-server scripts/e2e-claim-flow.ts",
     "e2e:retention": "tsx --env-file=.env --conditions=react-server scripts/e2e-retention.ts",
     "e2e:publish": "tsx --env-file=.env --conditions=react-server scripts/e2e-publish.ts",
