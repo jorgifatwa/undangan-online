@@ -271,3 +271,7 @@ Referensi https://inv.punakawandigital.id/spesial-01/ (unduhan di `.reference/pu
 ## Lentera Kecil (tanpa referensi)
 
 Tema Basic untuk aqiqah & khitanan. **Tidak ada aset pihak ketiga**: semua ornamen (lentera tergantung, bintang, bulan sabit, siluet kubah & menara, lentera berdiri, pembatas) digambar sendiri sebagai SVG lapisan hitam oleh `scripts/lentera-kecil-ornaments.mjs` → `src/themes/lentera-kecil/ornaments/*.svg`, diwarnai token `--inv-orn-*` (CSS mask). Font OFL dari `_fonts/` (Tangerine, Marcellus, Figtree, Amiri). Data contoh tanpa foto (belum ada foto contoh bayi/anak milik pemilik).
+
+## Ranting Teduh (tanpa referensi)
+
+Tema Basic untuk lamaran & syukuran. **Tidak ada aset pihak ketiga**: semua ornamen (ranting zaitun, ranting kayu putih, bunga melati kecil, beri, lengkung tipis, pembatas dua ranting) digambar sendiri sebagai SVG lapisan hitam oleh `scripts/ranting-teduh-ornaments.mjs` → `src/themes/ranting-teduh/ornaments/*.svg`, diwarnai token `--inv-orn-*` (CSS mask). Font OFL dari `_fonts/` (Great Vibes, Playfair Display, Jost, Amiri). Data contoh tanpa foto.

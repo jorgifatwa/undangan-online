@@ -7,6 +7,7 @@ import { manifest as lenteraKecil } from "./lentera-kecil/manifest";
 import { manifest as lili } from "./lili/manifest";
 import { manifest as nampanSangjit } from "./nampan-sangjit/manifest";
 import { manifest as pitaKrayon } from "./pita-krayon/manifest";
+import { manifest as rantingTeduh } from "./ranting-teduh/manifest";
 import { manifest as rendaRimba } from "./renda-rimba/manifest";
 import { manifest as ronaCatAir } from "./rona-cat-air/manifest";
 import { manifest as suntiangGadang } from "./suntiang-gadang/manifest";
@@ -14,9 +15,9 @@ import { manifest as suratMarun } from "./surat-marun/manifest";
 import { manifest as tiraiBeludru } from "./tirai-beludru/manifest";
 import { manifest as untaiKelopak } from "./untai-kelopak/manifest";
 
-export const THEME_MANIFESTS: readonly ThemeManifest[] = [kayonJawi, klipingMerah, kliseHitam, lenteraKecil, lili, nampanSangjit, pitaKrayon, rendaRimba, ronaCatAir, suntiangGadang, suratMarun, tiraiBeludru, untaiKelopak];
+export const THEME_MANIFESTS: readonly ThemeManifest[] = [kayonJawi, klipingMerah, kliseHitam, lenteraKecil, lili, nampanSangjit, pitaKrayon, rantingTeduh, rendaRimba, ronaCatAir, suntiangGadang, suratMarun, tiraiBeludru, untaiKelopak];
 
-export type ThemeId = "kayon-jawi" | "kliping-merah" | "klise-hitam" | "lentera-kecil" | "lili" | "nampan-sangjit" | "pita-krayon" | "renda-rimba" | "rona-cat-air" | "suntiang-gadang" | "surat-marun" | "tirai-beludru" | "untai-kelopak";
+export type ThemeId = "kayon-jawi" | "kliping-merah" | "klise-hitam" | "lentera-kecil" | "lili" | "nampan-sangjit" | "pita-krayon" | "ranting-teduh" | "renda-rimba" | "rona-cat-air" | "suntiang-gadang" | "surat-marun" | "tirai-beludru" | "untai-kelopak";
 
 /** Thumbnail screenshot cover (pnpm themes:thumbs); tema tanpa file memakai gradien manifest. */
 export const THEME_THUMBS: Record<string, string> = {
@@ -27,6 +28,7 @@ export const THEME_THUMBS: Record<string, string> = {
   "lili": "/theme-thumbs/lili.webp?v=mxobptla",
   "nampan-sangjit": "/theme-thumbs/nampan-sangjit.webp?v=mxobph3l",
   "pita-krayon": "/theme-thumbs/pita-krayon.webp?v=mxobovzd",
+  "ranting-teduh": "/theme-thumbs/ranting-teduh.webp?v=my05btba",
   "renda-rimba": "/theme-thumbs/renda-rimba.webp?v=mxobppre",
   "rona-cat-air": "/theme-thumbs/rona-cat-air.webp?v=mxw33z2u",
   "suntiang-gadang": "/theme-thumbs/suntiang-gadang.webp?v=mxobpruv",

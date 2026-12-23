@@ -1,0 +1,14 @@
+/*
+ * Ranting Teduh — bentuk ornamen untuk kerangka Basic (_shared/basic/basic.css).
+ * File SVG berisi lapisan hitam (mask); warnanya dari token --inv-orn-*.
+ * Sudut bawah memakai bentuk sudut atas yang dicerminkan kerangka.
+ */
+[data-theme="ranting-teduh"] {
+  --b-corner-leaf: url("./ornaments/corner-leaf.svg");
+  --b-corner-petal: url("./ornaments/corner-petal.svg");
+  --b-corner-line: url("./ornaments/corner-line.svg");
+  --b-corner-dot: url("./ornaments/corner-dot.svg");
+  --b-divider-leaf: url("./ornaments/divider-leaf.svg");
+  --b-divider-flower: url("./ornaments/divider-flower.svg");
+  --b-corner-w: 64%;
+}
