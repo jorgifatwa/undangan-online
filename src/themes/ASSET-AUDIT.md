@@ -291,3 +291,11 @@ Tema kelas 3D untuk pernikahan. **Tidak ada aset pihak ketiga**: semua gambar ad
 ## Kisah Piksel (tanpa referensi)
 
 Tema kelas Game untuk pernikahan. **Tidak ada aset pihak ketiga**: sprite tokoh (pengantin pria, pengantin wanita berhijab / rambut, hati) digambar sendiri sebagai peta karakter di `src/themes/kisah-piksel/pixel/sprites.ts`; dunia (langit berdither, matahari/bulan, bintang, awan, bukit, pohon, rumah, aula, bingkai foto, peti, istana, tanah, kembang api) digambar prosedural di kanvas (`pixel/draw.ts`). Font OFL dari `_fonts/` (Pixelify Sans — dibangun lewat `pnpm fonts:build`, lisensi `_fonts/licenses/pixelifysans-OFL.txt`; DM Sans, Amiri). Foto contoh = foto placeholder pengguna.
+
+## Foto pasangan contoh per tema (dibuat AI)
+
+Foto contoh yang busana & suasananya serasi dengan tema, hanya untuk preview/demo (data pelanggan tidak tersentuh; dipasang lewat `withSampleCouple` di `src/themes/_shared/dummy/names.ts`). Dibuat 2026-12-25 dengan **FLUX.1-schnell (lisensi Apache-2.0, hasil boleh dipakai komersial)** lewat Space publik Hugging Face; prompt hanya berisi deskripsi busana & latar. Gambar orisinal, **bukan orang sungguhan**, tiap foto diperiksa manual (tangan/wajah cacat, tulisan, busana tidak sopan ditolak). Nama berkas & ukuran sama dengan `public/placeholders/foto/wedding-*.webp` tanpa awalan `wedding-`.
+
+| Folder                                   | Tema            | Busana & suasana                                         |
+| ---------------------------------------- | --------------- | -------------------------------------------------------- |
+| `public/placeholders/tema/suntiang-gadang/` | Suntiang Gadang | Pengantin Minangkabau: suntiang emas, baju merah-emas, rumah gadang |

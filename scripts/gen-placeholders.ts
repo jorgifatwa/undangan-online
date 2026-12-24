@@ -72,7 +72,11 @@ const PHOTOS: PhotoSource[] = [
     crop: CELEBRANT_CROP,
     usage: "Foto yang berulang tahun (Pita Krayon)",
   },
-  { file: "ultah-g1", local: "pasangan-kasual.png", usage: "Galeri / foto musik / strip (Pita Krayon)" },
+  {
+    file: "ultah-g1",
+    local: "pasangan-kasual.png",
+    usage: "Galeri / foto musik / strip (Pita Krayon)",
+  },
   { file: "ultah-g2", local: "putih-kotak.png", usage: "Galeri (Pita Krayon)" },
   {
     file: "ultah-g3",
@@ -155,21 +159,21 @@ async function processPhoto(p: PhotoSource): Promise<void> {
   console.log(`✓ ${p.file}.webp`);
 }
 
-function credits(): string {
+function credits(temaDirs: string[]): string {
   const own = PHOTOS.filter((p) => p.local);
   const ownRows = own
     .map((p) => `| \`foto/${p.file}.webp\` | ${p.usage} | \`${p.local}\` |`)
     .join("\n");
   const photoRows = PHOTOS.filter((p) => !p.local)
     .map(
-      (p) =>
-        `| \`foto/${p.file}.webp\` | ${p.usage} | ${p.photographer} | [Unsplash](${p.page}) |`,
+      (p) => `| \`foto/${p.file}.webp\` | ${p.usage} | ${p.photographer} | [Unsplash](${p.page}) |`,
     )
     .join("\n");
   const musicRows = MUSIC.map(
     (m) =>
       `| \`music/${m.file}\` | ${m.theme} | "${m.title}" — ${m.artist} | [Pixabay](${m.page}) |`,
   ).join("\n");
+  const temaRows = temaDirs.map((t) => `| \`tema/${t}/*.webp\` | ${t} |`).join("\n");
   return `# Kredit Aset Placeholder
 
 File ini DIBUAT OTOMATIS oleh \`scripts/gen-placeholders.ts\` — ubah daftarnya di sana.
@@ -185,8 +189,26 @@ Foto contoh disediakan pemilik website (2026-12-15) untuk dipakai di semua tema
 ${ownRows}
 | \`foto/ultah-child-cutout.webp\` | Foto stiker tanpa latar (Pita Krayon) | turunan \`ultah-celebrant\` (dari \`pasangan-kasual.png\`), latar dihapus di perangkat (Apple Vision) — \`pnpm placeholders:cutout\` |
 ${
-  photoRows
+  temaRows
     ? `
+## Foto contoh per tema — dibuat AI (FLUX.1-schnell, Apache-2.0)
+
+Foto pasangan contoh yang busana & suasananya serasi dengan tema (hanya untuk
+preview/demo; data pelanggan tidak tersentuh, lihat \`withSampleCouple\` di
+\`src/themes/_shared/dummy/names.ts\`). Dibuat 2026-12-25 dengan model
+FLUX.1-schnell (lisensi Apache-2.0, hasil boleh dipakai komersial) lewat Space
+publik Hugging Face. Gambar orisinal, **bukan orang sungguhan**. Nama berkas &
+ukuran sama dengan \`foto/wedding-*.webp\` (tanpa awalan \`wedding-\`).
+Foto-foto ini tidak dibuat ulang oleh skrip; daftar di bawah dibaca dari folder \`tema/\`.
+
+| File | Tema |
+|---|---|
+${temaRows}
+`
+    : ""
+}${
+    photoRows
+      ? `
 ## Foto Unsplash (Unsplash License — boleh dipakai komersial, atribusi tidak wajib)
 
 Lisensi: https://unsplash.com/license
@@ -195,8 +217,8 @@ Lisensi: https://unsplash.com/license
 |---|---|---|---|
 ${photoRows}
 `
-    : ""
-}
+      : ""
+  }
 ## Musik (Pixabay Content License)
 
 Lisensi: https://pixabay.com/service/license-summary/
@@ -221,7 +243,8 @@ async function main() {
     ?.split("=")[1]
     ?.split(",");
   for (const p of PHOTOS) if (!only || only.includes(p.file)) await processPhoto(p);
-  await fs.writeFile(path.join(OUT, "CREDITS.md"), credits());
+  const temaDirs = (await fs.readdir(path.join(OUT, "tema")).catch(() => [])).sort();
+  await fs.writeFile(path.join(OUT, "CREDITS.md"), credits(temaDirs));
   console.log("✓ CREDITS.md");
 }
 

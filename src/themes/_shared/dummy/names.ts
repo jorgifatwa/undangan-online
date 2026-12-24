@@ -115,15 +115,32 @@ function swap<T>(value: T, couple: SampleCouple): T {
   return JSON.parse(json) as T;
 }
 
+/**
+ * Tema yang punya foto pasangan contoh sendiri di public/placeholders/tema/<id>/
+ * (busana & suasana serasi dengan tema; dibuat dengan AI, lihat ASSET-AUDIT.md).
+ * Nama berkas & ukurannya sama dengan foto bawaan (wedding-*.webp tanpa awalan),
+ * jadi cukup ganti folder URL-nya. Tema lain memakai foto bawaan.
+ */
+const THEMES_WITH_PHOTOS = new Set<string>(["suntiang-gadang"]);
+
+function withSamplePhotos<T>(value: T, themeId: string): T {
+  if (!THEMES_WITH_PHOTOS.has(themeId)) return value;
+  const json = JSON.stringify(value).replaceAll(
+    "/placeholders/foto/wedding-",
+    `/placeholders/tema/${themeId}/`,
+  );
+  return JSON.parse(json) as T;
+}
+
 export function sampleCoupleFor(themeId: string): SampleCouple | undefined {
   return SAMPLE_COUPLES[themeId];
 }
 
-/** Data contoh dengan nama pasangan khas tema (hanya acara pasangan). */
+/** Data contoh dengan nama (dan foto, bila ada) pasangan khas tema — hanya acara pasangan. */
 export function withSampleCouple(inv: AnyInvitationData, themeId: string): AnyInvitationData {
   const couple = SAMPLE_COUPLES[themeId];
   if (!couple || (inv.eventType !== "WEDDING" && inv.eventType !== "LAMARAN")) return inv;
-  return swap(inv, couple);
+  return withSamplePhotos(swap(inv, couple), themeId);
 }
 
 /** Ucapan contoh dengan nama pasangan khas tema. */
