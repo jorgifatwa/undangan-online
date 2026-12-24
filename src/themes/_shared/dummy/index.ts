@@ -353,6 +353,75 @@ export const DUMMY_SYUKURAN: AnyInvitationData = {
   }),
 };
 
+/** Reuni sekolah: penyelenggara angkatan, kontak panitia, amplop mode iuran, tanpa foto. */
+export const DUMMY_REUNI: AnyInvitationData = {
+  eventType: "REUNI",
+  data: birthdayDataSchema.parse({
+    greeting: { style: "umum" },
+    occasion: "sekolah",
+    quote: presetQuote("reuni-umum"),
+    celebrant: {
+      name: "Alumni SMAN 3 Bandung Angkatan 2010",
+      nickname: "Angkatan 2010",
+    },
+    organizers: [
+      { name: "Dimas (Ketua Panitia)", phone: "081234567890" },
+      { name: "Rani (Bendahara)", phone: "081298765432" },
+    ],
+    story: {
+      text: "Lima belas tahun sudah sejak kita melepas seragam putih abu-abu. Saatnya kembali berkumpul, mengenang masa-masa di kelas, kantin, dan lapangan upacara.",
+    },
+    events: [
+      {
+        id: "reuni",
+        name: "Reuni Akbar",
+        date: futureDate(14),
+        startTime: "09:00",
+        endTime: "14:00",
+        timezone: "WIB",
+        venueName: "Aula SMAN 3 Bandung",
+        address: "Jl. Belitung No. 8, Merdeka,\nKota Bandung, Jawa Barat 40113",
+        mapsUrl: "https://maps.google.com/?q=SMAN+3+Bandung",
+      },
+    ],
+    dressCode: { text: "Kaos angkatan / atasan putih", colors: ["#ffffff", "#1f3a5f"] },
+    gift: {
+      mode: "fee",
+      accounts: [{ bank: "BCA", number: "1234567890", holder: "Rani Puspita" }],
+      confirmContacts: [{ name: "Rani (Bendahara)", phone: "081298765432" }],
+    },
+  }),
+};
+
+/** Halal bihalal komunitas: salam islami, kontak panitia, tanpa foto. */
+export const DUMMY_KOMUNITAS: AnyInvitationData = {
+  eventType: "KOMUNITAS",
+  data: birthdayDataSchema.parse({
+    greeting: { style: "islami" },
+    occasion: "halalBihalal",
+    quote: presetQuote("komunitas-ali-imran-134"),
+    celebrant: { name: "Komunitas Sepeda Bandung", nickname: "Gowes Bandung" },
+    organizers: [{ name: "Fajar (Koordinator)", phone: "081311112222" }],
+    events: [
+      {
+        id: "komunitas",
+        name: "Halal Bihalal",
+        date: futureDate(12),
+        startTime: "08:00",
+        endTime: "11:00",
+        timezone: "WIB",
+        venueName: "Taman Lalu Lintas Ade Irma Suryani",
+        address: "Jl. Belitung No. 1, Citarum,\nKota Bandung, Jawa Barat 40115",
+        mapsUrl: "https://maps.google.com/?q=Taman+Lalu+Lintas+Bandung",
+      },
+    ],
+    gift: {
+      accounts: [{ bank: "BSI", number: "7123456789", holder: "Fajar Nugraha" }],
+      confirmContacts: [],
+    },
+  }),
+};
+
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3600000).toISOString();
 
 export const DUMMY_WISHES: Record<SupportedEvent, WishItem[]> = {
@@ -403,6 +472,33 @@ export const DUMMY_WISHES: Record<SupportedEvent, WishItem[]> = {
       createdAt: hoursAgo(31),
     },
   ],
+  REUNI: [
+    {
+      name: "Yoga XII IPA 2",
+      message: "Akhirnya reuni juga! Kangen banget sama kalian, sampai ketemu di aula 🙌",
+      createdAt: hoursAgo(4),
+      attendance: "HADIR",
+    },
+    {
+      name: "Sinta",
+      message: "Masih di luar kota, semoga lancar acaranya. Titip salam buat semua!",
+      createdAt: hoursAgo(27),
+      attendance: "TIDAK_HADIR",
+    },
+  ],
+  KOMUNITAS: [
+    {
+      name: "Om Deni",
+      message: "Minal aidin wal faizin, mohon maaf lahir dan batin. Siap gowes bareng! 🚲",
+      createdAt: hoursAgo(6),
+      attendance: "HADIR",
+    },
+    {
+      name: "Teh Wulan",
+      message: "Mantap, ditunggu acaranya. Semoga makin kompak!",
+      createdAt: hoursAgo(33),
+    },
+  ],
   BIRTHDAY: [
     {
       name: "Tante Rina",
@@ -451,6 +547,8 @@ export function dummyFor(
       AQIQAH: DUMMY_AQIQAH,
       KHITANAN: DUMMY_KHITANAN,
       SYUKURAN: DUMMY_SYUKURAN,
+      REUNI: DUMMY_REUNI,
+      KOMUNITAS: DUMMY_KOMUNITAS,
     } satisfies Record<SupportedEvent, AnyInvitationData>
   )[eventType];
   if (!music) return base;

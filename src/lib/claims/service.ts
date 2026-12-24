@@ -2,7 +2,13 @@ import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
 
-import { isCoupleEvent, type SupportedEvent } from "@/lib/event-types";
+import {
+  DEFAULT_OCCASION,
+  isCoupleEvent,
+  isGroupEvent,
+  isHostEvent,
+  type SupportedEvent,
+} from "@/lib/event-types";
 import { db } from "@/lib/db";
 import { buildInitialData, wizardSchema } from "@/lib/invitations/initial-data";
 import { deleteMediaFiles } from "@/lib/media/delete";
@@ -69,8 +75,13 @@ export function placeholderData(
             date: defaultDate(now),
             timezone: "WIB",
             city: "Kota",
-            quoteId: defaultQuoteId(eventType, "islami"),
-            ...(eventType === "SYUKURAN" ? { occasion: "umum", greeting: "islami" } : {}),
+            quoteId: defaultQuoteId(eventType, isGroupEvent(eventType) ? "umum" : "islami"),
+            ...(isHostEvent(eventType)
+              ? {
+                  occasion: DEFAULT_OCCASION[eventType],
+                  greeting: isGroupEvent(eventType) ? ("umum" as const) : ("islami" as const),
+                }
+              : {}),
             themeId,
           },
     ),

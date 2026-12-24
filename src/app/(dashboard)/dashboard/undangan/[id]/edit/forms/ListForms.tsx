@@ -3,7 +3,7 @@
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import { PhotoField } from "../media/PhotoField";
-import { AddButton, Expandable, ItemCard, TextField, grid2 } from "./fields";
+import { AddButton, Expandable, ItemCard, SelectField, TextField, grid2 } from "./fields";
 
 /**
  * Foto cerita: tampil bila tema memakainya (manifest.weddingPhotos "loveStory").
@@ -75,8 +75,11 @@ export function GiftForm({
   featureNote,
   compact = false,
   intro,
+  feeOption = false,
 }: {
   featureNote?: string;
+  /** Reuni & komunitas: pilihan "Iuran / HTM" (judul & teks pengantar berganti). */
+  feeOption?: boolean;
   /** Form bertahap pelanggan: kirim hadiah fisik & kontak konfirmasi dilipat. */
   compact?: boolean;
   /** Isian teks pengantar (kartu teks bawaan tema dari Editor). */
@@ -89,6 +92,17 @@ export function GiftForm({
     <div className="space-y-4">
       {featureNote && (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">{featureNote}</p>
+      )}
+      {feeOption && (
+        <SelectField
+          name="gift.mode"
+          label="Jenis amplop"
+          options={[
+            ["gift", "Tanda kasih (hadiah sukarela)"],
+            ["fee", "Iuran / HTM (acara berbayar)"],
+          ]}
+          hint="Iuran / HTM: judul bagian menjadi “Iuran / HTM” dan teks pengantar mengajak tamu transfer iuran."
+        />
       )}
       {intro ?? (
         <TextField

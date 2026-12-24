@@ -122,6 +122,8 @@ export const contactSchema = z.object({
 });
 
 export const giftSchema = z.object({
+  /** fee = "Iuran / HTM" (reuni & komunitas berbayar); kosong = tanda kasih/hadiah. */
+  mode: z.enum(["gift", "fee"]).optional(),
   intro: optionalText(600),
   accounts: z.array(bankAccountSchema).max(6).default([]),
   qris: photoSchema.optional(),
@@ -146,7 +148,6 @@ export const dressCodeSchema = z.object({
     .default([]),
 });
 export type DressCode = z.infer<typeof dressCodeSchema>;
-
 
 export const sectionConfigSchema = z.object({
   id: z.string().min(1),

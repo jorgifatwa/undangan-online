@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import { isCoupleEvent, syukuranKind, type SupportedEvent } from "@/lib/event-types";
-import type { SyukuranKind } from "@/schemas";
+import { isCoupleEvent, isHostEvent, occasionKind, type SupportedEvent } from "@/lib/event-types";
+import type { OccasionKind } from "@/schemas";
 import { themeCopy, type CopyContext, type CopyKind } from "@/themes/copy";
 import type { ThemeManifest } from "@/themes/types";
 
@@ -13,7 +13,7 @@ import { TextField } from "./fields";
 /** Konteks teks bawaan dari isian form yang sedang diedit (selaras copyContextOf). */
 export function useFormCopyContext(eventType: SupportedEvent): CopyContext {
   const { control } = useFormContext();
-  const [style, decorLang, order, bride, groom, gender, occasion] = useWatch({
+  const [style, decorLang, order, bride, groom, gender, occasion, giftMode] = useWatch({
     control,
     name: [
       "greeting.style",
@@ -23,6 +23,7 @@ export function useFormCopyContext(eventType: SupportedEvent): CopyContext {
       "groom",
       "celebrant.gender",
       "occasion",
+      "gift.mode",
     ],
   }) as [
     string | undefined,
@@ -31,14 +32,16 @@ export function useFormCopyContext(eventType: SupportedEvent): CopyContext {
     { fullName?: string; nickname?: string } | undefined,
     { fullName?: string; nickname?: string } | undefined,
     string | undefined,
-    SyukuranKind | "" | undefined,
+    OccasionKind | "" | undefined,
+    string | undefined,
   ];
   if (eventType === "BIRTHDAY") return { eventType, lang: decorLang === "id" ? "id" : "en" };
-  if (eventType === "SYUKURAN")
+  if (isHostEvent(eventType))
     return {
       eventType,
       style: style === "umum" ? "umum" : "islami",
-      occasion: syukuranKind(occasion || undefined).title.toLowerCase(),
+      occasion: occasionKind(eventType, occasion).title.toLowerCase(),
+      fee: eventType !== "SYUKURAN" && giftMode === "fee" ? true : undefined,
     };
   if (!isCoupleEvent(eventType))
     return {

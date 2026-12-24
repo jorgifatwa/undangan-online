@@ -9,6 +9,7 @@ import { useThemeCopy } from "../runtime/useThemeCopy";
 import { SectionShell } from "../runtime/SectionShell";
 import { Icon, SectionTitle } from "./ui";
 import { safeHref } from "@/lib/links";
+import { isGroupEvent } from "@/lib/event-types";
 import { isCouple } from "@/schemas/sections";
 
 /** Amplop digital: rekening, QRIS, kado fisik, kontak konfirmasi, wishlist ulang tahun. */
@@ -19,6 +20,7 @@ export function DefaultAmplop() {
   const wishlist = !isCouple(inv) ? inv.data.wishlist : [];
   const fallback = useThemeCopy("gift");
   const intro = gift?.intro ?? fallback;
+  const fee = gift?.mode === "fee" && isGroupEvent(inv.eventType);
 
   return (
     <SectionShell
@@ -27,13 +29,15 @@ export function DefaultAmplop() {
       style={{ background: "var(--inv-bg-alt)" }}
     >
       <SectionTitle
-        kicker="Tanda Kasih"
+        kicker={fee ? "Partisipasi" : "Tanda Kasih"}
         title={
-          inv.eventType === "WEDDING"
-            ? "Wedding Gift"
-            : inv.eventType === "BIRTHDAY"
-              ? "Kado"
-              : "Tanda Kasih"
+          fee
+            ? "Iuran / HTM"
+            : inv.eventType === "WEDDING"
+              ? "Wedding Gift"
+              : inv.eventType === "BIRTHDAY"
+                ? "Kado"
+                : "Tanda Kasih"
         }
       />
       <Reveal
@@ -99,7 +103,9 @@ export function DefaultAmplop() {
 
         {gift && gift.confirmContacts.length > 0 && (
           <Reveal variant="fade" className="text-sm">
-            <p className="mb-3 opacity-85">Konfirmasi pengiriman hadiah:</p>
+            <p className="mb-3 opacity-85">
+              {fee ? "Konfirmasi pembayaran iuran:" : "Konfirmasi pengiriman hadiah:"}
+            </p>
             <div className="flex flex-wrap justify-center gap-2">
               {gift.confirmContacts.map((c) => (
                 <a

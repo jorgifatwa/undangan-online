@@ -1,12 +1,20 @@
 "use client";
 
-import { useFormContext, useWatch } from "react-hook-form";
+import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
-import { SYUKURAN_KINDS, syukuranKind } from "@/lib/event-types";
-import type { CelebrantEventType, SyukuranKind } from "@/schemas";
+import { EVENT_INFO, isHostEvent, occasionKind, occasionsFor } from "@/lib/event-types";
+import type { CelebrantEventType, HostEventType, OccasionKind } from "@/schemas";
 
 import { PhotoField } from "../media/PhotoField";
-import { CheckField, Expandable, SelectField, TextField, grid2 } from "./fields";
+import {
+  AddButton,
+  CheckField,
+  Expandable,
+  ItemCard,
+  SelectField,
+  TextField,
+  grid2,
+} from "./fields";
 
 /** Mempelai (bride / groom). Foto diunggah di tahap 3c. */
 function PersonFields({
@@ -128,7 +136,7 @@ export function CelebrantForm({
   eventType = "BIRTHDAY",
 }: { compact?: boolean; eventType?: CelebrantEventType } = {}) {
   const birthday = eventType === "BIRTHDAY";
-  if (eventType === "SYUKURAN") return <HostForm compact={compact} />;
+  if (isHostEvent(eventType)) return <HostForm compact={compact} eventType={eventType} />;
   return (
     <div className="space-y-3">
       <TextField
@@ -192,48 +200,102 @@ export function CelebrantForm({
 }
 
 /** Syukuran: jenis syukuran + tuan rumah (orang / keluarga); orang tua opsional. */
-function HostForm({ compact }: { compact: boolean }) {
+function HostForm({ compact, eventType }: { compact: boolean; eventType: HostEventType }) {
   const { control } = useFormContext();
-  const occasion = useWatch({ control, name: "occasion" }) as SyukuranKind | "" | undefined;
-  const kind = syukuranKind(occasion || undefined);
+  const occasion = useWatch({ control, name: "occasion" }) as OccasionKind | "" | undefined;
+  const kind = occasionKind(eventType, occasion);
+  const group = eventType !== "SYUKURAN";
   return (
     <div className="space-y-3">
       <SelectField
         name="occasion"
-        label="Jenis syukuran"
-        options={Object.entries(SYUKURAN_KINDS).map(([id, k]) => [id, k.label] as const)}
+        label={
+          eventType === "SYUKURAN"
+            ? "Jenis syukuran"
+            : eventType === "REUNI"
+              ? "Jenis reuni"
+              : "Jenis acara"
+        }
+        options={occasionsFor(eventType).map(([id, k]) => [id, k.label] as const)}
         hint={`Judul undangan: “${kind.title}”.`}
       />
       <TextField
         name="celebrant.name"
-        label="Nama tuan rumah"
-        hint={`Orang atau keluarga yang mengundang, ${kind.hostHint}.`}
+        label={group ? EVENT_INFO[eventType].personLabel : "Nama tuan rumah"}
+        hint={`${group ? "Penyelenggara acara" : "Orang atau keluarga yang mengundang"}, ${kind.hostHint}.`}
         maxLength={120}
         required
       />
       <TextField
         name="celebrant.nickname"
         label="Nama singkat di sampul"
-        hint="Kosongkan untuk memakai nama tuan rumah."
+        hint={
+          group
+            ? "Mis. Angkatan 2010. Kosongkan untuk memakai nama lengkap."
+            : "Kosongkan untuk memakai nama tuan rumah."
+        }
         maxLength={40}
       />
-      <Expandable
-        enabled={compact}
-        label="Tambah nama orang tua (mis. syukuran wisuda)"
-        watch={["celebrant.father.name", "celebrant.mother.name"]}
-        testId="host-parents"
-      >
-        <div className={grid2}>
-          <div className="space-y-1.5">
-            <TextField name="celebrant.father.name" label="Nama ayah" maxLength={120} />
-            <CheckField name="celebrant.father.deceased" label="Almarhum" />
+      {group ? (
+        <OrganizersField compact={compact} />
+      ) : (
+        <Expandable
+          enabled={compact}
+          label="Tambah nama orang tua (mis. syukuran wisuda)"
+          watch={["celebrant.father.name", "celebrant.mother.name"]}
+          testId="host-parents"
+        >
+          <div className={grid2}>
+            <div className="space-y-1.5">
+              <TextField name="celebrant.father.name" label="Nama ayah" maxLength={120} />
+              <CheckField name="celebrant.father.deceased" label="Almarhum" />
+            </div>
+            <div className="space-y-1.5">
+              <TextField name="celebrant.mother.name" label="Nama ibu" maxLength={120} />
+              <CheckField name="celebrant.mother.deceased" label="Almarhumah" />
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <TextField name="celebrant.mother.name" label="Nama ibu" maxLength={120} />
-            <CheckField name="celebrant.mother.deceased" label="Almarhumah" />
-          </div>
-        </div>
-      </Expandable>
+        </Expandable>
+      )}
     </div>
+  );
+}
+
+/** Kontak panitia (reuni & komunitas): tampil di profil dengan tombol WhatsApp. */
+function OrganizersField({ compact }: { compact: boolean }) {
+  const { control } = useFormContext();
+  const list = useFieldArray({ control, name: "organizers" });
+  return (
+    <Expandable
+      enabled={compact}
+      label="Tambah kontak panitia (WhatsApp)"
+      watch={["organizers"]}
+      testId="organizers"
+    >
+      <p className="text-sm font-medium">Kontak panitia (WhatsApp)</p>
+      {list.fields.map((f, i) => (
+        <ItemCard key={f.id} title={`Panitia ${i + 1}`} onRemove={() => list.remove(i)}>
+          <div className={grid2}>
+            <TextField
+              name={`organizers.${i}.name`}
+              label="Nama & peran"
+              hint="Mis. Dimas (Ketua Panitia)"
+              maxLength={80}
+            />
+            <TextField
+              name={`organizers.${i}.phone`}
+              label="No. WhatsApp"
+              inputMode="tel"
+              maxLength={20}
+            />
+          </div>
+        </ItemCard>
+      ))}
+      {list.fields.length < 4 && (
+        <AddButton onClick={() => list.append({ name: "", phone: "" }, { shouldFocus: false })}>
+          Tambah kontak panitia
+        </AddButton>
+      )}
+    </Expandable>
   );
 }

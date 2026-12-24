@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   baseInvitationShape,
+  contactSchema,
   dateString,
   optionalText,
   parentSchema,
@@ -44,10 +45,32 @@ export const SYUKURAN_KIND_IDS = [
 ] as const;
 export type SyukuranKind = (typeof SYUKURAN_KIND_IDS)[number];
 
+/** Jenis reuni (REUNI) — id unik lintas jenis acara (data.occasion satu field). */
+export const REUNI_KIND_IDS = ["sekolah", "kampus", "keluarga", "kantor", "reuniUmum"] as const;
+export type ReuniKind = (typeof REUNI_KIND_IDS)[number];
+
+/** Jenis acara komunitas (KOMUNITAS). */
+export const KOMUNITAS_KIND_IDS = [
+  "gathering",
+  "halalBihalal",
+  "bukber",
+  "seminar",
+  "komunitasUmum",
+] as const;
+export type KomunitasKind = (typeof KOMUNITAS_KIND_IDS)[number];
+
+export const OCCASION_IDS = [
+  ...SYUKURAN_KIND_IDS,
+  ...REUNI_KIND_IDS,
+  ...KOMUNITAS_KIND_IDS,
+] as const;
+export type OccasionKind = (typeof OCCASION_IDS)[number];
+
 /**
- * Data ACARA SATU TOKOH: ulang tahun, aqiqah, khitanan (celebrant = anak) dan
- * syukuran (celebrant = tuan rumah, mis. "Keluarga Bapak Ahmad"). Teks per
- * jenis di lib/event-types.
+ * Data ACARA SATU TOKOH: ulang tahun, aqiqah, khitanan (celebrant = anak),
+ * syukuran (celebrant = tuan rumah, mis. "Keluarga Bapak Ahmad"), reuni &
+ * komunitas (celebrant = penyelenggara, mis. "Alumni SMAN 3 Angkatan 2010").
+ * Teks per jenis di lib/event-types.
  */
 export const birthdayDataSchema = z.object({
   ...baseInvitationShape,
@@ -72,8 +95,13 @@ export const birthdayDataSchema = z.object({
     father: parentSchema.optional(),
     mother: parentSchema.optional(),
   }),
-  /** Jenis syukuran (hanya SYUKURAN); kosong = tasyakuran umum. */
-  occasion: z.enum(SYUKURAN_KIND_IDS).optional(),
+  /**
+   * Jenis acara tuan rumah (SYUKURAN/REUNI/KOMUNITAS); kosong atau milik jenis
+   * acara lain = jenis "umum" jenis acara itu (lib/event-types occasionKind).
+   */
+  occasion: z.enum(OCCASION_IDS).optional(),
+  /** Kontak panitia (reuni & komunitas): nama + nomor WhatsApp, tampil di profil. */
+  organizers: z.array(contactSchema).max(4).default([]),
   /** Tema pesta, mis. "Unicorn & Pelangi". Dress code ada di field dressCode. */
   partyTheme: optionalText(80),
   wishlist: z.array(wishlistItemSchema).max(20).default([]),

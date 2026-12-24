@@ -1,4 +1,4 @@
-import { childKicker, syukuranKind, type SupportedEvent } from "@/lib/event-types";
+import { childKicker, isHostEvent, occasionKind, type SupportedEvent } from "@/lib/event-types";
 import { eventDateLabel, firstEvent } from "@/lib/datetime";
 import { isCouple, type AnyInvitationData } from "@/schemas";
 import { coupleNames } from "@/themes/_shared/format";
@@ -17,7 +17,7 @@ export interface ShareInfo {
   dateLabel: string;
   city?: string;
   greeting: "islami" | "umum";
-  /** Syukuran: nama acara huruf kecil untuk pesan WA, mis. "syukuran rumah baru". */
+  /** Syukuran/reuni/komunitas: nama acara huruf kecil untuk pesan WA, mis. "reuni akbar". */
   occasion?: string;
   /** Judul & deskripsi pratinjau link buatan pemilik (kosong = otomatis). */
   custom?: { title?: string; description?: string };
@@ -54,8 +54,8 @@ export function shareInfo(inv: AnyInvitationData): ShareInfo {
     city,
     greeting,
     custom,
-    ...(inv.eventType === "SYUKURAN"
-      ? { occasion: syukuranKind(inv.data.occasion).title.toLowerCase() }
+    ...(isHostEvent(inv.eventType)
+      ? { occasion: occasionKind(inv.eventType, inv.data.occasion).title.toLowerCase() }
       : {}),
   };
 }
@@ -130,6 +130,31 @@ export function defaultTemplate(i: Pick<ShareInfo, "eventType" | "greeting" | "o
       "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa.",
       "",
       islami ? "Wassalamu'alaikum Warahmatullahi Wabarakatuh" : "Terima kasih.",
+    ].join("\n");
+  if (i.eventType === "REUNI" || i.eventType === "KOMUNITAS")
+    return [
+      islami ? "Assalamu'alaikum Warahmatullahi Wabarakatuh" : "Halo,",
+      "",
+      "Kepada Yth.",
+      "{nama_tamu}",
+      "",
+      i.eventType === "REUNI"
+        ? `Dengan penuh kerinduan, kami mengundang rekan-rekan untuk hadir di acara ${
+            i.occasion ?? "reuni"
+          } {nama_acara} pada {tanggal}.`
+        : `Dengan senang hati, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara ${
+            i.occasion ?? "komunitas"
+          } {nama_acara} pada {tanggal}.`,
+      "",
+      "Informasi lengkap acara & konfirmasi kehadiran ada di tautan berikut:",
+      "{link}",
+      "",
+      i.eventType === "REUNI"
+        ? "Sampai jumpa, mari kita ukir kenangan baru bersama!"
+        : "Sampai jumpa di acara kami!",
+      "",
+      islami ? "Wassalamu'alaikum Warahmatullahi Wabarakatuh" : "Salam hangat,",
+      "Panitia",
     ].join("\n");
   if (i.eventType === "SYUKURAN")
     return [

@@ -28,6 +28,8 @@ export const INVITATION_SCHEMAS = {
   AQIQAH: birthdayDataSchema,
   KHITANAN: birthdayDataSchema,
   SYUKURAN: birthdayDataSchema,
+  REUNI: birthdayDataSchema,
+  KOMUNITAS: birthdayDataSchema,
 } as const satisfies Record<InvitationEventType, unknown>;
 
 export type SupportedEventType = keyof typeof INVITATION_SCHEMAS;

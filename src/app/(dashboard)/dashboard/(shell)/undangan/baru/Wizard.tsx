@@ -3,8 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 
-import { isCoupleEvent, SYUKURAN_KINDS, type SupportedEvent } from "@/lib/event-types";
-import type { SyukuranKind } from "@/schemas/birthday";
+import {
+  DEFAULT_OCCASION,
+  EVENT_INFO,
+  isCoupleEvent,
+  isGroupEvent,
+  isHostEvent,
+  occasionKind,
+  occasionsFor,
+  type SupportedEvent,
+} from "@/lib/event-types";
+import type { OccasionKind } from "@/schemas/birthday";
 import { ThemeCard } from "@/components/themes/ThemeCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,6 +67,18 @@ const EVENT_OPTIONS: { type: EventType; title: string; text: string; icon: strin
     text: "Rumah baru, wisuda, purnabakti, walimatussafar, atau tasyakuran umum.",
     icon: "🏡",
   },
+  {
+    type: "REUNI",
+    title: "Reuni",
+    text: "Reuni sekolah, kampus, keluarga besar, atau rekan kerja: kontak panitia & iuran.",
+    icon: "🎓",
+  },
+  {
+    type: "KOMUNITAS",
+    title: "Event Komunitas",
+    text: "Kopdar, halal bihalal, buka bersama, seminar, atau acara komunitas lainnya.",
+    icon: "🤝",
+  },
 ];
 
 /** Kutipan bawaan saat jenis acara / gaya salam / jenis syukuran dipilih. */
@@ -67,7 +88,7 @@ function quoteFor(t: EventType, greeting: string, occasion?: string): string {
   return defaultQuoteId(
     t,
     greeting === "umum" ? "umum" : "islami",
-    (occasion || undefined) as SyukuranKind | undefined,
+    (occasion || undefined) as OccasionKind | undefined,
   );
 }
 
@@ -221,12 +242,15 @@ export function Wizard({ themes }: { themes: ThemeManifest[] }) {
                   onClick={() => {
                     setEventType(o.type);
                     setValues((v) => {
-                      const occasion = o.type === "SYUKURAN" ? v.occasion || "umum" : "";
+                      const occasion = isHostEvent(o.type) ? DEFAULT_OCCASION[o.type] : "";
+                      // reuni & komunitas: salam bawaan umum (bisa diganti islami)
+                      const greeting = isGroupEvent(o.type) ? "umum" : v.greeting;
                       return {
                         ...v,
                         themeId: "",
                         occasion,
-                        quoteId: quoteFor(o.type, v.greeting, occasion),
+                        greeting,
+                        quoteId: quoteFor(o.type, greeting, occasion),
                       };
                     });
                     setStep(1);
@@ -297,8 +321,18 @@ export function Wizard({ themes }: { themes: ThemeManifest[] }) {
               </>
             ) : (
               <>
-                {eventType === "SYUKURAN" && (
-                  <Field id="occasion" label="Jenis syukuran" error={errors.occasion}>
+                {isHostEvent(eventType) && (
+                  <Field
+                    id="occasion"
+                    label={
+                      eventType === "SYUKURAN"
+                        ? "Jenis syukuran"
+                        : eventType === "REUNI"
+                          ? "Jenis reuni"
+                          : "Jenis acara"
+                    }
+                    error={errors.occasion}
+                  >
                     <select
                       id="occasion"
                       value={values.occasion ?? ""}
@@ -307,12 +341,12 @@ export function Wizard({ themes }: { themes: ThemeManifest[] }) {
                         setValues((v) => ({
                           ...v,
                           occasion,
-                          quoteId: quoteFor("SYUKURAN", v.greeting, occasion),
+                          quoteId: quoteFor(eventType, v.greeting, occasion),
                         }));
                       }}
                       className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
                     >
-                      {Object.entries(SYUKURAN_KINDS).map(([id, k]) => (
+                      {occasionsFor(eventType).map(([id, k]) => (
                         <option key={id} value={id}>
                           {k.label}
                         </option>
@@ -325,22 +359,29 @@ export function Wizard({ themes }: { themes: ThemeManifest[] }) {
                   label={
                     eventType === "BIRTHDAY"
                       ? "Nama yang berulang tahun"
-                      : eventType === "SYUKURAN"
-                        ? "Nama tuan rumah"
+                      : isHostEvent(eventType)
+                        ? EVENT_INFO[eventType].personLabel
                         : "Nama lengkap anak"
                   }
                   hint={
-                    eventType === "SYUKURAN"
-                      ? `Orang atau keluarga yang mengundang, ${
-                          SYUKURAN_KINDS[(values.occasion || "umum") as SyukuranKind].hostHint
-                        }`
+                    isHostEvent(eventType)
+                      ? `${
+                          eventType === "SYUKURAN"
+                            ? "Orang atau keluarga yang mengundang"
+                            : "Penyelenggara acara"
+                        }, ${occasionKind(eventType, values.occasion as OccasionKind).hostHint}`
                       : undefined
                   }
                   error={errors.name}
                 >
                   {input("name", { autoComplete: "off", maxLength: 120 })}
                 </Field>
-                <Field id="nickname" label="Nama panggilan" hint="Opsional" error={errors.nickname}>
+                <Field
+                  id="nickname"
+                  label={isGroupEvent(eventType) ? "Nama singkat di sampul" : "Nama panggilan"}
+                  hint={isGroupEvent(eventType) ? "Opsional, mis. Angkatan 2010" : "Opsional"}
+                  error={errors.nickname}
+                >
                   {input("nickname", { maxLength: 40 })}
                 </Field>
                 {(eventType === "BIRTHDAY" || eventType === "KHITANAN") && (
@@ -397,7 +438,7 @@ export function Wizard({ themes }: { themes: ThemeManifest[] }) {
             <Field id="city" label="Kota" hint="Mis. Bandung" error={errors.city}>
               {input("city", { maxLength: 80, autoComplete: "address-level2" })}
             </Field>
-            {(isCoupleEvent(eventType) || eventType === "SYUKURAN") && (
+            {(isCoupleEvent(eventType) || isHostEvent(eventType)) && (
               <fieldset className="space-y-1.5 sm:col-span-2">
                 <legend className="text-sm font-medium">Gaya salam</legend>
                 <div className="flex flex-wrap gap-2">
@@ -408,7 +449,9 @@ export function Wizard({ themes }: { themes: ThemeManifest[] }) {
                       "Umum",
                       eventType === "SYUKURAN"
                         ? "Tanpa salam; kutipan rasa syukur"
-                        : "Tanpa salam; kutipan Alkitab/umum opsional",
+                        : isGroupEvent(eventType)
+                          ? "Tanpa salam; kutipan kebersamaan"
+                          : "Tanpa salam; kutipan Alkitab/umum opsional",
                     ],
                   ].map(([value, label, text]) => (
                     <label
@@ -450,8 +493,8 @@ export function Wizard({ themes }: { themes: ThemeManifest[] }) {
                     ? "Ayat / kutipan"
                     : eventType === "BIRTHDAY"
                       ? "Kutipan ucapan"
-                      : eventType === "SYUKURAN"
-                        ? "Ayat / doa"
+                      : isHostEvent(eventType)
+                        ? "Ayat / kutipan"
                         : "Ayat / hadis / doa"
                 }
                 hint="Bisa diganti atau ditulis sendiri nanti di editor."

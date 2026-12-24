@@ -7,7 +7,8 @@ import { useThemeCopy } from "../runtime/useThemeCopy";
 import { SectionShell } from "../runtime/SectionShell";
 import { formatTanggal } from "@/lib/format";
 import { toInstant } from "@/lib/datetime";
-import { childOf, storyTitle, syukuranKind } from "@/lib/event-types";
+import { childOf, isGroupEvent, occasionKind, storyTitle } from "@/lib/event-types";
+import { whatsappLink } from "../hooks";
 import { isCouple } from "@/schemas/sections";
 import type { Person } from "@/schemas/wedding";
 import { FillPhoto, Icon, SectionTitle } from "./ui";
@@ -149,7 +150,7 @@ function PersonCard({
   );
 }
 
-/** Profil pasangan (pernikahan/lamaran) atau tokoh acara (anak / tuan rumah syukuran). */
+/** Profil pasangan (pernikahan/lamaran) atau tokoh acara (anak / tuan rumah / penyelenggara). */
 export function DefaultProfil() {
   const { inv } = useInvitation();
 
@@ -181,11 +182,15 @@ export function DefaultProfil() {
 
   const c = inv.data.celebrant;
   const birthday = inv.eventType === "BIRTHDAY";
+  const group = isGroupEvent(inv.eventType);
   const kicker = birthday
     ? "Yang Berulang Tahun"
-    : inv.eventType === "SYUKURAN"
-      ? syukuranKind(inv.data.occasion).title
-      : "Ananda";
+    : group
+      ? "Penyelenggara"
+      : inv.eventType === "SYUKURAN"
+        ? occasionKind("SYUKURAN", inv.data.occasion).title
+        : "Ananda";
+  const organizers = group ? inv.data.organizers : [];
   const parents = parentsLines(undefined, c.father, c.mother, childOf(c.gender) || "Anak dari");
   return (
     <SectionShell id="profil" className={`${SECTION_PAD} text-center`}>
@@ -223,6 +228,24 @@ export function DefaultProfil() {
       {parents && (
         <Reveal variant="fade" as="p" className="mt-5 text-sm opacity-85">
           {parents.lead} <span className="font-semibold">{parents.names}</span>
+        </Reveal>
+      )}
+      {organizers.length > 0 && (
+        <Reveal variant="fade" className="mt-6 text-sm">
+          <p className="mb-3 opacity-85">Info & konfirmasi panitia:</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {organizers.map((o) => (
+              <a
+                key={o.phone}
+                href={whatsappLink(o.phone)}
+                target="_blank"
+                rel="noopener"
+                className="inv-btn inv-btn-outline min-h-10 px-4 text-xs"
+              >
+                <Icon name="wa" /> {o.name}
+              </a>
+            ))}
+          </div>
         </Reveal>
       )}
       {birthday && inv.data.partyTheme && (

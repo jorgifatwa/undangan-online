@@ -62,7 +62,9 @@ export function withPhotoPlaceholders(inv: AnyInvitationData): AnyInvitationData
               ? "Foto yang berulang tahun"
               : inv.eventType === "SYUKURAN"
                 ? "Foto tuan rumah"
-                : "Foto anak",
+                : inv.eventType === "REUNI" || inv.eventType === "KOMUNITAS"
+                  ? "Foto bersama / logo"
+                  : "Foto anak",
           ),
         // foto cover & pembuka (tema yang memakainya, mis. Pita Krayon)
         childPhoto: d.celebrant.childPhoto ?? ph("Foto cover & pembuka"),

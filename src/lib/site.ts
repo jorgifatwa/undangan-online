@@ -5,7 +5,7 @@
 export const siteConfig = {
   name: process.env.NEXT_PUBLIC_BRAND_NAME || "undanganonline.id",
   description:
-    "Buat undangan digital pernikahan, lamaran, ulang tahun, aqiqah, khitanan & syukuran yang cantik dalam hitungan menit. Bagikan lewat WhatsApp.",
+    "Buat undangan digital pernikahan, lamaran, ulang tahun, aqiqah, khitanan, syukuran, reuni & event komunitas yang cantik dalam hitungan menit. Bagikan lewat WhatsApp.",
   appUrl: resolveAppUrl(),
 } as const;
 

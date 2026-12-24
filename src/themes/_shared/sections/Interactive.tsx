@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { isGroupEvent } from "@/lib/event-types";
+
 import { Reveal } from "../motion/Reveal";
 import { useInvitation } from "../runtime/context";
 import { Honeypot, useGuestbook } from "../runtime/guestbook";
@@ -146,7 +148,8 @@ const timeAgo = (iso: string) => {
 };
 
 export function DefaultUcapan() {
-  const { wishName, showToast } = useInvitation();
+  const { inv, wishName, showToast } = useInvitation();
+  const group = isGroupEvent(inv.eventType);
   const { wishes, submit: send } = useGuestbook();
   const [name, setName] = useState(wishName ?? "");
   const [message, setMessage] = useState("");
@@ -170,7 +173,16 @@ export function DefaultUcapan() {
 
   return (
     <SectionShell id="ucapan" className="px-7 py-20">
-      <SectionTitle kicker="Doa & Harapan" title="Ucapan" />
+      <SectionTitle
+        kicker={
+          inv.eventType === "REUNI"
+            ? "Kabar & Rindu"
+            : inv.eventType === "KOMUNITAS"
+              ? "Kabar & Dukungan"
+              : "Doa & Harapan"
+        }
+        title={group ? "Pesan & Kesan" : "Ucapan"}
+      />
       <Reveal variant="rise">
         <form onSubmit={submit} className="flex flex-col gap-3">
           <input

@@ -50,6 +50,8 @@ enum EventType {
   KHITANAN
   SYUKURAN
   LAMARAN
+  REUNI
+  KOMUNITAS
 }
 
 /// Isi pesanan (siap Midtrans, Tahap 5). Harga tema ada di manifest tema

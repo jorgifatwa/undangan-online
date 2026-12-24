@@ -1,11 +1,11 @@
 import { z } from "zod";
 
-import { EVENT_INFO, syukuranKind } from "@/lib/event-types";
+import { EVENT_INFO, isHostEvent, occasionId, occasionKind } from "@/lib/event-types";
 import { getQuotePreset } from "@/lib/quotes";
 import {
   birthdayDataSchema,
   dateString,
-  SYUKURAN_KIND_IDS,
+  OCCASION_IDS,
   timezoneSchema,
   weddingDataSchema,
   type AnyInvitationData,
@@ -58,7 +58,7 @@ export const wizardSchema = z.discriminatedUnion("eventType", [
     themeId,
   }),
   z.object({
-    eventType: z.enum(["BIRTHDAY", "AQIQAH", "KHITANAN", "SYUKURAN"]),
+    eventType: z.enum(["BIRTHDAY", "AQIQAH", "KHITANAN", "SYUKURAN", "REUNI", "KOMUNITAS"]),
     name: name("Nama"),
     nickname: nick,
     age: z.coerce
@@ -75,12 +75,12 @@ export const wizardSchema = z.discriminatedUnion("eventType", [
       .or(z.literal("").transform(() => undefined)),
     /** Aqiqah: tanggal lahir anak. */
     birthDate: realDate.optional().or(z.literal("").transform(() => undefined)),
-    /** Syukuran: jenis syukuran (kosong = tasyakuran umum). */
+    /** Syukuran/reuni/komunitas: jenis acara (kosong = jenis umum). */
     occasion: z
-      .enum(SYUKURAN_KIND_IDS)
+      .enum(OCCASION_IDS)
       .optional()
       .or(z.literal("").transform(() => undefined)),
-    /** Syukuran: gaya salam (acara anak islami selalu islami, ulang tahun umum). */
+    /** Syukuran/reuni/komunitas: gaya salam (acara anak islami selalu islami, ulang tahun umum). */
     greeting: z.enum(["islami", "umum"]).optional(),
     date: realDate,
     timezone: timezoneSchema,
@@ -144,7 +144,7 @@ export function buildInitialData(v: WizardValues): AnyInvitationData {
       }),
     };
   }
-  const syukuran = v.eventType === "SYUKURAN";
+  const host = isHostEvent(v.eventType) ? v.eventType : null;
   const child = v.eventType === "AQIQAH" || v.eventType === "KHITANAN";
   return {
     eventType: v.eventType,
@@ -156,19 +156,26 @@ export function buildInitialData(v: WizardValues): AnyInvitationData {
         gender: child ? v.gender : undefined,
         birthDate: v.eventType === "AQIQAH" ? v.birthDate : undefined,
       },
-      occasion: syukuran ? v.occasion : undefined,
+      occasion: host ? occasionId(host, v.occasion) : undefined,
       events: [
         {
-          id: syukuran ? "syukuran" : child ? "walimah" : "pesta",
-          name: syukuran
-            ? syukuranKind(v.occasion).title
+          id: host ? host.toLowerCase() : child ? "walimah" : "pesta",
+          name: host
+            ? occasionKind(host, v.occasion).title
             : EVENT_INFO[v.eventType].defaultEventName,
           date: v.date,
           timezone: v.timezone,
           city: v.city,
         },
       ],
-      greeting: { style: syukuran ? (v.greeting ?? "islami") : child ? "islami" : "umum" },
+      // salam bawaan: syukuran islami, reuni & komunitas umum (bisa diganti)
+      greeting: {
+        style: host
+          ? (v.greeting ?? (host === "SYUKURAN" ? "islami" : "umum"))
+          : child
+            ? "islami"
+            : "umum",
+      },
       quote: presetQuote(v.quoteId),
     }),
   };

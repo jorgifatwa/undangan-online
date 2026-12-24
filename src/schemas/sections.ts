@@ -48,8 +48,12 @@ export const SECTION_LABELS: Record<SectionId, string> = {
 
 /** Jenis acara anak: ulang tahun, aqiqah, khitanan. */
 export type ChildEventType = "BIRTHDAY" | "AQIQAH" | "KHITANAN";
-/** Jenis acara berdata satu tokoh (celebrant): acara anak + syukuran (tuan rumah). */
-export type CelebrantEventType = ChildEventType | "SYUKURAN";
+/** Jenis acara kelompok (celebrant = penyelenggara + kontak panitia). */
+export type GroupEventType = "REUNI" | "KOMUNITAS";
+/** Jenis acara tuan rumah (punya pilihan jenis acara, data.occasion). */
+export type HostEventType = "SYUKURAN" | GroupEventType;
+/** Jenis acara berdata satu tokoh (celebrant): acara anak + tuan rumah. */
+export type CelebrantEventType = ChildEventType | HostEventType;
 /** Jenis acara berdata pasangan (bride/groom): pernikahan & lamaran. */
 export type CoupleEventType = "WEDDING" | "LAMARAN";
 export type InvitationEventType = CoupleEventType | CelebrantEventType;
@@ -110,6 +114,8 @@ export const DEFAULT_SECTION_ORDER: Record<InvitationEventType, SectionId[]> = {
   AQIQAH: CHILD_ISLAMIC_ORDER,
   KHITANAN: CHILD_ISLAMIC_ORDER,
   SYUKURAN: CHILD_ISLAMIC_ORDER,
+  REUNI: CHILD_ISLAMIC_ORDER,
+  KOMUNITAS: CHILD_ISLAMIC_ORDER,
 };
 
 /**

@@ -85,7 +85,24 @@ function minimalData(eventType: SupportedEvent, salam: string | undefined): AnyI
                   nickname: "Keluarga Ahmad Fauzi",
                   occasion: "rumahBaru" as const,
                 }
-              : { name: "Ahmad Rafka Pratama", nickname: "Rafka", age: 8, gender: "L" as const }),
+              : eventType === "REUNI"
+                ? {
+                    name: "Alumni SMAN 3 Bandung Angkatan 2010",
+                    nickname: "Angkatan 2010",
+                    occasion: "sekolah" as const,
+                  }
+                : eventType === "KOMUNITAS"
+                  ? {
+                      name: "Komunitas Sepeda Bandung",
+                      nickname: "Gowes Bandung",
+                      occasion: "halalBihalal" as const,
+                    }
+                  : {
+                      name: "Ahmad Rafka Pratama",
+                      nickname: "Rafka",
+                      age: 8,
+                      gender: "L" as const,
+                    }),
         date,
         timezone: "WIB",
         city: "Jakarta",
@@ -116,7 +133,7 @@ export async function generateMetadata({
 
 /**
  * Preview tema dengan data dummy.
- * Query: ?variant=<id> &acara=wedding|ultah|aqiqah|khitanan &to=<nama tamu> &lite=1 &open=1 &k=<remount>
+ * Query: ?variant=<id> &acara=wedding|lamaran|ultah|aqiqah|khitanan|syukuran|reuni|komunitas &to=<nama tamu> &lite=1 &open=1 &k=<remount>
  *        &bare=1 (tanpa toolbar: thumbnail & /preview/banding) &focus=<sectionId>
  *        &minimal=1 [&salam=umum] (data minim seperti hasil wizard)
  *        &quote=<id kutipan siap pakai> (uji tampilan & font kutipan)

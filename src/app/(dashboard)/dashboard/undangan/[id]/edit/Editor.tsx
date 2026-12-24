@@ -16,7 +16,13 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FormProvider, useForm, useWatch, type FieldValues, type Resolver } from "react-hook-form";
 
-import { EVENT_INFO, isCoupleEvent, storyTitle, type SupportedEvent } from "@/lib/event-types";
+import {
+  EVENT_INFO,
+  isCoupleEvent,
+  isGroupEvent,
+  storyTitle,
+  type SupportedEvent,
+} from "@/lib/event-types";
 import { originalPath, prune, pruneWithIndex, remapErrors } from "@/lib/editor/prune";
 import { shareInfo } from "@/lib/invitations/share";
 import { fromPreviewSchema, parseMessage, type ToPreview } from "@/lib/editor/protocol";
@@ -646,7 +652,9 @@ export function Editor(p: EditorProps) {
       ? "Yang berulang tahun"
       : p.eventType === "SYUKURAN"
         ? "Tuan rumah"
-        : "Ananda";
+        : isGroupEvent(p.eventType)
+          ? "Penyelenggara"
+          : "Ananda";
   // Foto pernikahan umum: tampilkan isian yang dipakai tema, plus isian yang
   // terlanjur berisi foto (agar bisa dihapus) dengan keterangan "tidak tampil".
   const photosVal = useWatch({ control: form.control, name: "photos" }) as
@@ -940,7 +948,9 @@ export function Editor(p: EditorProps) {
                   ? "Foto yang berulang tahun"
                   : p.eventType === "SYUKURAN"
                     ? "Foto tuan rumah (opsional)"
-                    : "Foto anak"
+                    : isGroupEvent(p.eventType)
+                      ? "Foto bersama / logo (opsional)"
+                      : "Foto anak"
             }
             aspect={4 / 5}
             hint={
@@ -1060,11 +1070,16 @@ export function Editor(p: EditorProps) {
     {
       key: "amplop",
       section: "amplop",
-      title: wedding ? "Amplop digital & hadiah" : "Wishlist & hadiah",
+      title: wedding
+        ? "Amplop digital & hadiah"
+        : isGroupEvent(p.eventType)
+          ? "Amplop / iuran"
+          : "Wishlist & hadiah",
       body: (
         <div className="space-y-6">
-          {!wedding && <WishlistForm />}
+          {!wedding && !isGroupEvent(p.eventType) && <WishlistForm />}
           <GiftForm
+            feeOption={isGroupEvent(p.eventType)}
             featureNote="Amplop digital & hadiah tampil di halaman tamu setelah undangan diterbitkan (tema sudah dibeli). Di link pratinjau, bagian ini disembunyikan."
             compact={stepped}
             intro={<GiftIntroField manifest={manifest} eventType={p.eventType} />}
@@ -1137,7 +1152,9 @@ export function Editor(p: EditorProps) {
           ? "Nama, tanggal lahir, dan foto anak."
           : p.eventType === "SYUKURAN"
             ? "Jenis syukuran, nama tuan rumah, dan foto."
-            : "Nama, usia, dan foto.",
+            : isGroupEvent(p.eventType)
+              ? "Jenis acara, nama penyelenggara, dan kontak panitia."
+              : "Nama, usia, dan foto.",
       groups: ["foto", "profil"],
     },
     {

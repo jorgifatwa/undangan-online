@@ -1,5 +1,6 @@
 "use client";
 
+import { isGroupEvent } from "@/lib/event-types";
 import { isCouple } from "@/schemas/sections";
 
 import { Reveal } from "../motion/Reveal";
@@ -52,7 +53,11 @@ export function DefaultPenutup() {
         className="mt-10 text-xs tracking-[0.25em] uppercase opacity-70"
       >
         {signature?.text ??
-          (inv.eventType === "BIRTHDAY" ? "Dengan penuh sayang" : "Kami yang berbahagia")}
+          (inv.eventType === "BIRTHDAY"
+            ? "Dengan penuh sayang"
+            : isGroupEvent(inv.eventType)
+              ? "Salam hangat, panitia"
+              : "Kami yang berbahagia")}
       </Reveal>
       {parents.length > 0 ? (
         <Reveal

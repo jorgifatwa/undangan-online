@@ -11,8 +11,8 @@ import {
   matchPreset,
   quoteGroupsFor,
 } from "@/lib/quotes";
-import { isCoupleEvent, type SupportedEvent } from "@/lib/event-types";
-import type { SyukuranKind } from "@/schemas";
+import { isCoupleEvent, isHostEvent, type SupportedEvent } from "@/lib/event-types";
+import type { OccasionKind } from "@/schemas";
 import { cn } from "@/lib/utils";
 
 import { FieldShell, TextField, inputClass } from "./fields";
@@ -138,11 +138,10 @@ export function useQuoteFollowsStyle(eventType: SupportedEvent) {
   useEffect(() => {
     const prev = prevStyle.current;
     prevStyle.current = greeting;
-    // pernikahan, lamaran & syukuran punya pilihan gaya salam
-    if (!(isCoupleEvent(eventType) || eventType === "SYUKURAN") || !prev || prev === greeting)
-      return;
+    // pernikahan, lamaran, syukuran, reuni & komunitas punya pilihan gaya salam
+    if (!(isCoupleEvent(eventType) || isHostEvent(eventType)) || !prev || prev === greeting) return;
     const style = (v?: string) => (v === "islami" ? "islami" : "umum");
-    const occasion = (getValues("occasion") as SyukuranKind | "" | undefined) || undefined;
+    const occasion = (getValues("occasion") as OccasionKind | "" | undefined) || undefined;
     const preset = matchPreset(getValues("quote"));
     if (preset?.id !== defaultQuoteId(eventType, style(prev), occasion)) return;
     const next = getQuotePreset(defaultQuoteId(eventType, style(greeting), occasion));

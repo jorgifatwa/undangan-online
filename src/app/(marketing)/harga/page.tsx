@@ -20,7 +20,7 @@ const { min } = priceRange();
 
 export const metadata: Metadata = {
   title: "Harga Undangan Digital per Tema",
-  description: `Harga undangan pernikahan, lamaran, ulang tahun, aqiqah, khitanan & syukuran online per tema, mulai ${formatRupiah(min)}. Sekali bayar per undangan, semua fitur termasuk. Coba semua tema gratis.`,
+  description: `Harga undangan pernikahan, lamaran, ulang tahun, aqiqah, khitanan, syukuran, reuni & event komunitas online per tema, mulai ${formatRupiah(min)}. Sekali bayar per undangan, semua fitur termasuk. Coba semua tema gratis.`,
   alternates: { canonical: "/harga" },
 };
 

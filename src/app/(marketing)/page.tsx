@@ -25,7 +25,7 @@ import { StickyCta } from "./_landing/StickyCta";
 
 const TITLE = `${business.name} — Undangan Pernikahan Online & Undangan Digital Ulang Tahun`;
 const DESCRIPTION =
-  "Buat undangan pernikahan online, undangan ulang tahun online, serta undangan lamaran, aqiqah, khitanan & syukuran yang hangat dan personal. Nama tamu di setiap link, RSVP & ucapan, kirim lewat WhatsApp. Coba gratis.";
+  "Buat undangan pernikahan online, undangan ulang tahun online, serta undangan lamaran, aqiqah, khitanan, syukuran, reuni & event komunitas yang hangat dan personal. Nama tamu di setiap link, RSVP & ucapan, kirim lewat WhatsApp. Coba gratis.";
 
 /** Gambar pratinjau website (src/app/opengraph-image.tsx); objek openGraph di
  *  halaman ini menimpa gambar bawaan, jadi dicantumkan eksplisit. */
@@ -45,6 +45,8 @@ export const metadata: Metadata = {
     "undangan digital",
     "undangan ulang tahun online",
     "undangan aqiqah online",
+    "undangan reuni online",
+    "undangan event komunitas",
     "undangan lamaran online",
     "undangan syukuran online",
     "undangan khitanan online",

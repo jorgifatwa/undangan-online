@@ -1,4 +1,4 @@
-import { syukuranKind, type SupportedEvent } from "@/lib/event-types";
+import { isHostEvent, occasionKind, type SupportedEvent } from "@/lib/event-types";
 import { isCouple, type AnyInvitationData } from "@/schemas/sections";
 
 import { couple, shortName } from "./_shared/format";
@@ -10,6 +10,13 @@ import type { ThemeCopyText, ThemeManifest } from "./types";
  */
 const GIFT =
   "Doa restu dan kehadiran Anda adalah hadiah terindah bagi kami. Namun, jika memberi adalah ungkapan tanda kasih, Anda dapat memberi melalui:";
+
+const GROUP_GIFT =
+  "Kehadiran Anda adalah yang terpenting bagi kami. Namun, jika ingin berbagi tanda kasih, Anda dapat memberi melalui:";
+
+/** Amplop mode "Iuran / HTM" (reuni & komunitas berbayar). */
+const FEE =
+  "Untuk kelancaran acara, iuran / HTM dapat ditransfer melalui rekening berikut. Mohon konfirmasi kepada panitia setelah transfer.";
 
 const CHILD_GIFT =
   "Doa dan kehadiran Anda adalah hadiah terindah bagi kami. Namun, jika memberi adalah ungkapan tanda kasih, Anda dapat memberi melalui:";
@@ -33,6 +40,14 @@ export const SHARED_COPY: Required<NonNullable<ThemeManifest["copy"]>> = {
       "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara {acara} kami.",
     syukuran_umum:
       "Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara {acara} kami.",
+    reuni:
+      "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang rekan-rekan sekalian untuk hadir pada acara {acara} kami. Mari kita sambung kembali silaturahmi yang telah lama terjalin.",
+    reuni_umum:
+      "Dengan penuh kerinduan, kami mengundang rekan-rekan sekalian untuk hadir pada acara {acara} kami. Mari bertemu kembali dan merajut kenangan bersama.",
+    komunitas:
+      "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara {acara} kami.",
+    komunitas_umum:
+      "Dengan penuh semangat kebersamaan, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara {acara} kami.",
   },
   closing: {
     wedding:
@@ -46,6 +61,10 @@ export const SHARED_COPY: Required<NonNullable<ThemeManifest["copy"]>> = {
       "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu atas niat baik ini.",
     syukuran:
       "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.",
+    reuni:
+      "Kehadiran rekan-rekan adalah kebahagiaan bagi kami. Sampai jumpa, mari kita ukir kenangan baru bersama!",
+    komunitas:
+      "Merupakan suatu kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir. Sampai jumpa di acara kami!",
   },
   gift: {
     wedding: GIFT,
@@ -54,6 +73,9 @@ export const SHARED_COPY: Required<NonNullable<ThemeManifest["copy"]>> = {
     khitanan: CHILD_GIFT,
     lamaran: GIFT,
     syukuran: CHILD_GIFT,
+    reuni: GROUP_GIFT,
+    komunitas: GROUP_GIFT,
+    iuran: FEE,
   },
 };
 
@@ -67,19 +89,26 @@ export interface CopyContext {
   lang?: "en" | "id";
   /** Aqiqah/khitanan: "putra"/"putri" menggantikan "putra/putri" di teks bawaan. */
   child?: "putra" | "putri";
-  /** Syukuran: nama acara untuk token {acara}, mis. "syukuran rumah baru". */
+  /** Syukuran/reuni/komunitas: nama acara untuk token {acara}, mis. "syukuran rumah baru". */
   occasion?: string;
+  /** Amplop mode "Iuran / HTM" → teks gift "iuran". */
+  fee?: boolean;
   /** Nama panggilan pasangan (urutan tampil) untuk token {pasangan}. */
   names?: readonly [string, string];
 }
 
 function pick(text: ThemeCopyText | undefined, c: CopyContext): string | undefined {
   if (!text) return undefined;
+  if (c.fee && text.iuran) return text.iuran;
   if (c.eventType === "WEDDING") return text[c.style ?? "umum"] ?? text.wedding;
   if (c.eventType === "LAMARAN")
     return (c.style === "umum" ? text.lamaran_umum : undefined) ?? text.lamaran;
   if (c.eventType === "SYUKURAN")
     return (c.style === "umum" ? text.syukuran_umum : undefined) ?? text.syukuran;
+  if (c.eventType === "REUNI")
+    return (c.style === "umum" ? text.reuni_umum : undefined) ?? text.reuni;
+  if (c.eventType === "KOMUNITAS")
+    return (c.style === "umum" ? text.komunitas_umum : undefined) ?? text.komunitas;
   // teks ulang tahun tema (mis. "sampai jumpa di pesta") tidak dipakai untuk aqiqah/khitanan
   if (c.eventType === "AQIQAH") return text.aqiqah;
   if (c.eventType === "KHITANAN") return text.khitanan;
@@ -97,11 +126,13 @@ export function copyContextOf(inv: AnyInvitationData): CopyContext {
       names: [shortName(a), shortName(b)],
     };
   }
-  if (inv.eventType === "SYUKURAN")
+  const fee = inv.data.gift?.mode === "fee" || undefined;
+  if (isHostEvent(inv.eventType))
     return {
-      eventType: "SYUKURAN",
+      eventType: inv.eventType,
       style,
-      occasion: syukuranKind(inv.data.occasion).title.toLowerCase(),
+      occasion: occasionKind(inv.eventType, inv.data.occasion).title.toLowerCase(),
+      fee: inv.eventType !== "SYUKURAN" ? fee : undefined,
     };
   if (inv.eventType !== "BIRTHDAY") {
     const g = inv.data.celebrant.gender;

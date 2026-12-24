@@ -20,9 +20,9 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         {business.name} adalah layanan untuk membuat, mengelola, dan membagikan undangan digital
-        (pernikahan, lamaran, ulang tahun, aqiqah, khitanan, dan syukuran) beserta fitur
-        pendukungnya seperti RSVP dan ucapan tamu. Dengan membuat akun atau memakai layanan, Anda
-        menyetujui Syarat & Ketentuan ini serta{" "}
+        (pernikahan, lamaran, ulang tahun, aqiqah, khitanan, syukuran, reuni, dan event komunitas)
+        beserta fitur pendukungnya seperti RSVP dan ucapan tamu. Dengan membuat akun atau memakai
+        layanan, Anda menyetujui Syarat & Ketentuan ini serta{" "}
         <Link href="/privasi" className="underline">
           Kebijakan Privasi
         </Link>

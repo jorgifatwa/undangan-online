@@ -46,7 +46,13 @@ export type ThemeCopyText = Partial<
     | "lamaran"
     | "lamaran_umum"
     | "syukuran"
-    | "syukuran_umum",
+    | "syukuran_umum"
+    | "reuni"
+    | "reuni_umum"
+    | "komunitas"
+    | "komunitas_umum"
+    /** Pengantar amplop mode "Iuran / HTM" (reuni & komunitas). */
+    | "iuran",
     string
   >
 >;
