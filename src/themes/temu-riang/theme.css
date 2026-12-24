@@ -1,0 +1,129 @@
+/*
+ * Temu Riang — bentuk ornamen & animasi untuk kerangka Basic (_shared/basic/basic.css).
+ * File SVG berisi lapisan hitam (mask); warnanya dari token --inv-orn-*.
+ * Sudut atas = untaian bendera; sudut bawah = gambar sendiri (polaroid & pita)
+ * yang TIDAK dicerminkan vertikal. Animasi hanya transform/opacity dan mati di
+ * mode ringan / reduced motion.
+ */
+[data-theme="temu-riang"] {
+  --b-corner-leaf: url("./ornaments/corner-leaf.svg");
+  --b-corner-petal: url("./ornaments/corner-petal.svg");
+  --b-corner-line: url("./ornaments/corner-line.svg");
+  --b-corner-dot: url("./ornaments/corner-dot.svg");
+  --b-divider-leaf: url("./ornaments/divider-leaf.svg");
+  --b-divider-flower: url("./ornaments/divider-flower.svg");
+  --b-corner-w: 70%;
+  --b-corner-w-bottom: 48%;
+}
+
+/* sudut bawah: bentuk sendiri, hanya dicerminkan horizontal (kanan) */
+[data-theme="temu-riang"] .b-corner.b-bl .b-leaf,
+[data-theme="temu-riang"] .b-corner.b-br .b-leaf {
+  --b-mask: url("./ornaments/bottom-leaf.svg");
+}
+[data-theme="temu-riang"] .b-corner.b-bl .b-petal,
+[data-theme="temu-riang"] .b-corner.b-br .b-petal {
+  --b-mask: url("./ornaments/bottom-petal.svg");
+}
+[data-theme="temu-riang"] .b-corner.b-bl .b-line,
+[data-theme="temu-riang"] .b-corner.b-br .b-line {
+  --b-mask: url("./ornaments/bottom-line.svg");
+}
+[data-theme="temu-riang"] .b-corner.b-bl .b-dot,
+[data-theme="temu-riang"] .b-corner.b-br .b-dot {
+  --b-mask: url("./ornaments/bottom-dot.svg");
+}
+[data-theme="temu-riang"] .b-corner.b-bl .b-layer {
+  scale: 1 1;
+}
+[data-theme="temu-riang"] .b-corner.b-br .b-layer {
+  scale: -1 1;
+}
+
+/* bendera berayun lebih lebar dari kerangka; polaroid diam, konfeti di sudut berkelip */
+[data-theme="temu-riang"] .b-tl,
+[data-theme="temu-riang"] .b-tr {
+  animation: tr-swing 3.6s ease-in-out infinite alternate;
+}
+[data-theme="temu-riang"] .b-tr {
+  animation-delay: -1.8s;
+}
+[data-theme="temu-riang"] .b-corner.b-bl,
+[data-theme="temu-riang"] .b-corner.b-br {
+  animation: none;
+}
+[data-theme="temu-riang"] .b-corner .b-dot {
+  animation: tr-twinkle 2.4s ease-in-out infinite alternate;
+}
+@keyframes tr-swing {
+  from {
+    transform: rotate(-2.2deg);
+  }
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+@keyframes tr-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* konfeti jatuh pelan di sampul: dua lapis ubin, digeser setinggi satu ubin lalu berulang */
+[data-theme="temu-riang"] .b-cover::before,
+[data-theme="temu-riang"] .b-cover::after {
+  content: "";
+  position: absolute;
+  inset: -300px 0 0;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask: var(--tr-confetti) 0 0 / var(--tr-tile) var(--tr-tile) repeat;
+  mask: var(--tr-confetti) 0 0 / var(--tr-tile) var(--tr-tile) repeat;
+  animation: tr-fall var(--tr-dur) linear infinite;
+}
+[data-theme="temu-riang"] .b-cover::before {
+  --tr-confetti: url("./ornaments/confetti-a.svg");
+  --tr-tile: 300px;
+  --tr-dur: 16s;
+  background: var(--inv-orn-leaf);
+  opacity: 0.5;
+}
+[data-theme="temu-riang"] .b-cover::after {
+  --tr-confetti: url("./ornaments/confetti-b.svg");
+  --tr-tile: 230px;
+  --tr-dur: 11s;
+  background: var(--inv-orn-dot);
+  opacity: 0.45;
+}
+[data-theme="temu-riang"] .b-cover > .relative {
+  z-index: 1;
+}
+@keyframes tr-fall {
+  to {
+    transform: translateY(var(--tr-tile));
+  }
+}
+
+/* nama bergaya kuas sedikit miring & lebih besar */
+[data-theme="temu-riang"] .b-names {
+  font-size: 3.6rem;
+  rotate: -3deg;
+}
+
+[data-theme="temu-riang"][data-lite] .b-cover::before,
+[data-theme="temu-riang"][data-lite] .b-cover::after,
+[data-theme="temu-riang"][data-lite] .b-corner,
+[data-theme="temu-riang"][data-lite] .b-corner .b-dot {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="temu-riang"] .b-cover::before,
+  [data-theme="temu-riang"] .b-cover::after,
+  [data-theme="temu-riang"] .b-corner,
+  [data-theme="temu-riang"] .b-corner .b-dot {
+    animation: none;
+  }
+}

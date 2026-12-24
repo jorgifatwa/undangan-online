@@ -275,3 +275,7 @@ Tema Basic untuk aqiqah & khitanan. **Tidak ada aset pihak ketiga**: semua ornam
 ## Ranting Teduh (tanpa referensi)
 
 Tema Basic untuk lamaran & syukuran. **Tidak ada aset pihak ketiga**: semua ornamen (ranting zaitun, ranting kayu putih, bunga melati kecil, beri, lengkung tipis, pembatas dua ranting) digambar sendiri sebagai SVG lapisan hitam oleh `scripts/ranting-teduh-ornaments.mjs` → `src/themes/ranting-teduh/ornaments/*.svg`, diwarnai token `--inv-orn-*` (CSS mask). Font OFL dari `_fonts/` (Great Vibes, Playfair Display, Jost, Amiri). Data contoh tanpa foto.
+
+## Temu Riang (tanpa referensi)
+
+Tema Basic untuk reuni & event komunitas. **Tidak ada aset pihak ketiga**: semua ornamen (untaian bendera segitiga, bintang, konfeti, pita berliku, bingkai polaroid, pita spiral, pembatas bendera mini, ubin konfeti sampul) digambar sendiri sebagai SVG lapisan hitam oleh `scripts/temu-riang-ornaments.mjs` → `src/themes/temu-riang/ornaments/*.svg`, diwarnai token `--inv-orn-*` (CSS mask). Font OFL dari `_fonts/` (Caveat Brush, Alata, DM Sans, Amiri). Data contoh tanpa foto.

@@ -11,8 +11,9 @@ import { fontClassName as f8 } from "./renda-rimba/fonts";
 import { fontClassName as f9 } from "./rona-cat-air/fonts";
 import { fontClassName as f10 } from "./suntiang-gadang/fonts";
 import { fontClassName as f11 } from "./surat-marun/fonts";
-import { fontClassName as f12 } from "./tirai-beludru/fonts";
-import { fontClassName as f13 } from "./untai-kelopak/fonts";
+import { fontClassName as f12 } from "./temu-riang/fonts";
+import { fontClassName as f13 } from "./tirai-beludru/fonts";
+import { fontClassName as f14 } from "./untai-kelopak/fonts";
 
 export const THEME_FONT_CLASS: Record<string, string> = {
   "kayon-jawi": f0,
@@ -27,6 +28,7 @@ export const THEME_FONT_CLASS: Record<string, string> = {
   "rona-cat-air": f9,
   "suntiang-gadang": f10,
   "surat-marun": f11,
-  "tirai-beludru": f12,
-  "untai-kelopak": f13,
+  "temu-riang": f12,
+  "tirai-beludru": f13,
+  "untai-kelopak": f14,
 };

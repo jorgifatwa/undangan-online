@@ -1,6 +1,6 @@
 "use client";
 
-import { EVENT_INFO } from "@/lib/event-types";
+import { EVENT_INFO, isGroupEvent } from "@/lib/event-types";
 import { googleCalendarUrl, icsContent, isAppleDevice } from "@/lib/calendar";
 import { eventDateLabel, eventStart, eventTimeLabel, firstEvent } from "@/lib/datetime";
 import type { InvitationEvent } from "@/schemas/common";
@@ -163,7 +163,15 @@ export function DefaultHitungMundur() {
     >
       <SectionTitle
         kicker={eventDateLabel(first)}
-        title={c.done ? "Hari Bahagia Telah Tiba" : "Menuju Hari Bahagia"}
+        title={
+          isGroupEvent(inv.eventType)
+            ? c.done
+              ? "Saatnya Berkumpul!"
+              : "Sampai Jumpa Lagi"
+            : c.done
+              ? "Hari Bahagia Telah Tiba"
+              : "Menuju Hari Bahagia"
+        }
       />
       {!c.done && (
         <Reveal variant="pop">

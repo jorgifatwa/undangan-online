@@ -12,12 +12,13 @@ import { manifest as rendaRimba } from "./renda-rimba/manifest";
 import { manifest as ronaCatAir } from "./rona-cat-air/manifest";
 import { manifest as suntiangGadang } from "./suntiang-gadang/manifest";
 import { manifest as suratMarun } from "./surat-marun/manifest";
+import { manifest as temuRiang } from "./temu-riang/manifest";
 import { manifest as tiraiBeludru } from "./tirai-beludru/manifest";
 import { manifest as untaiKelopak } from "./untai-kelopak/manifest";
 
-export const THEME_MANIFESTS: readonly ThemeManifest[] = [kayonJawi, klipingMerah, kliseHitam, lenteraKecil, lili, nampanSangjit, pitaKrayon, rantingTeduh, rendaRimba, ronaCatAir, suntiangGadang, suratMarun, tiraiBeludru, untaiKelopak];
+export const THEME_MANIFESTS: readonly ThemeManifest[] = [kayonJawi, klipingMerah, kliseHitam, lenteraKecil, lili, nampanSangjit, pitaKrayon, rantingTeduh, rendaRimba, ronaCatAir, suntiangGadang, suratMarun, temuRiang, tiraiBeludru, untaiKelopak];
 
-export type ThemeId = "kayon-jawi" | "kliping-merah" | "klise-hitam" | "lentera-kecil" | "lili" | "nampan-sangjit" | "pita-krayon" | "ranting-teduh" | "renda-rimba" | "rona-cat-air" | "suntiang-gadang" | "surat-marun" | "tirai-beludru" | "untai-kelopak";
+export type ThemeId = "kayon-jawi" | "kliping-merah" | "klise-hitam" | "lentera-kecil" | "lili" | "nampan-sangjit" | "pita-krayon" | "ranting-teduh" | "renda-rimba" | "rona-cat-air" | "suntiang-gadang" | "surat-marun" | "temu-riang" | "tirai-beludru" | "untai-kelopak";
 
 /** Thumbnail screenshot cover (pnpm themes:thumbs); tema tanpa file memakai gradien manifest. */
 export const THEME_THUMBS: Record<string, string> = {
@@ -33,6 +34,7 @@ export const THEME_THUMBS: Record<string, string> = {
   "rona-cat-air": "/theme-thumbs/rona-cat-air.webp?v=mxw33z2u",
   "suntiang-gadang": "/theme-thumbs/suntiang-gadang.webp?v=mxobpruv",
   "surat-marun": "/theme-thumbs/surat-marun.webp?v=mxobp6r5",
+  "temu-riang": "/theme-thumbs/temu-riang.webp?v=my1fp2z8",
   "tirai-beludru": "/theme-thumbs/tirai-beludru.webp?v=mxobq12j",
   "untai-kelopak": "/theme-thumbs/untai-kelopak.webp?v=mxw1u6o6",
 };
