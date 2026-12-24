@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import { EVENT_INFO, isHostEvent, occasionKind, occasionsFor } from "@/lib/event-types";
@@ -201,10 +202,21 @@ export function CelebrantForm({
 
 /** Syukuran: jenis syukuran + tuan rumah (orang / keluarga); orang tua opsional. */
 function HostForm({ compact, eventType }: { compact: boolean; eventType: HostEventType }) {
-  const { control } = useFormContext();
+  const { control, getValues, setValue } = useFormContext();
   const occasion = useWatch({ control, name: "occasion" }) as OccasionKind | "" | undefined;
   const kind = occasionKind(eventType, occasion);
   const group = eventType !== "SYUKURAN";
+  // Ganti jenis acara → nama acara pertama ikut berganti, selama masih nama bawaan
+  // jenis sebelumnya (atau kosong); nama yang sudah diubah pelanggan tidak disentuh.
+  const prevTitle = useRef(kind.title);
+  useEffect(() => {
+    const before = prevTitle.current;
+    prevTitle.current = kind.title;
+    if (before === kind.title) return;
+    const name = getValues("events.0.name") as string | undefined;
+    if (getValues("events.0") && (!name?.trim() || name === before))
+      setValue("events.0.name", kind.title, { shouldDirty: true });
+  }, [kind.title, getValues, setValue]);
   return (
     <div className="space-y-3">
       <SelectField
