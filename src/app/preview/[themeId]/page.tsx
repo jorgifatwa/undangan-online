@@ -7,6 +7,7 @@ import { buildInitialData } from "@/lib/invitations/initial-data";
 import { getQuotePreset } from "@/lib/quotes";
 import { isCouple, type AnyInvitationData } from "@/schemas/sections";
 import { dummyFor, DUMMY_WISHES } from "@/themes/_shared/dummy";
+import { withSampleCouple, wishesWithSampleCouple } from "@/themes/_shared/dummy/names";
 import { THEME_COMPONENTS } from "@/themes/components.generated";
 import { getManifest } from "@/themes/registry";
 
@@ -166,14 +167,11 @@ export default async function PreviewPage({
     ? one("variant")
     : manifest.variants[0].id;
 
+  // data contoh dengan nama pasangan khas tema (?minimal=1 tetap seperti hasil wizard)
+  const sample = withSampleCouple(dummyFor(eventType, manifest.defaultMusic), themeId);
+
   if (one("demo") === "1")
-    return (
-      <DemoPreview
-        themeId={themeId}
-        variantId={variantId!}
-        invitation={dummyFor(eventType, manifest.defaultMusic)}
-      />
-    );
+    return <DemoPreview themeId={themeId} variantId={variantId!} invitation={sample} />;
 
   return (
     <>
@@ -186,8 +184,8 @@ export default async function PreviewPage({
                 one("minimal") === "1"
                   ? minimalData(eventType, one("salam"))
                   : one("ref") === "1"
-                    ? referenceLike(dummyFor(eventType, manifest.defaultMusic))
-                    : dummyFor(eventType, manifest.defaultMusic),
+                    ? referenceLike(sample)
+                    : sample,
                 one("quote"),
               ),
               one("galeri"),
@@ -201,7 +199,7 @@ export default async function PreviewPage({
         guestName={sanitizeGuestName(sp.to)}
         forceLite={one("lite") === "1"}
         startOpened={one("open") === "1"}
-        wishes={DUMMY_WISHES[eventType]}
+        wishes={wishesWithSampleCouple(DUMMY_WISHES[eventType], themeId)}
         preview
         checkinDemo={one("checkin") === "1"}
       />

@@ -5,6 +5,7 @@ import { shareInfo } from "@/lib/invitations/share";
 import { parseInvitationData } from "@/schemas";
 import { THEME_FONT_CLASS } from "@/themes/fonts.generated";
 import { dummyFor } from "@/themes/_shared/dummy";
+import { withSampleCouple } from "@/themes/_shared/dummy/names";
 import { getManifest, THEME_MANIFESTS } from "@/themes/registry";
 import "@/themes/_shared/runtime/runtime.css";
 import "./checkin.css";
@@ -46,7 +47,7 @@ export default async function CheckinDeskPage({
     const { tema, warna } = await searchParams;
     const manifest = THEME_MANIFESTS.find((m) => m.id === tema) ?? THEME_MANIFESTS[0];
     const variant = manifest.variants.find((v) => v.id === warna) ?? manifest.variants[0];
-    const info = shareInfo(dummyFor(manifest.eventTypes[0]));
+    const info = shareInfo(withSampleCouple(dummyFor(manifest.eventTypes[0]), manifest.id));
     return (
       <div
         data-inv-root
