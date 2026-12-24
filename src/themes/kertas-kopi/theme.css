@@ -1,0 +1,399 @@
+/*
+ * Kertas Kopi — bagian gelap & kertas krem bergantian dengan tepi sobek.
+ *
+ * Nada per section: .kk-dark / .kk-cream (section milik tema) dan daftar
+ * section default di bawah. Tiap section mulai 17px lebih tinggi (menimpa
+ * section sebelumnya) dan tepi atasnya dipotong mask tepi sobek
+ * (art/tear.svg) → sobekan terlihat bila warna kedua section berbeda.
+ * Mask dipakai pada section sendiri (bukan pseudo-element yang menjorok ke
+ * luar) karena section default memakai content-visibility (paint containment).
+ */
+
+/* Pembatas bunga kerangka Basic tidak dipakai */
+.inv-basic[data-theme="kertas-kopi"] [data-inv-section] + [data-inv-section]::before,
+.inv-basic[data-theme="kertas-kopi"] [data-inv-section] + [data-inv-section]::after {
+  content: none;
+}
+
+[data-theme="kertas-kopi"] {
+  --kk-tear: url("./art/tear.svg");
+  --kk-tear-h: 18px;
+}
+
+/* ---- Nada section ---- */
+[data-theme="kertas-kopi"] .kk-cream,
+[data-theme="kertas-kopi"]
+  :is(
+    .inv-section-hitungMundur,
+    .inv-section-dressCode,
+    .inv-section-loveStory,
+    .inv-section-cerita,
+    .inv-section-rsvp,
+    .inv-section-ucapan,
+    .inv-section-maps
+  ) {
+  --kk-sec: var(--inv-kk-cream);
+  background: var(--kk-sec) !important;
+  color: var(--inv-text);
+}
+[data-theme="kertas-kopi"] .kk-dark,
+[data-theme="kertas-kopi"]
+  :is(.inv-section-profil, .inv-section-ayat, .inv-section-galeri, .inv-section-amplop) {
+  --kk-sec: var(--inv-kk-dark);
+  --inv-text: var(--inv-kk-on-dark);
+  --inv-text-muted: var(--inv-kk-on-dark-soft);
+  --inv-title: var(--inv-kk-on-dark);
+  --inv-kicker: var(--inv-kk-on-dark-soft);
+  --inv-accent: var(--inv-kk-on-dark-soft);
+  --inv-surface: var(--inv-kk-dark-2);
+  --inv-surface-text: var(--inv-kk-on-dark);
+  --inv-primary: var(--inv-kk-on-dark);
+  --inv-primary-text: var(--inv-kk-dark);
+  --inv-border: color-mix(in srgb, var(--inv-kk-on-dark) 24%, transparent);
+  background: var(--kk-sec) !important;
+  color: var(--inv-text);
+}
+
+/* ---- Tepi sobek antar-section ---- */
+[data-theme="kertas-kopi"] [data-inv-section] + [data-inv-section] {
+  margin-top: calc(1px - var(--kk-tear-h));
+  -webkit-mask:
+    var(--kk-tear) 0 0 / 240px var(--kk-tear-h) repeat-x,
+    linear-gradient(#000 0 0) 0 calc(var(--kk-tear-h) - 1px) / 100% 100% no-repeat;
+  mask:
+    var(--kk-tear) 0 0 / 240px var(--kk-tear-h) repeat-x,
+    linear-gradient(#000 0 0) 0 calc(var(--kk-tear-h) - 1px) / 100% 100% no-repeat;
+}
+/* Sobekan bergeser tiap section agar tidak tampak berulang sama */
+[data-theme="kertas-kopi"] [data-inv-section]:nth-child(odd) + [data-inv-section] {
+  -webkit-mask-position:
+    -97px 0,
+    0 calc(var(--kk-tear-h) - 1px);
+  mask-position:
+    -97px 0,
+    0 calc(var(--kk-tear-h) - 1px);
+}
+
+/* Sobekan di dalam section (pembuka → kertas, tempat → susunan acara) */
+[data-theme="kertas-kopi"] .kk-tear {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(1px - var(--kk-tear-h));
+  height: var(--kk-tear-h);
+  -webkit-mask: var(--kk-tear) -41px 0 / 240px 100% repeat-x;
+  mask: var(--kk-tear) -41px 0 / 240px 100% repeat-x;
+  pointer-events: none;
+}
+[data-theme="kertas-kopi"] .kk-tear-cream {
+  background: var(--inv-kk-cream);
+}
+[data-theme="kertas-kopi"] .kk-tear-dark {
+  background: var(--inv-kk-dark);
+}
+
+/* ---- Foto gelap (sampul, pembuka, penutup) ---- */
+[data-theme="kertas-kopi"] .kk-hero {
+  background: var(--inv-kk-dark);
+  color: var(--inv-kk-on-dark);
+}
+[data-theme="kertas-kopi"] .kk-photo {
+  position: absolute;
+  inset: 0;
+}
+[data-theme="kertas-kopi"] .kk-photo-img {
+  filter: grayscale(1) contrast(1.06) brightness(0.94);
+}
+[data-theme="kertas-kopi"] .kk-photo-empty {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 60% at 50% 38%, var(--inv-kk-dark-2) 0%, transparent 70%),
+    var(--inv-kk-dark);
+}
+/* tanpa foto: bingkai garis tipis + hati kecil agar latar gelap tidak polos */
+[data-theme="kertas-kopi"] .kk-photo-empty::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border: 1px solid color-mix(in srgb, var(--inv-kk-on-dark) 22%, transparent);
+  border-radius: 999px 999px 0.6rem 0.6rem;
+}
+[data-theme="kertas-kopi"] .kk-photo-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--inv-kk-dark) 62%, transparent) 0%,
+      transparent 24%,
+      transparent 44%,
+      color-mix(in srgb, var(--inv-kk-dark) 82%, transparent) 76%,
+      var(--inv-kk-dark) 100%
+    ),
+    linear-gradient(var(--inv-kk-photo-tint), var(--inv-kk-photo-tint));
+}
+[data-theme="kertas-kopi"] .kk-closing .kk-photo-shade {
+  background:
+    linear-gradient(
+      180deg,
+      var(--inv-kk-dark) 0%,
+      transparent 26%,
+      transparent 50%,
+      color-mix(in srgb, var(--inv-kk-dark) 88%, transparent) 86%,
+      var(--inv-kk-dark) 100%
+    ),
+    linear-gradient(var(--inv-kk-photo-tint), var(--inv-kk-photo-tint));
+}
+[data-theme="kertas-kopi"] .kk-hero-kicker {
+  font-family: var(--inv-font-display);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+[data-theme="kertas-kopi"] .kk-names {
+  font-family: var(--inv-font-script);
+  font-size: min(4.6rem, 19vw);
+  font-weight: 400;
+  line-height: 0.95;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.35);
+  overflow-wrap: anywhere;
+}
+[data-theme="kertas-kopi"] .kk-names-2 {
+  padding-left: 0.9em;
+}
+[data-theme="kertas-kopi"] .kk-names-one {
+  font-size: min(3.7rem, 15vw);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+[data-theme="kertas-kopi"] .kk-hero-date {
+  font-family: var(--inv-font-display);
+  font-size: 1.55rem;
+  letter-spacing: 0.16em;
+}
+[data-theme="kertas-kopi"] .kk-guest {
+  font-size: 0.85rem;
+  color: var(--inv-kk-on-dark-soft);
+}
+[data-theme="kertas-kopi"] .kk-guest :is(strong, b, p:last-child) {
+  color: var(--inv-kk-on-dark);
+}
+[data-theme="kertas-kopi"] .kk-btn-light {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0.65rem 1.7rem;
+  border-radius: 999px;
+  background: var(--inv-kk-on-dark);
+  color: var(--inv-kk-dark);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: transform 0.15s ease;
+}
+[data-theme="kertas-kopi"] .kk-btn-light:active {
+  transform: scale(0.97);
+}
+[data-theme="kertas-kopi"] .kk-scroll {
+  font-size: 0.68rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--inv-kk-on-dark-soft);
+}
+[data-theme="kertas-kopi"] .kk-bob {
+  animation: kk-bob 1.8s ease-in-out infinite;
+}
+@keyframes kk-bob {
+  50% {
+    transform: translateY(5px);
+  }
+}
+[data-theme="kertas-kopi"] .kk-enter {
+  animation: kk-enter 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes kk-enter {
+  from {
+    transform: translateY(16px);
+  }
+}
+[data-theme="kertas-kopi"][data-lite] .kk-bob,
+[data-theme="kertas-kopi"][data-lite] .kk-enter {
+  animation: none;
+}
+
+/* ---- Tipografi isi ---- */
+[data-theme="kertas-kopi"] .kk-script-title,
+[data-theme="kertas-kopi"] .inv-title {
+  font-family: var(--inv-font-script);
+  font-size: 2.7rem;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--inv-title);
+}
+[data-theme="kertas-kopi"] .kk-kicker,
+[data-theme="kertas-kopi"] .inv-kicker {
+  font-size: 0.68rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--inv-kicker);
+}
+[data-theme="kertas-kopi"] .kk-small {
+  font-size: 0.85rem;
+}
+[data-theme="kertas-kopi"] .kk-soft {
+  color: var(--inv-text-muted);
+}
+[data-theme="kertas-kopi"] .kk-rule {
+  width: 8rem;
+  height: 1px;
+  background: var(--inv-border);
+}
+[data-theme="kertas-kopi"] .kk-rule-heart {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 10rem;
+  height: auto;
+  background: none;
+  color: var(--inv-accent);
+}
+[data-theme="kertas-kopi"] .kk-rule-heart::before,
+[data-theme="kertas-kopi"] .kk-rule-heart::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--inv-border);
+}
+[data-theme="kertas-kopi"] .inv-btn {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+[data-theme="kertas-kopi"] .inv-card {
+  box-shadow: 0 0 0 1px var(--inv-border);
+}
+
+/* ---- Kalender ---- */
+[data-theme="kertas-kopi"] .kk-cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 0.35rem;
+  max-width: 19.5rem;
+}
+[data-theme="kertas-kopi"] .kk-cal-head {
+  padding-bottom: 0.4rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--inv-text-muted);
+}
+[data-theme="kertas-kopi"] .kk-cal-day {
+  position: relative;
+  display: grid;
+  height: 2.3rem;
+  place-items: center;
+  font-family: var(--inv-font-display);
+  font-size: 1.12rem;
+  font-variant-numeric: lining-nums;
+}
+[data-theme="kertas-kopi"] .kk-cal-mark {
+  font-weight: 700;
+  color: var(--inv-title);
+}
+[data-theme="kertas-kopi"] .kk-cal-heart {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.75rem;
+  height: 2.5rem;
+  translate: -50% -46%;
+  color: var(--inv-accent);
+}
+[data-theme="kertas-kopi"] .kk-cd {
+  padding: 0.75rem 0 0.6rem;
+  border-radius: 0.7rem;
+  background: var(--inv-kk-cream-2);
+  box-shadow: 0 0 0 1px var(--inv-border);
+  text-align: center;
+}
+
+/* ---- Tempat & susunan acara ---- */
+[data-theme="kertas-kopi"] .kk-venue {
+  font-family: var(--inv-font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--inv-title);
+}
+[data-theme="kertas-kopi"] .kk-timeline {
+  position: relative;
+  max-width: 17.5rem;
+  text-align: left;
+}
+[data-theme="kertas-kopi"] .kk-timeline::before {
+  content: "";
+  position: absolute;
+  left: 1.4rem;
+  top: 1.2rem;
+  bottom: 1.2rem;
+  width: 1px;
+  background: var(--inv-border);
+}
+[data-theme="kertas-kopi"] .kk-tl-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.6rem 0;
+}
+[data-theme="kertas-kopi"] .kk-tl-icon {
+  display: grid;
+  flex: none;
+  width: 2.8rem;
+  height: 2.8rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--inv-kk-dark);
+  box-shadow: 0 0 0 1px var(--inv-border);
+  color: var(--inv-kk-on-dark);
+}
+[data-theme="kertas-kopi"] .kk-tl-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+[data-theme="kertas-kopi"] .kk-tl-time {
+  font-family: var(--inv-font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+[data-theme="kertas-kopi"] .kk-tl-name {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+[data-theme="kertas-kopi"] .kk-tl-meta {
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  color: var(--inv-text-muted);
+}
+
+/* ---- Penutup ---- */
+[data-theme="kertas-kopi"] .kk-sign {
+  font-family: var(--inv-font-script);
+  font-size: 2.9rem;
+  line-height: 1.15;
+  color: var(--inv-title);
+  overflow-wrap: anywhere;
+}
+[data-theme="kertas-kopi"] .kk-farewell {
+  font-family: var(--inv-font-script);
+  font-size: 2.9rem;
+  line-height: 1.1;
+  color: var(--inv-kk-on-dark);
+  text-shadow: 0 2px 16px rgb(0 0 0 / 0.4);
+}

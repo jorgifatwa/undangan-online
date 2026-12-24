@@ -280,6 +280,10 @@ Tema Basic untuk lamaran & syukuran. **Tidak ada aset pihak ketiga**: semua orna
 
 Tema Basic untuk reuni & event komunitas. **Tidak ada aset pihak ketiga**: semua ornamen (untaian bendera segitiga, bintang, konfeti, pita berliku, bingkai polaroid, pita spiral, pembatas bendera mini, ubin konfeti sampul) digambar sendiri sebagai SVG lapisan hitam oleh `scripts/temu-riang-ornaments.mjs` → `src/themes/temu-riang/ornaments/*.svg`, diwarnai token `--inv-orn-*` (CSS mask). Font OFL dari `_fonts/` (Caveat Brush, Alata, DM Sans, Amiri). Data contoh tanpa foto.
 
+## Kertas Kopi (referensi Pinterest, bukan milik pemilik)
+
+Tema Basic untuk semua jenis acara. Tata letak & suasana (bagian gelap foto hitam-putih bergantian dengan kertas krem, kalender bulan acara, susunan acara berikon) terinspirasi mockup undangan dari Pinterest yang **bukan milik pemilik** → hanya pola yang ditiru; **tidak ada aset pihak ketiga**. Tepi kertas sobek digambar prosedural oleh `scripts/kertas-kopi-art.mjs` → `src/themes/kertas-kopi/art/tear.svg` (CSS mask); hati, panah, dan 11 ikon garis waktu (cincin, gelas, makan, kamera, kubah, kue, orang, hadiah, musik, rumah, kilau) digambar sendiri sebagai SVG di `sections/parts.tsx`. Foto orang di mockup tidak dipakai; foto contoh = foto placeholder pengguna (efek hitam-putih via CSS). Font OFL dari `_fonts/` (Great Vibes, Cormorant, Lora, Amiri).
+
 ## Gapura Senja (tanpa referensi)
 
 Tema kelas 3D untuk pernikahan. **Tidak ada aset pihak ketiga**: semua gambar adegan (dua bentuk gapura berukir dengan lapisan badan/ukiran/bunga, semak bunga, lentera gantung, kelopak) digambar sendiri sebagai SVG lapisan hitam oleh `scripts/gapura-senja-art.mjs` → `src/themes/gapura-senja/art/*.svg`, diwarnai token `--inv-gs-*` (CSS mask). Langit, lantai, karpet, cahaya, dan bintang berupa gradien CSS. Adegan 3D murni CSS (tanpa WebGL/pustaka). Font OFL dari `_fonts/` (Great Vibes, Marcellus, Mulish, Amiri). Foto contoh = foto placeholder pengguna.

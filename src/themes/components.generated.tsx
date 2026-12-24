@@ -8,6 +8,7 @@ import type { ThemeProps } from "./types";
 export const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
   "gapura-senja": dynamic(() => import("./gapura-senja")),
   "kayon-jawi": dynamic(() => import("./kayon-jawi")),
+  "kertas-kopi": dynamic(() => import("./kertas-kopi")),
   "kisah-piksel": dynamic(() => import("./kisah-piksel")),
   "kliping-merah": dynamic(() => import("./kliping-merah")),
   "klise-hitam": dynamic(() => import("./klise-hitam")),
