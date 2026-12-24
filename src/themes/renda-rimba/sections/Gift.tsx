@@ -2,6 +2,9 @@
 
 import Image from "next/image";
 
+import { coupleWords, isGroupEvent } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
+
 import { useCopy, whatsappLink } from "../../_shared/hooks";
 import { DriedBouquet, GiftBox, Sparkles } from "../../_shared/ornaments";
 import { useInvitation } from "../../_shared/runtime/context";
@@ -63,6 +66,7 @@ export function RendaGift() {
   const copy = useCopy();
   const g = inv.data.gift;
   if (!g) return null;
+  const fee = g.mode === "fee" && isGroupEvent(inv.eventType);
 
   return (
     <Section id="amplop" minHeight={480} z={1} threshold={0.15} style={{ paddingBottom: u(40) }}>
@@ -94,8 +98,16 @@ export function RendaGift() {
       />
 
       <div style={{ position: "relative", paddingTop: u(38), textAlign: "center" }}>
-        <h2 data-a="up" style={txt(F.elegant, 42, 1.25)}>
-          Wedding Gift
+        {/* Parisienne disubset untuk "Wedding Gift" → judul lain memakai Great Vibes */}
+        <h2
+          data-a="up"
+          style={inv.eventType === "WEDDING" ? txt(F.elegant, 42, 1.25) : txt(F.script, 42, 1.25)}
+        >
+          {fee
+            ? "Iuran / HTM"
+            : isCouple(inv)
+              ? `${coupleWords(inv.eventType).en} Gift`
+              : "Tanda Kasih"}
         </h2>
         <div
           data-a="zoom"
@@ -221,7 +233,7 @@ export function RendaGift() {
       {g.confirmContacts.length > 0 && (
         <div data-a="up" style={{ textAlign: "center", marginTop: u(8) }}>
           <p style={{ ...txt(F.sans, 11.5, 1.4, { weight: 300 }), marginBottom: u(10) }}>
-            Konfirmasi pengiriman hadiah:
+            {fee ? "Konfirmasi pembayaran iuran:" : "Konfirmasi pengiriman hadiah:"}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: u(10) }}>
             {g.confirmContacts.map((c) => (

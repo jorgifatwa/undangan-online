@@ -3,9 +3,12 @@
 import Image from "next/image";
 
 import { couple, displayFullName, parentsLines } from "../../_shared/format";
+import { whatsappLink } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
+import type { Photo } from "@/schemas/common";
 import type { Person } from "@/schemas/wedding";
 import { instagramUrl } from "@/lib/links";
+import { isCouple } from "@/schemas/sections";
 import { paperCard } from "../art/Ornaments";
 import { EnterGroup, F, Section, txt, u } from "../canvas";
 
@@ -21,6 +24,8 @@ import { EnterGroup, F, Section, txt, u } from "../canvas";
  * Catatan: `position: fixed` tidak bisa dipakai — kanvas memakai
  * container-type (containment) sehingga fixed terkunci ke kanvas; sticky +
  * `overflow: clip` (bukan hidden) tetap menempel pada area gulir.
+ * Reuni & komunitas: satu panel "The / HOSTS" berisi nama kelompok, foto
+ * kelompok, dan pil WhatsApp panitia.
  */
 const PANEL_H = 940;
 const CARD_TOP = 250;
@@ -28,15 +33,83 @@ const CARD_W = 180;
 const CARD_H = 440;
 
 function Person({ p, role }: { p: Person; role: "BRIDE" | "GROOM" }) {
-  const name = displayFullName(p);
   const parents = parentsLines(
     p.childOrder,
     p.father,
     p.mother,
     role === "BRIDE" ? "Putri dari" : "Putra dari",
   );
-  const ig = instagramUrl(p.instagram);
-  const photo = p.photo;
+  return (
+    <Panel
+      label={role}
+      name={displayFullName(p)}
+      photo={p.photo}
+      parents={parents}
+      instagram={p.instagram}
+    />
+  );
+}
+
+/** Pil WhatsApp panitia (gaya pil Instagram kartu profil). */
+export function WaPill({
+  c,
+  style,
+}: {
+  c: { name: string; phone: string };
+  style?: React.CSSProperties;
+}) {
+  return (
+    <a
+      href={whatsappLink(c.phone)}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: u(5),
+        padding: `${u(4)} ${u(10)}`,
+        border: "1px solid rgb(74 63 60 / 0.45)",
+        borderRadius: 999,
+        ...txt(F.sans, 8.4, 1.2, { color: "var(--inv-maroon)", align: "left" }),
+        textDecoration: "none",
+        pointerEvents: "auto",
+        maxWidth: "100%",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+        ...style,
+      }}
+    >
+      <svg aria-hidden viewBox="0 0 24 24" style={{ width: u(9), height: u(9), flexShrink: 0 }}>
+        <path
+          fill="currentColor"
+          d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7a11.6 11.6 0 0 1-4.6-4c-.3-.5-1-1.5-1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.3Z"
+        />
+      </svg>
+      <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{c.name}</span>
+    </a>
+  );
+}
+
+function Panel({
+  label,
+  name,
+  photo,
+  parents,
+  instagram,
+  contacts = [],
+  single = false,
+}: {
+  label: string;
+  name: string;
+  photo?: Photo;
+  parents?: { lead: string; names: string } | null;
+  instagram?: string;
+  contacts?: readonly { name: string; phone: string }[];
+  /** satu kartu kertas lebar tanpa kartu foto (kelompok tanpa foto) */
+  single?: boolean;
+}) {
+  const ig = instagramUrl(instagram);
   const pos = photo ? `${photo.focusX ?? 50}% ${photo.focusY ?? 30}%` : undefined;
   return (
     <div
@@ -93,11 +166,11 @@ function Person({ p, role }: { p: Person; role: "BRIDE" | "GROOM" }) {
         <div
           data-a="drop"
           style={{
-            width: u(CARD_W),
+            width: u(single ? CARD_W * 2 + 15 : CARD_W),
             height: u(CARD_H),
             ...paperCard(),
             boxShadow: `0 ${u(4)} ${u(14)} rgb(0 0 0 / 0.22)`,
-            padding: `${u(18)} ${u(8)} ${u(22)} ${u(8)}`,
+            padding: single ? `${u(22)} ${u(20)} ${u(26)}` : `${u(18)} ${u(8)} ${u(22)} ${u(8)}`,
             ["--drop-r" as string]: "-4deg",
             display: "flex",
             flexDirection: "column",
@@ -122,7 +195,7 @@ function Person({ p, role }: { p: Person; role: "BRIDE" | "GROOM" }) {
                 transformOrigin: "0 0",
               }}
             >
-              {role}
+              {label}
             </p>
           </div>
           <div style={{ marginTop: "auto" }}>
@@ -170,41 +243,67 @@ function Person({ p, role }: { p: Person; role: "BRIDE" | "GROOM" }) {
                   whiteSpace: "nowrap",
                 }}
               >
-                @{p.instagram}
+                @{instagram}
               </a>
+            )}
+            {contacts.length > 0 && (
+              <div style={{ marginTop: u(14) }}>
+                <p
+                  style={{
+                    ...txt(F.sans, 7.6, 1.4, { color: "#4a3f3c", align: "left", ls: 0.6 }),
+                    paddingLeft: u(2),
+                  }}
+                >
+                  Info &amp; konfirmasi panitia:
+                </p>
+                <div style={{ display: "grid", gap: u(6), marginTop: u(6), justifyItems: "start" }}>
+                  {contacts.map((c) => (
+                    <WaPill key={c.phone} c={c} />
+                  ))}
+                </div>
+              </div>
             )}
           </div>
         </div>
 
-        {/* kartu foto berbingkai kertas */}
-        <div
-          data-a="drop"
-          style={{
-            width: u(CARD_W),
-            height: u(CARD_H),
-            ...paperCard(),
-            boxShadow: `0 ${u(4)} ${u(14)} rgb(0 0 0 / 0.22)`,
-            padding: u(10),
-            ["--d" as string]: "0.2s",
-            ["--drop-r" as string]: "4deg",
-          }}
-        >
-          <div
-            className="sm-dev"
-            style={{ position: "relative", width: "100%", height: "100%", background: "#d9d6d0" }}
-          >
-            {photo && (
-              <Image
-                src={photo.url}
-                alt={photo.alt ?? name}
-                fill
-                // kotak tinggi-sempit: foto potret di-"cover" melebar ±2× lebar kotak
-                sizes="(max-width: 440px) 84vw, 370px"
-                style={{ objectFit: "cover", objectPosition: pos }}
-              />
-            )}
-          </div>
-        </div>
+        {!single && (
+          <>
+            {/* kartu foto berbingkai kertas */}
+            <div
+              data-a="drop"
+              style={{
+                width: u(CARD_W),
+                height: u(CARD_H),
+                ...paperCard(),
+                boxShadow: `0 ${u(4)} ${u(14)} rgb(0 0 0 / 0.22)`,
+                padding: u(10),
+                ["--d" as string]: "0.2s",
+                ["--drop-r" as string]: "4deg",
+              }}
+            >
+              <div
+                className="sm-dev"
+                style={{
+                  position: "relative",
+                  width: "100%",
+                  height: "100%",
+                  background: "#d9d6d0",
+                }}
+              >
+                {photo && (
+                  <Image
+                    src={photo.url}
+                    alt={photo.alt ?? name}
+                    fill
+                    // kotak tinggi-sempit: foto potret di-"cover" melebar ±2× lebar kotak
+                    sizes="(max-width: 440px) 84vw, 370px"
+                    style={{ objectFit: "cover", objectPosition: pos }}
+                  />
+                )}
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -212,7 +311,24 @@ function Person({ p, role }: { p: Person; role: "BRIDE" | "GROOM" }) {
 
 export function SuratMarunCouple() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
+  if (!isCouple(inv)) {
+    const c = inv.data.celebrant;
+    const contacts =
+      inv.eventType === "REUNI" || inv.eventType === "KOMUNITAS" ? inv.data.organizers : [];
+    return (
+      <Section id="profil" groups>
+        <EnterGroup threshold={0.3}>
+          <Panel
+            label="HOSTS"
+            name={c.name}
+            photo={c.photo ?? inv.data.gallery[0]}
+            contacts={contacts}
+            single={!(c.photo ?? inv.data.gallery[0])}
+          />
+        </EnterGroup>
+      </Section>
+    );
+  }
   const d = inv.data;
   const [a, b] = couple(d);
   const role = (p: typeof a) => (p === d.bride ? "BRIDE" : "GROOM");

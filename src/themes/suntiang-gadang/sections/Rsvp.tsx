@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { firstEvent } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
+import { isCouple } from "@/schemas/sections";
 
 import { useInvitation } from "../../_shared/runtime/context";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
@@ -53,7 +54,7 @@ export function SuntiangGadangRsvp() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<{ text: string; soft: boolean } | null>(null);
   const [sent, setSent] = useState<Att | null>(null);
-  if (inv.eventType !== "WEDDING") return null;
+  const pair = isCouple(inv);
   const ev = inv.data.events.length ? firstEvent(inv.data.events) : null;
 
   const submit = async (e: React.FormEvent) => {
@@ -139,8 +140,12 @@ export function SuntiangGadangRsvp() {
               >
                 Tarimo kasih, <strong>{name.trim()}</strong>!{" "}
                 {sent === "HADIR"
-                  ? "Sampai jumpa di hari baralek kami."
-                  : "Doa baikmu sudah lebih dari cukup bagi kami."}
+                  ? pair
+                    ? `Sampai jumpa di hari ${inv.eventType === "LAMARAN" ? "maminang" : "baralek"} kami.`
+                    : "Sampai jumpa di hari pertemuan!"
+                  : pair
+                    ? "Doa baikmu sudah lebih dari cukup bagi kami."
+                    : "Semoga kita bisa berjumpa di lain kesempatan."}
               </p>
             ) : (
               <form onSubmit={submit} className="sg-font-body space-y-4">
@@ -183,7 +188,11 @@ export function SuntiangGadangRsvp() {
                   </span>
                   <textarea
                     rows={3}
-                    placeholder="Tulis ucapan & doa terbaikmu…"
+                    placeholder={
+                      pair
+                        ? "Tulis ucapan & doa terbaikmu…"
+                        : "Tulis pesan untuk panitia & kawan-kawan…"
+                    }
                     value={msg}
                     maxLength={1000}
                     onChange={(e) => setMsg(e.target.value)}

@@ -15,7 +15,7 @@ export const manifest = {
     "Hutan tropis dan renda putih: pintu daun yang terbuka, bingkai scallop, piringan hitam, polaroid, dan bunga anthurium.",
   category: "elegan",
   tier: "premium",
-  eventTypes: ["WEDDING"],
+  eventTypes: ["WEDDING", "LAMARAN", "REUNI", "KOMUNITAS"],
   price: 50_000,
   variants: RENDA_VARIANTS,
   // pemutar musik ada di kartu ayat
@@ -25,6 +25,7 @@ export const manifest = {
     "ayat",
     "hitungMundur",
     "profil",
+    "cerita",
     "acara",
     "loveStory",
     "dressCode",

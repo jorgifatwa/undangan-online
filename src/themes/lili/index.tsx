@@ -13,6 +13,7 @@ import { LiliEvent } from "./sections/Event";
 import { LiliDressCode } from "./sections/Extras";
 import { LiliGallery } from "./sections/Gallery";
 import { LiliGift } from "./sections/Gift";
+import { LiliStory } from "./sections/Group";
 import { LiliLoveStory } from "./sections/LoveStory";
 import { LiliHero } from "./sections/Hero";
 import { LiliSalam } from "./sections/Salam";
@@ -42,6 +43,7 @@ const definition: ThemeDefinition = {
     amplop: LiliGift,
     galeri: LiliGallery,
     loveStory: LiliLoveStory,
+    cerita: LiliStory,
     ucapan: LiliWishes,
     dressCode: LiliDressCode,
     penutup: LiliClosing,

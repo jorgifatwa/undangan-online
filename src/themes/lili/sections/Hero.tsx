@@ -1,10 +1,13 @@
 "use client";
 
 import { eventStart, firstEvent } from "@/lib/datetime";
+import { coupleWords } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, shortName } from "../../_shared/format";
 import { useCountdown } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { BrushBox } from "../art/BrushBox";
 import { HeroFrame } from "../art/HeroFrame";
 import { paperBg } from "../art/textures";
@@ -29,13 +32,15 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export function LiliHero() {
   const { inv } = useInvitation();
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
+  const d = isCouple(inv) ? inv.data : null;
   const event = firstEvent(inv.data.events);
   const cd = useCountdown(eventStart(event));
   const [a, b] = d ? couple(d) : [null, null];
-  const names = `${a ? shortName(a) : ""}|${b ? shortName(b) : ""}`;
+  // acara kelompok: judul = jenis acara (mis. "Reuni Akbar"), nama = penyelenggara
+  const { kicker, title } = useInvitationTitle();
+  const names = d ? `${a ? shortName(a) : ""}|${b ? shortName(b) : ""}` : title;
   const namesRef = useFit<HTMLHeadingElement>(names);
-  const photo = d?.photos.cover;
+  const photo = d ? d.photos.cover : !isCouple(inv) ? inv.data.celebrant.photo : undefined;
   const values = [cd.days, cd.hours, cd.minutes, cd.seconds];
   const passed = cd.ready && cd.done;
 
@@ -56,16 +61,26 @@ export function LiliHero() {
         data-a="write"
         style={{
           ...box(0, 12, 430),
-          ...txt(F.hand, 37, 1.3, { color: "var(--inv-ink)", ls: 1.2 }),
+          // Sacramento disubset hanya untuk "The Wedding" → teks lain memakai Pinyon Script
+          ...(inv.eventType === "WEDDING"
+            ? txt(F.hand, 37, 1.3, { color: "var(--inv-ink)", ls: 1.2 })
+            : txt(F.script, 40, 1.3, { color: "var(--inv-ink)" })),
           ["--d" as string]: "0.15s",
         }}
       >
-        The Wedding
+        {isCouple(inv) ? `The ${coupleWords(inv.eventType).en}` : kicker}
       </p>
 
       {/* foto + bingkai */}
       <div data-a="zoom" style={{ ...box(0, 0, 430, 763), ["--d" as string]: "0.6s" }}>
-        <HeroFrame l={FRAME.l} t={FRAME.t} w={FRAME_W} photo={photo} alt="Foto pasangan" priority />
+        <HeroFrame
+          l={FRAME.l}
+          t={FRAME.t}
+          w={FRAME_W}
+          photo={photo}
+          alt={d ? "Foto pasangan" : title}
+          priority
+        />
       </div>
 
       {/* nama */}
@@ -84,8 +99,15 @@ export function LiliHero() {
           ["--d" as string]: "0.95s",
         }}
       >
-        {a ? shortName(a) : ""} <span style={{ fontFamily: F.amp, fontSize: "0.92em" }}>&amp;</span>{" "}
-        {b ? shortName(b) : ""}
+        {d ? (
+          <>
+            {a ? shortName(a) : ""}{" "}
+            <span style={{ fontFamily: F.amp, fontSize: "0.92em" }}>&amp;</span>{" "}
+            {b ? shortName(b) : ""}
+          </>
+        ) : (
+          title
+        )}
       </h2>
       <p
         data-a
@@ -95,7 +117,9 @@ export function LiliHero() {
           ["--d" as string]: "1.1s",
         }}
       >
-        Your presence will make our special day even more meaningful
+        {d
+          ? "Your presence will make our special day even more meaningful"
+          : "Your presence will make this gathering even more meaningful"}
       </p>
 
       {/* hitung mundur */}
@@ -111,10 +135,13 @@ export function LiliHero() {
               justifyContent: "center",
             }}
           >
-            Hari bahagia telah tiba
+            {d ? "Hari bahagia telah tiba" : "Saatnya berkumpul!"}
           </p>
         ) : (
-          <div role="timer" aria-label="Hitung mundur menuju hari bahagia">
+          <div
+            role="timer"
+            aria-label={d ? "Hitung mundur menuju hari bahagia" : "Hitung mundur menuju hari acara"}
+          >
             {/* satu baris "543:23:20:01" seperti desain (angka gaya lama Playfair) */}
             <p
               style={{

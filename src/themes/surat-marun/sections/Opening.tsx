@@ -3,9 +3,12 @@
 import Image from "next/image";
 
 import { firstEvent } from "@/lib/datetime";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
+import { occasionDecor } from "../occasion";
 import { quiltCard, StitchFrame } from "../art/Ornaments";
 import rendaOval from "../art/renda-oval.webp";
 import { F, Section, txt, u } from "../canvas";
@@ -16,6 +19,9 @@ import { F, Section, txt, u } from "../canvas";
  * ("LOVE LOCKED"); ayat (terjemahan); renda oval rajut (art/renda-oval.webp,
  * gambar dari pemilik, tulisan aslinya dihapus) berisi nama; "The honour of
  * your presence is requested at the wedding of".
+ * Lamaran: "Engaged" & "the engagement of". Reuni & komunitas: "Together",
+ * nama kelompok di renda, "Together / Again", ayat hanya bila diisi, lalu teks
+ * pembuka jenis acara.
  */
 const DEFAULT_AYAT =
   "And of His signs is that He created for you from yourselves mates that you may find tranquillity in them; and He placed between you affection and mercy. Indeed in that are signs for a people who give thought.";
@@ -27,15 +33,28 @@ const caps = (size: number, ls = 2.4): React.CSSProperties => ({
 
 export function SuratMarunOpening() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
+  const opening = useThemeCopy("opening");
+  const decor = occasionDecor(inv);
   const d = inv.data;
-  const [a, b] = couple(d);
   const ev = firstEvent(d.events);
   const [y, m, day] = ev.date.split("-");
-  const photo1 = d.photos.strip[0] ?? d.photos.cover;
-  const photo2 = d.photos.strip[1] ?? d.photos.cover;
+  let photo1, photo2;
+  let names: string;
+  if (isCouple(inv)) {
+    const [a, b] = couple(inv.data);
+    photo1 = inv.data.photos.strip[0] ?? inv.data.photos.cover;
+    photo2 = inv.data.photos.strip[1] ?? inv.data.photos.cover;
+    names = `${shortName(a)} & ${shortName(b)}`;
+  } else {
+    photo1 = inv.data.celebrant.photo ?? d.gallery[0];
+    photo2 = d.gallery[1] ?? d.gallery[0] ?? inv.data.celebrant.photo;
+    names = decor.group ? decor.title : inv.data.celebrant.name;
+  }
   const q = d.quote;
-  const ayat = q?.translation ?? DEFAULT_AYAT;
+  // ayat bawaan (QS Ar-Rum 21) khusus pasangan
+  const ayat = q?.translation ?? (decor.group ? undefined : DEFAULT_AYAT);
+  const word = decor.group ? "Together" : decor.lamaran ? "Engaged" : "Married";
+  const of = decor.group ? `the ${decor.noun.toLowerCase()} of` : decor.kicker.toLowerCase();
 
   return (
     <Section id="ayat" style={{ paddingBottom: u(56) }}>
@@ -46,7 +65,8 @@ export function SuratMarunOpening() {
           position: "relative",
           width: u(306),
           height: u(406),
-          paddingTop: u(72),
+          // tanpa foto kecil: isi kartu digeser ke tengah
+          paddingTop: u(photo1 ? 72 : 134),
           margin: `${u(64)} auto 0`,
           ...quiltCard(10, false),
           textAlign: "center",
@@ -98,7 +118,7 @@ export function SuratMarunOpening() {
             ["--d" as string]: "0.5s",
           }}
         >
-          Married
+          {word}
         </p>
         <p
           style={{
@@ -123,7 +143,7 @@ export function SuratMarunOpening() {
               lineHeight: 1.3,
             }}
           >
-            {shortName(a)} &amp; {shortName(b)}
+            {names}
           </p>
           <div
             className="sm-dev"
@@ -150,29 +170,31 @@ export function SuratMarunOpening() {
               lineHeight: 1.3,
             }}
           >
-            Love
+            {decor.group ? "Together" : "Love"}
             <br />
-            Locked
+            {decor.group ? "Again" : "Locked"}
           </p>
         </div>
       )}
 
-      <p
-        data-a
-        style={{
-          ...txt(F.serif, 12.4, 1.55, { italic: true, color: "var(--inv-cream)" }),
-          margin: `${u(36)} ${u(70)} 0`,
-          ["--d" as string]: "0.1s",
-        }}
-      >
-        &ldquo;{ayat}&rdquo;
-        {q?.source && (
-          <>
-            <br />
-            <span style={{ fontStyle: "normal", fontSize: "0.85em" }}>— {q.source}</span>
-          </>
-        )}
-      </p>
+      {ayat && (
+        <p
+          data-a
+          style={{
+            ...txt(F.serif, 12.4, 1.55, { italic: true, color: "var(--inv-cream)" }),
+            margin: `${u(36)} ${u(70)} 0`,
+            ["--d" as string]: "0.1s",
+          }}
+        >
+          &ldquo;{ayat}&rdquo;
+          {q?.source && (
+            <>
+              <br />
+              <span style={{ fontStyle: "normal", fontSize: "0.85em" }}>— {q.source}</span>
+            </>
+          )}
+        </p>
+      )}
 
       {/* renda oval rajut (foto, latar transparan) berisi nama */}
       <div
@@ -207,7 +229,7 @@ export function SuratMarunOpening() {
               textTransform: "uppercase",
             }}
           >
-            The wedding of
+            {of}
           </p>
           <p
             style={{
@@ -217,7 +239,7 @@ export function SuratMarunOpening() {
               overflowWrap: "anywhere",
             }}
           >
-            {shortName(a)} &amp; {shortName(b)}
+            {names}
           </p>
         </div>
       </div>
@@ -227,8 +249,21 @@ export function SuratMarunOpening() {
         <br />
         your presence is requested
         <br />
-        at the wedding of
+        at {of}
       </p>
+      {decor.group && (
+        <p
+          data-a
+          style={{
+            ...txt(F.serif, 12.4, 1.6, { italic: true, color: "var(--inv-cream)" }),
+            margin: `${u(26)} ${u(56)} 0`,
+            whiteSpace: "pre-line",
+            ["--d" as string]: "0.2s",
+          }}
+        >
+          {d.greeting?.openingText ?? opening}
+        </p>
+      )}
     </Section>
   );
 }

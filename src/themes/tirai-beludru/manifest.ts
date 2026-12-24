@@ -15,7 +15,7 @@ export const manifest = {
     "Panggung teater: tirai beludru zamrud, amplop bersegel lilin yang terbuka, kartu renda, dan bunga kering.",
   category: "elegan",
   tier: "premium",
-  eventTypes: ["WEDDING"],
+  eventTypes: ["WEDDING", "LAMARAN", "REUNI", "KOMUNITAS"],
   price: 50_000,
   variants: TIRAI_VARIANTS,
   // pilihan ilustrasi bangunan di section acara (gedung kota / rumah)
@@ -26,6 +26,7 @@ export const manifest = {
     "cover",
     "ayat",
     "profil",
+    "cerita",
     "loveStory",
     "acara",
     "hitungMundur",
@@ -42,6 +43,7 @@ export const manifest = {
     "ayat",
     "salam",
     "profil",
+    "cerita",
     "acara",
     "hitungMundur",
     "maps",
@@ -62,14 +64,33 @@ export const manifest = {
       islami:
         "Dengan memohon rahmat & ridho Allah SWT,\nkami mengundang bapak/ibu/saudara/i\nuntuk hadir pada pernikahan:",
       umum: "Dengan penuh sukacita,\nkami mengundang bapak/ibu/saudara/i\nuntuk hadir pada pernikahan:",
+      // teks per baris (tiap baris satu CText di kanvas)
+      lamaran:
+        "Dengan memohon rahmat & ridho Allah SWT,\nkami mengundang bapak/ibu/saudara/i\nuntuk hadir pada acara lamaran:",
+      lamaran_umum:
+        "Dengan penuh sukacita,\nkami mengundang bapak/ibu/saudara/i\nuntuk hadir pada acara lamaran:",
     },
     closing: {
       wedding:
         "Menjadi sebuah kebahagiaan\nbagi kami apabila Bapak/Ibu/Saudara/i\nberkenan hadir dalam hari bahagia kami.\nTerimakasih atas segala ucapan, doa, dan\nperhatian yang diberikan.",
+      lamaran:
+        "Menjadi sebuah kebahagiaan\nbagi kami apabila Bapak/Ibu/Saudara/i\nberkenan hadir dalam acara lamaran kami.\nTerimakasih atas segala ucapan, doa, dan\nperhatian yang diberikan.",
+      reuni:
+        "Kehadiran rekan-rekan\nadalah kebahagiaan bagi kami.\nMari bertemu kembali\ndan mengukir kenangan baru bersama.",
+      komunitas:
+        "Merupakan suatu kehormatan\nbagi kami apabila Bapak/Ibu/Saudara/i\nberkenan hadir dan meramaikan\nacara kami.",
     },
     gift: {
       wedding:
         "Doa restu dan kehadiran Anda merupakan\nkarunia yang sangat berarti bagi kami.\n\nNamun, jika memberi adalah ungkapan tanda kasih,\nAnda dapat memberi melalui dibawah ini.",
+      lamaran:
+        "Doa restu dan kehadiran Anda merupakan\nkarunia yang sangat berarti bagi kami.\n\nNamun, jika memberi adalah ungkapan tanda kasih,\nAnda dapat memberi melalui dibawah ini.",
+      reuni:
+        "Kehadiran rekan-rekan adalah\nhadiah terindah bagi kami.\n\nNamun, bila ingin turut berbagi,\nAnda dapat memberi melalui di bawah ini.",
+      komunitas:
+        "Kehadiran Anda adalah\nhadiah terindah bagi kami.\n\nNamun, bila ingin turut berbagi,\nAnda dapat memberi melalui di bawah ini.",
+      iuran:
+        "Untuk kelancaran acara,\niuran / HTM dapat ditransfer\nmelalui rekening berikut.\n\nMohon konfirmasi kepada panitia\nsetelah transfer.",
     },
   },
   thumbnail: {

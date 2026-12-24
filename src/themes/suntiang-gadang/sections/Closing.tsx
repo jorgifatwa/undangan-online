@@ -3,6 +3,7 @@
 import { useRef } from "react";
 
 import { siteConfig } from "@/lib/site";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
@@ -85,10 +86,15 @@ export function SuntiangGadangClosing() {
     if (walk.current)
       walk.current.style.transform = `translateY(${(24 - 48 * p).toFixed(2)}px) scale(${(1.05 - 0.23 * p).toFixed(4)})`;
   });
-  if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
-  const [a, b] = couple(d);
-  const photo = d.photos?.closing ?? d.photos?.cover ?? d.bride.photo ?? d.groom.photo;
+  const pair = isCouple(inv);
+  const [a, b] = isCouple(inv) ? couple(inv.data) : [null, null];
+  const photo = isCouple(inv)
+    ? (inv.data.photos?.closing ??
+      inv.data.photos?.cover ??
+      inv.data.bride.photo ??
+      inv.data.groom.photo)
+    : (inv.data.closingPhoto ?? inv.data.celebrant.photo ?? d.gallery[0]);
   return (
     <>
       <Section id="penutup" className="min-h-[115svh] bg-[#2a1420] py-16">
@@ -127,22 +133,25 @@ export function SuntiangGadangClosing() {
             />
             <Fireflies items={FLIES_HOUSE} className="inset-0 -top-6" />
           </div>
-          <div className="absolute bottom-[17%] left-[36%] w-[19%]">
-            <div
-              ref={walk}
-              style={{ transformOrigin: "50% 100%", transform: "translateY(24px) scale(1.05)" }}
-            >
-              <Deco
-                src={IMG.pengantinBack}
-                className="h-auto w-full"
-                sizes="(max-width: 480px) 19vw, 92px"
-                style={{
-                  filter:
-                    "brightness(0.62) saturate(0.82) drop-shadow(rgba(255,190,100,0.55) 0px 0px 5px)",
-                }}
-              />
+          {/* pengantin berbaju adat hanya untuk pernikahan */}
+          {inv.eventType === "WEDDING" && (
+            <div className="absolute bottom-[17%] left-[36%] w-[19%]">
+              <div
+                ref={walk}
+                style={{ transformOrigin: "50% 100%", transform: "translateY(24px) scale(1.05)" }}
+              >
+                <Deco
+                  src={IMG.pengantinBack}
+                  className="h-auto w-full"
+                  sizes="(max-width: 480px) 19vw, 92px"
+                  style={{
+                    filter:
+                      "brightness(0.62) saturate(0.82) drop-shadow(rgba(255,190,100,0.55) 0px 0px 5px)",
+                  }}
+                />
+              </div>
             </div>
-          </div>
+          )}
           <Fireflies items={FLIES_SHORE} className="inset-0 top-[55%]" />
         </div>
         <Fade side="top" rgb="243,230,207" className="h-44" />
@@ -168,12 +177,18 @@ export function SuntiangGadangClosing() {
           <RvDivider light d={0.2} className="mt-5" />
           <Rv v="zoom" d={0.4} t={2}>
             <p className="sg-font-caps mt-5 text-[10px] tracking-[0.45em] text-[var(--sg-gold-3)] uppercase">
-              Kami yang berbahagia
+              {pair ? "Kami yang berbahagia" : "Salam hangat, panitia"}
             </p>
             <p className="sg-font-display mt-1 text-4xl font-semibold text-[var(--sg-paper)] [text-shadow:0_2px_14px_rgba(40,0,20,0.7)]">
-              {shortName(a)}{" "}
-              <span className="font-normal text-[var(--sg-gold-3)] italic">&amp;</span>{" "}
-              {shortName(b)}
+              {a && b ? (
+                <>
+                  {shortName(a)}{" "}
+                  <span className="font-normal text-[var(--sg-gold-3)] italic">&amp;</span>{" "}
+                  {shortName(b)}
+                </>
+              ) : (
+                !isCouple(inv) && (inv.data.celebrant.nickname ?? inv.data.celebrant.name)
+              )}
             </p>
           </Rv>
           {photo && (

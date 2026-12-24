@@ -3,12 +3,16 @@
 import Image from "next/image";
 import { useState } from "react";
 
+import { isGroupEvent } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
+
 import { useCopy } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
 import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { IMG } from "../art/img";
-import { Deco, IconCopy, Shuangxi } from "../art/Ornaments";
+import { Deco, Emblem, IconCopy } from "../art/Ornaments";
 import { Angpau } from "../art/Svg.generated";
+import { ContactButton } from "./Couple";
 import { Nampan, ORN, Reveal, TrayHeading } from "../canvas";
 
 /**
@@ -51,6 +55,7 @@ const ENVELOPE: React.CSSProperties = {
 };
 
 function Flap() {
+  const { inv } = useInvitation();
   return (
     <>
       <svg
@@ -84,7 +89,7 @@ function Flap() {
           boxShadow: "0 3px 8px rgb(0 0 0 / 0.45)",
         }}
       >
-        <Shuangxi color="#8f1023" style={{ width: 32 }} />
+        <Emblem pair={isCouple(inv)} color="#8f1023" style={{ width: 32 }} />
       </span>
     </>
   );
@@ -97,6 +102,8 @@ export function NampanSangjitGift() {
   const g = inv.data.gift;
   if (!g || (g.accounts.length === 0 && !g.physical && !g.qris)) return null;
   const ph = g.physical;
+  // reuni/komunitas mode "Iuran / HTM"
+  const fee = g.mode === "fee" && isGroupEvent(inv.eventType);
   return (
     <Nampan
       id="amplop"
@@ -113,7 +120,7 @@ export function NampanSangjitGift() {
       }
     >
       <Reveal>
-        <TrayHeading title="Angpau digital" />
+        <TrayHeading title={fee ? "Iuran / HTM" : "Angpau digital"} />
         <p
           className="ns-font-body"
           style={{
@@ -259,6 +266,28 @@ export function NampanSangjitGift() {
                   ))}
                 </p>
               )}
+            </div>
+          </Reveal>
+        )}
+        {fee && g.confirmContacts.length > 0 && (
+          <Reveal>
+            <div className="ns-up" style={{ textAlign: "center" }}>
+              <p className="ns-font-body" style={{ fontSize: 14, color: "var(--ink2)" }}>
+                Konfirmasi pembayaran iuran:
+              </p>
+              <div
+                style={{
+                  marginTop: 12,
+                  display: "flex",
+                  flexWrap: "wrap",
+                  justifyContent: "center",
+                  gap: 8,
+                }}
+              >
+                {g.confirmContacts.map((c) => (
+                  <ContactButton key={c.phone} name={c.name} phone={c.phone} />
+                ))}
+              </div>
             </div>
           </Reveal>
         )}

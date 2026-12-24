@@ -5,9 +5,11 @@ import { useRef, useState } from "react";
 
 import { firstEvent } from "@/lib/datetime";
 import type { Photo } from "@/schemas/common";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { occasionDecor } from "../occasion";
 import { EnvelopeBack, EnvelopeFront } from "../art/Ornaments";
 import { Anim, box, F, Section, txt, u } from "../canvas";
 
@@ -198,17 +200,30 @@ function Slider({ photos }: { photos: Photo[] }) {
 
 export function KliseHitamGallery() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
   if (d.gallery.length === 0) return null;
+  const decor = occasionDecor(inv);
+  const ev = firstEvent(d.events);
   const pool: Photo[] = [];
-  for (const p of [...d.gallery, d.photos.cover, d.photos.closing, ...d.photos.strip]) {
+  const extra = isCouple(inv)
+    ? [inv.data.photos.cover, inv.data.photos.closing, ...inv.data.photos.strip]
+    : [inv.data.celebrant.photo, inv.data.closingPhoto];
+  for (const p of [...d.gallery, ...extra]) {
     if (p && !pool.some((q) => q.url === p.url)) pool.push(p);
   }
   const pick = (i: number) => pool[i % pool.length];
-  const [a, b] = couple(d);
-  const [y, m, day] = firstEvent(d.events).date.split("-");
-  const names = `${shortName(a)} & ${shortName(b)}`;
+  const [y, m, day] = ev.date.split("-");
+  // tulisan tegak & amplop: dua nama + "&", atau nama kelompok + nama acara
+  let side: [string, string, string];
+  let names: string;
+  if (isCouple(inv)) {
+    const [a, b] = couple(inv.data);
+    side = [shortName(a), "&", shortName(b)];
+    names = `${shortName(a)} & ${shortName(b)}`;
+  } else {
+    names = decor.group ? decor.title : inv.data.celebrant.name;
+    side = [names, "·", ev.name];
+  }
 
   return (
     <Section id="galeri" style={{ padding: `${u(40)} 0 ${u(80)}` }}>
@@ -248,18 +263,28 @@ export function KliseHitamGallery() {
       {/* 2. kutipan + foto lebar */}
       <Anim style={{ position: "relative", height: u(240), marginTop: u(60) }}>
         <div className="kh-from-l" style={{ ...box(24, 14, 112) }}>
-          <p style={txt(F.sans, 11, 1.35, { align: "left" })}>
-            &ldquo;Dan segala sesuatu Kami ciptakan berpasang-pasangan agar kamu mengingat
-            (kebesaran Allah).&rdquo;
-          </p>
-          <p
-            style={{
-              ...txt(F.sans, 11.5, 1.3, { weight: 700, italic: true, align: "left" }),
-              marginTop: u(20),
-            }}
-          >
-            Adz-Dzariyat: 49
-          </p>
+          {decor.group ? (
+            // kutipan pasangan diganti catatan kenangan
+            <p style={txt(F.sans, 11, 1.35, { align: "left" })}>
+              Some memories never fade. Years may pass, but every story we shared still feels like
+              yesterday.
+            </p>
+          ) : (
+            <>
+              <p style={txt(F.sans, 11, 1.35, { align: "left" })}>
+                &ldquo;Dan segala sesuatu Kami ciptakan berpasang-pasangan agar kamu mengingat
+                (kebesaran Allah).&rdquo;
+              </p>
+              <p
+                style={{
+                  ...txt(F.sans, 11.5, 1.3, { weight: 700, italic: true, align: "left" }),
+                  marginTop: u(20),
+                }}
+              >
+                Adz-Dzariyat: 49
+              </p>
+            </>
+          )}
         </div>
         <Pic
           p={pick(1)}
@@ -292,9 +317,9 @@ export function KliseHitamGallery() {
             ["--d" as string]: "0.45s",
           }}
         >
-          <span>{shortName(a)}</span>
-          <span>&amp;</span>
-          <span>{shortName(b)}</span>
+          <span>{side[0]}</span>
+          <span>{side[1]}</span>
+          <span>{side[2]}</span>
           <span>
             {day}.{m}.{y.slice(2)}
           </span>

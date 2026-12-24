@@ -5,10 +5,13 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 import { firstEvent } from "@/lib/datetime";
+import { coupleWords } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
 
 import { MonogramFill, OvalBaroqueFrame, initials } from "../../_shared/ornaments";
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { LeafPattern } from "../../_shared/textures";
 import type { CoverProps } from "../../types";
 import { Art, F } from "../canvas";
@@ -36,6 +39,7 @@ function coverDate(date: string): string {
 function Face({ door }: { door?: "l" | "r" }) {
   const { inv, guestName } = useInvitation();
   const namesRef = useRef<HTMLDivElement | null>(null);
+  const { kicker, title } = useInvitationTitle();
   const hidden = door === "r";
 
   // Nama panjang: kecilkan sampai muat (diukur setelah font kuas dimuat).
@@ -52,11 +56,11 @@ function Face({ door }: { door?: "l" | "r" }) {
     document.fonts?.ready.then(measure).catch(() => undefined);
   }, []);
 
-  if (inv.eventType !== "WEDDING") return null;
-  const d = inv.data;
-  const [a, b] = couple(d);
-  const event = firstEvent(d.events);
-  const photo = d.photos.cover;
+  // acara kelompok (reuni/komunitas): satu nama penyelenggara, judul = jenis acara
+  const pair = isCouple(inv) ? inv.data : null;
+  const [a, b] = pair ? couple(pair) : [null, null];
+  const event = firstEvent(inv.data.events);
+  const photo = pair ? pair.photos.cover : !isCouple(inv) ? inv.data.celebrant.photo : undefined;
   const btnTop = guestName ? 702 : 650;
   // Hanya daun kiri yang membawa <h1>; daun kanan salinan visual.
   const NameTag = hidden ? "p" : "h1";
@@ -107,7 +111,7 @@ function Face({ door }: { door?: "l" | "r" }) {
             color: "var(--inv-cream)",
           }}
         >
-          The Wedding Of
+          {isCouple(inv) ? `The ${coupleWords(inv.eventType).en} Of` : kicker}
         </p>
 
         {/* Nama — teks SSR, langsung terlihat (animasi masuk hanya transform) */}
@@ -138,9 +142,15 @@ function Face({ door }: { door?: "l" | "r" }) {
               color: "#fff",
             }}
           >
-            <span>{shortName(a)}</span>
-            <span style={{ fontSize: "0.5em", marginTop: "1.05em" }}>&amp;</span>
-            <span style={{ marginTop: "0.34em" }}>{shortName(b)}</span>
+            {a && b ? (
+              <>
+                <span>{shortName(a)}</span>
+                <span style={{ fontSize: "0.5em", marginTop: "1.05em" }}>&amp;</span>
+                <span style={{ marginTop: "0.34em" }}>{shortName(b)}</span>
+              </>
+            ) : (
+              <span style={{ marginTop: "0.2em" }}>{title}</span>
+            )}
           </NameTag>
         </div>
         <p
@@ -177,7 +187,7 @@ function Face({ door }: { door?: "l" | "r" }) {
           >
             {!photo && (
               <MonogramFill
-                text={initials(shortName(a), shortName(b))}
+                text={a && b ? initials(shortName(a), shortName(b)) : initials(title)}
                 background="radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--inv-band) 85%, white) 0%, var(--inv-cover-bg) 75%)"
                 color="var(--inv-cream)"
                 fontFamily={F.brush}
@@ -187,7 +197,7 @@ function Face({ door }: { door?: "l" | "r" }) {
             {photo && (
               <Image
                 src={photo.url}
-                alt={hidden ? "" : (photo.alt ?? "Foto pasangan")}
+                alt={hidden ? "" : (photo.alt ?? (pair ? "Foto pasangan" : title))}
                 fill
                 priority
                 sizes="(max-width: 440px) 50vw, 220px"

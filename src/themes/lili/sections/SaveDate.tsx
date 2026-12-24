@@ -1,5 +1,7 @@
 "use client";
 
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
 import { FloralColumn } from "../art/FloralColumn";
 import { paperBg } from "../art/textures";
@@ -70,8 +72,10 @@ function LeafShadow() {
 export function LiliSaveDate() {
   const { inv } = useInvitation();
   const q = inv.data.quote;
-  const translation = q?.translation ?? (q?.arabic ? null : DEFAULT_TRANSLATION);
-  const source = q?.translation ? q.source : (q?.source ?? DEFAULT_SOURCE);
+  // ayat pernikahan bawaan (Ar-Rum 21) hanya untuk undangan pasangan
+  const pair = isCouple(inv);
+  const translation = q?.translation ?? (q?.arabic || !pair ? null : DEFAULT_TRANSLATION);
+  const source = q?.translation ? q.source : (q?.source ?? (pair ? DEFAULT_SOURCE : undefined));
 
   return (
     <Section id="ayat" minHeight={H} bg={paperBg()} overflow="hidden">

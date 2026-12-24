@@ -71,6 +71,26 @@ export function Shuangxi({ color = "#ecd09a", ...p }: P & { color?: string }) {
   );
 }
 
+/**
+ * Koin Tionghoa (bulat berlubang persegi, lambang rezeki & kebersamaan) —
+ * pengganti 囍 untuk reuni & komunitas; ukuran kotak sama dengan Shuangxi.
+ */
+export function Koin({ color = "#ecd09a", ...p }: P & { color?: string }) {
+  return (
+    <svg viewBox="0 0 100 96" fill="none" stroke={color} aria-hidden {...p}>
+      <circle cx="50" cy="48" r="44" strokeWidth="5" />
+      <circle cx="50" cy="48" r="35" strokeWidth="2" />
+      <rect x="35" y="33" width="30" height="30" strokeWidth="5" />
+      <path d="M50 8 V20 M50 76 V88 M10 48 H22 M78 48 H90" strokeWidth="5" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+/** Lambang acara: 囍 untuk pasangan (pernikahan & lamaran), koin untuk acara kelompok. */
+export function Emblem({ pair, ...p }: P & { pair: boolean; color?: string }) {
+  return pair ? <Shuangxi {...p} /> : <Koin {...p} />;
+}
+
 /** Pembatas: garis — awan ruyi — belah ketupat — garis (220×24). */
 export function Divider({ color = "#ecd09a", ...p }: P & { color?: string }) {
   return (

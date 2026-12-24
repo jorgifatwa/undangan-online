@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
+import { occasionDecor } from "../occasion";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
 import { paperCard } from "../art/Ornaments";
 import { StickyPanel } from "../art/StickyPanel";
@@ -65,9 +68,13 @@ export function SuratMarunWishes() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [shown, setShown] = useState(5);
-  if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
-  const bg = d.photos.strip[1] ?? d.photos.cover;
+  const bg = isCouple(inv)
+    ? (inv.data.photos.strip[1] ?? inv.data.photos.cover)
+    : (d.gallery[3] ?? d.gallery[0]);
+  // reuni/komunitas: pesan & kesan untuk panitia dan teman-teman (bukan doa restu)
+  const decor = occasionDecor(inv);
+  const group = decor.group;
   const { wishes, stats } = gb;
 
   const submit = async (e: React.FormEvent) => {
@@ -86,7 +93,9 @@ export function SuratMarunWishes() {
     if (!r.ok) return setErr(r.error);
     setErr(null);
     setMsg("");
-    showToast("Terima kasih atas konfirmasi & doanya!");
+    showToast(
+      group ? "Terima kasih atas konfirmasi & pesannya!" : "Terima kasih atas konfirmasi & doanya!",
+    );
   };
 
   return (
@@ -95,7 +104,10 @@ export function SuratMarunWishes() {
         <StickyPanel photo={bg} filter="grayscale(1)" tint="rgb(20 18 18 / 0.25)">
           <div style={{ padding: `${u(50)} ${u(10)} ${u(50)}` }}>
             <div data-a>
-              <ScriptCard left="Share your" right="Blessing" />
+              <ScriptCard
+                left={group ? "Leave a" : "Share your"}
+                right={group ? "Message" : "Blessing"}
+              />
             </div>
             <p
               data-a
@@ -108,7 +120,9 @@ export function SuratMarunWishes() {
             >
               We are overjoyed to celebrate with you!
               <br />
-              Kindly fill the RSVP and write your wishes for us.
+              {group
+                ? "Kindly fill the RSVP and leave a message for us."
+                : "Kindly fill the RSVP and write your wishes for us."}
             </p>
 
             <form
@@ -126,7 +140,7 @@ export function SuratMarunWishes() {
                 className="sm-write"
                 style={txt(F.script, 26, 1.1, { color: "var(--inv-maroon)" })}
               >
-                Kirim Ucapan
+                {group ? "Kirim Pesan" : "Kirim Ucapan"}
               </p>
               <label htmlFor="sm-name" style={label}>
                 Nama
@@ -159,14 +173,18 @@ export function SuratMarunWishes() {
                 ))}
               </select>
               <label htmlFor="sm-msg" style={label}>
-                Ucapan &amp; doa
+                {group ? "Pesan & kesan" : "Ucapan & doa"}
               </label>
               <textarea
                 id="sm-msg"
                 style={{ ...field, minHeight: u(70), resize: "vertical", lineHeight: 1.5 }}
                 value={msg}
                 onChange={(e) => setMsg(e.target.value.slice(0, MAX))}
-                placeholder="Tulis ucapan untuk kedua mempelai"
+                placeholder={
+                  group
+                    ? "Tulis pesan & kesan untuk panitia dan teman-teman"
+                    : `Tulis ucapan untuk kedua ${decor.couple}`
+                }
               />
               <p
                 style={{
@@ -331,7 +349,9 @@ export function SuratMarunWishes() {
                     textShadow: "0 1px 6px rgb(0 0 0 / 0.5)",
                   }}
                 >
-                  Belum ada ucapan. Jadilah yang pertama!
+                  {group
+                    ? "Belum ada pesan. Jadilah yang pertama!"
+                    : "Belum ada ucapan. Jadilah yang pertama!"}
                 </p>
               )}
               {wishes.length > shown && (

@@ -17,10 +17,16 @@ import { safeHref } from "@/lib/links";
 const SECTION_PAD = "px-7 py-20";
 
 /** Tombol "Simpan ke Kalender": .ics untuk Apple, Google Calendar untuk lainnya. */
-export function useSaveToCalendar() {
+/** Judul acara kalender: "Pernikahan Sekar & Raka", "Lamaran …", "Reuni …". */
+export function useCalendarLabel(): string {
   const { inv } = useInvitation();
   const { title } = useInvitationTitle();
-  const label = `${EVENT_INFO[inv.eventType].titlePrefix} ${title}`;
+  return `${EVENT_INFO[inv.eventType].titlePrefix} ${title}`;
+}
+
+export function useSaveToCalendar() {
+  const { inv } = useInvitation();
+  const label = useCalendarLabel();
 
   return (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!isAppleDevice()) return; // biarkan link Google Calendar terbuka
@@ -39,8 +45,7 @@ export function useSaveToCalendar() {
 
 export function CalendarButton({ className }: { className?: string }) {
   const { inv } = useInvitation();
-  const { title } = useInvitationTitle();
-  const label = `${EVENT_INFO[inv.eventType].titlePrefix} ${title}`;
+  const label = useCalendarLabel();
   const onClick = useSaveToCalendar();
   return (
     <a

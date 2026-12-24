@@ -2,15 +2,82 @@
 
 import Image from "next/image";
 
+import { isGroupEvent } from "@/lib/event-types";
 import { instagramUrl } from "@/lib/links";
+import type { Photo } from "@/schemas/common";
+import type { BirthdayData } from "@/schemas/birthday";
 import type { Person } from "@/schemas/wedding";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, displayFullName, parentNames, shortName } from "../../_shared/format";
+import { whatsappLink } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
+import { Icon } from "../../_shared/sections/ui";
 import { toAksara } from "../aksara";
 import { IMG } from "../art/img";
 import { Deco, Diamond, IconInstagram } from "../art/Ornaments";
 import { Anim, Batik, F, Heading, Section, txt, u, Words } from "../canvas";
+
+/** Foto lengkung bergaris emas dengan ukiran di kedua sudut bawah. */
+function ArchPhoto({ photo, alt }: { photo: Photo; alt: string }) {
+  return (
+    <div style={{ position: "relative", width: u(232), margin: "0 auto" }}>
+      <div
+        style={{
+          position: "relative",
+          aspectRatio: "4 / 5",
+          overflow: "hidden",
+          borderRadius: "999px 999px 0 0",
+          border: `${u(3)} solid var(--inv-paper)`,
+          boxShadow: "0 24px 40px -18px rgb(61 26 29 / 0.6)",
+          outline: "1px solid var(--inv-gold)",
+          outlineOffset: u(6),
+        }}
+      >
+        <Image
+          src={photo.url}
+          alt={photo.alt ?? alt}
+          fill
+          sizes="(max-width: 440px) 56vw, 240px"
+          style={{
+            objectFit: "cover",
+            objectPosition: `${photo.focusX ?? 50}% ${photo.focusY ?? 30}%`,
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background:
+              "linear-gradient(0deg, color-mix(in srgb, var(--inv-accent-2) 40%, transparent), transparent 50%)",
+          }}
+        />
+      </div>
+      <Deco
+        src={IMG.ukiranCorner}
+        sizes="56px"
+        style={{
+          position: "absolute",
+          bottom: u(-12),
+          left: u(-16),
+          width: u(56),
+          transform: "rotate(-90deg)",
+        }}
+      />
+      <Deco
+        src={IMG.ukiranCorner}
+        sizes="56px"
+        style={{
+          position: "absolute",
+          bottom: u(-12),
+          right: u(-16),
+          width: u(56),
+          transform: "rotate(180deg)",
+        }}
+      />
+    </div>
+  );
+}
 
 /**
  * Pasangan Pengantin (Kayon Jawi, sama dengan referensi): kepala "Sang
@@ -29,61 +96,7 @@ function Mempelai({ p, isBride, from }: { p: Person; isBride: boolean; from: "l"
     <Anim style={{ position: "relative", textAlign: "center" }}>
       {p.photo && (
         <div className={from === "l" ? "kj-from-l" : "kj-from-r"}>
-          <div style={{ position: "relative", width: u(232), margin: "0 auto" }}>
-            <div
-              style={{
-                position: "relative",
-                aspectRatio: "4 / 5",
-                overflow: "hidden",
-                borderRadius: "999px 999px 0 0",
-                border: `${u(3)} solid var(--inv-paper)`,
-                boxShadow: "0 24px 40px -18px rgb(61 26 29 / 0.6)",
-                outline: "1px solid var(--inv-gold)",
-                outlineOffset: u(6),
-              }}
-            >
-              <Image
-                src={p.photo.url}
-                alt={p.photo.alt ?? p.fullName}
-                fill
-                sizes="(max-width: 440px) 56vw, 240px"
-                style={{
-                  objectFit: "cover",
-                  objectPosition: `${p.photo.focusX ?? 50}% ${p.photo.focusY ?? 30}%`,
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  background:
-                    "linear-gradient(0deg, color-mix(in srgb, var(--inv-accent-2) 40%, transparent), transparent 50%)",
-                }}
-              />
-            </div>
-            <Deco
-              src={IMG.ukiranCorner}
-              sizes="56px"
-              style={{
-                position: "absolute",
-                bottom: u(-12),
-                left: u(-16),
-                width: u(56),
-                transform: "rotate(-90deg)",
-              }}
-            />
-            <Deco
-              src={IMG.ukiranCorner}
-              sizes="56px"
-              style={{
-                position: "absolute",
-                bottom: u(-12),
-                right: u(-16),
-                width: u(56),
-                transform: "rotate(180deg)",
-              }}
-            />
-          </div>
+          <ArchPhoto photo={p.photo} alt={p.fullName} />
         </div>
       )}
       <p
@@ -181,11 +194,115 @@ function Mempelai({ p, isBride, from }: { p: Person; isBride: boolean; from: "l"
   );
 }
 
+/** Tombol WhatsApp panitia (gaya tombol Instagram mempelai). */
+export function ContactButton({ name, phone }: { name: string; phone: string }) {
+  return (
+    <a
+      href={whatsappLink(phone)}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: u(6),
+        minHeight: u(40),
+        padding: `0 ${u(16)}`,
+        borderRadius: 9999,
+        border: "1px solid rgb(184 145 47 / 0.5)",
+        background: "rgb(253 248 238 / 0.6)",
+        ...txt(F.sans, 12, 1, { color: "var(--inv-accent)" }),
+        textDecoration: "none",
+      }}
+    >
+      <Icon name="wa" /> {name}
+    </a>
+  );
+}
+
+/**
+ * Reuni & komunitas: "Ingkang Ngaturi" (yang mengundang) — foto kelompok di
+ * bingkai lengkung yang sama, nama kelompok beraksara Jawa + huruf sambung,
+ * nama lengkap, lalu tombol WhatsApp panitia.
+ */
+function Penyelenggara({
+  c,
+  organizers,
+}: {
+  c: BirthdayData["celebrant"];
+  organizers: BirthdayData["organizers"];
+}) {
+  const nick = c.nickname ?? c.name;
+  const jawa = toAksara(nick);
+  return (
+    <Anim style={{ position: "relative", textAlign: "center" }}>
+      {c.photo && (
+        <div className="kj-from-l">
+          <ArchPhoto photo={c.photo} alt={c.name} />
+        </div>
+      )}
+      {jawa && (
+        <span
+          lang="jv"
+          className="kj-zoom"
+          style={{
+            display: "block",
+            ...txt(F.jawa, 20, 1.6, { color: "var(--inv-accent)" }),
+            marginTop: u(c.photo ? 32 : 0),
+            ["--d" as string]: "0.25s",
+          }}
+        >
+          {jawa}
+        </span>
+      )}
+      <h3
+        aria-label={nick}
+        style={{
+          ...txt(F.script, 56, 1.1, { color: "var(--inv-accent)" }),
+          marginTop: u(4),
+          overflowWrap: "anywhere",
+        }}
+      >
+        <Words text={nick} d={0.35} />
+      </h3>
+      <div className="kj-up" style={{ ["--d" as string]: "0.45s" }}>
+        {c.nickname && c.nickname !== c.name && (
+          <p style={{ ...txt(F.serif, 18, 1.4, { weight: 600 }), marginTop: u(8) }}>{c.name}</p>
+        )}
+        {organizers.length > 0 && (
+          <>
+            <p
+              style={{
+                ...txt(F.sans, 10, 1, { color: "var(--inv-gold)" }),
+                letterSpacing: "0.35em",
+                textTransform: "uppercase",
+                marginTop: u(32),
+              }}
+            >
+              Info &amp; Konfirmasi Panitia
+            </p>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "center",
+                gap: u(8),
+                marginTop: u(14),
+              }}
+            >
+              {organizers.map((o) => (
+                <ContactButton key={o.phone} name={o.name} phone={o.phone} />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </Anim>
+  );
+}
+
 export function KayonJawiCouple() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
-  const d = inv.data;
-  const [a, b] = couple(d);
+  const pair = isCouple(inv);
   return (
     <Section
       id="profil"
@@ -222,23 +339,52 @@ export function KayonJawiCouple() {
         <Deco src={IMG.mayang} sizes="64px" className="kj-sway-slow" style={{ width: "100%" }} />
       </div>
       <Anim style={{ position: "relative" }}>
-        <Heading label="Sang Pinangantin" title="Pasangan Pengantin" />
+        {pair ? (
+          <Heading
+            label="Sang Pinangantin"
+            title={inv.eventType === "LAMARAN" ? "Calon Pengantin" : "Pasangan Pengantin"}
+          />
+        ) : (
+          <Heading label="Ingkang Ngaturi" title="Penyelenggara" />
+        )}
       </Anim>
-      <div style={{ position: "relative", marginTop: u(56), display: "grid", gap: u(48) }}>
-        <Mempelai p={a} isBride={a === d.bride} from="l" />
-        <Anim>
-          <div
-            className="kj-zoom"
-            aria-hidden
-            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: u(12) }}
-          >
-            <Diamond size={8} />
-            <p style={txt(F.script, 72, 1, { color: "var(--inv-gold)" })}>&amp;</p>
-            <Diamond size={8} />
-          </div>
-        </Anim>
-        <Mempelai p={b} isBride={b === d.bride} from="r" />
-      </div>
+      {pair ? (
+        <div style={{ position: "relative", marginTop: u(56), display: "grid", gap: u(48) }}>
+          <Mempelai
+            p={couple(inv.data)[0]}
+            isBride={couple(inv.data)[0] === inv.data.bride}
+            from="l"
+          />
+          <Anim>
+            <div
+              className="kj-zoom"
+              aria-hidden
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: u(12),
+              }}
+            >
+              <Diamond size={8} />
+              <p style={txt(F.script, 72, 1, { color: "var(--inv-gold)" })}>&amp;</p>
+              <Diamond size={8} />
+            </div>
+          </Anim>
+          <Mempelai
+            p={couple(inv.data)[1]}
+            isBride={couple(inv.data)[1] === inv.data.bride}
+            from="r"
+          />
+        </div>
+      ) : (
+        <div style={{ position: "relative", marginTop: u(56) }}>
+          <Penyelenggara
+            c={inv.data.celebrant}
+            organizers={isGroupEvent(inv.eventType) ? inv.data.organizers : []}
+          />
+        </div>
+      )}
     </Section>
   );
 }

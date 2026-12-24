@@ -1,5 +1,6 @@
 "use client";
 
+import { isGroupEvent } from "@/lib/event-types";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
@@ -191,6 +192,7 @@ export function LiliGift() {
   const g = inv.data.gift;
   if (!g) return null;
   const n = g.accounts.length;
+  const fee = g.mode === "fee" && isGroupEvent(inv.eventType);
 
   return (
     <Section id="amplop" bg={warmBg}>
@@ -199,7 +201,7 @@ export function LiliGift() {
           data-a
           style={txt(F.serif, 33, 1.25, { italic: true, weight: 700, color: "var(--inv-ink)" })}
         >
-          Amplop Digital
+          {fee ? "Iuran / HTM" : "Amplop Digital"}
         </h2>
         <p
           data-a
@@ -307,7 +309,7 @@ export function LiliGift() {
               marginTop: u(16),
             }}
           >
-            Konfirmasi hadiah:{" "}
+            {fee ? "Konfirmasi pembayaran iuran:" : "Konfirmasi hadiah:"}{" "}
             {g.confirmContacts.map((c, i) => (
               <span key={c.phone}>
                 {i > 0 && " · "}

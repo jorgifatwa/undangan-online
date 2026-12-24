@@ -1,11 +1,14 @@
 "use client";
 
 import { eventDateLabel, firstEvent } from "@/lib/datetime";
+import { coupleWords } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { IMG } from "../art/img";
-import { Deco, Divider, Shuangxi, Tassel } from "../art/Ornaments";
+import { Deco, Divider, Emblem, Tassel } from "../art/Ornaments";
 
 /*
  * Adegan sampul Nampan Sangjit (sama dengan referensi): kepala barongsai
@@ -377,8 +380,9 @@ export function BarongsaiScene({
   brush?: React.ReactNode;
 }) {
   const { inv } = useInvitation();
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
+  const d = isCouple(inv) ? inv.data : null;
   const [a, b] = d ? couple(d) : [null, null];
+  const { title } = useInvitationTitle();
   const date = eventDateLabel(firstEvent(inv.data.events));
   const clip = p.unroll
     ? "inset(0 -30px)"
@@ -446,11 +450,12 @@ export function BarongsaiScene({
                 textAlign: "center",
               }}
             >
-              <Shuangxi
+              <Emblem
+                pair={!!d}
                 color="#ecd09a"
                 style={{ display: "block", margin: "0 auto", width: "calc(var(--hw) * 0.105)" }}
               />
-              {a && b && (
+              {a && b ? (
                 <p
                   className="ns-font-name ns-gold-text"
                   style={{
@@ -467,6 +472,21 @@ export function BarongsaiScene({
                     &amp;
                   </span>
                   <span style={{ display: "block", overflowWrap: "anywhere" }}>{shortName(b)}</span>
+                </p>
+              ) : (
+                <p
+                  className="ns-font-name ns-gold-text"
+                  style={{
+                    marginTop: 8,
+                    paddingBottom: 4,
+                    fontWeight: 600,
+                    fontStyle: "italic",
+                    lineHeight: 1.05,
+                    fontSize: "calc(var(--hw) * 0.115)",
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {title}
                 </p>
               )}
               <div
@@ -502,8 +522,9 @@ export function BarongsaiScene({
                     color: "#f7e2b0",
                   }}
                 >
-                  Barongsainya sudah bangun. Mari buka gulungannya dan ikut merayakan pernikahan
-                  kami.
+                  {isCouple(inv)
+                    ? `Barongsainya sudah bangun. Mari buka gulungannya dan ikut merayakan ${coupleWords(inv.eventType).id} kami.`
+                    : "Barongsainya sudah bangun. Mari buka gulungannya dan ikut berkumpul bersama kami."}
                 </p>
               </div>
             </div>

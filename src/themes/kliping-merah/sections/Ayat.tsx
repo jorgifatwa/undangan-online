@@ -1,5 +1,7 @@
 "use client";
 import Image from "next/image";
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
 import { HandOval, MaskingTape, TornPolaroid } from "../art/Ornaments";
 import { Anim, box, F, Section, txt, u } from "../canvas";
@@ -12,9 +14,9 @@ import { Anim, box, F, Section, txt, u } from "../canvas";
  */
 export function KlipingMerahAyat() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
-  const photo = d.photos.cover;
+  // reuni/komunitas: foto kelompok atau foto galeri pertama
+  const photo = isCouple(inv) ? inv.data.photos.cover : (inv.data.celebrant.photo ?? d.gallery[0]);
   const q = d.quote;
   // singkat: teks naik setelah polaroid mendarat, oval digoreskan sesudahnya
   const textAt = photo ? 0.7 : 0.1;

@@ -1,12 +1,12 @@
 "use client";
 
+import { isGroupEvent } from "@/lib/event-types";
 import { eventStart, firstEvent, dateParts } from "@/lib/datetime";
 
 import { useCountdown } from "../../_shared/hooks";
 import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
 import { useInvitation } from "../../_shared/runtime/context";
-import { useInvitationTitle } from "../../_shared/sections";
-import { useSaveToCalendar } from "../../_shared/sections/Event";
+import { useSaveToCalendar, useCalendarLabel } from "../../_shared/sections/Event";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { LeafPattern } from "../../_shared/textures";
 import { Art, F, Section, txt, u } from "../canvas";
@@ -37,7 +37,7 @@ export function RendaSaveDate() {
   const { inv } = useInvitation();
   const event = firstEvent(inv.data.events);
   const cd = useCountdown(eventStart(event));
-  const { title } = useInvitationTitle();
+  const calendarLabel = useCalendarLabel();
   const onCalendar = useSaveToCalendar();
   const p = dateParts(event.date, event.timezone);
   const values = [cd.days, cd.hours, cd.minutes, cd.seconds];
@@ -81,7 +81,7 @@ export function RendaSaveDate() {
               margin: `${u(18)} 0 ${u(4)}`,
             }}
           >
-            Hari bahagia telah tiba
+            {isGroupEvent(inv.eventType) ? "Saatnya berkumpul!" : "Hari bahagia telah tiba"}
           </p>
         ) : (
           <div
@@ -147,7 +147,7 @@ export function RendaSaveDate() {
           >
             {!(cd.ready && cd.done) && (
               <a
-                href={googleCalendarUrl(`Pernikahan ${title}`, event)}
+                href={googleCalendarUrl(calendarLabel, event)}
                 target="_blank"
                 rel="noopener"
                 onClick={onCalendar}

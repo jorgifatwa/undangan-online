@@ -4,9 +4,11 @@ import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 import { firstEvent } from "@/lib/datetime";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import type { CoverProps } from "../../types";
 import { IMG } from "../art/img";
 import { Bird, Deco, IconMailOpen } from "../art/Ornaments";
@@ -202,8 +204,9 @@ export function KayonJawiCover({ onOpen, startMusic }: CoverProps) {
   const done = useRef(false);
   const [open, setOpen] = useState(false);
   const [scene, setScene] = useState(false);
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
+  const d = isCouple(inv) ? inv.data : null;
   const [a, b] = d ? couple(d) : [null, null];
+  const { kicker, title } = useInvitationTitle();
   const date = numericDate(firstEvent(inv.data.events).date);
 
   // pasang pemandangan setelah cover tampil (menganggur) atau saat disentuh
@@ -371,7 +374,7 @@ export function KayonJawiCover({ onOpen, startMusic }: CoverProps) {
                       marginTop: 4,
                     }}
                   >
-                    The Wedding of
+                    {kicker}
                   </p>
                   <h1
                     style={{
@@ -385,19 +388,25 @@ export function KayonJawiCover({ onOpen, startMusic }: CoverProps) {
                       overflowWrap: "break-word",
                     }}
                   >
-                    {a ? shortName(a) : ""}
-                    <span
-                      style={{
-                        fontFamily: F.script,
-                        fontSize: "min(2.5rem, 10cqw)",
-                        color: "#8a6a1f",
-                        margin: "0 6px",
-                        verticalAlign: "middle",
-                      }}
-                    >
-                      &amp;
-                    </span>
-                    {b ? shortName(b) : ""}
+                    {a && b ? (
+                      <>
+                        {a ? shortName(a) : ""}
+                        <span
+                          style={{
+                            fontFamily: F.script,
+                            fontSize: "min(2.5rem, 10cqw)",
+                            color: "#8a6a1f",
+                            margin: "0 6px",
+                            verticalAlign: "middle",
+                          }}
+                        >
+                          &amp;
+                        </span>
+                        {b ? shortName(b) : ""}
+                      </>
+                    ) : (
+                      title
+                    )}
                   </h1>
                   <p
                     style={{

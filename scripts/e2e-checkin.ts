@@ -347,7 +347,7 @@ async function themeCase(
       );
       await ctx.close().catch(() => {});
     }
-    if (first) await deskFlow(slug, inv.id, personal.slug);
+    if (first) await deskFlow(slug, inv.id, personal.slug, hasCheckinSkin(themeId));
   } finally {
     await db.invitation.delete({ where: { id: inv.id } }).catch(() => {});
   }
@@ -402,7 +402,12 @@ async function clickText(p: Page, re: RegExp) {
 }
 
 /** Alur panitia lengkap: PIN salah/benar, scan QR (kamera palsu), sudah check-in, batal, cari, tamu dadakan, keluar. */
-async function deskFlow(slug: string, invitationId: string, guestKey: string) {
+/** Tema punya kulit kartu QR sendiri (src/themes/{id}/checkin.tsx) → latar kiosk bertema. */
+function hasCheckinSkin(themeId: string) {
+  return fs.existsSync(`src/themes/${themeId}/checkin.tsx`);
+}
+
+async function deskFlow(slug: string, invitationId: string, guestKey: string, skinned: boolean) {
   console.log("  — alur panitia (kamera palsu)");
   const video = fakeCamera(`${base}/${slug}?to=Budi+Santoso&g=${guestKey}`);
   const browser = await launchBrowser([
@@ -488,8 +493,15 @@ async function deskFlow(slug: string, invitationId: string, guestKey: string) {
     await clickText(p, /Mulai mode kiosk/);
     await p.waitForSelector("[data-kiosk]", { timeout: 10000 }).catch(() => {});
     check(await p.$("[data-kiosk]"), "kiosk: tampil");
-    await p.waitForSelector("[data-kiosk-backdrop]", { timeout: 10000 }).catch(() => {});
-    check(await p.$("[data-kiosk-backdrop]"), "kiosk: latar & kartu bertema (kulit kartu QR tema)");
+    // tema tanpa kulit kiosk memakai kartu polos bertoken warna (tanpa latar bertema);
+    // jangan menunggu latar di sana — hasil scan tertutup otomatis setelah beberapa detik
+    if (skinned) {
+      await p.waitForSelector("[data-kiosk-backdrop]", { timeout: 10000 }).catch(() => {});
+      check(
+        await p.$("[data-kiosk-backdrop]"),
+        "kiosk: latar & kartu bertema (kulit kartu QR tema)",
+      );
+    }
     await p.waitForSelector("[data-kiosk-result]", { timeout: 20000 }).catch(() => {});
     const k1 = (await p.evaluate(`(() => {
       const d = document.querySelector("[data-kiosk-result]");
@@ -747,9 +759,12 @@ async function main() {
   const browser = await launchBrowser();
   const started = Date.now();
   try {
-    for (const [i, t] of themes.entries()) {
+    // alur panitia + kiosk dijalankan sekali, pada tema pertama yang punya kulit kiosk
+    // (atau tema pertama bila tidak ada)
+    const deskTheme = (themes.find((t) => hasCheckinSkin(t.id)) ?? themes[0])?.id;
+    for (const t of themes) {
       console.log(`\n■ ${t.name} (${t.id})`);
-      await themeCase(browser, t.id, t.eventTypes[0], i === 0);
+      await themeCase(browser, t.id, t.eventTypes[0], t.id === deskTheme);
     }
     if (!only || only.includes("demo")) await demoCase(browser);
   } finally {

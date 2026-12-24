@@ -3,6 +3,9 @@
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState } from "react";
 
+import { coupleWords } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
 import { smoke } from "../art/FloralColumn";
@@ -114,7 +117,9 @@ export function LiliWishes() {
   const [error, setError] = useState<string | null>(null);
   const [soft, setSoft] = useState(false);
   const { wishes, stats } = guestbook;
-  if (inv.eventType !== "WEDDING") return null;
+  const question = isCouple(inv)
+    ? `Apakah Anda akan hadir di ${coupleWords(inv.eventType).id} kami?`
+    : "Apakah Anda akan hadir di acara ini?";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -240,7 +245,7 @@ export function LiliWishes() {
             autoComplete="name"
           />
           <p style={{ ...label, marginBottom: u(2) }} id="li-att">
-            Apakah Anda akan hadir di pernikahan kami?
+            {question}
           </p>
           <div role="group" aria-labelledby="li-att">
             <Option value="HADIR" current={attendance} onPick={setAttendance}>

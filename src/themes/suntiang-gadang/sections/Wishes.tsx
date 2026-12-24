@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { isCouple } from "@/schemas/sections";
 
 import { useInvitation } from "../../_shared/runtime/context";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
@@ -59,7 +60,7 @@ export function SuntiangGadangWishes() {
     ro.observe(el);
     return () => ro.disconnect();
   }, [measure, shown]);
-  if (inv.eventType !== "WEDDING") return null;
+  const pair = isCouple(inv);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +73,7 @@ export function SuntiangGadangWishes() {
     setErr(null);
     setMsg("");
     listRef.current?.scrollTo({ top: 0 });
-    showToast("Terima kasih atas ucapannya!");
+    showToast(isCouple(inv) ? "Terima kasih atas ucapannya!" : "Terima kasih atas pesannya!");
   };
 
   return (
@@ -84,10 +85,10 @@ export function SuntiangGadangWishes() {
       />
       <div className="relative text-center">
         <Caps ls="0.42em" className="text-[var(--sg-red)]">
-          Doa &amp; harapan
+          {pair ? "Doa & harapan" : "Kaba dari kawan"}
         </Caps>
         <Words
-          text="Ucapan & Doa"
+          text={pair ? "Ucapan & Doa" : "Pesan & Kesan"}
           className="sg-font-display mt-2 block text-[2.5rem] leading-[1.05] font-semibold text-[var(--sg-ink)]"
         />
       </div>
@@ -108,7 +109,7 @@ export function SuntiangGadangWishes() {
           />
           <textarea
             aria-label="Ucapan"
-            placeholder="Tulis ucapan & doa terbaikmu…"
+            placeholder={pair ? "Tulis ucapan & doa terbaikmu…" : "Tulis pesan & kenanganmu…"}
             rows={3}
             maxLength={MAX}
             value={msg}

@@ -1,10 +1,13 @@
 "use client";
 
+import { isGroupEvent } from "@/lib/event-types";
+
 import { useCopy } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
 import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { IMG } from "../art/img";
 import { Deco, IconCopy, IconGift } from "../art/Ornaments";
+import { ContactButton } from "./Couple";
 import { Anim, Batik, F, Fade, Heading, IVORY2, Section, txt, u } from "../canvas";
 
 /**
@@ -50,6 +53,9 @@ export function KayonJawiGift() {
   const g = inv.data.gift;
   if (!g || (!g.accounts.length && !g.physical)) return null;
   const ph = g.physical;
+  // reuni/komunitas mode "Iuran / HTM"
+  const fee = g.mode === "fee" && isGroupEvent(inv.eventType);
+  const title = fee ? "Iuran / HTM" : inv.eventType === "WEDDING" ? "Wedding Gift" : "Tanda Kasih";
   return (
     <Section
       id="amplop"
@@ -58,7 +64,7 @@ export function KayonJawiGift() {
     >
       <Fade edge="top" h={40} color={IVORY2} />
       <Anim style={{ position: "relative" }}>
-        <Heading label="Tanda Katresnan" title="Wedding Gift" divider={false} />
+        <Heading label={fee ? "Urunan" : "Tanda Katresnan"} title={title} divider={false} />
         <p
           className="kj-up"
           style={{
@@ -218,6 +224,28 @@ export function KayonJawiGift() {
               </p>
               <div style={{ marginTop: u(16) }}>
                 <CopyBtn label="Salin Alamat" onClick={() => copy(ph.address, "Alamat disalin")} />
+              </div>
+            </div>
+          </Anim>
+        )}
+        {fee && g.confirmContacts.length > 0 && (
+          <Anim>
+            <div className="kj-up" style={{ textAlign: "center" }}>
+              <p style={{ ...txt(F.sans, 12.5, 1.6, { color: "var(--inv-ink-2)" }) }}>
+                Konfirmasi pembayaran iuran:
+              </p>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  justifyContent: "center",
+                  gap: u(8),
+                  marginTop: u(12),
+                }}
+              >
+                {g.confirmContacts.map((c) => (
+                  <ContactButton key={c.phone} name={c.name} phone={c.phone} />
+                ))}
               </div>
             </div>
           </Anim>

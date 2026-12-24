@@ -25,6 +25,9 @@ function subtitle(name: string): string | null {
   if (/pemberkatan|holy|matrimony/.test(n)) return "Ikrar kudus di hadapan Tuhan";
   if (/resepsi|walimah|dinner|jamuan/.test(n)) return "Jamuan bersama keluarga dan sahabat";
   if (/ngunduh/.test(n)) return "Menyambut di rumah keluarga";
+  if (/lamar|tunangan/.test(n)) return "Dua keluarga bertemu dan bersepakat";
+  if (/reuni|temu kangen/.test(n)) return "Berkumpul kembali bersama kawan lama";
+  if (/halal ?bihalal/.test(n)) return "Saling memaafkan, mempererat silaturahmi";
   return null;
 }
 

@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
 import { IMG } from "../art/img";
 import { Bird, Deco, Diamond } from "../art/Ornaments";
@@ -45,7 +47,7 @@ export function Birds({ list, bottom }: { list: typeof BIRDS_STORY; bottom: stri
 
 export function KayonJawiLoveStory() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING" || inv.data.loveStory.length === 0) return null;
+  if (!isCouple(inv) || inv.data.loveStory.length === 0) return null;
   const items = inv.data.loveStory;
   return (
     <Section id="loveStory" style={{ padding: `${u(112)} ${u(24)}`, overflow: "hidden" }}>

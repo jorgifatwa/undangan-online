@@ -10,6 +10,8 @@ import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import type { Person } from "@/schemas/wedding";
 import { F, Pic, Section, box, fitSize, txt, u, useFit } from "../canvas";
 import { instagramUrl } from "@/lib/links";
+import { isCouple } from "@/schemas/sections";
+import { RendaHost } from "./Group";
 
 /**
  * Kartu mempelai (desain 430 × 900): kartu renda portrait (aset renda via
@@ -126,7 +128,7 @@ export function RendaCouple() {
   const { inv } = useInvitation();
   const lace = useLaceBorder(48);
   const fallback = useThemeCopy("opening");
-  if (inv.eventType !== "WEDDING") return null;
+  if (!isCouple(inv)) return <RendaHost />;
   const d = inv.data;
   const [a, b] = couple(d);
   const lead = (p: Person) => (p === d.bride ? "Putri dari" : "Putra dari");

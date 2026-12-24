@@ -7,6 +7,7 @@ import { SUNTIANG_CHECKIN } from "./checkin";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { SuntiangGadangBackdrop } from "./sections/Backdrop";
+import { SuntiangGadangCerita } from "./sections/Cerita";
 import { SuntiangGadangClosing } from "./sections/Closing";
 import { SuntiangGadangCountdown } from "./sections/Countdown";
 import { SuntiangGadangCouple } from "./sections/Couple";
@@ -39,6 +40,7 @@ const definition: ThemeDefinition = {
     hitungMundur: SuntiangGadangCountdown,
     acara: SuntiangGadangEvent,
     loveStory: SuntiangGadangLoveStory,
+    cerita: SuntiangGadangCerita,
     galeri: SuntiangGadangGallery,
     amplop: SuntiangGadangGift,
     rsvp: SuntiangGadangRsvp,

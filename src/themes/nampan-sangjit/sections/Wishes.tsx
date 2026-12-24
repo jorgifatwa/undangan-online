@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
 import { IMG } from "../art/img";
@@ -62,7 +64,7 @@ export function NampanSangjitWishes() {
     ro.observe(el);
     return () => ro.disconnect();
   }, [measure, shown]);
-  if (inv.eventType !== "WEDDING") return null;
+  const pair = isCouple(inv);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,7 +78,7 @@ export function NampanSangjitWishes() {
     setFresh(name.trim());
     setMsg("");
     listRef.current?.scrollTo({ top: 0 });
-    showToast("Terima kasih atas ucapannya!");
+    showToast(isCouple(inv) ? "Terima kasih atas ucapannya!" : "Terima kasih atas pesannya!");
   };
 
   return (
@@ -96,7 +98,7 @@ export function NampanSangjitWishes() {
       }
     >
       <Reveal>
-        <TrayHeading title="Ucapan untuk kami" />
+        <TrayHeading title={pair ? "Ucapan untuk kami" : "Pesan & kesan"} />
         <form
           onSubmit={submit}
           className="ns-card ns-font-body ns-up"
@@ -120,7 +122,7 @@ export function NampanSangjitWishes() {
           />
           <textarea
             aria-label="Ucapan"
-            placeholder="Tulis ucapanmu"
+            placeholder={pair ? "Tulis ucapanmu" : "Tulis pesan & kenanganmu"}
             rows={3}
             maxLength={MAX}
             value={msg}

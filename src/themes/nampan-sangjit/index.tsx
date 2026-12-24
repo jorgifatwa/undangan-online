@@ -7,6 +7,7 @@ import { NAMPAN_CHECKIN } from "./checkin";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { NampanSangjitBackdrop } from "./sections/Backdrop";
+import { NampanSangjitCerita } from "./sections/Cerita";
 import { NampanSangjitClosing } from "./sections/Closing";
 import { NampanSangjitCountdown } from "./sections/Countdown";
 import { NampanSangjitCouple } from "./sections/Couple";
@@ -39,6 +40,7 @@ const definition: ThemeDefinition = {
     salam: NampanSangjitSalam,
     profil: NampanSangjitCouple,
     loveStory: NampanSangjitLoveStory,
+    cerita: NampanSangjitCerita,
     hitungMundur: NampanSangjitCountdown,
     acara: NampanSangjitEvent,
     galeri: NampanSangjitGallery,

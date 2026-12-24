@@ -2,7 +2,9 @@
 import { motion } from "framer-motion";
 import { useLayoutEffect, useRef } from "react";
 import { firstEvent } from "@/lib/datetime";
+import { isCouple } from "@/schemas/sections";
 import { couple, shortName } from "../../_shared/format";
+import { occasionDecor, splitTitle } from "../occasion";
 import { useInvitation } from "../../_shared/runtime/context";
 import type { CoverProps } from "../../types";
 import { F, Typed } from "../canvas";
@@ -53,10 +55,13 @@ const EASE = [0.25, 0.1, 0.25, 1] as const;
 export function KlipingMerahCover({ onOpen, startMusic }: CoverProps) {
   const { inv, guestName } = useInvitation();
   const done = useRef(false);
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
+  const d = isCouple(inv) ? inv.data : null;
   const [a, b] = d ? couple(d) : [null, null];
-  const nameA = a ? shortName(a).toUpperCase() : "";
-  const nameB = b ? shortName(b).toUpperCase() : "";
+  const decor = occasionDecor(inv);
+  // reuni/komunitas: nama kelompok (≤ 2 baris) menggantikan dua nama + "&"
+  const lines = decor.group ? splitTitle(decor.title.toUpperCase()) : null;
+  const nameA = a ? shortName(a).toUpperCase() : (lines?.[0] ?? "");
+  const nameB = b ? shortName(b).toUpperCase() : (lines?.[1] ?? "");
   const refA = useFitLine(nameA);
   const refB = useFitLine(nameB);
   const ev = firstEvent(inv.data.events);
@@ -197,7 +202,7 @@ export function KlipingMerahCover({ onOpen, startMusic }: CoverProps) {
                 ...mono(7, 1),
               }}
             >
-              THE WEDDING OF
+              {decor.kicker}
             </span>
             <span
               aria-hidden
@@ -209,32 +214,39 @@ export function KlipingMerahCover({ onOpen, startMusic }: CoverProps) {
                 ...mono(7, 1),
               }}
             >
-              {nameA} &amp; {nameB}
+              {decor.group ? decor.title.toUpperCase() : `${nameA} & ${nameB}`}
             </span>
-            <h1 style={{ margin: 0 }}>
-              {name(refA, nameA, 297, 43, 0.7)}
-              <span
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  width: c(430),
-                  top: c(352 - 38 * 0.56),
-                  textAlign: "center",
-                  fontFamily: F.hand,
-                  fontSize: c(38),
-                  lineHeight: 1.1,
-                  color: cream,
-                }}
-              >
+            {lines ? (
+              <h1 style={{ margin: 0 }}>
+                {name(refA, nameA, nameB ? 318 : 352, 43, 0.7)}
+                {nameB && name(refB, nameB, 392, 43, 0.75 + nameA.length * 0.07)}
+              </h1>
+            ) : (
+              <h1 style={{ margin: 0 }}>
+                {name(refA, nameA, 297, 43, 0.7)}
                 <span
-                  className="km-ch"
-                  style={{ ["--d" as string]: `${(0.7 + nameA.length * 0.07).toFixed(2)}s` }}
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    width: c(430),
+                    top: c(352 - 38 * 0.56),
+                    textAlign: "center",
+                    fontFamily: F.hand,
+                    fontSize: c(38),
+                    lineHeight: 1.1,
+                    color: cream,
+                  }}
                 >
-                  &amp;
+                  <span
+                    className="km-ch"
+                    style={{ ["--d" as string]: `${(0.7 + nameA.length * 0.07).toFixed(2)}s` }}
+                  >
+                    &amp;
+                  </span>
                 </span>
-              </span>
-              {name(refB, nameB, 405, 43, 0.75 + nameA.length * 0.07 + 0.15)}
-            </h1>
+                {name(refB, nameB, 405, 43, 0.75 + nameA.length * 0.07 + 0.15)}
+              </h1>
+            )}
             {/* tamu & tombol */}
             <div
               style={{

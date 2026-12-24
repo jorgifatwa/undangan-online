@@ -4,9 +4,12 @@ import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 import { eventDateLabel, firstEvent } from "@/lib/datetime";
+import { coupleWords } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import type { CoverProps } from "../../types";
 import { Brush } from "../art/Ornaments";
 import { BarongsaiScene, type Phase } from "./Scene";
@@ -83,8 +86,9 @@ const BRUSH_MS = 3550;
 
 export function NampanSangjitCover({ onOpen, startMusic }: CoverProps) {
   const { inv, guestName } = useInvitation();
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
+  const d = isCouple(inv) ? inv.data : null;
   const [a, b] = d ? couple(d) : [null, null];
+  const { kicker, title } = useInvitationTitle();
   const date = eventDateLabel(firstEvent(inv.data.events));
   const [p, setP] = useState<Phase>(SLEEP);
   const [go, setGo] = useState(false);
@@ -169,9 +173,9 @@ export function NampanSangjitCover({ onOpen, startMusic }: CoverProps) {
             color: "var(--ns-gold-soft)",
           }}
         >
-          Undangan pernikahan
+          {isCouple(inv) ? `Undangan ${coupleWords(inv.eventType).id}` : kicker}
         </p>
-        {a && b && (
+        {(title || (a && b)) && (
           <h1
             className="ns-font-name ns-gold-text"
             style={{
@@ -184,7 +188,7 @@ export function NampanSangjitCover({ onOpen, startMusic }: CoverProps) {
               lineHeight: 1.06,
             }}
           >
-            {shortName(a)} &amp; {shortName(b)}
+            {a && b ? `${shortName(a)} & ${shortName(b)}` : title}
           </h1>
         )}
         <p className="ns-font-body" style={{ fontSize: 13.5, color: "#f3e3d3" }}>

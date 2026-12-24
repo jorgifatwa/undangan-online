@@ -10,6 +10,7 @@ import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { TiraiClosing } from "./sections/Closing";
 import { TiraiCouple } from "./sections/Couple";
+import { TiraiStory } from "./sections/Group";
 import { TiraiCover } from "./sections/Cover";
 import { TiraiCountdown, TiraiEvent } from "./sections/Event";
 import { TiraiDressCode, TiraiLoveStory } from "./sections/Extras";
@@ -37,6 +38,7 @@ const definition: ThemeDefinition = {
   sections: {
     ayat: TiraiIntro,
     profil: TiraiCouple,
+    cerita: TiraiStory,
     acara: TiraiEvent,
     hitungMundur: TiraiCountdown,
     amplop: TiraiGift,

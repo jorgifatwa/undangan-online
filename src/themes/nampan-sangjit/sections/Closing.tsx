@@ -1,6 +1,7 @@
 "use client";
 
 import { siteConfig } from "@/lib/site";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
@@ -21,8 +22,8 @@ const SHADOW = "0 1px 8px rgb(42 15 18 / 0.95)";
 export function NampanSangjitClosing() {
   const { inv } = useInvitation();
   const fallback = useThemeCopy("closing");
-  if (inv.eventType !== "WEDDING") return null;
-  const [a, b] = couple(inv.data);
+  const pair = isCouple(inv);
+  const [a, b] = pair ? couple(inv.data) : [null, null];
   return (
     <>
       <Nampan id="penutup" plain>
@@ -89,7 +90,7 @@ export function NampanSangjitClosing() {
                   textShadow: SHADOW,
                 }}
               >
-                Salam hangat,
+                {pair ? "Salam hangat," : "Salam hangat, panitia"}
               </p>
             </div>
             <p
@@ -105,7 +106,13 @@ export function NampanSangjitClosing() {
                 textShadow: "0 2px 12px rgb(42 15 18 / 0.95)",
               }}
             >
-              {shortName(a)} <span style={{ color: "#f3d9a0" }}>&amp;</span> {shortName(b)}
+              {a && b ? (
+                <>
+                  {shortName(a)} <span style={{ color: "#f3d9a0" }}>&amp;</span> {shortName(b)}
+                </>
+              ) : (
+                !isCouple(inv) && (inv.data.celebrant.nickname ?? inv.data.celebrant.name)
+              )}
             </p>
             <p
               className="ns-font-body"
@@ -116,7 +123,7 @@ export function NampanSangjitClosing() {
                 textShadow: SHADOW,
               }}
             >
-              beserta kedua keluarga
+              {pair ? "beserta kedua keluarga" : "sampai jumpa di hari pertemuan"}
             </p>
           </Reveal>
         </div>

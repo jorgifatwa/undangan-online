@@ -14,6 +14,7 @@ import { KlipingMerahEvent } from "./sections/Event";
 import { KlipingMerahFixedUi } from "./sections/FixedUi";
 import { KlipingMerahGallery } from "./sections/Gallery";
 import { KlipingMerahGift } from "./sections/Gift";
+import { KlipingMerahCerita } from "./sections/Group";
 import { KlipingMerahLoveStory } from "./sections/LoveStory";
 import { KlipingMerahMaps } from "./sections/Maps";
 import { KlipingMerahSalam } from "./sections/Salam";
@@ -37,6 +38,7 @@ const definition: ThemeDefinition = {
     ayat: KlipingMerahAyat,
     salam: KlipingMerahSalam,
     profil: KlipingMerahCouple,
+    cerita: KlipingMerahCerita,
     acara: KlipingMerahEvent,
     hitungMundur: KlipingMerahCountdown,
     maps: KlipingMerahMaps,

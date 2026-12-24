@@ -202,10 +202,13 @@ async function main() {
   try {
     console.log("2. Pratinjau tema");
     const cases = [
-      ...reuniThemes.map((t) => [t.id, "reuni"] as const),
-      ...komunitasThemes.map((t) => [t.id, "komunitas"] as const),
+      ...reuniThemes.map((t) => [t.id, "reuni", t.tier] as const),
+      ...komunitasThemes.map((t) => [t.id, "komunitas", t.tier] as const),
     ];
-    for (const [id, acara] of cases) {
+    for (const [id, acara, tier] of cases) {
+      // tema Basic memakai label baku; tema lain boleh berlabel sesuai desainnya
+      // (mis. "HOSTED BY", "Pulang Basamo") — isi & kontak tetap diperiksa ketat
+      const basic = tier === "basic";
       const p = await browser.newPage();
       const errs: string[] = [];
       p.on("pageerror", (e) => errs.push(String(e)));
@@ -215,7 +218,11 @@ async function main() {
         timeout: 120000,
       });
       const cover = await bodyText(p);
-      const kicker = acara === "reuni" ? /reuni akbar/i : /halal bihalal/i;
+      const kicker = basic
+        ? acara === "reuni"
+          ? /reuni akbar/i
+          : /halal bihalal/i
+        : /angkatan\s+2010|gowes\s+bandung|alumni\s+sman\s+3|komunitas\s+sepeda/i;
       check(kicker.test(cover), `${id} ${acara}: kicker sampul`);
       await shot(p, `${id}-${acara}-sampul`);
       await p.goto(`${base}/preview/${id}?acara=${acara}&bare=1&open=1`, {
@@ -241,7 +248,12 @@ async function main() {
         /.{0,25}(mempelai|pernikahan|ulang tahun|ananda|lamaran|syukuran|tasyakuran|tuan rumah|buah hati|hari bahagia).{0,25}/i,
       )?.[0];
       check(!wrong, `${id} ${acara}: tanpa teks acara lain${wrong ? ` ("${wrong}")` : ""}`);
-      check(/penyelenggara/i.test(sections), `${id} ${acara}: profil "Penyelenggara"`);
+      check(
+        (basic ? /penyelenggara/i : /penyelenggara|hosted by|hosts|ingkang ngaturi/i).test(
+          sections,
+        ),
+        `${id} ${acara}: profil "Penyelenggara"`,
+      );
       const wa = await p.$$eval("[data-inv-section] a[href*='wa.me']", (a) =>
         a.map((x) => x.getAttribute("href") ?? ""),
       );
@@ -251,28 +263,37 @@ async function main() {
         `${id} ${acara}: kontak panitia WhatsApp`,
       );
       if (acara === "reuni") {
-        check(
-          /acara reuni akbar kami/i.test(sections),
-          `${id} reuni: teks pembuka "acara reuni akbar kami"`,
-        );
+        if (basic)
+          check(
+            /acara reuni akbar kami/i.test(sections),
+            `${id} reuni: teks pembuka "acara reuni akbar kami"`,
+          );
         check(
           /iuran \/ htm/i.test(sections) && /konfirmasi pembayaran iuran/i.test(sections),
           `${id} reuni: amplop mode Iuran / HTM`,
         );
+        // tema non-Basic: judul netral desain ("Counting Down") atau kotak hitung mundur tanpa judul
+        const countdownBox = !!(await p.$('[aria-label="Hitung mundur"]'));
         check(
-          /sampai jumpa lagi/i.test(sections),
+          basic
+            ? /sampai jumpa lagi/i.test(sections)
+            : /sampai jumpa|saatnya berkumpul|see you|counting/i.test(sections) || countdownBox,
           `${id} reuni: hitung mundur "Sampai Jumpa Lagi"`,
         );
       } else {
-        check(
-          /acara halal bihalal kami/i.test(sections),
-          `${id} komunitas: teks pembuka "acara halal bihalal kami"`,
-        );
+        if (basic)
+          check(
+            /acara halal bihalal kami/i.test(sections),
+            `${id} komunitas: teks pembuka "acara halal bihalal kami"`,
+          );
         check(/Ali 'Imran: 134/.test(sections), `${id} komunitas: ayat Ali 'Imran 134`);
         check(!/iuran \/ htm/i.test(sections), `${id} komunitas: amplop tanda kasih (bukan iuran)`);
       }
-      check(/pesan & kesan/i.test(sections), `${id} ${acara}: ucapan "Pesan & Kesan"`);
-      check(/salam hangat, panitia/i.test(sections), `${id} ${acara}: tanda tangan panitia`);
+      check(
+        (basic ? /pesan & kesan/i : /pesan|message|tembung kangen|ucapan/i).test(sections),
+        `${id} ${acara}: ucapan "Pesan & Kesan"`,
+      );
+      check(/salam hangat,?\s*panitia/i.test(sections), `${id} ${acara}: tanda tangan panitia`);
       check(errs.length === 0, `${id} ${acara}: tanpa error JS ${errs.join(" | ")}`);
       await p.close();
     }

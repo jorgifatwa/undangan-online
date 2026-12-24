@@ -1,6 +1,7 @@
 "use client";
 
 import { eventDateLabel, firstEvent } from "@/lib/datetime";
+import { isCouple } from "@/schemas/sections";
 
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
@@ -8,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { useInvitation } from "../../_shared/runtime/context";
 import { SealArt, Sparkles } from "../../_shared/ornaments";
 import { coupleNames } from "../../_shared/format";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import type { CoverProps } from "../../types";
 import { Art } from "../art";
 import { CText, F, Placed, canvasText, u, type Box } from "../canvas";
@@ -168,7 +170,16 @@ export function TiraiCover({ onOpen, startMusic, firstSection }: CoverProps) {
   // Transisi "berjalan" ke Section 1 hanya bila section pertama memang kartu ayat.
   const travels = firstSection === "ayat";
 
-  const names = inv.eventType === "WEDDING" ? coupleNames(inv.data) : "";
+  const { title } = useInvitationTitle();
+  // acara kelompok (reuni/komunitas): nama penyelenggara menggantikan nama pasangan
+  const names = isCouple(inv) ? coupleNames(inv.data) : title;
+  // "G" + sisa judul; panjang "ETTING ENGAGED" = "ETTING MARRIED"
+  const headline =
+    inv.eventType === "WEDDING"
+      ? "ETTING MARRIED"
+      : inv.eventType === "LAMARAN"
+        ? "ETTING ENGAGED"
+        : "ETTING TOGETHER";
   const quote = inv.data.quote;
 
   useEffect(() => {
@@ -313,13 +324,14 @@ export function TiraiCover({ onOpen, startMusic, firstSection }: CoverProps) {
         <p
           className="tb-fade"
           style={canvasText([116.14, 152.37, 247.51], F.cormorant, 25.338, 35.252, {
-            letterSpacing: 1.774,
+            // "TOGETHER" satu huruf lebih panjang → spasi huruf dirapatkan
+            letterSpacing: headline.length > 14 ? 0.6 : 1.774,
             align: "left",
             renderScale: 0.75004,
             color: TEXT,
           })}
         >
-          ETTING MARRIED
+          {headline}
         </p>
         <p
           className="tb-fade"
@@ -455,9 +467,9 @@ export function TiraiCover({ onOpen, startMusic, firstSection }: CoverProps) {
                 {quote?.translation ? (
                   <Verse text={quote.translation} source={quote.source} skip />
                 ) : (
-                  inv.eventType === "WEDDING" && (
+                  names && (
                     <CardNames
-                      names={coupleNames(inv.data)}
+                      names={names}
                       date={eventDateLabel(firstEvent(inv.data.events))}
                       skip
                     />

@@ -15,13 +15,14 @@ export const manifest = {
     "Marun & hijau botol berpadu kartu linen: bingkai oval timbul, renda oval, amplop acara, polaroid, dan kartu terima kasih.",
   category: "elegan",
   tier: "premium",
-  eventTypes: ["WEDDING"],
+  eventTypes: ["WEDDING", "LAMARAN", "REUNI", "KOMUNITAS"],
   price: 50_000,
   variants: VARIANTS,
   sections: [
     "cover",
     "ayat",
     "profil",
+    "cerita",
     "acara",
     "dressCode",
     "galeri",
@@ -35,6 +36,7 @@ export const manifest = {
     "cover",
     "ayat",
     "profil",
+    "cerita",
     "acara",
     "dressCode",
     "galeri",
@@ -54,10 +56,18 @@ export const manifest = {
     closing: {
       wedding:
         "for celebrating our wedding day with us. It was truly the most wonderful day of our lives and it wouldn't have been the same without you!\n\nWe are incredibly grateful for your generosity, love and presence on such a special occasion.",
+      lamaran:
+        "for being part of our story. It would mean the world to us to have you with us and pray for us on our engagement day.\n\nWe are incredibly grateful for your love and support as we take this first step together.",
+      reuni:
+        "for every laugh, every story, and every memory we have shared through the years.\n\nIt would mean so much to have you with us again. Let's make new memories together!",
+      komunitas:
+        "for being part of this community and for every moment of togetherness.\n\nIt would mean so much to have you with us. See you at our gathering!",
     },
     gift: {
       wedding:
         "Your presence on our big day means the world for us, and we truly appreciate you being part of our special moment. With all due respect, should you wish to send a gift, you may use the bank account below.",
+      lamaran:
+        "Your presence on our engagement day means the world for us, and we truly appreciate you being part of our special moment. With all due respect, should you wish to send a gift, you may use the bank account below.",
     },
   },
   thumbnail: {

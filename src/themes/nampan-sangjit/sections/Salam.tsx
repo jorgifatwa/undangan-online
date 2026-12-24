@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
 import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
-import { Divider, Shuangxi } from "../art/Ornaments";
+import { Divider, Emblem } from "../art/Ornaments";
 import { Reveal, Section, T, useNampanList } from "../canvas";
 import { BarongsaiScene, FINAL, Rod } from "./Scene";
 
@@ -70,9 +72,12 @@ export function NampanSangjitSalam() {
   const fallback = useThemeCopy("opening");
   const n = list.findIndex((x) => x.id === "salam") + 1 || 1;
   const opening = inv.data.greeting?.openingText ?? fallback;
+  const pair = isCouple(inv);
   const quote =
     inv.data.quote?.translation ??
-    "Hari ini, keluarga dan sahabat berkumpul untuk menyaksikan kami memulai hidup bersama.";
+    (pair
+      ? "Hari ini, keluarga dan sahabat berkumpul untuk menyaksikan kami memulai hidup bersama."
+      : "Hari ini, sahabat lama kembali berkumpul untuk merajut kenangan bersama.");
   return (
     <Section
       id="salam"
@@ -132,7 +137,7 @@ export function NampanSangjitSalam() {
                     color: "#fff4e6",
                   }}
                 >
-                  Salam dari dua keluarga
+                  {pair ? "Salam dari dua keluarga" : "Salam dari panitia"}
                 </h2>
                 <Divider
                   color="#ecd09a"
@@ -172,7 +177,23 @@ export function NampanSangjitSalam() {
               >
                 {quote}
               </blockquote>
-              <Shuangxi
+              {inv.data.quote?.translation && inv.data.quote.source && (
+                <p
+                  className="ns-up"
+                  style={{
+                    marginTop: 10,
+                    fontSize: "0.72rem",
+                    letterSpacing: "0.18em",
+                    textTransform: "uppercase",
+                    color: "#ecd09a",
+                    ["--d" as string]: "0.25s",
+                  }}
+                >
+                  {inv.data.quote.source}
+                </p>
+              )}
+              <Emblem
+                pair={pair}
                 color="#ecd09a"
                 style={{ display: "block", width: 56, margin: "32px auto 0" }}
               />

@@ -14,6 +14,8 @@ import { Art } from "../art";
 import { CText, F, Placed, canvasSectionStyle, canvasText, u, type Box } from "../canvas";
 import { AccentBouquet, HangingBouquet } from "../scene";
 import { instagramUrl } from "@/lib/links";
+import { isCouple } from "@/schemas/sections";
+import { TiraiHost } from "./Group";
 
 /** Section 2 desain: 440 × 820.04 (salam + kedua mempelai). */
 const CANVAS_H = 820.04;
@@ -165,7 +167,7 @@ function Instagram({
 export function TiraiCouple() {
   const { inv } = useInvitation();
   const greeting = useThemeCopy("opening");
-  if (inv.eventType !== "WEDDING") return null;
+  if (!isCouple(inv)) return <TiraiHost />;
   const d = inv.data;
   const [a, b] = couple(d);
   const lead = (p: Person) => (p === d.bride ? "Putri dari" : "Putra dari");

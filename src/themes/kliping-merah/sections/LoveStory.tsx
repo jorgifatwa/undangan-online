@@ -2,6 +2,8 @@
 
 import { Fragment } from "react";
 
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
 import { paperBg } from "../art/textures";
 import { Anim, F, Section, txt, u } from "../canvas";
@@ -78,7 +80,7 @@ function Thread({ from, d }: { from: 0 | 1; d: string }) {
 
 export function KlipingMerahLoveStory() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
+  if (!isCouple(inv)) return null;
   const items = inv.data.loveStory;
   if (items.length === 0) return null;
   return (

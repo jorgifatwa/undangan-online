@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useRef } from "react";
 
 import type { SectionId } from "@/schemas/sections";
+import { isCouple } from "@/schemas/sections";
+import { isGroupEvent } from "@/lib/event-types";
 
 import { useInvitation } from "../_shared/runtime/context";
 import { SectionShell } from "../_shared/runtime/SectionShell";
 import { IMG } from "./art/img";
-import { Deco, Divider, foldPapercut, Papercut, Ruyi, Shuangxi, Tassel } from "./art/Ornaments";
+import { Deco, Divider, foldPapercut, Papercut, Ruyi, Emblem, Tassel } from "./art/Ornaments";
 
 /*
  * Kanvas Nampan Sangjit. Ukuran mengikuti referensi (px pada kolom ≤ 560 px):
@@ -28,6 +30,7 @@ export const NAMPAN: Partial<Record<SectionId, { label: string; tone: Tone }>> =
   salam: { label: "Sapaan", tone: "pernis" },
   profil: { label: "Mempelai", tone: "gading" },
   loveStory: { label: "Kisah", tone: "mawar" },
+  cerita: { label: "Cerita", tone: "mawar" },
   hitungMundur: { label: "Hari baik", tone: "giok" },
   acara: { label: "Acara", tone: "merah" },
   galeri: { label: "Galeri", tone: "pernis" },
@@ -45,22 +48,34 @@ export function useNampanList(): { id: SectionId; label: string; tone: Tone }[] 
   const { inv, sections } = useInvitation();
   return useMemo(() => {
     const d = inv.data;
-    const wedding = inv.eventType === "WEDDING";
+    const pair = isCouple(inv);
+    const group = isGroupEvent(inv.eventType);
     const has: Partial<Record<SectionId, boolean>> = {
       salam: true,
-      profil: wedding,
-      loveStory: wedding && inv.eventType === "WEDDING" && inv.data.loveStory.length > 0,
+      profil: true,
+      loveStory: pair && inv.data.loveStory.length > 0,
+      cerita: !pair && !!inv.data.story?.text.trim(),
       hitungMundur: d.events.length > 0,
       acara: d.events.length > 0,
       galeri: d.gallery.length > 0,
       amplop: !!d.gift && (d.gift.accounts.length > 0 || !!d.gift.physical),
-      rsvp: wedding,
-      ucapan: wedding,
-      penutup: wedding,
+      rsvp: true,
+      ucapan: true,
+      penutup: true,
+    };
+    // label menu menyesuaikan jenis acara (lamaran / reuni & komunitas)
+    const label: Partial<Record<SectionId, string>> = {
+      profil: pair
+        ? inv.eventType === "LAMARAN"
+          ? "Calon mempelai"
+          : "Mempelai"
+        : "Penyelenggara",
+      amplop: group && d.gift?.mode === "fee" ? "Iuran" : "Angpau",
+      ucapan: group ? "Pesan" : "Ucapan",
     };
     return (sections ?? [])
       .filter((id) => NAMPAN[id] && has[id])
-      .map((id) => ({ id, ...NAMPAN[id]! }));
+      .map((id) => ({ id, ...NAMPAN[id]!, label: label[id] ?? NAMPAN[id]!.label }));
   }, [inv, sections]);
 }
 
@@ -247,9 +262,10 @@ export function Nampan({
   plain?: boolean;
 }) {
   const list = useNampanList();
+  const { inv } = useInvitation();
   const idx = list.findIndex((n) => n.id === id);
   const n = idx + 1;
-  const meta = NAMPAN[id]!;
+  const meta = list[idx] ?? { id, ...NAMPAN[id]! };
   const tone = meta.tone;
   const right = n % 2 === 0;
   const tray = useRef<HTMLDivElement>(null);
@@ -401,7 +417,7 @@ export function Nampan({
                   transform: "translate(-50%, -50%)",
                 }}
               >
-                <Shuangxi color="#ecd09a" style={{ width: "100%" }} />
+                <Emblem pair={isCouple(inv)} color="#ecd09a" style={{ width: "100%" }} />
               </div>
             </div>
           </div>

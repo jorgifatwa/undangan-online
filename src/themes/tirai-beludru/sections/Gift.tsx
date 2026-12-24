@@ -3,6 +3,9 @@
 import Image from "next/image";
 import { useState } from "react";
 
+import { coupleWords, isGroupEvent } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
+
 import { useCopy, whatsappLink } from "../../_shared/hooks";
 import { Reveal } from "../../_shared/motion/Reveal";
 import { GiftBox, Sparkles } from "../../_shared/ornaments";
@@ -124,6 +127,7 @@ export function TiraiGift() {
   const [copied, setCopied] = useState<number | null>(null);
   const gift = inv.data.gift;
   if (!gift) return null;
+  const fee = gift.mode === "fee" && isGroupEvent(inv.eventType);
   const intro = gift.intro ? null : fallback.split("\n");
 
   const doCopy = (i: number, text: string, label: string) => {
@@ -175,7 +179,13 @@ export function TiraiGift() {
 
       <div style={{ position: "relative", height: u(255.88) }}>
         <CText reveal="blur" style={canvasText([52.09, 52.56, 300.63], F.script, 51.574, 72.176)}>
-          {inv.eventType === "WEDDING" ? "Wedding Gift" : "Kado"}
+          {fee
+            ? "Iuran / HTM"
+            : isCouple(inv)
+              ? `${coupleWords(inv.eventType).en} Gift`
+              : isGroupEvent(inv.eventType)
+                ? "Tanda Kasih"
+                : "Kado"}
         </CText>
         <TiraiGiftBox />
         <Sparkles
@@ -290,7 +300,9 @@ export function TiraiGift() {
 
         {gift.confirmContacts.length > 0 && (
           <Reveal variant="fade" style={{ marginTop: u(30), textAlign: "center" }}>
-            <p style={line(14, 21)}>Konfirmasi kiriman hadiah:</p>
+            <p style={line(14, 21)}>
+              {fee ? "Konfirmasi pembayaran iuran:" : "Konfirmasi kiriman hadiah:"}
+            </p>
             <div
               style={{
                 display: "flex",

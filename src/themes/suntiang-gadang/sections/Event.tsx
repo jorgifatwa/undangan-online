@@ -50,6 +50,9 @@ function label(name: string): string {
   if (/pemberkatan|holy|matrimony/.test(n)) return "Pemberkatan";
   if (/resepsi|baralek|walimah|pesta/.test(n)) return "Resepsi adat";
   if (/ngunduh|manjapuik|japuik/.test(n)) return "Manjapuik marapulai";
+  if (/lamar|pinang|tunangan/.test(n)) return "Maminang";
+  if (/reuni|temu kangen/.test(n)) return "Pulang basamo";
+  if (/halal ?bihalal/.test(n)) return "Halal bihalal";
   return "Acara";
 }
 
@@ -149,7 +152,7 @@ export function SuntiangGadangEvent() {
         className="pointer-events-none sticky top-0 -mb-[100svh] h-[100svh] w-full overflow-hidden"
       >
         <Deco
-          src={IMG.pelaminan}
+          src={inv.eventType === "WEDDING" ? IMG.pelaminan : IMG.halaman}
           className="absolute inset-0 h-full w-full object-cover"
           style={{ objectPosition: "50% 45%" }}
           sizes="(max-width: 480px) 100vw, 480px"

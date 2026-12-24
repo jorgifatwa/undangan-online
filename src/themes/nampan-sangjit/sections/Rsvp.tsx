@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
 import { IMG } from "../art/img";
@@ -44,7 +46,7 @@ export function NampanSangjitRsvp() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<{ text: string; soft: boolean } | null>(null);
   const [sent, setSent] = useState<Att | null>(null);
-  if (inv.eventType !== "WEDDING") return null;
+  const pair = isCouple(inv);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -149,8 +151,12 @@ export function NampanSangjitRsvp() {
               >
                 Terima kasih, <strong>{name.trim()}</strong>!{" "}
                 {sent === "HADIR"
-                  ? "Sampai jumpa di hari bahagia kami."
-                  : "Doa baikmu sudah lebih dari cukup bagi kami."}
+                  ? pair
+                    ? "Sampai jumpa di hari bahagia kami."
+                    : "Sampai jumpa di hari pertemuan!"
+                  : pair
+                    ? "Doa baikmu sudah lebih dari cukup bagi kami."
+                    : "Semoga kita bisa berjumpa di kesempatan berikutnya."}
               </p>
             ) : (
               <form onSubmit={submit} className="ns-font-body" style={{ display: "grid", gap: 20 }}>
@@ -192,7 +198,9 @@ export function NampanSangjitRsvp() {
                   <span style={LABEL}>Ucapan (boleh dikosongkan)</span>
                   <textarea
                     rows={3}
-                    placeholder="Tulis ucapan untuk kami"
+                    placeholder={
+                      pair ? "Tulis ucapan untuk kami" : "Tulis pesan untuk panitia & teman-teman"
+                    }
                     value={msg}
                     maxLength={1000}
                     onChange={(e) => setMsg(e.target.value)}

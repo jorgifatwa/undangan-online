@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 
 import { cn } from "@/lib/utils";
 import type { Photo } from "@/schemas/common";
@@ -25,8 +25,13 @@ export function ArchPhoto({
   priority,
   className,
   sizes = "260px",
+  fallback,
+  alt = "Foto mempelai",
 }: {
   photo?: Photo;
+  /** Gambar pengganti bila foto kosong (acara kelompok: pemandangan rumah gadang). */
+  fallback?: StaticImageData;
+  alt?: string;
   priority?: boolean;
   className?: string;
   sizes?: string;
@@ -42,10 +47,13 @@ export function ArchPhoto({
         style={{ borderRadius: ARCH }}
       />
       <div className="absolute inset-[10px] overflow-hidden" style={{ borderRadius: ARCH }}>
+        {!photo && fallback && (
+          <Image src={fallback} alt="" fill sizes={sizes} className="object-cover" />
+        )}
         {photo && (
           <Image
             src={photo.url}
-            alt={photo.alt ?? "Foto mempelai"}
+            alt={photo.alt ?? alt}
             fill
             priority={priority}
             sizes={sizes}

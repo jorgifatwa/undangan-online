@@ -8,6 +8,7 @@ import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { KayonJawiAyat } from "./sections/Ayat";
 import { KayonJawiBackdrop } from "./sections/Backdrop";
+import { KayonJawiCerita } from "./sections/Cerita";
 import { KayonJawiClosing } from "./sections/Closing";
 import { KayonJawiCountdown } from "./sections/Countdown";
 import { KayonJawiCouple } from "./sections/Couple";
@@ -41,6 +42,7 @@ const definition: ThemeDefinition = {
     ayat: KayonJawiAyat,
     profil: KayonJawiCouple,
     loveStory: KayonJawiLoveStory,
+    cerita: KayonJawiCerita,
     hitungMundur: KayonJawiCountdown,
     acara: KayonJawiEvent,
     galeri: KayonJawiGallery,

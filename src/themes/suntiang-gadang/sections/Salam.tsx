@@ -3,9 +3,12 @@
 import { useLayoutEffect, useRef } from "react";
 
 import { firstEvent } from "@/lib/datetime";
+import { cn } from "@/lib/utils";
+import { isCouple } from "@/schemas/sections";
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
 import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { IMG } from "../art/img";
 import {
   Deco,
@@ -69,9 +72,19 @@ function Hero() {
     el.style.setProperty("--h0", `${Math.max(0, HERO_AT - since).toFixed(3)}s`);
     el.classList.add("sg-go");
   }, [opened]);
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
+  const d = isCouple(inv) ? inv.data : null;
   const [a, b] = d ? couple(d) : [null, null];
+  const { kicker, title } = useInvitationTitle();
   const ev = inv.data.events.length ? firstEvent(inv.data.events) : null;
+  // pernikahan: pengantin bersuntiang; lamaran (maminang) & acara kelompok: carano
+  const wedding = inv.eventType === "WEDDING";
+  const label = wedding
+    ? "Baralek Gadang"
+    : inv.eventType === "LAMARAN"
+      ? "Maminang"
+      : inv.eventType === "REUNI"
+        ? "Pulang Basamo"
+        : kicker;
   return (
     <div
       ref={root}
@@ -150,16 +163,29 @@ function Hero() {
             [23.79, 27.22, 51.99, -8.63],
           ]}
         />
-        <div className="absolute bottom-[6%] left-[38.5%] w-[23%]">
-          <div className="sg-h-couple" style={dl(3.1)}>
-            <Deco
-              eager
-              src={IMG.pengantinFront}
-              className="h-auto w-full drop-shadow-[0_12px_14px_rgba(30,30,10,0.45)]"
-              sizes="(max-width: 480px) 23vw, 110px"
-            />
+        {wedding ? (
+          <div className="absolute bottom-[6%] left-[38.5%] w-[23%]">
+            <div className="sg-h-couple" style={dl(3.1)}>
+              <Deco
+                eager
+                src={IMG.pengantinFront}
+                className="h-auto w-full drop-shadow-[0_12px_14px_rgba(30,30,10,0.45)]"
+                sizes="(max-width: 480px) 23vw, 110px"
+              />
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="absolute bottom-[8%] left-[40%] w-[20%]">
+            <div className="sg-h-couple" style={dl(3.1)}>
+              <Deco
+                eager
+                src={IMG.carano}
+                className="h-auto w-full drop-shadow-[0_12px_14px_rgba(30,30,10,0.45)]"
+                sizes="(max-width: 480px) 20vw, 96px"
+              />
+            </div>
+          </div>
+        )}
         <div className="absolute inset-x-0 bottom-[-2%]">
           <Mist
             eager
@@ -171,22 +197,27 @@ function Hero() {
           />
         </div>
         <div className="absolute inset-x-0 top-[6%] z-10 flex flex-col items-center px-3 text-center">
-          <div className="sg-h-crown relative z-10 -mb-5 w-[30%]" style={dl(2.2)}>
+          <div
+            className={cn("sg-h-crown relative z-10", wedding ? "-mb-5 w-[30%]" : "-mb-4 w-[22%]")}
+            style={dl(2.2)}
+          >
             <Deco
               eager
-              src={IMG.suntiang}
+              src={wedding ? IMG.suntiang : IMG.kaluakCrest}
               className="h-auto w-full drop-shadow-[0_6px_10px_rgba(80,40,0,0.45)]"
               sizes="(max-width: 480px) 30vw, 144px"
             />
-            <Glints
-              items={[
-                [7.65, 92.37, 5.55, 2.54, -3.75],
-                [93.12, 20.53, 7.89, 3.72, -1.14],
-                [59.15, 67.57, 9.47, 2.92, -1.69],
-                [80.46, 38.87, 12.45, 3.42, -3.16],
-                [74.09, 28.36, 7.61, 3.19, -1.27],
-              ]}
-            />
+            {wedding && (
+              <Glints
+                items={[
+                  [7.65, 92.37, 5.55, 2.54, -3.75],
+                  [93.12, 20.53, 7.89, 3.72, -1.14],
+                  [59.15, 67.57, 9.47, 2.92, -1.69],
+                  [80.46, 38.87, 12.45, 3.42, -3.16],
+                  [74.09, 28.36, 7.61, 3.19, -1.27],
+                ]}
+              />
+            )}
           </div>
           <div className="sg-h-band relative w-full" style={dl(1.4)}>
             <Deco
@@ -200,9 +231,9 @@ function Hero() {
                 className="sg-h-fade sg-font-caps text-[9.5px] tracking-[0.42em] text-[var(--sg-gold-3)] uppercase"
                 style={dl(2.6)}
               >
-                Baralek Gadang
+                {label}
               </p>
-              {a && b && (
+              {a && b ? (
                 <h1
                   className="sg-h-name sg-font-display mt-0.5 text-[clamp(1.5rem,7.4vw,2.15rem)] leading-none font-semibold whitespace-nowrap text-[var(--sg-paper)] [text-shadow:0_2px_10px_rgba(40,0,0,0.55)]"
                   style={dl(2.8)}
@@ -212,6 +243,13 @@ function Hero() {
                     &amp;
                   </span>
                   {shortName(b)}
+                </h1>
+              ) : (
+                <h1
+                  className="sg-h-name sg-font-display mt-0.5 line-clamp-2 text-[clamp(1.3rem,6.4vw,1.9rem)] leading-[1.05] font-semibold text-balance text-[var(--sg-paper)] [text-shadow:0_2px_10px_rgba(40,0,0,0.55)]"
+                  style={dl(2.8)}
+                >
+                  {title}
                 </h1>
               )}
             </div>
@@ -243,9 +281,13 @@ export function SuntiangGadangSalam() {
   const fallback = useThemeCopy("opening");
   const islami = inv.data.greeting?.style === "islami";
   const opening = inv.data.greeting?.openingText ?? fallback;
+  const pair = isCouple(inv);
+  // acara kelompok tanpa kutipan: kartu kutipan tidak ditampilkan
   const quote =
     inv.data.quote?.translation ??
-    "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.";
+    (!pair
+      ? null
+      : "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.");
   const source = inv.data.quote?.translation ? inv.data.quote.source : "QS. Ar-Rum : 21";
   // bibir tebing naik 90 → −40 px selama section melintasi layar (referensi)
   const rim = useRef<HTMLDivElement>(null);
@@ -353,7 +395,7 @@ export function SuntiangGadangSalam() {
         </div>
 
         <div className="relative z-10 px-6 pt-[42svh] pb-[34svh]">
-          <div style={{ perspective: 900 }}>
+          <div style={{ perspective: 900, visibility: quote ? undefined : "hidden" }}>
             <Rv v="tilt" t={2}>
               <div className="relative rounded-[18px] bg-[rgb(var(--sg-paper-rgb)/0.93)] px-7 pt-10 pb-8 text-center shadow-[0_24px_40px_-24px_rgba(40,20,10,0.7)]">
                 <div className="sg-songket absolute inset-x-0 top-0 h-2.5 rounded-t-[18px]" />

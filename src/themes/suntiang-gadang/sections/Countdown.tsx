@@ -2,12 +2,12 @@
 
 import { googleCalendarUrl } from "@/lib/calendar";
 import { eventDateLabel, eventStart, firstEvent } from "@/lib/datetime";
+import { isGroupEvent } from "@/lib/event-types";
 
 import { useCountdown } from "../../_shared/hooks";
 import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
 import { useInvitation } from "../../_shared/runtime/context";
-import { useInvitationTitle } from "../../_shared/sections/Cover";
-import { useSaveToCalendar } from "../../_shared/sections/Event";
+import { useSaveToCalendar, useCalendarLabel } from "../../_shared/sections/Event";
 import { IMG } from "../art/img";
 import {
   Caps,
@@ -30,7 +30,7 @@ import { Flag } from "./parts";
  */
 export function SuntiangGadangCountdown() {
   const { inv } = useInvitation();
-  const { title } = useInvitationTitle();
+  const calendarLabel = useCalendarLabel();
   const ev = firstEvent(inv.data.events);
   const cd = useCountdown(eventStart(ev));
   const onCalendar = useSaveToCalendar();
@@ -105,7 +105,15 @@ export function SuntiangGadangCountdown() {
             Menghitung hari
           </Caps>
           <Words
-            text="Menuju Hari Baralek"
+            text={
+              isGroupEvent(inv.eventType)
+                ? cd.ready && cd.done
+                  ? "Saatnya Berkumpul!"
+                  : "Sampai Jumpa Lagi"
+                : inv.eventType === "LAMARAN"
+                  ? "Menuju Hari Maminang"
+                  : "Menuju Hari Baralek"
+            }
             className="sg-font-display mt-2 block text-[2.5rem] leading-[1.05] font-semibold text-[var(--sg-ink)]"
           />
         </div>
@@ -134,7 +142,7 @@ export function SuntiangGadangCountdown() {
             <div className="mt-7 flex flex-wrap justify-center gap-2.5">
               {!(cd.ready && cd.done) && (
                 <a
-                  href={googleCalendarUrl(`Pernikahan ${title}`, ev)}
+                  href={googleCalendarUrl(calendarLabel, ev)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={onCalendar}

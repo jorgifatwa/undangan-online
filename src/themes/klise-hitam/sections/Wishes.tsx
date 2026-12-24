@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Photo } from "@/schemas/common";
+import { isCouple } from "@/schemas/sections";
 
 import { useInvitation } from "../../_shared/runtime/context";
+import { occasionDecor } from "../occasion";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
 import { StickyPhoto } from "../art/StickyPhoto";
 import { Anim, Curtain, F, Section, txt, u } from "../canvas";
@@ -90,10 +92,13 @@ export function KliseHitamWishes() {
     ro.observe(el);
     return () => ro.disconnect();
   }, [measure, shown]);
-  if (inv.eventType !== "WEDDING") return null;
   const { wishes } = gb;
   const d = inv.data;
-  const bg: Photo | undefined = d.gallery[6] ?? d.gallery[0] ?? d.photos.cover;
+  const bg: Photo | undefined =
+    d.gallery[6] ?? d.gallery[0] ?? (isCouple(inv) ? inv.data.photos.cover : undefined);
+  // reuni/komunitas: pesan & kesan untuk panitia dan teman-teman (bukan doa restu)
+  const decor = occasionDecor(inv);
+  const group = decor.group;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,7 +117,9 @@ export function KliseHitamWishes() {
     setErr(null);
     setFresh(name.trim());
     setMsg("");
-    showToast("Terima kasih atas konfirmasi & doanya!");
+    showToast(
+      group ? "Terima kasih atas konfirmasi & pesannya!" : "Terima kasih atas konfirmasi & doanya!",
+    );
   };
 
   return (
@@ -125,7 +132,7 @@ export function KliseHitamWishes() {
       <div style={{ position: "relative" }}>
         <Anim>
           <h2 style={{ ...txt(F.serif, 38, 1.05), textShadow: "0 2px 14px rgb(0 0 0 / 0.5)" }}>
-            <Curtain>Share Your Blessing</Curtain>
+            <Curtain>{group ? "Leave a Message" : "Share Your Blessing"}</Curtain>
           </h2>
           <p
             className="kh-rise"
@@ -133,7 +140,9 @@ export function KliseHitamWishes() {
           >
             Mohon konfirmasi kehadiran Anda,
             <br />
-            dan kirimkan ucapan serta doa untuk kami.
+            {group
+              ? "dan tinggalkan pesan & kesan untuk kami."
+              : "dan kirimkan ucapan serta doa untuk kami."}
           </p>
           <form
             onSubmit={submit}
@@ -177,14 +186,18 @@ export function KliseHitamWishes() {
               ))}
             </select>
             <label htmlFor="kh-msg" style={label}>
-              Ucapan &amp; doa
+              {group ? "Pesan & kesan" : "Ucapan & doa"}
             </label>
             <textarea
               id="kh-msg"
               style={{ ...field, minHeight: u(96), resize: "vertical" }}
               value={msg}
               onChange={(e) => setMsg(e.target.value.slice(0, MAX))}
-              placeholder="Tulis ucapan untuk kedua mempelai"
+              placeholder={
+                group
+                  ? "Tulis pesan & kesan untuk panitia dan teman-teman"
+                  : `Tulis ucapan untuk kedua ${decor.couple}`
+              }
             />
             <p
               style={{
@@ -219,7 +232,7 @@ export function KliseHitamWishes() {
                 cursor: "pointer",
               }}
             >
-              {busy ? "Mengirim…" : "Kirim Ucapan"}
+              {busy ? "Mengirim…" : group ? "Kirim Pesan" : "Kirim Ucapan"}
             </button>
             {(msg || att) && (
               <p style={{ textAlign: "center", marginTop: u(10) }}>
@@ -250,7 +263,7 @@ export function KliseHitamWishes() {
             marginTop: u(40),
           }}
         >
-          UCAPAN &amp; DOA ({wishes.length})
+          {group ? "PESAN & KESAN" : "UCAPAN & DOA"} ({wishes.length})
         </p>
         <Anim>
           <div

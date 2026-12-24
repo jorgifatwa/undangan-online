@@ -7,6 +7,7 @@ import { CapsuleFrame, Sparkles } from "../../_shared/ornaments";
 import { useInvitation } from "../../_shared/runtime/context";
 import { SectionShell } from "../../_shared/runtime/SectionShell";
 import type { SectionId } from "@/schemas/sections";
+import { isCouple } from "@/schemas/sections";
 import { SuedeTexture, VelvetTexture } from "../../_shared/textures";
 import { Art } from "../art";
 import { CText, F, Placed, canvasText, u } from "../canvas";
@@ -147,7 +148,7 @@ function CreamRule() {
 
 export function TiraiLoveStory() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING" || inv.data.loveStory.length === 0) return null;
+  if (!isCouple(inv) || inv.data.loveStory.length === 0) return null;
   return (
     <Shell id="loveStory" bg="velvet" title="Love Story">
       {inv.data.loveStory.map((item, i) => (

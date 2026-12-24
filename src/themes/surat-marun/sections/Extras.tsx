@@ -9,6 +9,7 @@ import { useInvitation } from "../../_shared/runtime/context";
 import { Lightbox } from "../../_shared/sections";
 import { firstEvent } from "@/lib/datetime";
 import type { Photo } from "@/schemas/common";
+import { isCouple } from "@/schemas/sections";
 import { Paperclip, paperCard } from "../art/Ornaments";
 import { EnterGroup, F, Section, txt, u } from "../canvas";
 
@@ -79,6 +80,9 @@ export function SuratMarunDressCode() {
 /** Kutipan kolase (referensi): Adh-Dhariyat 49, bahasa Inggris seperti tema. */
 const PAIRS_QUOTE =
   "“And of everything We have created pairs, that you may remember (the Grace of Allah).”";
+/** Pengganti kutipan pasangan untuk reuni & komunitas. */
+const GROUP_NOTE =
+  "Some memories never fade. Years may pass, yet every story we shared still feels like yesterday.";
 
 function Pic({
   p,
@@ -137,7 +141,7 @@ function pickCollage(photos: Photo[]): [Photo, Photo, Photo] {
 }
 
 /** Foto miring dalam amplop putih tembus pandang + nama skrip + tagar. */
-function PhotoEnvelope({ photo, a, b }: { photo: Photo; a: string; b: string }) {
+function PhotoEnvelope({ photo, names, tag }: { photo: Photo; names: string; tag: string }) {
   return (
     <div
       data-a
@@ -197,7 +201,7 @@ function PhotoEnvelope({ photo, a, b }: { photo: Photo; a: string; b: string }) 
           ...txt(F.script, 27, 1, { color: "#5a1e22" }),
         }}
       >
-        {a} &amp; {b}
+        {names}
       </p>
       <p
         style={{
@@ -208,7 +212,7 @@ function PhotoEnvelope({ photo, a, b }: { photo: Photo; a: string; b: string }) 
           ...txt(F.sans, 10.5, 1, { color: "#3a2a2a", weight: 700, italic: true }),
         }}
       >
-        #{a}And{b}
+        #{tag}
       </p>
     </div>
   );
@@ -381,16 +385,35 @@ export function SuratMarunGallery() {
   const { inv } = useInvitation();
   const [active, setActive] = useState<number | null>(null);
   const [i, setI] = useState(0);
-  if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
   const photos = d.gallery;
-  const [a, b] = couple(d);
-  const an = shortName(a);
-  const bn = shortName(b);
-  const envelopePhoto = d.photos.strip[2] ?? d.photos.cover;
+  const ev = firstEvent(d.events);
+  // pasangan: "A & B" + #AAndB; reuni/komunitas: nama kelompok + #NamaKelompok
+  let side: [string, string, string];
+  let names: string;
+  let tag: string;
+  let envelopePhoto: Photo | undefined;
+  let quote: [string, string];
+  if (isCouple(inv)) {
+    const [a, b] = couple(inv.data);
+    const an = shortName(a);
+    const bn = shortName(b);
+    side = [an, "&", bn];
+    names = `${an} & ${bn}`;
+    tag = `${an}And${bn}`;
+    envelopePhoto = inv.data.photos.strip[2] ?? inv.data.photos.cover;
+    quote = [PAIRS_QUOTE, "Adh-Dhariyat - 49"];
+  } else {
+    const c = inv.data.celebrant;
+    const title = c.nickname ?? c.name;
+    side = [title, "·", ev.name];
+    names = title;
+    tag = title.replace(/[^\p{L}\p{N}]+/gu, "");
+    envelopePhoto = c.photo ?? inv.data.closingPhoto;
+    quote = [GROUP_NOTE, ev.name];
+  }
   if (photos.length === 0 && !envelopePhoto) return null;
   const n = photos.length;
-  const ev = firstEvent(d.events);
   const [yy, mm, dd] = ev.date.split("-");
   const open = (p: Photo) => {
     const k = photos.indexOf(p);
@@ -403,7 +426,7 @@ export function SuratMarunGallery() {
     <Section id="galeri" bg={GREEN} groups style={{ paddingBottom: u(56) }}>
       {envelopePhoto && (
         <EnterGroup>
-          <PhotoEnvelope photo={envelopePhoto} a={an} b={bn} />
+          <PhotoEnvelope photo={envelopePhoto} names={names} tag={tag} />
         </EnterGroup>
       )}
 
@@ -422,7 +445,7 @@ export function SuratMarunGallery() {
               ...txt(F.sans, 10.5, 1.5, { color: "#f4f0e6", align: "justify" }),
             }}
           >
-            {PAIRS_QUOTE}
+            {quote[0]}
           </p>
           <p
             data-a
@@ -438,7 +461,7 @@ export function SuratMarunGallery() {
               }),
             }}
           >
-            Adh-Dhariyat - 49
+            {quote[1]}
           </p>
           <div data-a style={{ ["--d" as string]: "0.1s" }}>
             <Pic
@@ -478,9 +501,9 @@ export function SuratMarunGallery() {
               textTransform: "uppercase",
             }}
           >
-            <span>{an}</span>
-            <span>&amp;</span>
-            <span>{bn}</span>
+            <span>{side[0]}</span>
+            <span>{side[1]}</span>
+            <span>{side[2]}</span>
             <span>
               {dd}.{mm}.{yy.slice(2)}
             </span>
@@ -552,7 +575,7 @@ function Thread() {
  */
 export function SuratMarunLoveStory() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
+  if (!isCouple(inv)) return null;
   const items = inv.data.loveStory;
   if (items.length === 0) return null;
   return (
@@ -657,6 +680,65 @@ export function SuratMarunLoveStory() {
           );
         })}
       </div>
+    </Section>
+  );
+}
+
+/**
+ * Cerita (reuni & komunitas): judul "Our Story" yang sama dengan love story,
+ * lalu satu kartu kertas berpenjepit berisi cerita kelompok.
+ */
+export function SuratMarunCerita() {
+  const { inv } = useInvitation();
+  if (isCouple(inv) || !inv.data.story?.text.trim()) return null;
+  const st = inv.data.story;
+  return (
+    <Section id="cerita" bg={GREEN} groups style={{ padding: `${u(50)} ${u(40)} ${u(56)}` }}>
+      <EnterGroup>
+        <h2 data-a style={txt(F.serif, 32, 1.2, { color: "#ece6d6" })}>
+          {st.title || "Our Story"}
+        </h2>
+        <p
+          data-a
+          style={{
+            ...txt(F.sans, 8, 1.4, { color: "rgb(236 230 214 / 0.75)", ls: 2.4 }),
+            textTransform: "uppercase",
+            marginTop: u(6),
+          }}
+        >
+          Where it all began
+        </p>
+      </EnterGroup>
+      <EnterGroup threshold={0.3}>
+        <div
+          data-a="drop"
+          style={{
+            position: "relative",
+            marginTop: u(26),
+            ...paperCard(),
+            outline: "1px solid rgb(120 90 80 / 0.35)",
+            outlineOffset: u(-7),
+            padding: `${u(30)} ${u(26)} ${u(28)}`,
+            textAlign: "center",
+            transform: "rotate(-1.2deg)",
+            ["--d" as string]: "0.1s",
+            ["--drop-r" as string]: "-5deg",
+          }}
+        >
+          <Paperclip
+            style={{ position: "absolute", left: u(14), top: u(-14), width: u(20), height: u(58) }}
+          />
+          <p
+            style={{
+              ...txt(F.sans, 11, 1.7, { color: "#4a4a44" }),
+              whiteSpace: "pre-line",
+              overflowWrap: "break-word",
+            }}
+          >
+            {st.text}
+          </p>
+        </div>
+      </EnterGroup>
     </Section>
   );
 }

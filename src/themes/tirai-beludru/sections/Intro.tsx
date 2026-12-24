@@ -3,12 +3,14 @@
 import { coupleNames } from "../../_shared/format";
 
 import { eventDateLabel, firstEvent } from "@/lib/datetime";
+import { isCouple } from "@/schemas/sections";
 
 import { useRef } from "react";
 
 import { Butterfly, Tassel } from "../../_shared/ornaments";
 import { useAudio } from "../../_shared/runtime/audio";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { SectionShell } from "../../_shared/runtime/SectionShell";
 import { Art } from "../art";
 import { F, Placed, u, type Box } from "../canvas";
@@ -271,6 +273,8 @@ export function TiraiIntro() {
   const { inv } = useInvitation();
   const { introPlayed } = useTirai();
   const q = inv.data.quote;
+  const { title } = useInvitationTitle();
+  const names = isCouple(inv) ? coupleNames(inv.data) : title;
 
   return (
     <SectionShell
@@ -322,9 +326,9 @@ export function TiraiIntro() {
         {q?.translation ? (
           <Verse text={q.translation} source={q.source} skip={introPlayed} />
         ) : (
-          inv.eventType === "WEDDING" && (
+          names && (
             <CardNames
-              names={coupleNames(inv.data)}
+              names={names}
               date={eventDateLabel(firstEvent(inv.data.events))}
               skip={introPlayed}
             />

@@ -2,12 +2,12 @@
 
 import { googleCalendarUrl } from "@/lib/calendar";
 import { eventDateLabel, eventStart, firstEvent } from "@/lib/datetime";
+import { isGroupEvent } from "@/lib/event-types";
 
 import { useCountdown } from "../../_shared/hooks";
 import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
 import { useInvitation } from "../../_shared/runtime/context";
-import { useInvitationTitle } from "../../_shared/sections/Cover";
-import { useSaveToCalendar } from "../../_shared/sections/Event";
+import { useSaveToCalendar, useCalendarLabel } from "../../_shared/sections/Event";
 import { IMG } from "../art/img";
 import { Deco, IconCalendarPlus, Steam } from "../art/Ornaments";
 import { RoundFan, TeaBowl } from "../art/Svg.generated";
@@ -21,7 +21,7 @@ import { Nampan, ORN, Reveal, TrayHeading } from "../canvas";
  */
 export function NampanSangjitCountdown() {
   const { inv } = useInvitation();
-  const { title } = useInvitationTitle();
+  const calendarLabel = useCalendarLabel();
   const ev = firstEvent(inv.data.events);
   const cd = useCountdown(eventStart(ev));
   const onCalendar = useSaveToCalendar();
@@ -48,7 +48,16 @@ export function NampanSangjitCountdown() {
       }
     >
       <Reveal style={{ textAlign: "center" }}>
-        <TrayHeading title="Menunggu hari baik" tone="giok" />
+        <TrayHeading
+          title={
+            isGroupEvent(inv.eventType)
+              ? cd.ready && cd.done
+                ? "Saatnya berkumpul!"
+                : "Sampai jumpa lagi"
+              : "Menunggu hari baik"
+          }
+          tone="giok"
+        />
         <p
           className="ns-font-name"
           style={{
@@ -143,7 +152,7 @@ export function NampanSangjitCountdown() {
           >
             {!(cd.ready && cd.done) && (
               <a
-                href={googleCalendarUrl(`Pernikahan ${title}`, ev)}
+                href={googleCalendarUrl(calendarLabel, ev)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={onCalendar}

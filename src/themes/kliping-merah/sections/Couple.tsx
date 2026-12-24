@@ -3,10 +3,12 @@
 import Image from "next/image";
 
 import type { Person } from "@/schemas/wedding";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, displayFullName, parentNames } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
 import { Anim, F, Section, txt, u } from "../canvas";
+import { KlipingMerahHosts } from "./Group";
 
 /**
  * Profil (Kliping Merah): dua blok asimetris. Mempelai pertama: nama lengkap
@@ -18,13 +20,13 @@ import { Anim, F, Section, txt, u } from "../canvas";
  */
 const red = "var(--inv-red)";
 
-function Polaroid({
+export function Polaroid({
   p,
   tilt,
   name,
   dir,
 }: {
-  p: Person;
+  p: Pick<Person, "photo">;
   tilt: number;
   name: string;
   /** arah datang lemparan: 1 = dari kanan, -1 = dari kiri */
@@ -123,7 +125,7 @@ function Info({
 
 export function KlipingMerahCouple() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
+  if (!isCouple(inv)) return <KlipingMerahHosts />;
   const d = inv.data;
   const [a, b] = couple(d);
   return (

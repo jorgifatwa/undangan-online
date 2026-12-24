@@ -22,7 +22,7 @@ import { THEME_MANIFESTS as THEMES } from "../src/themes/registry";
 import { launchBrowser } from "./lib/browser";
 import { assertSafeDatabase } from "./lib/guard";
 import { purchased } from "./lib/purchase";
-import type { SupportedEvent } from "@/lib/event-types";
+import { EVENT_INFO, type SupportedEvent } from "@/lib/event-types";
 
 const args = process.argv.slice(2);
 const base = args.find((a) => a.startsWith("http")) ?? "http://localhost:3001";
@@ -333,7 +333,7 @@ async function main() {
     for (const t of themes) {
       console.log(`\n■ ${t.name} (${t.id}) — ${t.variants.length} warna`);
       const ev = t.eventTypes[0];
-      const acara = ev === "BIRTHDAY" ? "ultah" : "wedding";
+      const acara = EVENT_INFO[ev].slug;
       for (const [i, v] of t.variants.entries())
         await previewCase(
           browser,
@@ -367,6 +367,26 @@ async function main() {
         MOBILE,
         `${t.id}-minimal`,
       );
+      // jenis acara lain yang didukung tema: HP (data contoh lengkap) + data minimal
+      for (const other of t.eventTypes.slice(1)) {
+        const slug = EVENT_INFO[other].slug;
+        await previewCase(
+          browser,
+          t.id,
+          `${t.id} ${slug} HP`,
+          `acara=${slug}&to=Tamu%20Uji`,
+          MOBILE,
+          `${t.id}-${slug}-hp`,
+        );
+        await previewCase(
+          browser,
+          t.id,
+          `${t.id} ${slug} data minimal`,
+          `acara=${slug}&minimal=1`,
+          MOBILE,
+          `${t.id}-${slug}-minimal`,
+        );
+      }
       await guestForms(browser, t.id, ev);
     }
   } finally {

@@ -13,8 +13,10 @@ import {
 import { couple, parentNames, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
 import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { LeafPattern } from "../../_shared/textures";
 import type { Person } from "@/schemas/wedding";
+import { isCouple } from "@/schemas/sections";
 import { Art, F, Pic, Section, box, fitSize, txt, u, useFit } from "../canvas";
 
 /**
@@ -34,16 +36,37 @@ function family(p: Person) {
 export function RendaClosing() {
   const { inv } = useInvitation();
   const fallback = useThemeCopy("closing");
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
-  const names = d ? `${shortName(couple(d)[0])} & ${shortName(couple(d)[1])}` : "";
+  const { title } = useInvitationTitle();
+  const d = inv.data;
+  const pair = isCouple(inv) ? inv.data : null;
+  const [a, b] = pair ? couple(pair) : [null, null];
+  // acara kelompok (reuni/komunitas): nama penyelenggara, salam panitia, tanpa keluarga
+  const names = a && b ? `${shortName(a)} & ${shortName(b)}` : title;
   const namesRef = useFit<HTMLParagraphElement>(names, 1);
-  if (!d) return null;
-  const [a, b] = couple(d);
   const islami = d.greeting?.style === "islami";
-  const photo = d.photos.closing ?? d.gallery[0];
-  const families = d.signature?.families.length
-    ? d.signature.families
-    : ([family(a), family(b)].filter(Boolean) as string[]);
+  const photo = pair
+    ? (pair.photos.closing ?? pair.gallery[0])
+    : !isCouple(inv)
+      ? (inv.data.closingPhoto ?? inv.data.gallery[0])
+      : undefined;
+  const families =
+    a && b
+      ? pair?.signature?.families.length
+        ? pair.signature.families
+        : ([family(a), family(b)].filter(Boolean) as string[])
+      : [];
+  const wedding = inv.eventType === "WEDDING";
+  // Kaushan disubset hanya untuk "Kami Akan Menikah!" → judul lain memakai Caveat Brush
+  const headline = wedding
+    ? ["Kami", "Akan", "Menikah!"]
+    : pair
+      ? ["Kami", "Akan", "Bertunangan!"]
+      : ["Sampai", "Jumpa", "Lagi!"];
+  const note = wedding
+    ? "Dengan izin Allah, kami memulai lembaran baru. Terima kasih telah menjadi bagian dari perjalanan kami."
+    : pair
+      ? "Dengan izin Allah, kami melangkah menuju ikatan yang suci. Terima kasih telah menjadi bagian dari perjalanan kami."
+      : "Terima kasih telah menjadi bagian dari kenangan dan kebersamaan kami.";
 
   return (
     <Section id="penutup" height={H} z={1} threshold={0.12} overflow="hidden">
@@ -108,7 +131,7 @@ export function RendaClosing() {
           >
             {!photo && (
               <MonogramFill
-                text={initials(shortName(a), shortName(b))}
+                text={a && b ? initials(shortName(a), shortName(b)) : initials(title)}
                 background="linear-gradient(160deg, #d9cdb7, #b9a684)"
                 color="var(--inv-brown)"
                 fontFamily={F.brush}
@@ -117,7 +140,7 @@ export function RendaClosing() {
             {photo && (
               <Image
                 src={photo.url}
-                alt={`Foto ${shortName(a)} dan ${shortName(b)}`}
+                alt={a && b ? `Foto ${shortName(a)} dan ${shortName(b)}` : `Foto ${title}`}
                 fill
                 sizes="(max-width: 440px) 43vw, 190px"
                 style={{
@@ -168,17 +191,17 @@ export function RendaClosing() {
         data-a="up"
         style={{
           ...box(232, 140, 180),
-          ...txt(F.casual, 36, 0.95),
+          ...(wedding ? txt(F.casual, 36, 0.95) : txt(F.brush, pair ? 33 : 38, 0.95)),
           rotate: "-6deg",
           zIndex: 4,
           ["--d" as string]: "0.5s",
         }}
       >
-        Kami
+        {headline[0]}
         <br />
-        Akan
+        {headline[1]}
         <br />
-        Menikah!
+        {headline[2]}
       </h2>
       <p
         data-a="up"
@@ -189,8 +212,7 @@ export function RendaClosing() {
           ["--d" as string]: "0.7s",
         }}
       >
-        Dengan izin Allah, kami memulai lembaran baru. Terima kasih telah menjadi bagian dari
-        perjalanan kami.
+        {note}
       </p>
 
       <div
@@ -227,7 +249,9 @@ export function RendaClosing() {
           {d.greeting?.closingText ?? fallback}
         </p>
         <p style={{ ...txt(F.body, 12, 1.6, { color: "#3a2814" }), marginBottom: u(10) }}>
-          Atas kehadiran serta doa restunya, kami ucapkan terima kasih.
+          {pair
+            ? "Atas kehadiran serta doa restunya, kami ucapkan terima kasih."
+            : "Atas kehadiran dan partisipasinya, kami ucapkan terima kasih."}
         </p>
         {islami && (
           <p
@@ -240,7 +264,7 @@ export function RendaClosing() {
           </p>
         )}
         <p style={{ ...txt(F.body, 11, 1.4, { italic: true, color: "#7a6450" }), marginTop: u(8) }}>
-          {d.signature?.text ?? "Kami yang berbahagia"}
+          {pair ? (pair.signature?.text ?? "Kami yang berbahagia") : "Salam hangat, panitia"}
         </p>
         <p
           ref={namesRef}

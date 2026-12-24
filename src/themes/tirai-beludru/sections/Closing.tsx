@@ -1,10 +1,14 @@
 "use client";
 
+import { coupleWords } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
+
 import { Butterfly, Petal, Tassel } from "../../_shared/ornaments";
 import { couple, shortName } from "../../_shared/format";
 import { Reveal } from "../../_shared/motion/Reveal";
 import { useInvitation } from "../../_shared/runtime/context";
 import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { SectionShell } from "../../_shared/runtime/SectionShell";
 import { Art } from "../art";
 import { CText, F, Placed, canvasSectionStyle, canvasText, u } from "../canvas";
@@ -19,7 +23,6 @@ import {
 
 /** Penutup desain: 440 × 836.5 — amplop terbuka, kartu marun berornamen, nama miring −7,33°. */
 const CANVAS_H = 836.5;
-const SEE_YOU = "Sampai jumpa di hari pernikahan kami!";
 const msg = (y: number, wrap = false) =>
   canvasText([98.97, y, 242.05], F.body, 11.3, 16.887, { renderScale: 0.31272, wrap });
 
@@ -35,22 +38,30 @@ const PETALS = [
   { at: [410, 270], size: 11, duration: 12.5, delay: 12.5, sway: -18 },
 ] as const;
 
-function NameLine({ text, center }: { text: string; center: [number, number] }) {
+function NameLine({
+  text,
+  center,
+  w = 159.33,
+}: {
+  text: string;
+  center: [number, number];
+  w?: number;
+}) {
   return (
     <Reveal
       variant="blur"
       style={{
         position: "absolute",
-        left: u(center[0] - 159.33 / 2),
+        left: u(center[0] - w / 2),
         top: u(center[1] - 50.46 / 2),
-        width: u(159.33),
+        width: u(w),
         height: u(50.46),
         pointerEvents: "none",
       }}
     >
       <div style={{ position: "absolute", inset: 0, transform: "rotate(-7.33deg)" }}>
         <CText
-          style={canvasText([0, 0, 159.33], F.script, 50.63, 50.44, {
+          style={canvasText([0, 0, w], F.script, 50.63, 50.44, {
             letterSpacing: -0.1017,
             renderScale: 0.25865,
           })}
@@ -65,8 +76,12 @@ function NameLine({ text, center }: { text: string; center: [number, number] }) 
 export function TiraiClosing() {
   const { inv, lite } = useInvitation();
   const message = useThemeCopy("closing");
-  if (inv.eventType !== "WEDDING") return null;
-  const [a, b] = couple(inv.data);
+  const { title } = useInvitationTitle();
+  const pair = isCouple(inv);
+  const [a, b] = pair ? couple(inv.data) : [null, null];
+  const seeYou = pair
+    ? `Sampai jumpa di hari ${coupleWords(inv.eventType).id} kami!`
+    : "Sampai jumpa di hari acara!";
   const custom = inv.data.greeting?.closingText;
 
   return (
@@ -158,13 +173,25 @@ export function TiraiClosing() {
         ))
       )}
       <CText style={msg(304.16)} reveal="blur">
-        {SEE_YOU}
+        {seeYou}
       </CText>
 
-      {/* Nama pasangan */}
-      <NameLine text={shortName(a)} center={[213.5, 384.09]} />
-      <NameLine text="&" center={[219.95, 434.13]} />
-      <NameLine text={shortName(b)} center={[226.39, 484.17]} />
+      {a && b ? (
+        <>
+          {/* Nama pasangan */}
+          <NameLine text={shortName(a)} center={[213.5, 384.09]} />
+          <NameLine text="&" center={[219.95, 434.13]} />
+          <NameLine text={shortName(b)} center={[226.39, 484.17]} />
+        </>
+      ) : (
+        <>
+          {/* acara kelompok: salam panitia + nama penyelenggara */}
+          <CText style={msg(321.05)} reveal="blur">
+            Salam hangat, panitia
+          </CText>
+          <NameLine text={title} center={[220, 420]} w={260} />
+        </>
+      )}
 
       <Placed img={[266.85, 146.1, 66.72, 69.66]} reveal="pop">
         <Art

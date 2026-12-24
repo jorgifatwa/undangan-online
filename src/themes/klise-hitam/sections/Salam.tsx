@@ -2,7 +2,11 @@
 
 import Image from "next/image";
 
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
+import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
+import { occasionDecor } from "../occasion";
 import { Anim, box, Curtain, F, Section, txt, u } from "../canvas";
 
 /**
@@ -13,18 +17,25 @@ import { Anim, box, Curtain, F, Section, txt, u } from "../canvas";
  * atau teks pembuka milik pengguna bila diisi.
  * Animasi: GETTING naik dari balik garis (tirai), foto "dicuci", WE/ARE bergeser masuk,
  * "Married" ditulis kiri → kanan.
+ * Lamaran: "Engaged" + "…THE ENGAGEMENT OF". Reuni & komunitas: "Together"
+ * lalu teks pembuka (bawaan jenis acara bila pengguna tidak menulis sendiri).
  */
 export function KliseHitamSalam() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
+  const fallback = useThemeCopy("opening");
+  const decor = occasionDecor(inv);
   const d = inv.data;
-  const p = d.photos.closing ?? d.gallery[0] ?? d.photos.cover;
-  const opening = d.greeting?.openingText;
+  const p = isCouple(inv)
+    ? (inv.data.photos.closing ?? d.gallery[0] ?? inv.data.photos.cover)
+    : (inv.data.closingPhoto ?? d.gallery[0] ?? inv.data.celebrant.photo);
+  // pernikahan/lamaran: tanpa teks pengguna → "WE INVITE YOU TO ATTEND THE … OF"
+  const opening = d.greeting?.openingText ?? (decor.group ? fallback : undefined);
+  const word = decor.group ? "Together" : decor.lamaran ? "Engaged" : "Married";
   const label = txt(F.sans, 11, 1, { ls: 2 });
   return (
     <Section id="salam" style={{ padding: `${u(30)} 0 ${u(40)}` }}>
       <Anim style={{ position: "relative", height: u(225) }}>
-        <h2 aria-label="We are getting married" style={{ margin: 0 }}>
+        <h2 aria-label={`We are getting ${word.toLowerCase()}`} style={{ margin: 0 }}>
           <span
             aria-hidden
             style={{
@@ -86,7 +97,7 @@ export function KliseHitamSalam() {
             ["--dur" as string]: "1.1s",
           }}
         >
-          Married
+          {word}
         </span>
       </Anim>
       <Anim>
@@ -105,7 +116,7 @@ export function KliseHitamSalam() {
           <p className="kh-rise" style={{ ...txt(F.sans, 13, 20, { ls: 1.6 }), paddingTop: u(40) }}>
             WE INVITE YOU
             <br />
-            TO ATTEND THE WEDDING OF
+            TO ATTEND {decor.kicker}
           </p>
         )}
       </Anim>

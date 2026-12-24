@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
 import { IconHeart } from "../art/Ornaments";
@@ -86,10 +88,10 @@ export function KayonJawiWishes() {
     setFresh(name.trim());
     setMsg("");
     listRef.current?.scrollTo({ top: 0 });
-    showToast("Matur nuwun atas ucapan & doanya!");
+    showToast(isCouple(inv) ? "Matur nuwun atas ucapan & doanya!" : "Matur nuwun atas pesannya!");
   };
 
-  if (inv.eventType !== "WEDDING") return null;
+  const pair = isCouple(inv);
   return (
     <Section
       id="ucapan"
@@ -99,7 +101,11 @@ export function KayonJawiWishes() {
       <Fade edge="top" h={112} color={IVORY2} />
       <Batik size={180} opacity={0.04} />
       <Anim style={{ position: "relative", zIndex: 6 }}>
-        <Heading label="Pandonga Pangestu" title="Ucapan & Doa" dividerGap={24} />
+        <Heading
+          label={pair ? "Pandonga Pangestu" : "Tembung Kangen"}
+          title={pair ? "Ucapan & Doa" : "Pesan & Kesan"}
+          dividerGap={24}
+        />
       </Anim>
       <Anim style={{ position: "relative", zIndex: 6 }}>
         <form
@@ -126,8 +132,8 @@ export function KayonJawiWishes() {
             style={{ ...field, height: u(44) }}
           />
           <textarea
-            aria-label="Ucapan & doa"
-            placeholder="Tulis ucapan & doa terbaikmu…"
+            aria-label={pair ? "Ucapan & doa" : "Pesan & kesan"}
+            placeholder={pair ? "Tulis ucapan & doa terbaikmu…" : "Tulis pesan & kenanganmu…"}
             rows={3}
             maxLength={MAX}
             value={msg}

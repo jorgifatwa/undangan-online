@@ -6,11 +6,13 @@ import { couple, displayFullName, parentsLines } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
 import type { Person } from "@/schemas/wedding";
 import { instagramUrl } from "@/lib/links";
+import { isCouple } from "@/schemas/sections";
 import { Ampersand } from "../art/Ampersand";
 import { FloralColumn, smoke } from "../art/FloralColumn";
 import { LACE_H, LACE_HOLE, LACE_W, LaceFrame } from "../art/LaceFrame";
 import { paperBg } from "../art/textures";
 import { EnterGroup, F, Section, box, txt, u, useFit } from "../canvas";
+import { LiliHost } from "./Group";
 import { SAGE_BLOCK, SALAM_H } from "./Salam";
 
 /**
@@ -202,7 +204,7 @@ function PersonCard({
 
 export function LiliCouple() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
+  if (!isCouple(inv)) return <LiliHost />;
   const d = inv.data;
   const [a, b] = couple(d);
   const lead = (p: Person) => (p === d.bride ? "Putri dari" : "Putra dari");

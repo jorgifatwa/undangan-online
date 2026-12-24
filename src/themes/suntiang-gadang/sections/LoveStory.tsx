@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useRef } from "react";
 
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
 import { IMG } from "../art/img";
 import { CaranoMark, Caps, clamp01, Deco, Rv, Section, useScrollFx, Words } from "../canvas";
@@ -29,7 +31,7 @@ export function SuntiangGadangLoveStory() {
     const p = clamp01((vh * 0.76 - top) / (h + vh * 0.42));
     if (marker.current) marker.current.style.top = `${(p * 100).toFixed(2)}%`;
   });
-  if (inv.eventType !== "WEDDING" || inv.data.loveStory.length === 0) return null;
+  if (!isCouple(inv) || inv.data.loveStory.length === 0) return null;
   const items = inv.data.loveStory;
   return (
     <Section id="loveStory" className="sg-paper-2 px-6 py-28">

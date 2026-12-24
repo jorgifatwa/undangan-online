@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 
+import { coupleWords } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
+
 import { Sparkles } from "../../_shared/ornaments";
 import { useInvitation } from "../../_shared/runtime/context";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
@@ -157,11 +160,13 @@ export function TiraiWishes() {
             renderScale: 0.73447,
           })}
         >
-          {inv.eventType === "WEDDING"
-            ? "untuk kedua mempelai"
+          {isCouple(inv)
+            ? `untuk kedua ${coupleWords(inv.eventType).couple}`
             : inv.eventType === "BIRTHDAY"
               ? "untuk yang berulang tahun"
-              : "untuk ananda"}
+              : inv.eventType === "REUNI" || inv.eventType === "KOMUNITAS"
+                ? "untuk panitia & seluruh peserta"
+                : "untuk ananda"}
         </p>
       </div>
 
@@ -212,8 +217,8 @@ export function TiraiWishes() {
             maxLength={MAX_MSG}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={
-              inv.eventType === "WEDDING"
-                ? "Tulis ucapan & doa untuk kedua mempelai..."
+              isCouple(inv)
+                ? `Tulis ucapan & doa untuk kedua ${coupleWords(inv.eventType).couple}...`
                 : "Tulis ucapan & doa..."
             }
             aria-label="Ucapan"

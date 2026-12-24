@@ -4,7 +4,10 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState } from "react";
 
+import { isCouple } from "@/schemas/sections";
+
 import { couple, shortName } from "../../_shared/format";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { useInvitation } from "../../_shared/runtime/context";
 import type { CoverProps } from "../../types";
 import laceBand from "../art/lace-band.webp";
@@ -112,8 +115,11 @@ export function LiliCover({ onOpen, startMusic }: CoverProps) {
   const openedAt = useRef(0);
   const done = useRef(false);
   const timer = useRef<number | undefined>(undefined);
-  const [a, b] = inv.eventType === "WEDDING" ? couple(inv.data) : [null, null];
-  const nameA = a ? shortName(a) : "";
+  const pair = isCouple(inv);
+  const [a, b] = pair ? couple(inv.data) : [null, null];
+  const { title } = useInvitationTitle();
+  // acara kelompok (reuni/komunitas): satu nama penyelenggara di tengah
+  const nameA = a ? shortName(a) : pair ? "" : title;
   const nameB = b ? shortName(b) : "";
   const refA = useFitLine(nameA);
   const refB = useFitLine(nameB);
@@ -303,55 +309,74 @@ export function LiliCover({ onOpen, startMusic }: CoverProps) {
               color: "#efe9d8",
             }}
           >
-            A Love Letter From
+            {pair ? "A Love Letter From" : "An Invitation From"}
           </p>
 
           {/* Nama — teks SSR, langsung terlihat (animasi masuk hanya transform) */}
-          <h1 className="li-c-names" style={{ margin: 0 }}>
-            <span
-              style={{
-                position: "absolute",
-                left: c(52),
-                top: c(108),
-                width: c(372),
-                textAlign: "left",
-                color: "var(--inv-pink-text)",
-              }}
-            >
-              <span ref={refA} style={script(68)}>
-                {nameA}
+          {pair ? (
+            <h1 className="li-c-names" style={{ margin: 0 }}>
+              <span
+                style={{
+                  position: "absolute",
+                  left: c(52),
+                  top: c(108),
+                  width: c(372),
+                  textAlign: "left",
+                  color: "var(--inv-pink-text)",
+                }}
+              >
+                <span ref={refA} style={script(68)}>
+                  {nameA}
+                </span>
               </span>
-            </span>
-            <span
-              style={{
-                position: "absolute",
-                left: c(170),
-                top: c(166),
-                width: c(84),
-                textAlign: "center",
-                color: "#e8dcc0",
-                ...script(58),
-                fontFamily: F.amp,
-                ["--fit" as string]: 1,
-              }}
-            >
-              &amp;
-            </span>
-            <span
-              style={{
-                position: "absolute",
-                left: c(20),
-                top: c(184),
-                width: c(372),
-                textAlign: "right",
-                color: "var(--inv-pink-text)",
-              }}
-            >
-              <span ref={refB} style={script(68)}>
-                {nameB}
+              <span
+                style={{
+                  position: "absolute",
+                  left: c(170),
+                  top: c(166),
+                  width: c(84),
+                  textAlign: "center",
+                  color: "#e8dcc0",
+                  ...script(58),
+                  fontFamily: F.amp,
+                  ["--fit" as string]: 1,
+                }}
+              >
+                &amp;
               </span>
-            </span>
-          </h1>
+              <span
+                style={{
+                  position: "absolute",
+                  left: c(20),
+                  top: c(184),
+                  width: c(372),
+                  textAlign: "right",
+                  color: "var(--inv-pink-text)",
+                }}
+              >
+                <span ref={refB} style={script(68)}>
+                  {nameB}
+                </span>
+              </span>
+            </h1>
+          ) : (
+            <h1 className="li-c-names" style={{ margin: 0 }}>
+              <span
+                style={{
+                  position: "absolute",
+                  left: c(30),
+                  top: c(140),
+                  width: c(370),
+                  textAlign: "center",
+                  color: "var(--inv-pink-text)",
+                }}
+              >
+                <span ref={refA} style={script(62)}>
+                  {nameA}
+                </span>
+              </span>
+            </h1>
+          )}
 
           <p
             className="li-c-rise"

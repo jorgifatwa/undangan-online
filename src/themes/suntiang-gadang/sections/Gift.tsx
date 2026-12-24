@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 
+import { isGroupEvent } from "@/lib/event-types";
 import { cn } from "@/lib/utils";
 
 import { useCopy } from "../../_shared/hooks";
@@ -10,6 +11,7 @@ import { useInvitation } from "../../_shared/runtime/context";
 import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { IMG } from "../art/img";
 import { CaranoMark, Caps, Deco, Fade, IconCopy, IconGift, Rv, Section, Words } from "../canvas";
+import { ContactButton } from "./Couple";
 import { Flag } from "./parts";
 
 /**
@@ -50,6 +52,8 @@ export function SuntiangGadangGift() {
   if (!g || (g.accounts.length === 0 && !g.physical && !g.qris)) return null;
   const ph = g.physical;
   const cards = g.accounts.length + (g.qris ? 1 : 0) + (ph ? 1 : 0);
+  // reuni/komunitas mode "Iuran / HTM"
+  const fee = g.mode === "fee" && isGroupEvent(inv.eventType);
   return (
     <Section id="amplop" style={{ minHeight: `${100 + 27 * cards}svh` }}>
       <div
@@ -77,10 +81,10 @@ export function SuntiangGadangGift() {
       <div className="relative z-10 px-6 pt-[16svh] pb-[26svh]">
         <div className="text-center">
           <Caps ls="0.42em" className="text-[var(--sg-red)]">
-            Tanda kasih
+            {fee ? "Partisipasi" : "Tanda kasih"}
           </Caps>
           <Words
-            text="Kado Digital"
+            text={fee ? "Iuran / HTM" : "Kado Digital"}
             className="sg-font-display mt-2 block text-[2.5rem] leading-[1.05] font-semibold text-[var(--sg-ink)]"
           />
         </div>
@@ -187,6 +191,20 @@ export function SuntiangGadangGift() {
                     ))}
                   </p>
                 )}
+              </div>
+            </Rv>
+          )}
+          {fee && g.confirmContacts.length > 0 && (
+            <Rv v="up" d={0.1}>
+              <div className="text-center">
+                <p className="sg-font-body text-[13px] text-[var(--sg-ink-2)]">
+                  Konfirmasi pembayaran iuran:
+                </p>
+                <div className="mt-3 flex flex-wrap justify-center gap-2">
+                  {g.confirmContacts.map((c) => (
+                    <ContactButton key={c.phone} name={c.name} phone={c.phone} />
+                  ))}
+                </div>
               </div>
             </Rv>
           )}

@@ -2,8 +2,11 @@
 
 import Image from "next/image";
 
+import { isCouple } from "@/schemas/sections";
+
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { occasionDecor } from "../occasion";
 import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { Monogram, Paperclip, paperCard } from "../art/Ornaments";
 import { EnterGroup, F, Section, txt, u } from "../canvas";
@@ -18,10 +21,16 @@ import { EnterGroup, F, Section, txt, u } from "../canvas";
 export function SuratMarunClosing() {
   const { inv } = useInvitation();
   const fallback = useThemeCopy("closing");
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
+  const d = isCouple(inv) ? inv.data : null;
   const [a, b] = d ? couple(d) : [null, null];
   const text = inv.data.greeting?.closingText ?? fallback;
-  const photo = d ? (d.photos.closing ?? d.photos.cover) : undefined;
+  const decor = occasionDecor(inv);
+  // reuni/komunitas: foto penutup / galeri, sapaan teman, tanda tangan panitia
+  const photo = d
+    ? (d.photos.closing ?? d.photos.cover)
+    : isCouple(inv)
+      ? undefined
+      : (inv.data.closingPhoto ?? inv.data.gallery[0]);
   return (
     <Section id="penutup" groups style={{ padding: `${u(44)} 0 ${u(90)}` }}>
       {photo && (
@@ -69,7 +78,7 @@ export function SuratMarunClosing() {
             style={{ position: "absolute", left: u(12), top: u(-14), width: u(22), height: u(64) }}
           />
           <p style={txt(F.sans, 7, 1.3, { color: "#5a2a2a", ls: 0.6 })}>
-            DEAR OUR FAMILY &amp; FRIENDS
+            {decor.group ? "DEAR ALL OUR FRIENDS" : "DEAR OUR FAMILY & FRIENDS"}
           </p>
           <p
             className="sm-write"
@@ -112,8 +121,20 @@ export function SuratMarunClosing() {
             ["--d" as string]: "0.2s",
           }}
         >
-          WITH LOVE,
+          {decor.group ? "SALAM HANGAT," : "WITH LOVE,"}
         </p>
+        {decor.group && (
+          <p
+            data-a
+            style={{
+              ...txt(F.serif, 22, 1.3, { italic: true, color: "var(--inv-cream)" }),
+              margin: `${u(12)} ${u(40)} 0`,
+              ["--d" as string]: "0.35s",
+            }}
+          >
+            Panitia {decor.title}
+          </p>
+        )}
         {a && b && (
           // monogram "dibordir" bertahap dari kiri
           <div

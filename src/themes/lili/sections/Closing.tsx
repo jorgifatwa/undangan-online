@@ -2,8 +2,11 @@
 
 import Image from "next/image";
 
+import { isCouple } from "@/schemas/sections";
+
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { HERO_FRAME } from "../art/hero-frame";
 import { HeroFrame } from "../art/HeroFrame";
@@ -44,12 +47,17 @@ function FloralBed() {
 export function LiliClosing() {
   const { inv } = useInvitation();
   const fallback = useThemeCopy("closing");
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
+  const d = isCouple(inv) ? inv.data : null;
   const [a, b] = d ? couple(d) : [null, null];
-  const names = `${a ? shortName(a) : ""}|${b ? shortName(b) : ""}`;
+  const { title } = useInvitationTitle();
+  const names = d ? `${a ? shortName(a) : ""}|${b ? shortName(b) : ""}` : title;
   const namesRef = useFit<HTMLParagraphElement>(names);
   const islami = inv.data.greeting?.style === "islami";
-  const photo = d?.photos.closing ?? d?.photos.cover;
+  const photo = d
+    ? (d.photos.closing ?? d.photos.cover)
+    : !isCouple(inv)
+      ? (inv.data.closingPhoto ?? inv.data.celebrant.photo)
+      : undefined;
 
   return (
     <Section
@@ -93,6 +101,18 @@ export function LiliClosing() {
             Wassalamualaikum Wr. Wb
           </p>
         )}
+        {!d && (
+          <p
+            data-a
+            style={{
+              ...txt(F.serif, 13, 1.4, { italic: true, color: "var(--inv-ink)" }),
+              marginTop: u(16),
+              ["--d" as string]: "0.35s",
+            }}
+          >
+            Salam hangat, panitia
+          </p>
+        )}
         <p
           ref={namesRef}
           data-a="write"
@@ -104,9 +124,15 @@ export function LiliClosing() {
             ["--d" as string]: "0.4s",
           }}
         >
-          {a ? shortName(a) : ""}{" "}
-          <span style={{ fontFamily: F.amp, fontSize: "0.9em" }}>&amp;</span>{" "}
-          {b ? shortName(b) : ""}
+          {d ? (
+            <>
+              {a ? shortName(a) : ""}{" "}
+              <span style={{ fontFamily: F.amp, fontSize: "0.9em" }}>&amp;</span>{" "}
+              {b ? shortName(b) : ""}
+            </>
+          ) : (
+            title
+          )}
         </p>
       </div>
       <div data-a="grow" style={{ marginTop: u(8), ["--d" as string]: "0.9s" }}>

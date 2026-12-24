@@ -5,8 +5,10 @@ import Image from "next/image";
 import { useRef } from "react";
 
 import { firstEvent } from "@/lib/datetime";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, shortName } from "../../_shared/format";
+import { occasionDecor } from "../occasion";
 import { useInvitation } from "../../_shared/runtime/context";
 import type { CoverProps } from "../../types";
 import { PaperClip } from "../art/Ornaments";
@@ -47,9 +49,12 @@ function flash(lite: boolean) {
 export function KliseHitamCover({ onOpen, startMusic }: CoverProps) {
   const { inv, guestName, lite } = useInvitation();
   const done = useRef(false);
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
+  const d = isCouple(inv) ? inv.data : null;
   const [a, b] = d ? couple(d) : [null, null];
-  const photo = d?.photos.cover ?? d?.gallery[0];
+  const decor = occasionDecor(inv);
+  const photo = isCouple(inv)
+    ? (inv.data.photos.cover ?? inv.data.gallery[0])
+    : (inv.data.celebrant.photo ?? inv.data.gallery[0]);
   const ev = parts(firstEvent(inv.data.events).date);
   const open = () => {
     if (done.current) return;
@@ -196,11 +201,11 @@ export function KliseHitamCover({ onOpen, startMusic }: CoverProps) {
                   fontFamily: F.sans,
                   fontWeight: 700,
                   fontSize: c(10),
-                  letterSpacing: c(3.4),
+                  letterSpacing: c(decor.kicker.length > 17 ? 2.4 : 3.4),
                   color: ink,
                 }}
               >
-                THE WEDDING OF
+                {decor.kicker}
               </span>
             </div>
             <h1
@@ -217,13 +222,17 @@ export function KliseHitamCover({ onOpen, startMusic }: CoverProps) {
                 overflowWrap: "anywhere",
               }}
             >
-              <span>
-                {a ? shortName(a).toUpperCase() : ""}
-                <br />
-                &amp;
-                <br />
-                {b ? shortName(b).toUpperCase() : ""}
-              </span>
+              {decor.group ? (
+                <span>{decor.title.toUpperCase()}</span>
+              ) : (
+                <span>
+                  {a ? shortName(a).toUpperCase() : ""}
+                  <br />
+                  &amp;
+                  <br />
+                  {b ? shortName(b).toUpperCase() : ""}
+                </span>
+              )}
             </h1>
             <p
               style={{

@@ -8,6 +8,7 @@ import { HeadingNote } from "../art/HeadingNote";
 import { CrumpledTape, MaskingTape } from "../art/Ornaments";
 import { paperBg } from "../art/textures";
 import { Anim, F, Section, txt, u } from "../canvas";
+import { occasionDecor } from "../occasion";
 
 /**
  * Ucapan (Kliping Merah): catatan "SHARE YOUR / BLESSING", garis merah, pil
@@ -104,8 +105,10 @@ export function KlipingMerahWishes() {
     ro.observe(el);
     return () => ro.disconnect();
   }, [measure, shown]);
-  if (inv.eventType !== "WEDDING") return null;
   const { wishes } = gb;
+  // reuni/komunitas: pesan & kesan untuk panitia dan teman-teman (bukan doa restu)
+  const decor = occasionDecor(inv);
+  const group = decor.group;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,12 +126,14 @@ export function KlipingMerahWishes() {
     if (!r.ok) return setErr(r.error);
     setErr(null);
     setMsg("");
-    showToast("Terima kasih atas konfirmasi & doanya!");
+    showToast(
+      group ? "Terima kasih atas konfirmasi & pesannya!" : "Terima kasih atas konfirmasi & doanya!",
+    );
   };
 
   return (
     <Section id="ucapan" style={{ paddingBottom: u(60) }}>
-      <HeadingNote lines={["SHARE YOUR", "BLESSING"]} />
+      <HeadingNote lines={group ? ["LEAVE YOUR", "MESSAGE"] : ["SHARE YOUR", "BLESSING"]} />
       <span
         aria-hidden
         style={{
@@ -154,7 +159,7 @@ export function KlipingMerahWishes() {
         <span>
           Kindly confirm &amp;
           <br />
-          write your wishes for us
+          {group ? "leave a message for us" : "write your wishes for us"}
         </span>
       </p>
 
@@ -177,7 +182,9 @@ export function KlipingMerahWishes() {
               padding: `${u(34)} ${u(26)} ${u(26)}`,
             }}
           >
-            <p style={{ ...type(13, { weight: 700, ls: 2, align: "center" }) }}>* TULIS UCAPAN *</p>
+            <p style={{ ...type(13, { weight: 700, ls: 2, align: "center" }) }}>
+              {group ? "* TULIS PESAN *" : "* TULIS UCAPAN *"}
+            </p>
             <div style={{ borderTop: `1px dashed ${rule}`, marginTop: u(12) }} />
             <label htmlFor="km-name" style={label}>
               Nama
@@ -210,14 +217,18 @@ export function KlipingMerahWishes() {
               ))}
             </select>
             <label htmlFor="km-msg" style={label}>
-              Ucapan &amp; doa
+              {group ? "Pesan & kesan" : "Ucapan & doa"}
             </label>
             <textarea
               id="km-msg"
               style={{ ...lined, marginTop: u(4) }}
               value={msg}
               onChange={(e) => setMsg(e.target.value.slice(0, MAX))}
-              placeholder="Tulis ucapan untuk kedua mempelai"
+              placeholder={
+                group
+                  ? "Tulis pesan & kesan untuk panitia dan teman-teman"
+                  : `Tulis ucapan untuk kedua ${decor.couple}`
+              }
             />
             <p style={{ ...type(8.5, { color: faint, align: "right" }), marginTop: u(4) }}>
               {msg.length}/{MAX}
@@ -245,7 +256,7 @@ export function KlipingMerahWishes() {
                 cursor: "pointer",
               }}
             >
-              {busy ? "MENGIRIM…" : "KIRIM UCAPAN"}
+              {busy ? "MENGIRIM…" : group ? "KIRIM PESAN" : "KIRIM UCAPAN"}
             </button>
             {(msg || att) && (
               <p style={{ textAlign: "center", marginTop: u(10) }}>
@@ -291,7 +302,7 @@ export function KlipingMerahWishes() {
           marginTop: u(56),
         }}
       >
-        — UCAPAN &amp; DOA ({wishes.length}) —
+        — {group ? "PESAN & KESAN" : "UCAPAN & DOA"} ({wishes.length}) —
       </p>
       <Anim kind="group">
         <div

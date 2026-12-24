@@ -5,9 +5,11 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 import { firstEvent } from "@/lib/datetime";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import type { CoverProps } from "../../types";
 import { IMG } from "../art/img";
 import { Deco, Eagles, IconMailOpen, Mist } from "../canvas";
@@ -47,10 +49,23 @@ const CLOUDS = [
 
 export function SuntiangGadangCover({ onOpen, startMusic }: CoverProps) {
   const { inv, guestName } = useInvitation();
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
+  const d = isCouple(inv) ? inv.data : null;
   const [a, b] = d ? couple(d) : [null, null];
   const ev = inv.data.events.length ? firstEvent(inv.data.events) : null;
-  const photo = d?.photos?.cover ?? d?.bride.photo ?? d?.groom.photo;
+  const photo = d
+    ? (d.photos?.cover ?? d.bride.photo ?? d.groom.photo)
+    : isCouple(inv)
+      ? undefined
+      : (inv.data.celebrant.photo ?? inv.data.gallery[0]);
+  const { kicker, title } = useInvitationTitle();
+  const label =
+    inv.eventType === "WEDDING"
+      ? "Pulang Baralek"
+      : inv.eventType === "LAMARAN"
+        ? "Maminang"
+        : inv.eventType === "REUNI"
+          ? "Pulang Basamo"
+          : kicker;
   const [go, setGo] = useState(false);
   const layer = useRef<HTMLDivElement>(null);
   const under = useRef<HTMLDivElement>(null);
@@ -181,15 +196,19 @@ export function SuntiangGadangCover({ onOpen, startMusic }: CoverProps) {
 
         <div className="absolute inset-x-0 top-[7%] flex flex-col items-center px-6 text-center">
           <p className="sg-cv-caps sg-font-caps text-[11px] text-[var(--sg-red-2)] uppercase">
-            Pulang Baralek
+            {label}
           </p>
-          {a && b && (
+          {a && b ? (
             <h1 className="sg-cv-name sg-font-display mt-3 text-[3rem] leading-[0.95] font-semibold text-[var(--sg-ink)] [text-shadow:0_2px_18px_rgba(255,246,220,0.9)]">
               {shortName(a)}
               <span className="sg-font-display mx-2 align-middle text-[2.2rem] font-normal text-[var(--sg-red)] italic">
                 &amp;
               </span>
               {shortName(b)}
+            </h1>
+          ) : (
+            <h1 className="sg-cv-name sg-font-display mt-3 line-clamp-2 text-[2.3rem] leading-[1] font-semibold text-balance text-[var(--sg-ink)] [text-shadow:0_2px_18px_rgba(255,246,220,0.9)]">
+              {title}
             </h1>
           )}
           {ev && (
@@ -201,7 +220,13 @@ export function SuntiangGadangCover({ onOpen, startMusic }: CoverProps) {
 
         <div className="absolute inset-x-0 top-[25%] flex h-[41%] justify-center">
           <div className="sg-cv-arch h-full">
-            <ArchPhoto photo={photo} priority className="h-full" />
+            <ArchPhoto
+              photo={photo}
+              priority
+              className="h-full"
+              fallback={d ? undefined : IMG.halaman}
+              alt={d ? undefined : title}
+            />
           </div>
         </div>
 

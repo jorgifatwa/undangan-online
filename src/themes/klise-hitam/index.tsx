@@ -7,6 +7,7 @@ import { KLISE_CHECKIN } from "./checkin";
 import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { KliseHitamAyat } from "./sections/Ayat";
+import { KliseHitamCerita } from "./sections/Cerita";
 import { KliseHitamClosing } from "./sections/Closing";
 import { KliseHitamCountdown } from "./sections/Countdown";
 import { KliseHitamCouple } from "./sections/Couple";
@@ -39,6 +40,7 @@ const definition: ThemeDefinition = {
     ayat: KliseHitamAyat,
     salam: KliseHitamSalam,
     profil: KliseHitamCouple,
+    cerita: KliseHitamCerita,
     acara: KliseHitamEvent,
     maps: KliseHitamMaps,
     hitungMundur: KliseHitamCountdown,

@@ -3,11 +3,13 @@
 import Image from "next/image";
 
 import type { Photo } from "@/schemas/common";
+import { isCouple } from "@/schemas/sections";
 
 import { useInvitation } from "../../_shared/runtime/context";
 import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { HandOval } from "../art/Ornaments";
 import { Anim, F, Section, Typed, txt, u } from "../canvas";
+import { occasionDecor } from "../occasion";
 
 /**
  * Penutup (Kliping Merah): kartu merah setinggi section berisi strip tiga
@@ -15,6 +17,8 @@ import { Anim, F, Section, Typed, txt, u } from "../canvas";
  * "THANK" + "YOU" (dilingkari coretan tangan krem), pesan mesin ketik, dan
  * "See you!". Animasi: foto meluncur keluar satu per satu seperti dari mesin photobox,
  * THANK/YOU muncul, oval digoreskan spidol, pesan diketik mesin ketik.
+ * Reuni & komunitas: foto galeri, sapaan "Dear · all of · our friends", dan
+ * tanda tangan "Salam hangat, panitia".
  */
 const cream = "var(--inv-cream, #e8e0d0)";
 const PER = 0.02;
@@ -61,20 +65,23 @@ function StripPhoto({ p, d }: { p?: Photo; d: number }) {
 export function KlipingMerahClosing() {
   const { inv } = useInvitation();
   const fallback = useThemeCopy("closing");
-  if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
+  const group = occasionDecor(inv).group;
   const text = d.greeting?.closingText ?? fallback;
   const paras = text.split(/\n\s*\n/).filter(Boolean);
   // strip: foto strip ke-3, foto penutup, galeri ke-5; tanpa duplikat bila bisa
   const pool: Photo[] = [];
-  for (const p of [
-    d.photos.strip[2],
-    d.photos.closing,
-    d.gallery[4],
-    ...d.gallery,
-    ...d.photos.strip,
-    d.photos.cover,
-  ]) {
+  const sources = isCouple(inv)
+    ? [
+        inv.data.photos.strip[2],
+        inv.data.photos.closing,
+        d.gallery[4],
+        ...d.gallery,
+        ...inv.data.photos.strip,
+        inv.data.photos.cover,
+      ]
+    : [inv.data.closingPhoto, d.gallery[4], ...d.gallery, inv.data.celebrant.photo];
+  for (const p of sources) {
     if (p && !pool.some((q) => q.url === p.url)) pool.push(p);
   }
   const shots = pool.length ? [0, 1, 2].map((i) => pool[i % pool.length]) : [];
@@ -122,8 +129,8 @@ export function KlipingMerahClosing() {
             className="km-fade"
           >
             <span style={row}>Dear</span>
-            <span style={row}>our beloved</span>
-            <span style={row}>Family &amp; friends</span>
+            <span style={row}>{group ? "all of" : "our beloved"}</span>
+            <span style={row}>{group ? "our friends" : "Family & friends"}</span>
           </div>
           <h2
             className="km-pop"
@@ -170,6 +177,11 @@ export function KlipingMerahClosing() {
             <p style={{ ...body, marginTop: u(26) }}>
               <Typed text="See you!" per={PER} start={starts[paras.length]} />
             </p>
+            {group && (
+              <p style={{ ...body, marginTop: u(26) }}>
+                <Typed text="Salam hangat, panitia" per={PER} start={starts[paras.length] + 0.3} />
+              </p>
+            )}
           </div>
         </Anim>
       </div>

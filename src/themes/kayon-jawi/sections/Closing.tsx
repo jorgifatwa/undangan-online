@@ -3,6 +3,7 @@
 import Image from "next/image";
 
 import { firstEvent } from "@/lib/datetime";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
@@ -45,18 +46,20 @@ const grad = (dir: string, size: string, edge: React.CSSProperties): React.CSSPr
 export function KayonJawiClosing() {
   const { inv } = useInvitation();
   const fallback = useThemeCopy("closing");
-  if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
-  const [a, b] = couple(d);
-  const na = shortName(a);
-  const nb = shortName(b);
-  const ja = toAksara(na);
-  const jb = toAksara(nb);
+  const pair = isCouple(inv);
+  // pasangan: dua nama panggilan; reuni/komunitas: nama kelompok
+  const names = pair
+    ? couple(inv.data).map(shortName)
+    : [inv.data.celebrant.nickname ?? inv.data.celebrant.name];
+  const jawa = names.map(toAksara);
   const islami = d.greeting?.style === "islami";
   const ev = d.events.length ? firstEvent(d.events) : null;
   const date = ev?.date ? ev.date.split("-").reverse().join(" · ") : null;
-  const photo = d.photos.closing ?? d.photos.cover ?? d.gallery[0];
-  const sig = d.signature;
+  const photo = pair
+    ? (inv.data.photos.closing ?? inv.data.photos.cover ?? d.gallery[0])
+    : (inv.data.closingPhoto ?? inv.data.celebrant.photo ?? d.gallery[0]);
+  const sig = pair ? inv.data.signature : undefined;
   return (
     <Section id="penutup" style={{ padding: 0, overflow: "hidden" }}>
       <div
@@ -112,7 +115,7 @@ export function KayonJawiClosing() {
                 marginTop: u(24),
               }}
             >
-              {sig?.text ?? "Kami yang berbahagia"}
+              {sig?.text ?? (pair ? "Kami yang berbahagia" : "Salam hangat, panitia")}
             </p>
             <p
               style={{
@@ -120,10 +123,16 @@ export function KayonJawiClosing() {
                 marginTop: u(4),
               }}
             >
-              {na} <span style={{ fontFamily: F.script, color: "var(--inv-gold)" }}>&amp;</span>{" "}
-              {nb}
+              {names[0]}
+              {names[1] && (
+                <>
+                  {" "}
+                  <span style={{ fontFamily: F.script, color: "var(--inv-gold)" }}>&amp;</span>{" "}
+                  {names[1]}
+                </>
+              )}
             </p>
-            {ja && jb && (
+            {jawa.every(Boolean) && (
               <span
                 lang="jv"
                 style={{
@@ -132,7 +141,7 @@ export function KayonJawiClosing() {
                   marginTop: u(8),
                 }}
               >
-                {ja} ꧈ {jb}
+                {jawa.join(" ꧈ ")}
               </span>
             )}
             {sig?.families.map((f) => (
@@ -208,10 +217,43 @@ export function KayonJawiClosing() {
                   background: "#2a1215",
                 }}
               >
+                {!photo && !pair && (
+                  // acara kelompok tanpa foto: kelir menyala dengan bayangan wayang (seperti sampul)
+                  <div
+                    aria-hidden
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      background:
+                        "radial-gradient(70% 55% at 50% 35%, #fff4dc 0%, #f1dfb8 45%, #c9a97a 100%)",
+                    }}
+                  >
+                    {(
+                      [
+                        [IMG.wayangRama, { left: "4%", width: "28%" }, "kj-wayang"],
+                        [IMG.gununganKulit, { left: "31%", width: "38%" }, "kj-shadow-sway"],
+                        [IMG.wayangSinta, { right: "4%", width: "28%" }, "kj-wayang-alt"],
+                      ] as const
+                    ).map(([src, pos, cls], i) => (
+                      <div
+                        key={i}
+                        style={{
+                          position: "absolute",
+                          bottom: "-2%",
+                          ...pos,
+                          filter: "brightness(0) blur(1.2px)",
+                          opacity: 0.78,
+                        }}
+                      >
+                        <Deco src={src} sizes="120px" className={cls} style={{ width: "100%" }} />
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {photo && (
                   <Image
                     src={photo.url}
-                    alt={photo.alt ?? `${na} & ${nb}`}
+                    alt={photo.alt ?? names.join(" & ")}
                     fill
                     sizes="(max-width: 440px) 80vw, 350px"
                     style={{
@@ -347,7 +389,9 @@ export function KayonJawiClosing() {
               ["--d" as string]: "1.4s",
             }}
           >
-            Tancep kayon — lakon kita baru saja dimulai
+            {pair
+              ? "Tancep kayon — lakon kita baru saja dimulai"
+              : "Tancep kayon — sampai jumpa di hari pertemuan"}
           </p>
         </Anim>
       </div>

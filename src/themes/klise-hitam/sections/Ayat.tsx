@@ -3,6 +3,7 @@
 import Image from "next/image";
 
 import type { Photo } from "@/schemas/common";
+import { isCouple } from "@/schemas/sections";
 
 import { useInvitation } from "../../_shared/runtime/context";
 import { paperBg } from "../art/textures";
@@ -64,10 +65,12 @@ function Strip({ shots, front }: { shots: Photo[]; front: boolean }) {
 
 export function KliseHitamAyat() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
   const pool: Photo[] = [];
-  for (const p of [...d.photos.strip, ...d.gallery, d.photos.cover]) {
+  const sources = isCouple(inv)
+    ? [...inv.data.photos.strip, ...d.gallery, inv.data.photos.cover]
+    : [...d.gallery, inv.data.celebrant.photo];
+  for (const p of sources) {
     if (p && !pool.some((q) => q.url === p.url)) pool.push(p);
   }
   const shots = pool.length ? [0, 1, 2].map((i) => pool[i % pool.length]) : [];

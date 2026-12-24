@@ -2,12 +2,12 @@
 
 import { eventDateLabel, eventStart, firstEvent } from "@/lib/datetime";
 import { googleCalendarUrl } from "@/lib/calendar";
+import { isGroupEvent } from "@/lib/event-types";
 
 import { useCountdown } from "../../_shared/hooks";
-import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { useInvitation } from "../../_shared/runtime/context";
 import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
-import { useSaveToCalendar } from "../../_shared/sections/Event";
+import { useSaveToCalendar, useCalendarLabel } from "../../_shared/sections/Event";
 import { IMG } from "../art/img";
 import { BoxCorner, Deco, IconCalendarPlus } from "../art/Ornaments";
 import { Anim, F, Fade, Heading, IVORY, Section, txt, u } from "../canvas";
@@ -49,7 +49,7 @@ const PILL: React.CSSProperties = {
 
 export function KayonJawiCountdown() {
   const { inv } = useInvitation();
-  const { title } = useInvitationTitle();
+  const calendarLabel = useCalendarLabel();
   const ev = firstEvent(inv.data.events);
   const cd = useCountdown(eventStart(ev));
   const onCalendar = useSaveToCalendar();
@@ -198,7 +198,17 @@ export function KayonJawiCountdown() {
       <Fade edge="bottom" h={96} color={IVORY} />
 
       <Anim style={{ position: "relative", zIndex: 10, padding: `${u(96)} ${u(24)} ${u(40)}` }}>
-        <Heading label="Dinten Ageng" title="Menuju Hari Bahagia" divider={false} />
+        <Heading
+          label="Dinten Ageng"
+          title={
+            isGroupEvent(inv.eventType)
+              ? cd.ready && cd.done
+                ? "Saatnya Berkumpul!"
+                : "Sampai Jumpa Lagi"
+              : "Menuju Hari Bahagia"
+          }
+          divider={false}
+        />
         <p
           className="kj-up"
           style={{
@@ -287,7 +297,7 @@ export function KayonJawiCountdown() {
           >
             {!(cd.ready && cd.done) && (
               <a
-                href={googleCalendarUrl(`Pernikahan ${title}`, ev)}
+                href={googleCalendarUrl(calendarLabel, ev)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={onCalendar}

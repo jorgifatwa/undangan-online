@@ -21,6 +21,7 @@ import { Anim, Batik, F, Heading, Section, txt, u } from "../canvas";
 function sublabel(name: string): string | null {
   const n = name.toLowerCase();
   if (/akad|ijab/.test(n)) return "Ijab Kabul";
+  if (/lamar|tunangan|peningset/.test(n)) return "Peningsetan";
   if (/resepsi|walimah/.test(n)) return "Pawiwahan";
   if (/ngunduh/.test(n)) return "Ngunduh Mantu";
   if (/pemberkatan|holy|matrimony/.test(n)) return "Pemberkatan";

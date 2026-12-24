@@ -5,8 +5,10 @@ import Image from "next/image";
 import { useLayoutEffect, useRef } from "react";
 
 import { firstEvent } from "@/lib/datetime";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, shortName } from "../../_shared/format";
+import { occasionDecor, splitTitle } from "../occasion";
 import { useInvitation } from "../../_shared/runtime/context";
 import type { CoverProps } from "../../types";
 import { EmbossOval, OVAL } from "../art/EmbossOval";
@@ -68,16 +70,23 @@ function useFitLine(key: string) {
 export function SuratMarunCover({ onOpen, startMusic }: CoverProps) {
   const { inv, guestName } = useInvitation();
   const done = useRef(false);
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
+  const d = isCouple(inv) ? inv.data : null;
   const [a, b] = d ? couple(d) : [null, null];
-  const nameA = a ? shortName(a).toUpperCase() : "";
-  const nameB = b ? shortName(b) : "";
+  const decor = occasionDecor(inv);
+  // reuni/komunitas: "THE REUNION OF" + nama kelompok (baris 1 tegak kapital, baris 2 miring)
+  const lines = decor.group ? splitTitle(decor.title) : null;
+  const nameA = a ? shortName(a).toUpperCase() : (lines?.[0].toUpperCase() ?? "");
+  const nameB = b ? shortName(b) : (lines?.[1] ?? "");
   const refA = useFitLine(nameA);
   const refB = useFitLine(nameB);
   const ev = firstEvent(inv.data.events);
   const [y, m, day] = ev.date.split("-").map(Number);
   const weekday = DAYS[new Date(Date.UTC(y, m - 1, day)).getUTCDay()];
-  const photo = d?.photos.cover;
+  const photo = d
+    ? d.photos.cover
+    : isCouple(inv)
+      ? undefined
+      : (inv.data.celebrant.photo ?? inv.data.gallery[0]);
 
   const open = () => {
     if (done.current) return;
@@ -185,13 +194,21 @@ export function SuratMarunCover({ onOpen, startMusic }: CoverProps) {
                   color: "var(--inv-ink)",
                 }}
               >
-                {nameB} <span style={{ fontSize: "0.72em" }}>&amp;</span>
+                {lines ? (
+                  nameB
+                ) : (
+                  <>
+                    {nameB} <span style={{ fontSize: "0.72em" }}>&amp;</span>
+                  </>
+                )}
               </span>
             </span>
           </h1>
           <p style={{ position: "absolute", right: c(42), top: c(44), textAlign: "right" }}>
             <span style={{ display: "block", ...sans(17.5) }}>THE</span>
-            <span style={{ display: "block", ...sans(9, 400), marginTop: c(1) }}>WEDDING OF</span>
+            <span style={{ display: "block", ...sans(9, 400), marginTop: c(1) }}>
+              {decor.group ? `${decor.noun} OF` : decor.kicker.replace(/^THE /, "")}
+            </span>
           </p>
 
           {/* foto oval + bingkai timbul */}

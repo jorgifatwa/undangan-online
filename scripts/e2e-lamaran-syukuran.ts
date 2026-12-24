@@ -178,10 +178,12 @@ async function main() {
   try {
     console.log("2. Pratinjau tema");
     const cases = [
-      ...lamaranThemes.map((t) => [t.id, "lamaran"] as const),
-      ...syukuranThemes.map((t) => [t.id, "syukuran"] as const),
+      ...lamaranThemes.map((t) => [t.id, "lamaran", t.tier] as const),
+      ...syukuranThemes.map((t) => [t.id, "syukuran", t.tier] as const),
     ];
-    for (const [id, acara] of cases) {
+    for (const [id, acara, tier] of cases) {
+      // tema Basic memakai label baku; tema lain boleh berlabel sesuai desainnya
+      const basic = tier === "basic";
       const p = await browser.newPage();
       const errs: string[] = [];
       p.on("pageerror", (e) => errs.push(String(e)));
@@ -191,8 +193,14 @@ async function main() {
         timeout: 120000,
       });
       const cover = await bodyText(p);
-      const kicker = acara === "lamaran" ? /the engagement of/i : /syukuran rumah baru/i;
-      check(kicker.test(cover), `${id} ${acara}: kicker sampul`);
+      const kicker =
+        acara === "lamaran"
+          ? basic
+            ? /the engagement of/i
+            : /engage|lamaran|maminang|peningsetan/i
+          : /syukuran rumah baru/i;
+      // tema non-Basic boleh menaruh label lamaran di hero setelah sampul dibuka (diperiksa di bawah)
+      if (basic || acara !== "lamaran") check(kicker.test(cover), `${id} ${acara}: kicker sampul`);
       await shot(p, `${id}-${acara}-sampul`);
       await p.goto(`${base}/preview/${id}?acara=${acara}&bare=1&open=1`, {
         waitUntil: "networkidle0",
@@ -221,7 +229,12 @@ async function main() {
       const wrong = own.match(bad)?.[0];
       check(!wrong, `${id} ${acara}: tanpa teks acara lain${wrong ? ` ("${wrong}")` : ""}`);
       if (acara === "lamaran") {
-        check(/calon mempelai/i.test(sections), `${id} lamaran: judul profil "Calon Mempelai"`);
+        if (!basic)
+          check(kicker.test(`${cover} ${sections}`), `${id} lamaran: label lamaran (sampul/hero)`);
+        check(
+          (basic ? /calon mempelai/i : /calon|engage/i).test(sections),
+          `${id} lamaran: judul profil "Calon Mempelai"`,
+        );
         check(/acara lamaran/i.test(sections), `${id} lamaran: teks pembuka & acara lamaran`);
       } else {
         check(

@@ -9,6 +9,7 @@ import { fontClassName } from "./fonts";
 import { manifest } from "./manifest";
 import { RendaClosing } from "./sections/Closing";
 import { RendaCouple } from "./sections/Couple";
+import { RendaStory } from "./sections/Group";
 import { RendaCover } from "./sections/Cover";
 import { RendaEvent } from "./sections/Event";
 import { RendaDressCode, RendaLoveStory } from "./sections/Extras";
@@ -36,6 +37,7 @@ const definition: ThemeDefinition = {
     ayat: RendaIntro,
     hitungMundur: RendaSaveDate,
     profil: RendaCouple,
+    cerita: RendaStory,
     acara: RendaEvent,
     loveStory: RendaLoveStory,
     dressCode: RendaDressCode,

@@ -14,7 +14,6 @@ import {
 import type { InvitationEvent } from "@/schemas/common";
 
 import { useCountdown } from "../../_shared/hooks";
-import { coupleNames } from "../../_shared/format";
 import { Reveal } from "../../_shared/motion/Reveal";
 import {
   Butterfly,
@@ -33,6 +32,9 @@ import { SuedeTexture } from "../../_shared/textures";
 import { Art } from "../art";
 import { CText, CREAM, F, Placed, canvasText, u, type Box } from "../canvas";
 import { safeHref } from "@/lib/links";
+import { isGroupEvent } from "@/lib/event-types";
+import { isCouple } from "@/schemas/sections";
+import { useCalendarLabel } from "../../_shared/sections/Event";
 
 /**
  * Section 3 desain (acara). Bagian dekoratif atas memakai koordinat kanvas asli
@@ -502,11 +504,7 @@ export function TiraiEvent() {
           {p.year}
         </CText>
 
-        {inv.eventType === "WEDDING" && inv.data.venueArt === "rumah" ? (
-          <MansionArt />
-        ) : (
-          <CityArt />
-        )}
+        {isCouple(inv) && inv.data.venueArt === "rumah" ? <MansionArt /> : <CityArt />}
 
         <Sparkle at={[332.36, 495.02]} />
         <Sparkle at={[54.17, 623.37]} />
@@ -581,7 +579,8 @@ function CountdownBody() {
   const c = useCountdown(eventStart(first));
   const over = c.ready && Date.now() > eventEnd(last).getTime();
   const values = [c.days, c.hours, c.minutes, c.seconds];
-  const title = inv.eventType === "WEDDING" ? `Pernikahan ${coupleNames(inv.data)}` : "Undangan";
+  const title = useCalendarLabel();
+  const group = isGroupEvent(inv.eventType);
   const top = 50;
   const openCheckin = useCheckinOpen();
   const height = COUNT_H + (openCheckin ? CHECKIN_GAP + BUTTON_H : 0);
@@ -604,14 +603,20 @@ function CountdownBody() {
   return (
     <div style={{ position: "relative", height: u(height) }} data-tb-countdown>
       <CText reveal="blur" style={canvasText([20, top, 400], F.script, 34, 48)}>
-        Menuju Hari Bahagia
+        {group ? "Sampai Jumpa Lagi" : "Menuju Hari Bahagia"}
       </CText>
       {c.done || over ? (
         <CText
           reveal="rise"
           style={canvasText([20, top + 86, 400], F.body, 15, 22, { letterSpacing: 1, bold: true })}
         >
-          {over ? "Terima kasih atas doa dan restunya" : "Hari bahagia kami telah tiba"}
+          {group
+            ? over
+              ? "Terima kasih atas kehadirannya"
+              : "Saatnya berkumpul!"
+            : over
+              ? "Terima kasih atas doa dan restunya"
+              : "Hari bahagia kami telah tiba"}
         </CText>
       ) : (
         UNITS.map((unit, i) => (

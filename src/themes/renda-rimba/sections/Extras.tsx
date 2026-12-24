@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 
+import { isCouple } from "@/schemas/sections";
+
 import { Anthurium, DriedBouquet, Lily } from "../../_shared/ornaments";
 import { useInvitation } from "../../_shared/runtime/context";
 import { LeafPattern } from "../../_shared/textures";
@@ -19,7 +21,7 @@ import { useLaceBorder } from "./Couple";
 export function RendaLoveStory() {
   const { inv } = useInvitation();
   const lace = useLaceBorder(40);
-  if (inv.eventType !== "WEDDING" || inv.data.loveStory.length === 0) return null;
+  if (!isCouple(inv) || inv.data.loveStory.length === 0) return null;
   const items = inv.data.loveStory;
 
   return (

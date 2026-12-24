@@ -6,6 +6,7 @@ import { eventStart, firstEvent } from "@/lib/datetime";
 import { safeHref } from "@/lib/links";
 import type { InvitationEvent } from "@/schemas/common";
 import type { AnyInvitationData } from "@/schemas/sections";
+import { isCouple } from "@/schemas/sections";
 
 import { useCountdown } from "../../_shared/hooks";
 import { QrIcon, useCheckinOpen } from "../../_shared/runtime/CheckinPass";
@@ -313,7 +314,7 @@ export function KliseHitamMaps() {
   const dc = inv.data.dressCode;
   if (!places.length && !dc?.text) return null;
   const withCountdown = sections?.includes("hitungMundur") ?? true;
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
+  const d = isCouple(inv) ? inv.data : null;
   const photo = d ? (d.gallery[1] ?? d.gallery[0] ?? d.photos.cover) : inv.data.gallery[0];
   return (
     <Section id="maps" style={{ padding: `${u(60)} ${u(24)} ${u(90)}` }}>

@@ -10,6 +10,13 @@ import { VARIANTS } from "./tokens";
  * dipakai atas hak milik pemilik — lihat ASSET-AUDIT.md); data pasangan demo
  * referensi (foto, nama, alamat, rekening, ucapan) TIDAK dipakai.
  */
+const CLOSING =
+  "Terima kasih sudah membuka nampan ini satu per satu. Kehadiran dan doa baikmu sangat berarti bagi kami.";
+const CLOSING_GROUP =
+  "Terima kasih sudah membuka nampan ini satu per satu. Kehadiranmu yang membuat pertemuan ini lengkap.";
+const ANGPAU =
+  "Doa dan kehadiran Bapak/Ibu/Saudara/i sudah sangat berarti bagi kami. Jika berkenan mengirim tanda kasih, angpau dapat dititipkan melalui rekening berikut.";
+
 export const manifest = {
   id: "nampan-sangjit",
   name: "Nampan Sangjit",
@@ -17,7 +24,7 @@ export const manifest = {
     "Tionghoa-Peranakan: titik mata barongsai, gulungan merah 囍, isi undangan dibuka seperti nampan seserahan — merah pernis, giok & emas.",
   category: "elegan",
   tier: "premium",
-  eventTypes: ["WEDDING"],
+  eventTypes: ["WEDDING", "LAMARAN", "REUNI", "KOMUNITAS"],
   price: 50_000,
   variants: VARIANTS,
   sections: [
@@ -25,6 +32,7 @@ export const manifest = {
     "salam",
     "profil",
     "loveStory",
+    "cerita",
     "hitungMundur",
     "acara",
     "galeri",
@@ -38,6 +46,7 @@ export const manifest = {
     "salam",
     "profil",
     "loveStory",
+    "cerita",
     "hitungMundur",
     "acara",
     "galeri",
@@ -51,17 +60,18 @@ export const manifest = {
   weddingPhotos: ["couple"],
   copy: {
     opening: {
+      lamaran:
+        "Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan menyaksikan lamaran {pasangan}, saat dua keluarga bertemu membawa nampan seserahan.",
       wedding:
         "Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan merayakan pernikahan {pasangan} bersama kami.",
     },
     closing: {
-      wedding:
-        "Terima kasih sudah membuka nampan ini satu per satu. Kehadiran dan doa baikmu sangat berarti bagi kami.",
+      wedding: CLOSING,
+      lamaran: CLOSING,
+      reuni: CLOSING_GROUP,
+      komunitas: CLOSING_GROUP,
     },
-    gift: {
-      wedding:
-        "Doa dan kehadiran Bapak/Ibu/Saudara/i sudah sangat berarti bagi kami. Jika berkenan mengirim tanda kasih, angpau dapat dititipkan melalui rekening berikut.",
-    },
+    gift: { wedding: ANGPAU, lamaran: ANGPAU },
   },
   thumbnail: {
     background: "linear-gradient(160deg, #a5152a 0%, #2a0f12 100%)",

@@ -4,11 +4,13 @@ import Image from "next/image";
 
 import { firstEvent } from "@/lib/datetime";
 import type { Photo } from "@/schemas/common";
+import { isCouple } from "@/schemas/sections";
 
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
 import { paperBg } from "../art/textures";
 import { Anim, box, F, Section, txt, u } from "../canvas";
+import { occasionDecor } from "../occasion";
 
 /**
  * Galeri (Kliping Merah): satu kolase scrapbook hitam-putih — foto lanskap
@@ -25,6 +27,9 @@ const NOTE =
 const QUOTE =
   "“Dan segala sesuatu Kami ciptakan berpasang-pasangan supaya kamu mengingat kebesaran Allah.”";
 const QUOTE_SRC = "Surat Az-Dzariyyah, ayat 49";
+/** Catatan tulisan tangan acara kelompok (reuni & komunitas). */
+const GROUP_NOTE =
+  "Years have passed, yet every memory with you all still feels like yesterday. Some friendships never fade. Let's meet again, laugh again, and make new stories together.";
 
 function Shot({
   p,
@@ -72,7 +77,21 @@ function Shot({
 }
 
 /** Kartu buku besar (ledger) bergaris tipis. Koordinat relatif kartu 326 × 254. */
-function LedgerCard({ date, names, top }: { date: string; names: string; top: number }) {
+function LedgerCard({
+  date,
+  names,
+  top,
+  noun,
+  big,
+}: {
+  date: string;
+  names: string;
+  top: number;
+  /** label tengah "WEDDING" / "ENGAGEMENT" / "REUNION" / "GATHERING" */
+  noun: string;
+  /** dua baris tulisan merah, mis. ["WE ARE GETTING", "MARRIED"] */
+  big: [string, string];
+}) {
   const rule = (top: number): React.CSSProperties => ({
     ...box(20, top, 286, 0),
     borderTop: `${u(0.6)} solid #bdbdbd`,
@@ -92,7 +111,7 @@ function LedgerCard({ date, names, top }: { date: string; names: string; top: nu
     >
       <span aria-hidden style={rule(21)} />
       <span style={{ ...box(20, 24), ...label }}>THE</span>
-      <span style={{ ...box(225, 24), ...label }}>WEDDING</span>
+      <span style={{ ...box(noun.length > 7 ? 205 : 225, 24), ...label }}>{noun}</span>
       <span aria-hidden style={rule(44)} />
       <span style={{ ...box(20, 48), ...label }}>OF</span>
       <span aria-hidden style={rule(68)} />
@@ -117,9 +136,9 @@ function LedgerCard({ date, names, top }: { date: string; names: string; top: nu
           ["--dur" as string]: "1.3s",
         }}
       >
-        WE ARE GETTING
+        {big[0]}
         <br />
-        MARRIED
+        {big[1]}
       </p>
     </div>
   );
@@ -127,19 +146,36 @@ function LedgerCard({ date, names, top }: { date: string; names: string; top: nu
 
 export function KlipingMerahGallery() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
   if (d.gallery.length === 0) return null;
+  const decor = occasionDecor(inv);
+  const ev = firstEvent(d.events);
   // urutan: galeri dulu, lalu foto lain undangan; buang duplikat URL
   const pool: Photo[] = [];
-  for (const p of [...d.gallery, d.photos.cover, ...d.photos.strip, d.photos.closing]) {
+  const extra = isCouple(inv)
+    ? [inv.data.photos.cover, ...inv.data.photos.strip, inv.data.photos.closing]
+    : [inv.data.celebrant.photo, inv.data.closingPhoto];
+  for (const p of [...d.gallery, ...extra]) {
     if (p && !pool.some((q) => q.url === p.url)) pool.push(p);
   }
   const pick = (i: number) => pool[i % pool.length];
-  const [a, b] = couple(d);
-  const [y, m, day] = firstEvent(d.events).date.split("-");
+  const [y, m, day] = ev.date.split("-");
   const date = `${day}.${m}.${y.slice(2)}`;
-  const names = `${shortName(a)} & ${shortName(b)}`.toUpperCase();
+  let names: string;
+  let note = NOTE;
+  let quote: [string, string] = [QUOTE, QUOTE_SRC];
+  if (isCouple(inv)) {
+    const [a, b] = couple(inv.data);
+    names = `${shortName(a)} & ${shortName(b)}`.toUpperCase();
+  } else {
+    names = (decor.group ? decor.title : inv.data.celebrant.name).toUpperCase();
+    note = GROUP_NOTE;
+    // kutipan pasangan (Az-Zariyat 49) diganti nama acara & tempat
+    quote = [ev.name, ev.venueName ?? ""];
+  }
+  const big: [string, string] = decor.group
+    ? ["SEE YOU", "THERE!"]
+    : ["WE ARE GETTING", decor.state];
   const script = (size: number) => txt(F.script, size, 1.45, { color: "#333", align: "left" });
 
   return (
@@ -190,12 +226,12 @@ export function KlipingMerahGallery() {
             ["--dur" as string]: "1.8s",
           }}
         >
-          {NOTE}
+          {note}
         </p>
       </Anim>
       {/* 3. kartu buku besar */}
       <Anim kind="group" style={box(0, 500, 430, 290)}>
-        <LedgerCard date={date} names={names} top={16} />
+        <LedgerCard date={date} names={names} top={16} noun={decor.noun} big={big} />
       </Anim>
       {/* 4. dua foto bertumpuk + pil tanggal (dicap) + kutipan */}
       <Anim kind="group" style={box(0, 790, 430, 505)}>
@@ -230,8 +266,8 @@ export function KlipingMerahGallery() {
           {date}
         </span>
         <div className="km-fade" style={{ ...box(50, 255, 100), ["--d" as string]: "0.9s" }}>
-          <p style={script(11)}>{QUOTE}</p>
-          <p style={{ ...script(11), marginTop: u(14) }}>{QUOTE_SRC}</p>
+          <p style={script(11)}>{quote[0]}</p>
+          {quote[1] && <p style={{ ...script(11), marginTop: u(14) }}>{quote[1]}</p>}
         </div>
       </Anim>
     </Section>

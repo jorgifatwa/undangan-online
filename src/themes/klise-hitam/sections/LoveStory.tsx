@@ -1,5 +1,7 @@
 "use client";
 
+import { isCouple } from "@/schemas/sections";
+
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
 import { PaperClip, TagString } from "../art/Ornaments";
@@ -17,7 +19,7 @@ import { Anim, box, Curtain, F, Section, txt, u } from "../canvas";
  */
 export function KliseHitamLoveStory() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
+  if (!isCouple(inv)) return null;
   const d = inv.data;
   const items = d.loveStory;
   if (items.length === 0) return null;

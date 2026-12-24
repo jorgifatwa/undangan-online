@@ -8,6 +8,8 @@ import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { HeadingNote } from "../art/HeadingNote";
 import { paperBg } from "../art/textures";
 import { Anim, F, Section, txt, u } from "../canvas";
+import { occasionDecor } from "../occasion";
+import { WaButton } from "./Group";
 
 /**
  * Wedding Gift (Kliping Merah): catatan "WEDDING GIFT", garis merah, kotak
@@ -16,6 +18,8 @@ import { Anim, F, Section, txt, u } from "../canvas";
  * struk yang sama berisi penerima & alamat. Animasi: struk keluar dari mesin
  * kasir (meluncur turun); menekan SALIN menstempel cap
  * merah "TERSALIN" miring di atas struk.
+ * Lamaran: "ENGAGEMENT / GIFT". Reuni & komunitas: "IURAN / HTM" (mode fee)
+ * atau "TANDA KASIH", lalu tombol WhatsApp konfirmasi panitia.
  */
 
 /** Tepi atas & bawah bergerigi seperti struk yang disobek (gigi tinggi 6 px kanvas). */
@@ -162,6 +166,13 @@ export function KlipingMerahGift() {
   const copy = useCopy();
   const g = inv.data.gift;
   if (!g) return null;
+  const decor = occasionDecor(inv);
+  const fee = decor.group && g.mode === "fee";
+  const heading: [string, string?] = decor.group
+    ? [fee ? "IURAN / HTM" : "TANDA KASIH"]
+    : decor.lamaran
+      ? ["ENGAGEMENT", "GIFT"]
+      : ["WEDDING GIFT"];
   const msgBox: React.CSSProperties = {
     width: u(266),
     margin: "0 auto",
@@ -171,7 +182,7 @@ export function KlipingMerahGift() {
 
   return (
     <Section id="amplop" style={{ paddingBottom: u(80) }}>
-      <HeadingNote lines={["WEDDING GIFT"]} />
+      <HeadingNote lines={heading} />
       <span
         aria-hidden
         style={{
@@ -234,6 +245,21 @@ export function KlipingMerahGift() {
               onAction={() => copy(g.physical!.address, "Berhasil disalin")}
               tilt={g.accounts.length % 2 ? 1.2 : -1.2}
             />
+          </div>
+        </Anim>
+      )}
+
+      {decor.group && g.confirmContacts.length > 0 && (
+        <Anim kind="group" style={{ marginTop: u(40) }}>
+          <div className="km-feed" style={{ width: u(300), margin: "0 auto" }}>
+            <p style={txt(F.type, 11, 1.5, { color: "var(--inv-ink)", ls: 1 })}>
+              {fee ? "Konfirmasi pembayaran iuran:" : "Konfirmasi pengiriman hadiah:"}
+            </p>
+            <div style={{ display: "grid", gap: u(10), marginTop: u(12) }}>
+              {g.confirmContacts.map((c) => (
+                <WaButton key={c.phone} c={c} />
+              ))}
+            </div>
           </div>
         </Anim>
       )}

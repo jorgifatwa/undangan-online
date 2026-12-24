@@ -1,7 +1,10 @@
 "use client";
 
+import { isCouple } from "@/schemas/sections";
+
 import { couple, shortName } from "../../_shared/format";
 import { useInvitation } from "../../_shared/runtime/context";
+import { occasionDecor } from "../occasion";
 import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { PaperClip } from "../art/Ornaments";
 import { paperBg } from "../art/textures";
@@ -14,17 +17,20 @@ import { Anim, F, Section, txt, u } from "../canvas";
  * serif (+ keluarga bila diisi). Animasi: kartu diletakkan, penjepit
  * menjepit, "Thank You" ditulis, pesan muncul per paragraf, lalu nama
  * pasangan muncul terakhir dengan kilat kecil.
+ * Reuni & komunitas: "DEAR ALL OUR FRIENDS", lalu "SALAM HANGAT," + panitia.
  */
 export function KliseHitamClosing() {
   const { inv } = useInvitation();
   const fallback = useThemeCopy("closing");
-  if (inv.eventType !== "WEDDING") return null;
   const d = inv.data;
-  const [a, b] = couple(d);
+  const decor = occasionDecor(inv);
   const text = d.greeting?.closingText ?? fallback;
+  const signName = isCouple(inv)
+    ? `${shortName(couple(inv.data)[0])} & ${shortName(couple(inv.data)[1])}`
+    : `Panitia ${decor.group ? decor.title : inv.data.celebrant.name}`;
   const paras = text.split(/\n\s*\n/).filter(Boolean);
   const ink = "var(--inv-ink)";
-  const sig = d.signature;
+  const sig = isCouple(inv) ? inv.data.signature : undefined;
   // jeda setelah paragraf terakhir muncul
   const end = Number((1.4 + paras.length * 0.35 + 0.2).toFixed(2));
   return (
@@ -47,7 +53,7 @@ export function KliseHitamClosing() {
             }}
           >
             <p style={txt(F.sans, 7.5, 1, { color: ink, weight: 700, ls: 0.6 })}>
-              DEAR OUR FAMILY &amp; FRIENDS
+              {decor.group ? "DEAR ALL OUR FRIENDS" : "DEAR OUR FAMILY & FRIENDS"}
             </p>
             <h2
               className="kh-write"
@@ -108,7 +114,7 @@ export function KliseHitamClosing() {
             ["--d" as string]: `${end}s`,
           }}
         >
-          WITH LOVE,
+          {decor.group ? "SALAM HANGAT," : "WITH LOVE,"}
         </p>
         <p
           className="kh-rise"
@@ -123,7 +129,7 @@ export function KliseHitamClosing() {
             className="kh-glint"
             style={{ display: "inline-block", ["--d" as string]: `${end + 0.35}s` }}
           >
-            {shortName(a)} &amp; {shortName(b)}
+            {signName}
           </span>
         </p>
         {sig && (sig.text || sig.families.length > 0) && (

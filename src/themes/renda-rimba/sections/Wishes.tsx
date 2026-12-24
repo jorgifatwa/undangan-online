@@ -3,9 +3,11 @@
 import { useState } from "react";
 
 import { eventDateLabel, firstEvent } from "@/lib/datetime";
+import { isCouple } from "@/schemas/sections";
 
 import { Lily } from "../../_shared/ornaments";
 import { couple, shortName } from "../../_shared/format";
+import { useInvitationTitle } from "../../_shared/sections/Cover";
 import { useInvitation } from "../../_shared/runtime/context";
 import { Honeypot, useGuestbook } from "../../_shared/runtime/guestbook";
 import { F, Fleuron, Pic, Section, txt, u } from "../canvas";
@@ -94,8 +96,9 @@ export function RendaWishes() {
   const [error, setError] = useState<string | null>(null);
   const [soft, setSoft] = useState(false);
   const { wishes, stats } = guestbook;
-  if (inv.eventType !== "WEDDING") return null;
-  const [a, b] = couple(inv.data);
+  const { title } = useInvitationTitle();
+  const pair = isCouple(inv);
+  const [a, b] = pair ? couple(inv.data) : [null, null];
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -132,7 +135,9 @@ export function RendaWishes() {
           ["--d" as string]: "0.1s",
         }}
       >
-        Kehadiran dan doa restu Anda merupakan kebahagiaan bagi kami
+        {pair
+          ? "Kehadiran dan doa restu Anda merupakan kebahagiaan bagi kami"
+          : "Kehadiran Anda merupakan kebahagiaan bagi kami"}
       </p>
 
       <Pic
@@ -163,7 +168,7 @@ export function RendaWishes() {
       >
         <div style={{ padding: `${u(16)} ${u(16)} ${u(10)}`, textAlign: "center", color: INK }}>
           <p style={{ ...txt(F.script, 36, 1.15, { color: INK }), whiteSpace: "nowrap" }}>
-            {shortName(a)} &amp; {shortName(b)}
+            {a && b ? `${shortName(a)} & ${shortName(b)}` : title}
           </p>
           <p style={{ ...txt(F.body, 12.5, 1.3, { color: "#7a6450" }), marginTop: u(2) }}>
             {eventDateLabel(firstEvent(inv.data.events))}

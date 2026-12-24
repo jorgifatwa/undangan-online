@@ -3,9 +3,12 @@
 import { useEffect, useState } from "react";
 
 import type { Photo } from "@/schemas/common";
+import { isCouple } from "@/schemas/sections";
 
 import { useCopy } from "../../_shared/hooks";
 import { useInvitation } from "../../_shared/runtime/context";
+import { occasionDecor } from "../occasion";
+import { WaPill } from "./Couple";
 import { useThemeCopy } from "../../_shared/runtime/useThemeCopy";
 import { PaperClip } from "../art/Ornaments";
 import { paperBg } from "../art/textures";
@@ -166,11 +169,17 @@ export function KliseHitamGift() {
   const copy = useCopy();
   const g = inv.data.gift;
   if (!g || (!g.accounts.length && !g.physical)) return null;
-  const d = inv.eventType === "WEDDING" ? inv.data : null;
+  const d = isCouple(inv) ? inv.data : null;
   const bg: Photo | undefined = d
     ? (d.gallery[5] ?? d.gallery[0] ?? d.photos.cover)
     : inv.data.gallery[0];
   let n = 0;
+  const decor = occasionDecor(inv);
+  const fee = decor.group && g.mode === "fee";
+  // judul serif tinggi + huruf sambung: WEDDING Gift / ENGAGEMENT Gift / IURAN HTM / REUNION Gift
+  const big = fee ? "IURAN" : decor.noun;
+  const script = fee ? "HTM" : "Gift";
+  const bigSize = big.length > 7 ? (58 * 7.4) / big.length : 58;
   return (
     <Section id="amplop" style={{ padding: `${u(110)} 0 ${u(90)}`, overflow: "clip" }}>
       <StickyPhoto
@@ -186,24 +195,25 @@ export function KliseHitamGift() {
             className="kh-rise"
             style={txt(F.sans, 10, 1, { ls: 3, color: "rgb(244 242 236 / 0.75)" })}
           >
-            — TANDA KASIH —
+            {fee ? "— PARTISIPASI —" : "— TANDA KASIH —"}
           </p>
           {/* "WEDDING" serif tinggi, "Gift" huruf sambung menimpa (motif GETTING Married) */}
           <h2
-            aria-label="Wedding Gift"
+            aria-label={fee ? "Iuran / HTM" : `${decor.noun.toLowerCase()} gift`}
             style={{ position: "relative", height: u(118), marginTop: u(18) }}
           >
             <span
               aria-hidden
               style={{
                 display: "block",
-                ...txt(F.serif, 58, 1, { ls: -0.5 }),
+                ...txt(F.serif, bigSize, 1, { ls: -0.5 }),
+                marginTop: u((58 - bigSize) * 0.6),
                 transform: "scaleY(1.18)",
                 transformOrigin: "50% 0",
                 textShadow: "0 2px 16px rgb(0 0 0 / 0.55)",
               }}
             >
-              <Curtain d={0.1}>WEDDING</Curtain>
+              <Curtain d={0.1}>{big}</Curtain>
             </span>
             <span
               aria-hidden
@@ -220,7 +230,7 @@ export function KliseHitamGift() {
                 ["--dur" as string]: "0.9s",
               }}
             >
-              Gift
+              {script}
             </span>
           </h2>
           <span
@@ -281,6 +291,36 @@ export function KliseHitamGift() {
             </Anim>
           )}
         </div>
+        {decor.group && g.confirmContacts.length > 0 && (
+          <Anim>
+            <p
+              className="kh-rise"
+              style={{
+                ...txt(F.sans, 11, 1.6, { color: "rgb(244 242 236 / 0.9)", ls: 1 }),
+                marginTop: u(48),
+                textShadow: "0 1px 8px rgb(0 0 0 / 0.6)",
+              }}
+            >
+              {fee ? "Konfirmasi pembayaran iuran" : "Konfirmasi pengiriman hadiah"}
+            </p>
+            <div
+              className="kh-rise"
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "center",
+                gap: u(10),
+                padding: `0 ${u(30)}`,
+                marginTop: u(14),
+                ["--d" as string]: "0.3s",
+              }}
+            >
+              {g.confirmContacts.map((c) => (
+                <WaPill key={c.phone} c={c} />
+              ))}
+            </div>
+          </Anim>
+        )}
       </div>
     </Section>
   );

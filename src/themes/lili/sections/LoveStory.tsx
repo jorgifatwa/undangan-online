@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
 import { DOILY } from "../art/doily";
 import doily from "../art/doily.webp";
@@ -76,7 +78,7 @@ function Bouquet({ x, y, s, rot = 0, flip, mirror }: B) {
 
 export function LiliLoveStory() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING") return null;
+  if (!isCouple(inv)) return null;
   const items = inv.data.loveStory;
   if (items.length === 0) return null;
 

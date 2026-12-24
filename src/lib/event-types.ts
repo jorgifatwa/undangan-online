@@ -260,6 +260,32 @@ export const isCoupleEvent = (t: string): t is CoupleEventType =>
 export const coupleKicker = (t: CoupleEventType) =>
   t === "LAMARAN" ? "The Engagement of" : "The Wedding of";
 
+/**
+ * Kosakata dekoratif undangan pasangan untuk tema (pernikahan vs lamaran),
+ * agar istilah di semua tema seragam:
+ *  en       "Wedding" / "Engagement"       → "THE WEDDING OF", "Wedding Gift"
+ *  state    "Married" / "Engaged"          → "We are getting married"
+ *  id       "pernikahan" / "lamaran"       → "hadir di pernikahan kami"
+ *  couple   "mempelai" / "calon mempelai"  → "ucapan untuk kedua mempelai"
+ *  pair     "Kedua Mempelai" / "Kedua Calon Mempelai" (judul section profil)
+ */
+export const coupleWords = (t: CoupleEventType) =>
+  t === "LAMARAN"
+    ? {
+        en: "Engagement",
+        state: "Engaged",
+        id: "lamaran",
+        couple: "calon mempelai",
+        pair: "Kedua Calon Mempelai",
+      }
+    : {
+        en: "Wedding",
+        state: "Married",
+        id: "pernikahan",
+        couple: "mempelai",
+        pair: "Kedua Mempelai",
+      };
+
 /** "Pernikahan Nadia & Jorgi" / "Lamaran Nadia & Jorgi" (kalender, tiket, email). */
 export const coupleTitle = (t: CoupleEventType, names: string) =>
   `${EVENT_INFO[t].titlePrefix} ${names}`;

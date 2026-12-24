@@ -15,7 +15,7 @@ export const manifest = {
     "Editorial hitam-putih bergaya film: strip photobox, kartu krem berpenjepit, serif tinggi & huruf sambung, foto keluar dari amplop.",
   category: "elegan",
   tier: "premium",
-  eventTypes: ["WEDDING"],
+  eventTypes: ["WEDDING", "LAMARAN", "REUNI", "KOMUNITAS"],
   price: 50_000,
   variants: VARIANTS,
   sections: [
@@ -23,6 +23,7 @@ export const manifest = {
     "ayat",
     "salam",
     "profil",
+    "cerita",
     "acara",
     "maps",
     "hitungMundur",
@@ -37,6 +38,7 @@ export const manifest = {
     "ayat",
     "salam",
     "profil",
+    "cerita",
     "acara",
     "maps",
     "hitungMundur",
@@ -58,6 +60,12 @@ export const manifest = {
     closing: {
       wedding:
         "for celebrating our wedding day with us. It was truly the most wonderful day of our lives and it wouldn't have been the same without you!\n\nWe are incredibly grateful for your generosity, love and presence on such a special occasion.",
+      lamaran:
+        "for being part of our story. It would mean the world to us to have you with us and pray for us on our engagement day.\n\nWe are incredibly grateful for your love and support as we take this first step together.",
+      reuni:
+        "for every laugh, every story, and every memory we have shared through the years.\n\nIt would mean so much to have you with us again. Let's make new memories together!",
+      komunitas:
+        "for being part of this community and for every moment of togetherness.\n\nIt would mean so much to have you with us. See you at our gathering!",
     },
     gift: {
       wedding:

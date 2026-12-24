@@ -1,5 +1,7 @@
 "use client";
 
+import { isCouple } from "@/schemas/sections";
+
 import { useInvitation } from "../../_shared/runtime/context";
 import { Brokat } from "../art/Ornaments";
 import { GiftBox, JadePlatter } from "../art/Svg.generated";
@@ -12,7 +14,7 @@ import { Nampan, ORN, Reveal, TrayHeading } from "../canvas";
  */
 export function NampanSangjitLoveStory() {
   const { inv } = useInvitation();
-  if (inv.eventType !== "WEDDING" || inv.data.loveStory.length === 0) return null;
+  if (!isCouple(inv) || inv.data.loveStory.length === 0) return null;
   const items = inv.data.loveStory;
   return (
     <Nampan
