@@ -423,6 +423,19 @@ const FAMILIES: Family[] = [
       },
     ],
   },
+  // ---- Kisah Piksel (tema Game): judul, nama, HUD ----
+  {
+    name: "Pixelify Sans",
+    src: "ofl/pixelifysans/PixelifySans[wght].ttf",
+    license: "ofl/pixelifysans/OFL.txt",
+    outputs: [
+      {
+        file: "pixelify-sans-400-700.woff2",
+        chars: [...LATIN, 0x2665, 0x2190, 0x2192, 0x25b6],
+        axes: { wght: { min: 400, max: 700 } },
+      },
+    ],
+  },
 ];
 
 /** Fitur OpenType yang disimpan (default subset-font = SEMUA, termasuk swash/alternatif

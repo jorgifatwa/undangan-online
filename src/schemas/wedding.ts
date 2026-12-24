@@ -48,6 +48,8 @@ export const weddingDataSchema = z.object({
   loveStory: z.array(loveStoryItemSchema).max(12).default([]),
   /** Ilustrasi bangunan di section acara (tema yang mendukung): gedung kota / rumah. */
   venueArt: z.enum(["kota", "rumah"]).optional(),
+  /** Tokoh piksel pengantin wanita (tema Game): berhijab (bawaan) / rambut. */
+  pixelBride: z.enum(["hijab", "rambut"]).optional(),
   photos: z
     .object({
       cover: photoSchema.optional(),

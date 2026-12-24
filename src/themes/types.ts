@@ -108,9 +108,16 @@ export interface ThemeManifest {
    *  - "photoDecor": hitam-putih, ilustrasi kue, topi pesta (posisi otomatis
    *    dari deteksi wajah di editor + atur manual), hapus latar otomatis
    *  - "venueArt": pilihan ilustrasi bangunan di section acara (venueArt kota/rumah)
+   *  - "pixelAvatar": tokoh piksel pengantin wanita berhijab / rambut (pixelBride)
    */
   editorFields?: readonly (
-    "childPhoto" | "decorLanguage" | "photoDecor" | "countdownStrip" | "musicPhoto" | "venueArt"
+    | "childPhoto"
+    | "decorLanguage"
+    | "photoDecor"
+    | "countdownStrip"
+    | "musicPhoto"
+    | "venueArt"
+    | "pixelAvatar"
   )[];
   /**
    * Foto pernikahan yang benar-benar ditampilkan tema; editor hanya menampilkan

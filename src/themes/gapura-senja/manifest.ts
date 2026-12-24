@@ -20,6 +20,8 @@ export const manifest = {
   eventTypes: ["WEDDING"],
   price: 125_000,
   variants: VARIANTS,
+  // foto sampul (bingkai gapura), mempelai, cerita, penutup — tanpa strip foto
+  weddingPhotos: ["cover", "couple", "loveStory", "closing"],
   sections: [
     "cover",
     "salam",

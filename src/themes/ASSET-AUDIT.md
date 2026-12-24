@@ -283,3 +283,7 @@ Tema Basic untuk reuni & event komunitas. **Tidak ada aset pihak ketiga**: semua
 ## Gapura Senja (tanpa referensi)
 
 Tema kelas 3D untuk pernikahan. **Tidak ada aset pihak ketiga**: semua gambar adegan (dua bentuk gapura berukir dengan lapisan badan/ukiran/bunga, semak bunga, lentera gantung, kelopak) digambar sendiri sebagai SVG lapisan hitam oleh `scripts/gapura-senja-art.mjs` → `src/themes/gapura-senja/art/*.svg`, diwarnai token `--inv-gs-*` (CSS mask). Langit, lantai, karpet, cahaya, dan bintang berupa gradien CSS. Adegan 3D murni CSS (tanpa WebGL/pustaka). Font OFL dari `_fonts/` (Great Vibes, Marcellus, Mulish, Amiri). Foto contoh = foto placeholder pengguna.
+
+## Kisah Piksel (tanpa referensi)
+
+Tema kelas Game untuk pernikahan. **Tidak ada aset pihak ketiga**: sprite tokoh (pengantin pria, pengantin wanita berhijab / rambut, hati) digambar sendiri sebagai peta karakter di `src/themes/kisah-piksel/pixel/sprites.ts`; dunia (langit berdither, matahari/bulan, bintang, awan, bukit, pohon, rumah, aula, bingkai foto, peti, istana, tanah, kembang api) digambar prosedural di kanvas (`pixel/draw.ts`). Font OFL dari `_fonts/` (Pixelify Sans — dibangun lewat `pnpm fonts:build`, lisensi `_fonts/licenses/pixelifysans-OFL.txt`; DM Sans, Amiri). Foto contoh = foto placeholder pengguna.

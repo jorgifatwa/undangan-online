@@ -257,3 +257,44 @@ export function VenueArtField() {
     </fieldset>
   );
 }
+
+/** Tokoh piksel pengantin wanita (tema dengan editorFields "pixelAvatar"). */
+export function PixelAvatarField() {
+  const { control, setValue } = useFormContext();
+  const value =
+    (useWatch({ control, name: "pixelBride" }) as "hijab" | "rambut" | undefined) ?? "hijab";
+  const options = [
+    ["hijab", "Berhijab", "Tokoh wanita memakai hijab"],
+    ["rambut", "Rambut", "Rambut disanggul dengan bunga"],
+  ] as const;
+  return (
+    <fieldset className="space-y-2" data-testid="pixel-avatar">
+      <legend className="text-sm font-medium">Tokoh piksel pengantin wanita</legend>
+      <div className="grid grid-cols-2 gap-2">
+        {options.map(([id, label, sub]) => (
+          <label
+            key={id}
+            className={cn(
+              "flex cursor-pointer flex-col items-center gap-1 rounded-xl border p-3 text-center text-sm transition-colors",
+              value === id ? "border-primary bg-primary/5 ring-primary ring-1" : "hover:bg-muted",
+            )}
+          >
+            <input
+              type="radio"
+              name="pixelBride"
+              value={id}
+              className="sr-only"
+              checked={value === id}
+              onChange={() => setValue("pixelBride", id, { shouldDirty: true })}
+            />
+            <span className="font-medium">{label}</span>
+            <span className="text-muted-foreground text-xs">{sub}</span>
+          </label>
+        ))}
+      </div>
+      <p className="text-muted-foreground text-xs">
+        Tokoh berjalan di dunia game bagian bawah undangan.
+      </p>
+    </fieldset>
+  );
+}

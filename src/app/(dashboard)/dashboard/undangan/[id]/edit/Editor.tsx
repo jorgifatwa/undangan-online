@@ -74,6 +74,7 @@ import {
   DecorLangField,
   DressCodeForm,
   SalamForm,
+  PixelAvatarField,
   VenueArtField,
 } from "./forms/SimpleForms";
 import { PreviewFrame } from "./PreviewFrame";
@@ -891,6 +892,7 @@ export function Editor(p: EditorProps) {
       body: wedding ? (
         <div className="space-y-6">
           <CoupleForm photo={couplePhoto} compact={stepped} lamaran={p.eventType === "LAMARAN"} />
+          {manifest.editorFields?.includes("pixelAvatar") && <PixelAvatarField />}
           {photoShown.strip && weddingStrip}
         </div>
       ) : (
