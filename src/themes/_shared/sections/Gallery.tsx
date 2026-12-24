@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type { Photo } from "@/schemas/common";
+import { cn } from "@/lib/utils";
 
 import { Reveal } from "../motion/Reveal";
 import { useInvitation } from "../runtime/context";
@@ -130,6 +131,13 @@ export function DefaultGaleri() {
   const lastWide = n ? Math.floor((n - 1) / 5) * 5 : 0;
   const orphan = n > 0 && (n - 1 - lastWide) % 2 === 1;
   const wide = (i: number) => i % 5 === 0 || (orphan && i === n - 1);
+  // Kotak lebar mengikuti orientasi foto (bila ukurannya diketahui) supaya foto
+  // potret tidak terpotong kepalanya; tanpa ukuran → 4:3 dengan titik fokus agak ke atas.
+  const wideBox = (p: Photo) => {
+    const r = p.width && p.height ? p.width / p.height : undefined;
+    if (r === undefined || r > 1.15) return "aspect-[4/3]";
+    return r < 0.87 ? "aspect-[4/5]" : "aspect-square";
+  };
 
   return (
     <SectionShell id="galeri" className="px-4 py-20">
@@ -146,10 +154,13 @@ export function DefaultGaleri() {
               type="button"
               onClick={() => setActive(i)}
               aria-label={`Buka foto ${i + 1}`}
-              className={`relative block w-full overflow-hidden rounded-xl ${wide(i) ? "aspect-[4/3]" : "aspect-[3/4]"}`}
+              className={cn(
+                "relative block w-full overflow-hidden rounded-xl",
+                wide(i) ? wideBox(p) : "aspect-[3/4]",
+              )}
             >
               <FillPhoto
-                photo={p}
+                photo={wide(i) ? { ...p, focusY: p.focusY ?? 30 } : p}
                 sizes={wide(i) ? "440px" : "220px"}
                 className="transition-transform duration-500 hover:scale-105"
               />

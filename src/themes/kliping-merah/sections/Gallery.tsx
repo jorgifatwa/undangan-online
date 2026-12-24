@@ -158,7 +158,12 @@ export function KlipingMerahGallery() {
   for (const p of [...d.gallery, ...extra]) {
     if (p && !pool.some((q) => q.url === p.url)) pool.push(p);
   }
+  // bingkai pertama lanskap (280 × 145): dahulukan foto lanskap bila ada supaya
+  // foto tegak tidak terpotong kepalanya
+  const wideAt = pool.findIndex((p) => p.width && p.height && p.width / p.height > 1.1);
+  if (wideAt > 0) pool.unshift(...pool.splice(wideAt, 1));
   const pick = (i: number) => pool[i % pool.length];
+  const wideFirst = !!(pool[0]?.width && pool[0].height && pool[0].width / pool[0].height > 1.1);
   const [y, m, day] = ev.date.split("-");
   const date = `${day}.${m}.${y.slice(2)}`;
   let names: string;
@@ -201,7 +206,7 @@ export function KlipingMerahGallery() {
                 sizes="(max-width: 440px) 66vw, 290px"
                 style={{
                   objectFit: "cover",
-                  objectPosition: `${pick(0).focusX ?? 50}% ${pick(0).focusY ?? 40}%`,
+                  objectPosition: `${pick(0).focusX ?? 50}% ${pick(0).focusY ?? (wideFirst ? 20 : 15)}%`,
                   filter: "grayscale(1)",
                 }}
               />
