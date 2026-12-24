@@ -486,6 +486,21 @@
 [data-inv-root][data-theme="nampan-sangjit"] [data-inv-section] {
   content-visibility: visible;
 }
+/* Warna meja latar mengikuti varian: blend "color" mengganti rona & kepekatan
+   bidang kayu, terang-gelap & teksturnya tetap. Merah Pernis = transparent. */
+[data-theme="nampan-sangjit"] .ns-table-tint {
+  position: absolute;
+  inset: 0;
+  background: var(--inv-ns-table-tint, transparent);
+  mix-blend-mode: color;
+}
+/* Layar lebar: untaian peoni di kedua tepi gambar terlihat → tidak ikut diwarnai.
+   (Layar sempit: tepi gambar terpotong object-fit: cover, seluruh bidang diwarnai.) */
+@media (min-aspect-ratio: 2/3) {
+  [data-theme="nampan-sangjit"] .ns-table-tint {
+    mask-image: linear-gradient(90deg, transparent 6%, #000 8.5%, #000 91.5%, transparent 94%);
+  }
+}
 [data-theme="nampan-sangjit"] .ns-desk {
   display: none;
 }

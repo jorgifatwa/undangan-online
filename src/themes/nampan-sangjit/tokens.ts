@@ -8,6 +8,8 @@ import type { ColorVariant } from "../types";
  *   --ns-night                 latar halaman
  *   --ns-gold / --ns-gold-soft emas (garis, teks emas)
  *   --ns-ivory, --ns-pink, --ns-jade, --ns-jade-deep
+ *   --ns-table-tint            warna meja latar (blend "color"; transparent = asli)
+ *   --ns-glow                  cahaya lembut di tengah latar
  * Token --inv-* standar diisi agar komponen _shared (lightbox, toast) serasi.
  */
 const shared = {
@@ -63,6 +65,8 @@ export const VARIANTS: readonly ColorVariant[] = [
       "--inv-primary": "#a5152a",
       "--inv-primary-text": "#fff6e8",
       "--inv-backdrop": "#1d090b",
+      "--inv-ns-table-tint": "transparent",
+      "--inv-ns-glow": "rgb(165 21 42 / 0.34)",
     },
   },
   {
@@ -80,6 +84,8 @@ export const VARIANTS: readonly ColorVariant[] = [
       "--inv-primary": "#8e1b3f",
       "--inv-primary-text": "#fff6e8",
       "--inv-backdrop": "#17080f",
+      "--inv-ns-table-tint": "#7a1f4d",
+      "--inv-ns-glow": "rgb(142 27 63 / 0.34)",
     },
   },
   {
@@ -97,6 +103,8 @@ export const VARIANTS: readonly ColorVariant[] = [
       "--inv-primary": "#a5152a",
       "--inv-primary-text": "#fff6e8",
       "--inv-backdrop": "#081a17",
+      "--inv-ns-table-tint": "#1f6b5f",
+      "--inv-ns-glow": "rgb(47 143 131 / 0.24)",
     },
   },
 ];

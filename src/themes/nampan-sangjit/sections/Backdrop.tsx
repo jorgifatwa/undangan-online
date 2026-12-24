@@ -4,15 +4,24 @@ import { GiftBox } from "../art/Svg.generated";
 
 /**
  * Latar Nampan Sangjit (sama dengan referensi): meja kayu pernis memenuhi
- * layar (juga di ponsel, terlihat di sela nampan) dengan cahaya merah
- * lembut; di desktop ditambah peoni, teko, jeruk-lilin, & kotak hadiah di
+ * layar (juga di ponsel, terlihat di sela nampan) dengan cahaya lembut;
+ * warna meja & cahaya mengikuti varian (--inv-ns-table-tint, --inv-ns-glow); di desktop ditambah peoni, teko, jeruk-lilin, & kotak hadiah di
  * kedua sisi kolom.
  */
 const SHADOW = "drop-shadow(0 16px 16px rgb(0 0 0 / 0.6))";
 
 export function NampanSangjitBackdrop() {
   return (
-    <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        overflow: "hidden",
+        pointerEvents: "none",
+        // lapisan pewarna hanya membaur dengan gambar meja, bukan isi undangan
+        isolation: "isolate",
+      }}
+    >
       <Deco
         src={IMG.meja}
         sizes="100vw"
@@ -25,12 +34,13 @@ export function NampanSangjitBackdrop() {
           objectFit: "cover",
         }}
       />
+      <div className="ns-table-tint" />
       <div
         style={{
           position: "absolute",
           inset: 0,
           background:
-            "radial-gradient(ellipse 60% 50% at 50% 40%, rgb(165 21 42 / 0.34), transparent 75%)",
+            "radial-gradient(ellipse 60% 50% at 50% 40%, var(--inv-ns-glow, rgb(165 21 42 / 0.34)), transparent 75%)",
         }}
       />
       <div className="ns-desk">
