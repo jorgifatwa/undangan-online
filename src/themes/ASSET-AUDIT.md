@@ -279,3 +279,7 @@ Tema Basic untuk lamaran & syukuran. **Tidak ada aset pihak ketiga**: semua orna
 ## Temu Riang (tanpa referensi)
 
 Tema Basic untuk reuni & event komunitas. **Tidak ada aset pihak ketiga**: semua ornamen (untaian bendera segitiga, bintang, konfeti, pita berliku, bingkai polaroid, pita spiral, pembatas bendera mini, ubin konfeti sampul) digambar sendiri sebagai SVG lapisan hitam oleh `scripts/temu-riang-ornaments.mjs` → `src/themes/temu-riang/ornaments/*.svg`, diwarnai token `--inv-orn-*` (CSS mask). Font OFL dari `_fonts/` (Caveat Brush, Alata, DM Sans, Amiri). Data contoh tanpa foto.
+
+## Gapura Senja (tanpa referensi)
+
+Tema kelas 3D untuk pernikahan. **Tidak ada aset pihak ketiga**: semua gambar adegan (dua bentuk gapura berukir dengan lapisan badan/ukiran/bunga, semak bunga, lentera gantung, kelopak) digambar sendiri sebagai SVG lapisan hitam oleh `scripts/gapura-senja-art.mjs` → `src/themes/gapura-senja/art/*.svg`, diwarnai token `--inv-gs-*` (CSS mask). Langit, lantai, karpet, cahaya, dan bintang berupa gradien CSS. Adegan 3D murni CSS (tanpa WebGL/pustaka). Font OFL dari `_fonts/` (Great Vibes, Marcellus, Mulish, Amiri). Foto contoh = foto placeholder pengguna.

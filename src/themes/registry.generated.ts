@@ -1,5 +1,6 @@
 // FILE DIBUAT OTOMATIS oleh scripts/themes-sync.ts — jangan diedit manual.
 import type { ThemeManifest } from "./types";
+import { manifest as gapuraSenja } from "./gapura-senja/manifest";
 import { manifest as kayonJawi } from "./kayon-jawi/manifest";
 import { manifest as klipingMerah } from "./kliping-merah/manifest";
 import { manifest as kliseHitam } from "./klise-hitam/manifest";
@@ -16,12 +17,13 @@ import { manifest as temuRiang } from "./temu-riang/manifest";
 import { manifest as tiraiBeludru } from "./tirai-beludru/manifest";
 import { manifest as untaiKelopak } from "./untai-kelopak/manifest";
 
-export const THEME_MANIFESTS: readonly ThemeManifest[] = [kayonJawi, klipingMerah, kliseHitam, lenteraKecil, lili, nampanSangjit, pitaKrayon, rantingTeduh, rendaRimba, ronaCatAir, suntiangGadang, suratMarun, temuRiang, tiraiBeludru, untaiKelopak];
+export const THEME_MANIFESTS: readonly ThemeManifest[] = [gapuraSenja, kayonJawi, klipingMerah, kliseHitam, lenteraKecil, lili, nampanSangjit, pitaKrayon, rantingTeduh, rendaRimba, ronaCatAir, suntiangGadang, suratMarun, temuRiang, tiraiBeludru, untaiKelopak];
 
-export type ThemeId = "kayon-jawi" | "kliping-merah" | "klise-hitam" | "lentera-kecil" | "lili" | "nampan-sangjit" | "pita-krayon" | "ranting-teduh" | "renda-rimba" | "rona-cat-air" | "suntiang-gadang" | "surat-marun" | "temu-riang" | "tirai-beludru" | "untai-kelopak";
+export type ThemeId = "gapura-senja" | "kayon-jawi" | "kliping-merah" | "klise-hitam" | "lentera-kecil" | "lili" | "nampan-sangjit" | "pita-krayon" | "ranting-teduh" | "renda-rimba" | "rona-cat-air" | "suntiang-gadang" | "surat-marun" | "temu-riang" | "tirai-beludru" | "untai-kelopak";
 
 /** Thumbnail screenshot cover (pnpm themes:thumbs); tema tanpa file memakai gradien manifest. */
 export const THEME_THUMBS: Record<string, string> = {
+  "gapura-senja": "/theme-thumbs/gapura-senja.webp?v=my1kss5q",
   "kayon-jawi": "/theme-thumbs/kayon-jawi.webp?v=mxobovsk",
   "kliping-merah": "/theme-thumbs/kliping-merah.webp?v=mxobocl7",
   "klise-hitam": "/theme-thumbs/klise-hitam.webp?v=mxoboqlv",
