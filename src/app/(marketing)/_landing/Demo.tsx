@@ -85,14 +85,13 @@ export function Demo({ themes, head }: { themes: DemoTheme[]; head?: React.React
   }, []);
 
   if (!theme) return null;
-  const scale = 0.62;
   return (
     <div className="grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
-      <div className="min-w-0 space-y-6">
+      <div className="min-w-0 space-y-5">
         {head}
         <div data-reveal>
           <p className="text-sm font-medium">Pilih tema</p>
-          <div className="relative mt-3">
+          <div className="relative mt-2">
             <div
               className="no-scrollbar -mx-2 flex snap-x scroll-px-2 gap-3 overflow-x-auto px-2 pt-1.5 pb-2"
               role="radiogroup"
@@ -112,12 +111,12 @@ export function Demo({ themes, head }: { themes: DemoTheme[]; head?: React.React
                       setReady(false);
                       setThemeId(t.id);
                     }}
-                    className="group w-[76px] shrink-0 snap-start text-left"
+                    className="group w-[66px] shrink-0 snap-start text-left sm:w-[76px]"
                   >
                     <span
                       aria-hidden
                       className={cn(
-                        "block h-[100px] rounded-xl border bg-cover bg-top transition",
+                        "block h-[86px] rounded-xl border bg-cover bg-top transition sm:h-[100px]",
                         on
                           ? "ring-foreground ring-offset-background ring-2 ring-offset-2"
                           : "opacity-80 group-hover:opacity-100",
@@ -140,10 +139,10 @@ export function Demo({ themes, head }: { themes: DemoTheme[]; head?: React.React
             </div>
           </div>
         </div>
-        <div className="space-y-5" data-reveal>
-          <label className="block">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4" data-reveal>
+          <label className={cn("block min-w-0", !wedding && "col-span-2")}>
             <span className="text-sm font-medium">
-              {wedding ? "Namamu" : "Nama yang berulang tahun"}
+              {wedding ? "Namamu" : EVENT_INFO[theme.eventType].personLabel}
             </span>
             <input
               id="demo-primary"
@@ -156,7 +155,7 @@ export function Demo({ themes, head }: { themes: DemoTheme[]; head?: React.React
             />
           </label>
           {wedding && (
-            <label className="block">
+            <label className="block min-w-0">
               <span className="text-sm font-medium">Nama pasangan</span>
               <input
                 id="demo-secondary"
@@ -169,8 +168,8 @@ export function Demo({ themes, head }: { themes: DemoTheme[]; head?: React.React
               />
             </label>
           )}
-          <p className="text-muted-foreground text-sm">
-            Ini tema yang sama persis dengan undangan sungguhan. Ketuk tombol di cover untuk membuka
+          <p className="text-muted-foreground col-span-2 text-xs sm:text-sm">
+            Tema yang sama persis dengan undangan sungguhan — ketuk tombol di cover untuk membuka
             isinya.
           </p>
         </div>
@@ -178,12 +177,15 @@ export function Demo({ themes, head }: { themes: DemoTheme[]; head?: React.React
 
       <div
         ref={box}
-        className="mx-auto md:sticky md:top-24"
+        className="mx-auto [--s:0.5] md:sticky md:top-24 md:[--s:0.62]"
         data-reveal
         style={{ ["--reveal-delay" as string]: "120ms" }}
       >
-        <div className="phone" style={{ width: W * scale + 18 }}>
-          <div className="screen" style={{ width: W * scale, height: H * scale }}>
+        <div className="phone" style={{ width: `calc(${W}px * var(--s) + 18px)` }}>
+          <div
+            className="screen"
+            style={{ width: `calc(${W}px * var(--s))`, height: `calc(${H}px * var(--s))` }}
+          >
             {/* gambar tema tampil selagi iframe dimuat */}
             <div
               aria-hidden
@@ -212,7 +214,7 @@ export function Demo({ themes, head }: { themes: DemoTheme[]; head?: React.React
                   width: W,
                   height: H,
                   border: 0,
-                  transform: `scale(${scale})`,
+                  transform: "scale(var(--s))",
                   transformOrigin: "0 0",
                 }}
               />

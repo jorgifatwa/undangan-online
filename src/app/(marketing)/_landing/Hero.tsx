@@ -1,146 +1,116 @@
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
+import { TabInner, tabClass } from "@/components/marketing/catalog/chips";
+import { catalogEvents } from "@/components/marketing/catalog/data";
+import { ScrollRow } from "@/components/marketing/catalog/ScrollRow";
 import { Button } from "@/components/ui/button";
 import { business } from "@/config/business";
+import { formatRupiah } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { THEME_MANIFESTS } from "@/themes/registry";
 
-import { bouquetHanging, velvetBg, waxSeal } from "./art";
-import { HeroVideo } from "./HeroVideo";
 import { PhoneThumb } from "./PhoneThumb";
 
-const LABELS = ["Pernikahan", "Ulang tahun", "Kirim lewat WhatsApp"];
+/** Tiga tema asli di bingkai HP: kiri, tengah (andalan), kanan. */
+const HERO_THEMES = ["gapura-senja", "tirai-beludru", "kayon-jawi"];
 
 /**
- * Hero editorial: label kecil, judul serif sangat besar, lalu panel "foto"
- * bertekstur daun berisi tiga HP (tengah = video tema asli) & ornamen.
+ * Hero satu layar: judul singkat, harga mulai, "Undangan untuk acara apa?"
+ * (chip → katalog terfilter), dua tombol, lalu tiga tema asli di bingkai HP.
+ * Tanpa tirai pembuka/animasi judul agar konten & LCP tidak tertunda.
  */
 export function Hero() {
   const words = business.tagline.split(" ");
-  // tengah = Tirai Beludru (tema andalan, video asli); samping = dua tema lain
-  const sideThemes = ["lili", "renda-rimba"]
-    .map((id) => THEME_MANIFESTS.find((m) => m.id === id))
-    .filter((m): m is (typeof THEME_MANIFESTS)[number] => !!m);
+  const min = Math.min(...THEME_MANIFESTS.map((m) => m.price));
+  const phones = HERO_THEMES.map((id) => THEME_MANIFESTS.find((m) => m.id === id)).filter(
+    (m): m is (typeof THEME_MANIFESTS)[number] => !!m,
+  );
+  const events = catalogEvents();
   return (
-    <section className="relative">
-      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 md:pt-16">
-        <ul className="hero-fade text-muted-foreground flex flex-wrap gap-x-5 gap-y-1 text-[11px] font-semibold tracking-[0.22em] uppercase">
-          {LABELS.map((l) => (
-            <li key={l}>
-              <span className="text-gold-ink">+</span> {l}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-6 grid items-end gap-8 lg:grid-cols-[1.5fr_1fr]">
-          <h1 className="font-heading text-[2.9rem] leading-[0.98] tracking-tight text-balance sm:text-7xl lg:text-[5.6rem]">
+    <section className="relative overflow-hidden">
+      <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 pt-6 sm:px-6 md:pt-14 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:pb-14">
+        <div className="min-w-0">
+          <h1 className="font-heading text-[2.35rem] leading-[1.02] tracking-tight text-balance sm:text-6xl lg:text-[4.4rem]">
             {words.map((w, i) => (
-              <span key={`${w}-${i}`}>
-                <span className="hero-word">
-                  <span
-                    style={{ ["--i" as string]: i }}
-                    className={
-                      i >= words.length - 2 ? "text-primary font-normal italic" : undefined
-                    }
-                  >
-                    {w}
-                  </span>
-                </span>{" "}
+              <span
+                key={`${w}-${i}`}
+                className={cn(i >= words.length - 2 && "text-primary font-normal italic")}
+              >
+                {w}{" "}
               </span>
             ))}
           </h1>
-          <div className="hero-fade space-y-6 lg:pb-3">
-            <p className="text-muted-foreground text-[17px] leading-relaxed text-pretty">
-              Undangan digital pernikahan, lamaran, ulang tahun, aqiqah, khitanan, syukuran, reuni &
-              komunitas dengan tema yang hangat. Pilih tema, isi sendiri sambil melihat hasilnya,
-              lalu sapa setiap tamu dengan namanya.
-            </p>
-            <div className="flex flex-wrap gap-2.5">
-              <Button
-                asChild
-                size="lg"
-                className="h-12 rounded-full px-6 text-[15px] shadow-[0_12px_30px_-12px_rgb(110_20_35/0.5)]"
-              >
-                <Link href="/tema">
-                  Pilih tema <ArrowRight aria-hidden />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="h-12 rounded-full bg-transparent px-6 text-[15px]"
-              >
-                <Link href="/#demo">Coba dengan namamu</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Panel "foto": tekstur beludru (Tirai Beludru) + tiga HP + ornamen */}
-      <div className="mx-auto mt-10 max-w-[1320px] px-2 sm:px-4 md:mt-14">
-        <div
-          className="photo-panel relative h-[460px] overflow-hidden rounded-[32px] sm:h-[540px] lg:h-[600px]"
-          data-reveal="curtain"
-          style={{ ["--reveal-delay" as string]: "var(--intro-delay, 0s)" }}
-        >
-          <Image
-            src={velvetBg}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="scale-110 object-cover"
-          />
-          <div className="relative z-[1] flex h-full items-end justify-center gap-4 pb-0 sm:gap-8">
-            {sideThemes[0] && (
-              <PhoneThumb
-                theme={sideThemes[0]}
-                className="mb-[-40px] hidden w-[200px] -rotate-6 sm:block lg:w-[230px]"
-              />
-            )}
-            <div className="phone mb-[-60px] w-[250px] sm:w-[280px] lg:w-[300px]">
-              <div className="screen aspect-[540/1168]">
-                {/* eslint-disable-next-line @next/next/no-img-element -- gambar diam statis, ukuran tetap */}
-                <img
-                  src="/landing/hero.webp"
-                  alt="Contoh undangan pernikahan digital tema Tirai Beludru di layar HP"
-                  width={540}
-                  height={1168}
-                  fetchPriority="high"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-                <HeroVideo />
-              </div>
-            </div>
-            {sideThemes[1] && (
-              <PhoneThumb
-                theme={sideThemes[1]}
-                className="mb-[-40px] hidden w-[200px] rotate-6 sm:block lg:w-[230px]"
-              />
-            )}
-          </div>
-          <Image
-            src={bouquetHanging}
-            alt=""
-            width={300}
-            className="pointer-events-none absolute -top-4 -left-6 z-[2] w-44 drop-shadow-2xl sm:w-64"
-          />
-          <Image
-            src={waxSeal}
-            alt=""
-            width={120}
-            className="pointer-events-none absolute right-6 bottom-10 z-[2] w-16 drop-shadow-xl sm:right-14 sm:w-24"
-          />
-          <p className="absolute top-6 right-6 z-[2] hidden max-w-[240px] text-right text-sm leading-snug text-white/85 md:block">
-            <span className="text-gold block text-[11px] font-semibold tracking-[0.22em] uppercase">
-              Tema andalan
-            </span>
-            Tirai Beludru — tirai beludru yang tersibak, amplop bersegel lilin, dan buket bunga.
+          <p className="mt-3 text-[15px] sm:mt-5 sm:text-lg" data-hero-price>
+            <span className="font-semibold">Mulai {formatRupiah(min)}</span>
+            <span className="text-muted-foreground"> · bayar sekali, tanpa langganan</span>
           </p>
+
+          <p className="text-muted-foreground mt-4 text-xs font-semibold tracking-[0.18em] uppercase sm:mt-7">
+            Undangan untuk acara apa?
+          </p>
+          <ScrollRow
+            label="Pilih jenis acara"
+            role="group"
+            className="-mx-4 mt-2 px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+          >
+            {events.map((e) => (
+              <Link
+                key={e.slug}
+                href={e.type === "WEDDING" ? "/tema" : `/tema?acara=${e.slug}`}
+                className={tabClass(false)}
+                data-hero-event={e.slug}
+              >
+                <TabInner type={e.type} label={e.label} active={false} />
+              </Link>
+            ))}
+          </ScrollRow>
+
+          <div className="mt-5 flex gap-2.5 sm:mt-8">
+            <Button
+              asChild
+              size="lg"
+              className="h-12 flex-1 rounded-full px-5 text-[15px] shadow-[0_12px_30px_-12px_rgb(110_20_35/0.5)] sm:flex-none sm:px-6"
+            >
+              <Link href="/tema">
+                Pilih tema <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="h-12 flex-1 rounded-full bg-transparent px-4 text-[15px] sm:flex-none sm:px-6"
+            >
+              <Link href="/#demo">Coba dengan namamu</Link>
+            </Button>
+          </div>
         </div>
+
+        {/* Tiga tema asli; di HP terpotong di bawah agar hero tetap satu layar */}
+        <Link
+          href="/tema"
+          aria-label="Lihat semua tema"
+          className="bg-sand paper relative -mx-4 flex h-[300px] items-end justify-center gap-0 overflow-hidden rounded-t-[28px] border-x border-t sm:mx-0 sm:h-[420px] sm:rounded-[32px] sm:border lg:h-[560px]"
+          data-hero-phones
+        >
+          {phones.map((m, i) => (
+            <PhoneThumb
+              key={m.id}
+              theme={m}
+              priority
+              sizes="(max-width: 640px) 160px, 240px"
+              className={cn(
+                "relative shrink-0",
+                i === 1
+                  ? "z-[2] mb-[-110px] w-[158px] sm:mb-[-120px] sm:w-[220px] lg:mb-[-80px] lg:w-[240px]"
+                  : "z-[1] mb-[-150px] w-[128px] sm:mb-[-170px] sm:w-[180px] lg:mb-[-130px] lg:w-[190px]",
+                i === 0 && "-mr-6 -rotate-6 sm:-mr-8",
+                i === 2 && "-ml-6 rotate-6 sm:-ml-8",
+              )}
+            />
+          ))}
+        </Link>
       </div>
     </section>
   );

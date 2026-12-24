@@ -7,14 +7,18 @@
  *  - SEO: landing TIDAK noindex, metadata & JSON-LD, sitemap, robots;
  *    halaman undangan tetap noindex
  *  - demo: nama yang diketik tampil di cover tema asli (iframe), ganti tema
- *  - tema pilihan (Tirai Beludru pertama), daftar harga, FAQ, testimoni tersembunyi, kontak kosong tidak tampil
- *  - video hero (dan tidak diputar bila prefers-reduced-motion)
+ *  - hero satu layar: harga mulai, chip jenis acara → katalog, tiga tema asli di bingkai HP
+ *  - tema pilihan: tab jenis acara (bawaan Pernikahan, Tirai Beludru pertama), link membawa ?acara
+ *  - harga per kelas, jaminan layanan, FAQ, testimoni tersembunyi, kontak kosong tidak tampil
+ *  - katalog /tema: tab acara bawaan Pernikahan, filter harga & kelas, urutkan, tanpa filter gaya,
+ *    kartu pertama utuh di layar pertama HP
  */
 import { PrismaClient } from "@prisma/client";
 import { encode } from "next-auth/jwt";
 import type { Frame, Page } from "puppeteer-core";
 
 import { THEME_MANIFESTS } from "../src/themes/registry";
+import { TIER_INFO } from "../src/themes/tiers";
 import { launchBrowser } from "./lib/browser";
 
 /** Tema ulang tahun menurut manifest (urutan kartu = urutan registry). */
@@ -156,15 +160,38 @@ async function main() {
     t0.includes("Pilih tema") && t0.includes("Coba dengan namamu"),
     "hero: Pilih tema + Coba dengan namamu",
   );
+  const minPrice = Math.min(...THEME_MANIFESTS.map((t) => t.price));
+  check(
+    t0.includes(`Mulai Rp${minPrice.toLocaleString("id-ID")}`) && t0.includes("tanpa langganan"),
+    `hero: harga mulai Rp${minPrice.toLocaleString("id-ID")} · tanpa langganan`,
+  );
+  const heroChips = await m.$$eval("[data-hero-event]", (els) =>
+    els.map((e) => e.getAttribute("href")),
+  );
+  check(
+    heroChips[0] === "/tema" && heroChips.includes("/tema?acara=reuni"),
+    `hero: ${heroChips.length} chip jenis acara → katalog terfilter`,
+  );
+  const heroPhones = await m.$$eval(
+    "[data-hero-phones] img",
+    (els) =>
+      els.filter(
+        (e) => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0,
+      ).length,
+  );
+  const phonesTop = await m.$eval("[data-hero-phones]", (e) => e.getBoundingClientRect().top);
+  check(
+    heroPhones === 3 && phonesTop < 844 - 80,
+    `hero: 3 tema asli di bingkai HP, terlihat di layar pertama (atas ${Math.round(phonesTop)}px)`,
+  );
+  check(
+    !(await m.$(".intro")) && !(await m.$("video")),
+    "tanpa tirai pembuka & video (konten langsung tampil)",
+  );
   check(
     t0.includes("Pembayaran aman") && t0.includes("Uang kembali 3 hari"),
     "strip jaminan tampil (fakta layanan)",
   );
-  const video = await m.waitForSelector("video[data-playing]", { timeout: 15000 }).then(
-    () => true,
-    () => false,
-  );
-  check(video, "video hero diputar setelah halaman dimuat");
   if (shots) await m.screenshot({ path: `${shots}/m-1-hero.png` });
 
   // Demo
@@ -206,41 +233,63 @@ async function main() {
     "demo: ganti tema (Pita Krayon) + nama tampil",
   );
 
-  // Tema pilihan (portofolio): semua tema, Tirai Beludru (andalan) pertama
+  // Tema pilihan: tab jenis acara (bawaan Pernikahan), Tirai Beludru pertama
   await m.evaluate(`document.getElementById("tema").scrollIntoView()`);
   await sleep(400);
-  const cards = await m.$$eval("[data-theme-card]", (els) =>
+  const weddingCount = THEME_MANIFESTS.filter((t) => t.eventTypes.includes("WEDDING")).length;
+  const cards = await m.$$eval("#tema [data-theme-card]", (els) =>
     els.map((e) => e.getAttribute("data-theme-card")),
   );
   check(
-    cards.length === THEME_MANIFESTS.length && cards[0] === "tirai-beludru",
-    `tema pilihan: ${cards.length} tema, pertama ${cards[0]}`,
+    cards.length === Math.min(8, weddingCount) && cards[0] === "tirai-beludru",
+    `tema pilihan: ${cards.length} tema pernikahan, pertama ${cards[0]}`,
   );
-  check(!!(await m.$('#tema a[href="/preview/pita-krayon"]')), "tombol Coba ke /preview");
+  check(
+    (await m.$eval('#tema [aria-selected="true"]', (e) => e.getAttribute("data-event-tab"))) ===
+      "wedding",
+    "tema pilihan: tab bawaan Pernikahan",
+  );
   check(!!(await m.$('#tema a[href^="/pesan/tirai-beludru"]')), "tombol Pesan ke /pesan");
+  check(
+    (await m.$eval("#tema [data-see-all]", (e) => e.getAttribute("href"))) === "/tema",
+    "tema pilihan: Lihat semua → /tema",
+  );
+  await m.click('#tema [data-event-tab="ultah"]');
+  await sleep(400);
+  check(
+    !!(await m.$('#tema a[href="/preview/pita-krayon?acara=ultah"]')) &&
+      (await m.$eval("#tema [data-see-all]", (e) => e.getAttribute("href"))) ===
+        "/tema?acara=ultah",
+    "tab Ulang Tahun: kartu Pita Krayon (demo ?acara=ultah) + Lihat semua terfilter",
+  );
 
-  // Harga: satu kartu ringkas (harga/rentang dari manifest) + add-on Buku Tamu
+  // Harga per kelas (dari manifest & tiers) + yang termasuk + add-on Buku Tamu
   await m.evaluate(`document.getElementById("harga").scrollIntoView()`);
   await sleep(400);
   const priceText = await m.$eval("#harga", (e) => (e as HTMLElement).innerText);
-  const allPrices = THEME_MANIFESTS.map((t) => t.price);
-  const prices = [...new Set([Math.min(...allPrices), Math.max(...allPrices)])].map(
-    (n) => `Rp${n.toLocaleString("id-ID")}`,
+  const tiers = [...new Set(THEME_MANIFESTS.map((t) => t.tier))];
+  const tierCards = await m.$$eval("#harga [data-tier-card]", (els) =>
+    els.map((e) => [e.getAttribute("data-tier-card"), e.getAttribute("href")]),
   );
   check(
-    prices.every((p) => priceText.includes(p)) &&
-      priceText.includes("Sudah termasuk di setiap tema") &&
+    tierCards.length === tiers.length &&
+      tierCards.every(([t, h]) => h === `/tema?kelas=${t}`) &&
+      tiers.every((t) => priceText.toLowerCase().includes(TIER_INFO[t].label.toLowerCase())) &&
+      priceText.includes(`Rp${minPrice.toLocaleString("id-ID")}`),
+    `harga: ${tierCards.length} kartu kelas → /tema?kelas=, harga mulai dari manifest`,
+  );
+  check(
+    priceText.includes("Sudah termasuk di setiap tema") &&
       /Aktif 12 bulan/.test(priceText) &&
-      // kelas tema (Basic/Premium, src/themes/tiers.ts) boleh disebut; paket lama tidak
       !/Exclusive|paket Gratis/.test(priceText),
-    `harga dari manifest (${prices.join(", ")}) + yang termasuk (tanpa paket)`,
+    "harga: yang termasuk (tanpa paket)",
   );
   check(
     (await m.$$("[data-price-card]")).length === 1 &&
       !!(await m.$('[data-price-addon][href="/buku-tamu"]')) &&
       !!(await m.$('#harga a[href="/tema"]')) &&
       !!(await m.$('#harga a[href="/harga"]')),
-    "harga: satu kartu ringkas + add-on Buku Tamu + Pilih tema / Detail harga",
+    "harga: add-on Buku Tamu + Pilih tema / Detail harga",
   );
   if (shots) await m.screenshot({ path: `${shots}/m-3-harga.png` });
 
@@ -280,6 +329,79 @@ async function main() {
     await m.screenshot({ path: `${shots}/m-0-landing-full.png`, fullPage: true });
   }
   await ctx.close();
+
+  console.log("Katalog /tema (HP)");
+  const k = await browser.newPage();
+  await k.setViewport(MOBILE);
+  await k.goto(`${base}/`, { waitUntil: "networkidle0", timeout: 120000 });
+  // tinggi isi landing (header + main, tanpa footer situs) ≤ ±7 layar HP
+  const homeH = (await k.evaluate(
+    "Math.round(document.querySelector('main').getBoundingClientRect().bottom + scrollY)",
+  )) as number;
+  check(
+    homeH < 844 * 7.2,
+    `landing HP ${homeH}px tanpa footer (≈${(homeH / 844).toFixed(1)} layar)`,
+  );
+  await k.goto(`${base}/tema`, { waitUntil: "networkidle0", timeout: 120000 });
+  const tabs = await k.$$eval("[data-event-tab]", (els) =>
+    els.map((e) => [e.getAttribute("data-event-tab"), e.getAttribute("aria-current")]),
+  );
+  check(
+    tabs[0]?.[0] === "wedding" && tabs[0]?.[1] === "page" && tabs.at(-1)?.[0] === "semua",
+    `/tema: tab bawaan Pernikahan (aktif), "Semua" di akhir (${tabs.length} tab)`,
+  );
+  const kt = await text(k);
+  check(
+    !/Semua gaya|Elegan|Islami/.test(kt) && kt.includes("Semua harga"),
+    "/tema: filter gaya tidak ada, filter harga ada",
+  );
+  const weddingThemes = THEME_MANIFESTS.filter((t) => t.eventTypes.includes("WEDDING"));
+  const kCards = await k.$$eval("[data-theme-card]", (els) =>
+    els.map((e) => e.getAttribute("data-theme-card")),
+  );
+  check(
+    kCards.length === weddingThemes.length && kCards[0] === "tirai-beludru",
+    `/tema: ${kCards.length} tema pernikahan, pertama ${kCards[0]}`,
+  );
+  const firstBottom = await k.$eval(
+    "[data-theme-card] a[href^='/pesan/']",
+    (e) => e.getBoundingClientRect().bottom,
+  );
+  check(
+    firstBottom < 844,
+    `/tema HP: kartu pertama + tombol Pesan di layar pertama (${Math.round(firstBottom)}px)`,
+  );
+  if (shots) await k.screenshot({ path: `${shots}/m-4-tema.png` });
+  await k.goto(`${base}/tema?harga=basic&urut=termurah`, { waitUntil: "networkidle0" });
+  const basicIds = await k.$$eval("[data-theme-card]", (els) =>
+    els.map((e) => e.getAttribute("data-theme-card")),
+  );
+  const basicWedding = weddingThemes.filter((t) => t.tier === "basic").map((t) => t.id);
+  check(
+    basicIds.length === basicWedding.length && basicIds.every((id) => basicWedding.includes(id!)),
+    `/tema?harga=basic: ${basicIds.length} tema Basic pernikahan`,
+  );
+  await k.goto(`${base}/tema?acara=semua&urut=termurah`, { waitUntil: "networkidle0" });
+  const allIds = await k.$$eval("[data-theme-card]", (els) =>
+    els.map((e) => e.getAttribute("data-theme-card")),
+  );
+  const priceOf = (id: string | null) => THEME_MANIFESTS.find((t) => t.id === id)!.price;
+  check(
+    allIds.length === THEME_MANIFESTS.length &&
+      allIds.every((id, i) => i === 0 || priceOf(allIds[i - 1]) <= priceOf(id)),
+    `/tema?acara=semua&urut=termurah: ${allIds.length} tema, harga naik`,
+  );
+  await k.goto(`${base}/tema?kelas=premium`, { waitUntil: "networkidle0" });
+  const premIds = await k.$$eval("[data-theme-card]", (els) =>
+    els.map((e) => e.getAttribute("data-theme-card")),
+  );
+  check(
+    premIds.length > 0 &&
+      premIds.every((id) => THEME_MANIFESTS.find((t) => t.id === id)?.tier === "premium") &&
+      !!(await k.$("[data-tier-note]")),
+    `/tema?kelas=premium: ${premIds.length} tema Premium + keterangan kelas`,
+  );
+  await k.close();
 
   console.log("Landing (desktop)");
   const d = await browser.newPage();
