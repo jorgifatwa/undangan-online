@@ -135,7 +135,8 @@ function Backdrop() {
         style={{
           position: "absolute",
           inset: 0,
-          background: "radial-gradient(ellipse at 50% 20%, #5a1418 0%, #2a0d0c 45%, #140a07 100%)",
+          background:
+            "radial-gradient(ellipse at 50% 20%, var(--inv-sg-glow, #5a1418) 0%, var(--inv-sg-glow-2, #2a0d0c) 45%, var(--inv-backdrop, #140a07) 100%)",
         }}
       />
       <div className="sg-songket" style={{ position: "absolute", inset: 0, opacity: 0.09 }} />

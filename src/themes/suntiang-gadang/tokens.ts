@@ -8,6 +8,7 @@ import type { ColorVariant } from "../types";
  *   --inv-sg-paper / -2 / -3        kertas gading (latar section terang)
  *   --inv-sg-black, --inv-sg-wood   hitam & kayu (galeri, latar)
  *   --inv-sg-ink / -2               tinta teks
+ *   --inv-sg-glow / --inv-sg-glow-2 cahaya latar desktop (tengah → tepi, lalu --inv-backdrop)
  * Nilai *-rgb dipakai untuk warna transparan (rgb(var(--sg-paper-rgb)/0.9)).
  * Token --inv-* standar diisi agar komponen _shared (lightbox, toast) serasi.
  */
@@ -71,6 +72,8 @@ export const VARIANTS: readonly ColorVariant[] = [
       "--inv-primary-text": "#fbf3e4",
       "--inv-accent-2": "#7a1218",
       "--inv-backdrop": "#140a07",
+      "--inv-sg-glow": "#5a1418",
+      "--inv-sg-glow-2": "#2a0d0c",
     },
   },
   {
@@ -86,6 +89,8 @@ export const VARIANTS: readonly ColorVariant[] = [
       "--inv-primary-text": "#fbf3e4",
       "--inv-accent-2": "#510d1b",
       "--inv-backdrop": "#12070a",
+      "--inv-sg-glow": "#4c1022",
+      "--inv-sg-glow-2": "#230a12",
     },
   },
   {
@@ -101,6 +106,8 @@ export const VARIANTS: readonly ColorVariant[] = [
       "--inv-primary-text": "#fbf3e4",
       "--inv-accent-2": "#8c341d",
       "--inv-backdrop": "#160b06",
+      "--inv-sg-glow": "#6e2a16",
+      "--inv-sg-glow-2": "#2f140a",
     },
   },
 ];
