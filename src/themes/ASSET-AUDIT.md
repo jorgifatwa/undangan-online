@@ -305,3 +305,4 @@ Foto contoh yang busana & suasananya serasi dengan tema, hanya untuk preview/dem
 | `public/placeholders/tema/kliping-merah/`   | Kliping Merah   | Gemini         | Candid hitam-putih di trotoar kota: hijab & veil pendek putih, gaun putih & sneakers, kaos putih & kacamata bulat retro  |
 | `public/placeholders/tema/kertas-kopi/`     | Kertas Kopi     | Gemini         | Sepia hangat di kafe vintage: hijab krem & gaun gading, kemeja linen krem, cangkir kopi & amplop lama                    |
 | `public/placeholders/tema/tirai-beludru/`   | Tirai Beludru   | Gemini         | Panggung teater lama bertirai beludru zamrud: gaun renda gading & veil, tuksedo hitam, kursi beludru merah, bunga kering |
+| `public/placeholders/tema/lili/`            | Lili            | Gemini         | Padang rumput berlangit biru dengan lili merah muda: hijab merah muda & gaun navy, kemeja putih & celana sage            |
