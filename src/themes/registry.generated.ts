@@ -42,5 +42,5 @@ export const THEME_THUMBS: Record<string, string> = {
   "surat-marun": "/theme-thumbs/surat-marun.webp?v=my2f8ujr",
   "temu-riang": "/theme-thumbs/temu-riang.webp?v=my1fp2z8",
   "tirai-beludru": "/theme-thumbs/tirai-beludru.webp?v=my2f9uq0",
-  "untai-kelopak": "/theme-thumbs/untai-kelopak.webp?v=my2f9e9f",
+  "untai-kelopak": "/theme-thumbs/untai-kelopak.webp?v=my2fm39q",
 };

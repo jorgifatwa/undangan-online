@@ -79,6 +79,10 @@ const SAMPLE_COUPLES: Record<string, SampleCouple> = {
     ),
     groom: p("Daniel Hartono", "Daniel", "daniel.hartono", "Yohanes Hartono", "Monica Sari"),
   },
+  "untai-kelopak": {
+    bride: p("Kayla Putri Ramadhani", "Kayla", "kayla.ramadhani", "Irwan Setiadi", "Nur Aini"),
+    groom: p("Rendra Aditama", "Rendra", "rendra.aditama", "Agus Wibisono", "Yuliani"),
+  },
 };
 
 function p(full: string, nick: string, ig: string, father: string, mother: string): Person {
@@ -225,7 +229,7 @@ export function withSampleCouple(inv: AnyInvitationData, themeId: string): AnyIn
   if (HOST_EVENTS.has(inv.eventType)) return withHostPhotos(inv, themeId);
   if (inv.eventType !== "WEDDING" && inv.eventType !== "LAMARAN") return inv;
   const couple = SAMPLE_COUPLES[themeId];
-  // Tema tanpa nama khas (Untai Kelopak) tetap memakai Sekar & Raka, tapi fotonya bisa khas.
+  // Tema tanpa nama khas tetap memakai Sekar & Raka, tapi fotonya bisa khas.
   return withSamplePhotos(couple ? swap(inv, couple) : inv, themeId);
 }
 
