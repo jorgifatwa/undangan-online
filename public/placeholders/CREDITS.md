@@ -56,6 +56,7 @@ Foto-foto ini tidak dibuat ulang oleh skrip; daftar di bawah dibaca dari folder 
 | `tema/lili/*.webp` | lili | Gemini (aplikasi Google) |
 | `tema/nampan-sangjit/*.webp` | nampan-sangjit | Gemini (aplikasi Google) |
 | `tema/renda-rimba/*.webp` | renda-rimba | Gemini (aplikasi Google) |
+| `tema/rona-cat-air/*.webp` | rona-cat-air | Gemini (aplikasi Google) |
 | `tema/suntiang-gadang/*.webp` | suntiang-gadang | FLUX.1-schnell (Apache-2.0) |
 | `tema/surat-marun/*.webp` | surat-marun | Gemini (aplikasi Google) |
 | `tema/tirai-beludru/*.webp` | tirai-beludru | Gemini (aplikasi Google) |
