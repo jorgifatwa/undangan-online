@@ -49,6 +49,7 @@ Foto-foto ini tidak dibuat ulang oleh skrip; daftar di bawah dibaca dari folder 
 | File | Tema | Model |
 |---|---|---|
 | `tema/kayon-jawi/*.webp` | kayon-jawi | Gemini (aplikasi Google) |
+| `tema/kliping-merah/*.webp` | kliping-merah | Gemini (aplikasi Google) |
 | `tema/klise-hitam/*.webp` | klise-hitam | Gemini (aplikasi Google) |
 | `tema/nampan-sangjit/*.webp` | nampan-sangjit | Gemini (aplikasi Google) |
 | `tema/suntiang-gadang/*.webp` | suntiang-gadang | FLUX.1-schnell (Apache-2.0) |
