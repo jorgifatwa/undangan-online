@@ -303,3 +303,4 @@ Foto contoh yang busana & suasananya serasi dengan tema, hanya untuk preview/dem
 | `public/placeholders/tema/kayon-jawi/`      | Kayon Jawi      | Gemini         | Pengantin Jawa: paes ageng, sanggul melati & cunduk mentul, kebaya & beskap beludru marun, gebyok ukir, pendopo         |
 | `public/placeholders/tema/klise-hitam/`     | Klise Hitam     | Gemini         | Film hitam-putih berbutir: gaun satin putih, hijab & veil putih, kemeja putih berdasi hitam, studio jendela loteng      |
 | `public/placeholders/tema/kliping-merah/`   | Kliping Merah   | Gemini         | Candid hitam-putih di trotoar kota: hijab & veil pendek putih, gaun putih & sneakers, kaos putih & kacamata bulat retro |
+| `public/placeholders/tema/kertas-kopi/`     | Kertas Kopi     | Gemini         | Sepia hangat di kafe vintage: hijab krem & gaun gading, kemeja linen krem, cangkir kopi & amplop lama                   |
