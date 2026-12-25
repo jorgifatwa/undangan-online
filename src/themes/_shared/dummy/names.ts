@@ -135,6 +135,7 @@ const THEMES_WITH_PHOTOS = new Set<string>([
   "gapura-senja",
   "rona-cat-air",
   "ranting-teduh",
+  "kisah-piksel",
 ]);
 
 function withSamplePhotos<T>(value: T, themeId: string): T {
