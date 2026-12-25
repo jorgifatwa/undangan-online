@@ -130,6 +130,7 @@ const THEMES_WITH_PHOTOS = new Set<string>([
   "kertas-kopi",
   "tirai-beludru",
   "lili",
+  "renda-rimba",
 ]);
 
 function withSamplePhotos<T>(value: T, themeId: string): T {
