@@ -48,6 +48,7 @@ Foto-foto ini tidak dibuat ulang oleh skrip; daftar di bawah dibaca dari folder 
 
 | File | Tema | Model |
 |---|---|---|
+| `tema/gapura-senja/*.webp` | gapura-senja | Gemini (aplikasi Google) |
 | `tema/kayon-jawi/*.webp` | kayon-jawi | Gemini (aplikasi Google) |
 | `tema/kertas-kopi/*.webp` | kertas-kopi | Gemini (aplikasi Google) |
 | `tema/kliping-merah/*.webp` | kliping-merah | Gemini (aplikasi Google) |
