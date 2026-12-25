@@ -294,8 +294,11 @@ Tema kelas Game untuk pernikahan. **Tidak ada aset pihak ketiga**: sprite tokoh 
 
 ## Foto pasangan contoh per tema (dibuat AI)
 
-Foto contoh yang busana & suasananya serasi dengan tema, hanya untuk preview/demo (data pelanggan tidak tersentuh; dipasang lewat `withSampleCouple` di `src/themes/_shared/dummy/names.ts`). Dibuat 2026-12-25 dengan **FLUX.1-schnell (lisensi Apache-2.0, hasil boleh dipakai komersial)** lewat Space publik Hugging Face; prompt hanya berisi deskripsi busana & latar. Gambar orisinal, **bukan orang sungguhan**, tiap foto diperiksa manual (tangan/wajah cacat, tulisan, busana tidak sopan ditolak). Nama berkas & ukuran sama dengan `public/placeholders/foto/wedding-*.webp` tanpa awalan `wedding-`.
+Foto contoh yang busana & suasananya serasi dengan tema, hanya untuk preview/demo (data pelanggan tidak tersentuh; dipasang lewat `withSampleCouple` di `src/themes/_shared/dummy/names.ts`). Dibuat mulai 2026-12-25 dengan **FLUX.1-schnell (lisensi Apache-2.0, hasil boleh dipakai komersial)** lewat Space publik Hugging Face, atau dengan **Gemini lewat aplikasi Gemini milik pemilik website** (Google tidak mengklaim kepemilikan hasil; tanda air tak terlihat SynthID, tidak ada tanda ✦ yang tampak) — lihat kolom Model; prompt hanya berisi deskripsi busana & latar. Gambar orisinal, **bukan orang sungguhan**, tiap foto diperiksa manual (tangan/wajah cacat, tulisan, busana tidak sopan ditolak). Nama berkas & ukuran sama dengan `public/placeholders/foto/wedding-*.webp` tanpa awalan `wedding-`.
 
-| Folder                                   | Tema            | Busana & suasana                                         |
-| ---------------------------------------- | --------------- | -------------------------------------------------------- |
-| `public/placeholders/tema/suntiang-gadang/` | Suntiang Gadang | Pengantin Minangkabau: suntiang emas, baju merah-emas, rumah gadang |
+| Folder                                      | Tema            | Model          | Busana & suasana                                                                                                   |
+| ------------------------------------------- | --------------- | -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `public/placeholders/tema/suntiang-gadang/` | Suntiang Gadang | FLUX.1-schnell | Pengantin Minangkabau: suntiang emas, baju merah-emas, rumah gadang                                                |
+| `public/placeholders/tema/nampan-sangjit/`  | Nampan Sangjit  | Gemini         | Pengantin Tionghoa-Peranakan: cheongsam merah bersulam peoni, changshan marun, ruko Peranakan, upacara teh         |
+| `public/placeholders/tema/kayon-jawi/`      | Kayon Jawi      | Gemini         | Pengantin Jawa: paes ageng, sanggul melati & cunduk mentul, kebaya & beskap beludru marun, gebyok ukir, pendopo    |
+| `public/placeholders/tema/klise-hitam/`     | Klise Hitam     | Gemini         | Film hitam-putih berbutir: gaun satin putih, hijab & veil putih, kemeja putih berdasi hitam, studio jendela loteng |

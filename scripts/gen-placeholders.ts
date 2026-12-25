@@ -159,6 +159,12 @@ async function processPhoto(p: PhotoSource): Promise<void> {
   console.log(`✓ ${p.file}.webp`);
 }
 
+const GEMINI = "Gemini (aplikasi Google)";
+/** Model pembuat foto contoh per tema; tema yang tidak tercantum = Gemini. */
+const TEMA_MODEL: Record<string, string> = {
+  "suntiang-gadang": "FLUX.1-schnell (Apache-2.0)",
+};
+
 function credits(temaDirs: string[]): string {
   const own = PHOTOS.filter((p) => p.local);
   const ownRows = own
@@ -173,7 +179,9 @@ function credits(temaDirs: string[]): string {
     (m) =>
       `| \`music/${m.file}\` | ${m.theme} | "${m.title}" — ${m.artist} | [Pixabay](${m.page}) |`,
   ).join("\n");
-  const temaRows = temaDirs.map((t) => `| \`tema/${t}/*.webp\` | ${t} |`).join("\n");
+  const temaRows = temaDirs
+    .map((t) => `| \`tema/${t}/*.webp\` | ${t} | ${TEMA_MODEL[t] ?? GEMINI} |`)
+    .join("\n");
   return `# Kredit Aset Placeholder
 
 File ini DIBUAT OTOMATIS oleh \`scripts/gen-placeholders.ts\` — ubah daftarnya di sana.
@@ -191,18 +199,21 @@ ${ownRows}
 ${
   temaRows
     ? `
-## Foto contoh per tema — dibuat AI (FLUX.1-schnell, Apache-2.0)
+## Foto contoh per tema — dibuat AI
 
 Foto pasangan contoh yang busana & suasananya serasi dengan tema (hanya untuk
 preview/demo; data pelanggan tidak tersentuh, lihat \`withSampleCouple\` di
-\`src/themes/_shared/dummy/names.ts\`). Dibuat 2026-12-25 dengan model
-FLUX.1-schnell (lisensi Apache-2.0, hasil boleh dipakai komersial) lewat Space
-publik Hugging Face. Gambar orisinal, **bukan orang sungguhan**. Nama berkas &
+\`src/themes/_shared/dummy/names.ts\`). Dibuat mulai 2026-12-25 dengan model
+pada kolom "Model" (FLUX.1-schnell berlisensi Apache-2.0 lewat Space publik
+Hugging Face; Gemini lewat aplikasi Gemini milik pemilik website — Google tidak
+mengklaim kepemilikan hasilnya, gambar membawa tanda air tak terlihat SynthID).
+Prompt hanya berisi deskripsi busana & latar. Gambar orisinal, **bukan orang
+sungguhan**, diperiksa manual satu per satu. Nama berkas &
 ukuran sama dengan \`foto/wedding-*.webp\` (tanpa awalan \`wedding-\`).
 Foto-foto ini tidak dibuat ulang oleh skrip; daftar di bawah dibaca dari folder \`tema/\`.
 
-| File | Tema |
-|---|---|
+| File | Tema | Model |
+|---|---|---|
 ${temaRows}
 `
     : ""

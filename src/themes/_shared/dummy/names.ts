@@ -121,7 +121,12 @@ function swap<T>(value: T, couple: SampleCouple): T {
  * Nama berkas & ukurannya sama dengan foto bawaan (wedding-*.webp tanpa awalan),
  * jadi cukup ganti folder URL-nya. Tema lain memakai foto bawaan.
  */
-const THEMES_WITH_PHOTOS = new Set<string>(["suntiang-gadang"]);
+const THEMES_WITH_PHOTOS = new Set<string>([
+  "suntiang-gadang",
+  "nampan-sangjit",
+  "kayon-jawi",
+  "klise-hitam",
+]);
 
 function withSamplePhotos<T>(value: T, themeId: string): T {
   if (!THEMES_WITH_PHOTOS.has(themeId)) return value;

@@ -33,6 +33,26 @@ Foto contoh disediakan pemilik website (2026-12-15) untuk dipakai di semua tema
 | `foto/ultah-g5.webp` | Galeri (Pita Krayon) | `studio-duduk.png` |
 | `foto/ultah-child-cutout.webp` | Foto stiker tanpa latar (Pita Krayon) | turunan `ultah-celebrant` (dari `pasangan-kasual.png`), latar dihapus di perangkat (Apple Vision) — `pnpm placeholders:cutout` |
 
+## Foto contoh per tema — dibuat AI
+
+Foto pasangan contoh yang busana & suasananya serasi dengan tema (hanya untuk
+preview/demo; data pelanggan tidak tersentuh, lihat `withSampleCouple` di
+`src/themes/_shared/dummy/names.ts`). Dibuat mulai 2026-12-25 dengan model
+pada kolom "Model" (FLUX.1-schnell berlisensi Apache-2.0 lewat Space publik
+Hugging Face; Gemini lewat aplikasi Gemini milik pemilik website — Google tidak
+mengklaim kepemilikan hasilnya, gambar membawa tanda air tak terlihat SynthID).
+Prompt hanya berisi deskripsi busana & latar. Gambar orisinal, **bukan orang
+sungguhan**, diperiksa manual satu per satu. Nama berkas &
+ukuran sama dengan `foto/wedding-*.webp` (tanpa awalan `wedding-`).
+Foto-foto ini tidak dibuat ulang oleh skrip; daftar di bawah dibaca dari folder `tema/`.
+
+| File | Tema | Model |
+|---|---|---|
+| `tema/kayon-jawi/*.webp` | kayon-jawi | Gemini (aplikasi Google) |
+| `tema/klise-hitam/*.webp` | klise-hitam | Gemini (aplikasi Google) |
+| `tema/nampan-sangjit/*.webp` | nampan-sangjit | Gemini (aplikasi Google) |
+| `tema/suntiang-gadang/*.webp` | suntiang-gadang | FLUX.1-schnell (Apache-2.0) |
+
 ## Musik (Pixabay Content License)
 
 Lisensi: https://pixabay.com/service/license-summary/
