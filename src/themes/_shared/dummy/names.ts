@@ -1,4 +1,5 @@
 import type { WishItem } from "../runtime/context";
+import type { BirthdayData } from "@/schemas/birthday";
 import type { AnyInvitationData } from "@/schemas/sections";
 
 /**
@@ -136,6 +137,7 @@ const THEMES_WITH_PHOTOS = new Set<string>([
   "rona-cat-air",
   "ranting-teduh",
   "kisah-piksel",
+  "untai-kelopak",
 ]);
 
 function withSamplePhotos<T>(value: T, themeId: string): T {
@@ -151,11 +153,80 @@ export function sampleCoupleFor(themeId: string): SampleCouple | undefined {
   return SAMPLE_COUPLES[themeId];
 }
 
-/** Data contoh dengan nama (dan foto, bila ada) pasangan khas tema — hanya acara pasangan. */
+/** Ukuran asli galeri & strip khas tema (sama dengan foto bawaan wedding-g*, wedding-strip*). */
+const GALLERY_SIZES = [
+  [800, 1200],
+  [800, 1200],
+  [800, 1200],
+  [1024, 1024],
+  [864, 1151],
+  [541, 686],
+  [624, 686],
+  [737, 614],
+] as const;
+const STRIP_SIZES = [
+  [1024, 1024],
+  [800, 1200],
+  [864, 1151],
+] as const;
+
+/** Acara tuan rumah yang data contohnya tanpa foto → diisi foto khas tema (preview saja). */
+const HOST_EVENTS = new Set(["SYUKURAN", "REUNI", "KOMUNITAS"]);
+
+/**
+ * Syukuran/reuni/komunitas: foto sampul, galeri, strip, kartu musik & penutup
+ * memakai foto khas tema (kalau temanya punya). Hanya mengisi yang kosong.
+ */
+function withHostPhotos(inv: AnyInvitationData, themeId: string): AnyInvitationData {
+  if (!THEMES_WITH_PHOTOS.has(themeId)) return inv;
+  const dir = `/placeholders/tema/${themeId}`;
+  const d = inv.data as BirthdayData;
+  return {
+    ...inv,
+    data: {
+      ...d,
+      celebrant: {
+        ...d.celebrant,
+        photo: d.celebrant.photo ?? {
+          url: `${dir}/cover.webp`,
+          alt: d.celebrant.nickname ?? d.celebrant.name,
+          focusY: 30,
+          width: 800,
+          height: 1200,
+        },
+      },
+      gallery: d.gallery.length
+        ? d.gallery
+        : GALLERY_SIZES.map(([width, height], i) => ({
+            url: `${dir}/g${i + 1}.webp`,
+            alt: `Galeri ${i + 1}`,
+            width,
+            height,
+          })),
+      stripPhotos: d.stripPhotos.length
+        ? d.stripPhotos
+        : STRIP_SIZES.map(([width, height], i) => ({
+            url: `${dir}/strip${i + 1}.webp`,
+            alt: `Strip ${i + 1}`,
+            width,
+            height,
+          })),
+      musicPhoto: d.musicPhoto ?? { url: `${dir}/strip1.webp`, alt: "Foto musik" },
+      closingPhoto: d.closingPhoto ?? { url: `${dir}/penutup.webp`, alt: "Foto penutup" },
+    },
+  } as AnyInvitationData;
+}
+
+/**
+ * Data contoh khas tema: acara pasangan → nama (dan foto, bila ada) pasangan
+ * khas tema; syukuran/reuni/komunitas → foto khas tema.
+ */
 export function withSampleCouple(inv: AnyInvitationData, themeId: string): AnyInvitationData {
+  if (HOST_EVENTS.has(inv.eventType)) return withHostPhotos(inv, themeId);
+  if (inv.eventType !== "WEDDING" && inv.eventType !== "LAMARAN") return inv;
   const couple = SAMPLE_COUPLES[themeId];
-  if (!couple || (inv.eventType !== "WEDDING" && inv.eventType !== "LAMARAN")) return inv;
-  return withSamplePhotos(swap(inv, couple), themeId);
+  // Tema tanpa nama khas (Untai Kelopak) tetap memakai Sekar & Raka, tapi fotonya bisa khas.
+  return withSamplePhotos(couple ? swap(inv, couple) : inv, themeId);
 }
 
 /** Ucapan contoh dengan nama pasangan khas tema. */
