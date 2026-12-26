@@ -13,7 +13,7 @@ import { THEME_MANIFESTS } from "@/themes/registry";
 import { PhoneThumb } from "./PhoneThumb";
 
 /** Tiga tema asli di bingkai HP: kiri, tengah (andalan), kanan. */
-const HERO_THEMES = ["gapura-senja", "tirai-beludru", "kayon-jawi"];
+const HERO_THEMES = ["tirai-beludru", "kayon-jawi", "nampan-sangjit"];
 
 /**
  * Hero satu layar: judul singkat, harga mulai, "Undangan untuk acara apa?"

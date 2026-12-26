@@ -44,7 +44,6 @@ const POPULAR = [
   "kayon-jawi",
   "nampan-sangjit",
   "suntiang-gadang",
-  "gapura-senja",
   "kisah-piksel",
   "lili",
   "renda-rimba",
@@ -65,7 +64,6 @@ const POPULAR = [
  */
 const NEWEST = [
   "kisah-piksel",
-  "gapura-senja",
   "temu-riang",
   "ranting-teduh",
   "lentera-kecil",

@@ -11,10 +11,6 @@ type Person = { full: string; nick: string; ig: string; father: string; mother: 
 type SampleCouple = { bride: Person; groom: Person };
 
 const SAMPLE_COUPLES: Record<string, SampleCouple> = {
-  "gapura-senja": {
-    bride: p("Anindya Paramitha", "Anindya", "anindya.paramitha", "Wahyu Hidayat", "Dewi Kartika"),
-    groom: p("Bima Satria Nugraha", "Bima", "bima.satria", "Agus Santoso", "Yuliana Sari"),
-  },
   "kayon-jawi": {
     bride: p("Larasati Wulandari", "Larasati", "larasati.wulan", "Suryo Hadikusumo", "Sri Rahayu"),
     groom: p(
@@ -137,7 +133,6 @@ const THEMES_WITH_PHOTOS = new Set<string>([
   "lili",
   "renda-rimba",
   "surat-marun",
-  "gapura-senja",
   "rona-cat-air",
   "ranting-teduh",
   "kisah-piksel",
